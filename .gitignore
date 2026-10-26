@@ -1,0 +1,30 @@
+# Operating System
+.DS_Store
+Thumbs.db
+
+# Environment & Secrets
+.env
+.env.local
+*.local
+credentials.json
+
+# Dependencies & Build
+node_modules/
+dist/
+build/
+__pycache__/
+*.py[cod]
+.venv/
+env/
+venv/
+
+# Large Model Weights (DO NOT commit large weights)
+*.pt
+*.bin
+*.h5
+*.onnx
+*.tflite
+
+# Scratch & Logs
+*.tmp
+*.log
