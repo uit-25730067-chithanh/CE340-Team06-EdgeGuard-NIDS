@@ -26,5 +26,6 @@ venv/
 *.tflite
 
 # Scratch & Logs
+tmp/
 *.tmp
 *.log
