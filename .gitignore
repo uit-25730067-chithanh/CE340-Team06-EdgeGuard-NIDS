@@ -23,9 +23,23 @@ venv/
 *.bin
 *.h5
 *.onnx
+!draft/edgeguard-app/models/*.onnx
 *.tflite
 
 # Scratch & Logs
 tmp/
 *.tmp
 *.log
+doc_scout_report.md
+
+# Submission packages & ZIP archives (Generated on demand, do not commit)
+*.zip
+*.tar
+*.tar.gz
+submit/*.zip
+
+# Local Agent Configuration & Skills (Never commit to Git)
+.agentkit/
+.agents/
+.claude/
+.gemini/
