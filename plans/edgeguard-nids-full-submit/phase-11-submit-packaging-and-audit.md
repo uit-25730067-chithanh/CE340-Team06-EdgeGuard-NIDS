@@ -1,0 +1,117 @@
+---
+phase: "11"
+title: "Đóng Gói Hồ Sơ Nghiệm Thu & Kiểm Toán Nộp Bài"
+status: not-started
+priority: P0
+effort: "4h"
+sprint: "Sprint 4 (14/12/2026 - 16/12/2026)"
+owner: "Đặng Chí Thanh (lead) & Bùi Thị Mỷ Cẩm"
+dependencies: ["10"]
+---
+
+# Phase 11: Đóng Gói Hồ Sơ Nghiệm Thu & Kiểm Toán Nộp Bài
+
+> **Thuộc kế hoạch tổng thể:** [plan.md](./plan.md)  
+> **Phase trước:** [Phase 10: Thiết Kế Slide Thuyết Trình & Video Demo 5 Phút](./phase-10-presentation-slides-and-demo.md)  
+> **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - UIT ĐHQG-HCM  
+> **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  
+> **Nhóm sinh viên thực hiện (50% - 50%):**  
+> - Đặng Chí Thanh (`25730067`): Architecture & Packet Sniffing Lead  
+> - Bùi Thị Mỷ Cẩm (`25730013`): Edge AI & Optimization Lead  
+
+---
+
+## 1. BẢNG PHÂN CÔNG THÀNH VIÊN (RESPONSIBILITY MATRIX)
+
+| Thành viên | Vai trò | Trách nhiệm chính trong Phase 11 | Tỷ trọng đóng góp |
+| :--- | :--- | :--- | :---: |
+| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Hiện thực và tối ưu hóa script đóng gói tự động `build_submit_package.py` theo tiêu chuẩn SE104 & CS315.<br>- Thiết lập cơ chế lồng thư mục gốc nén `25730067_25730013/` để khi giải nén không làm tràn tệp ra ngoài.<br>- Tự động tính toán mã băm băm mật mã SHA256 checksum nhằm bảo toàn tính toàn vẹn của tệp nén khi nộp lên Moodle. | 50% |
+| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Rà soát danh mục loại trừ: Chặn triệt để `.venv`, `__pycache__`, `.pytest_cache`, thư mục `.git`, các tệp tạm thời `tmp/` và checkpoint mô hình nặng >50MB.<br>- Soạn thảo tệp hướng dẫn nộp bài học vụ tại `submit/README.md`.<br>- Xác minh tệp nén qua Layer 6 của `verify_final.py` và đảm bảo thư mục `submit/` luôn sạch trên Git. | 50% |
+
+---
+
+## 2. BỐI CẢNH & MỤC TIÊU KỸ THUẬT (CONTEXT & OBJECTIVES)
+
+### 2.1. Quy định nộp bài học vụ UIT
+Khi nộp bài nghiệm thu cuối kỳ trên hệ thống Moodle UIT, giảng viên yêu cầu:
+1. **Quy ước đặt tên tệp nén:** Bắt buộc tuân thủ định dạng `<MSSV1>_<MSSV2>.zip` (`25730067_25730013.zip`).
+2. **Cấu trúc bên trong tệp nén:** Toàn bộ nội dung đồ án phải nằm trong một thư mục gốc cùng tên với tệp zip (`25730067_25730013/`).
+3. **Kỷ luật Git:** Thư mục `submit/` trên GitHub **TUYỆT ĐỐI KHÔNG** được lưu trữ tệp `.zip` nhị phân (gây phình to kích thước repo). Tệp zip chỉ được sinh ra on-demand khi chạy script `build_submit_package.py` trước thời điểm nộp bài.
+
+### 2.2. Mục tiêu kỹ thuật
+- Tự động hóa 100% quá trình tạo gói nộp bài với 1 lệnh duy nhất.
+- Dung lượng tệp zip tối ưu: **< 5.0 MB** (nhờ loại trừ cache và virtualenv).
+- Sinh mã băm SHA256 checksum lưu vào `submit/checksums.sha256`.
+
+---
+
+## 3. CẤU TRÚC TỆP TRỌNG TÂM (CORE FILE STRUCTURE)
+
+```text
+ce340/assignments/final_exam/
+├── build_submit_package.py             # Script đóng gói tự động chuẩn UIT
+├── verify_final.py                     # Script kiểm định 6 tầng bao gồm Layer 6 Package
+└── submit/
+    ├── README.md                       # Hướng dẫn nộp bài Moodle
+    ├── 25730067_25730013.zip           # Tệp nén nộp bài (on-demand, gitignored)
+    └── checksums.sha256                # Mã băm kiểm tra toàn vẹn
+```
+
+---
+
+## 4. CÁC BƯỚC TRIỂN KHAI & COMMAND LINE (IMPLEMENTATION STEPS)
+
+### Bước 1: Thực Thi Đóng Gói Tự Động Chuẩn UIT
+```bash
+python3 build_submit_package.py
+```
+
+### Bước 2: Kiểm Tra Toàn Vẹn Của Tệp Nén (Layer 6 Audit)
+```bash
+python3 verify_final.py
+```
+
+---
+
+## 5. DANH MỤC KIỂM TRA (CHECKLIST)
+
+- [ ] Lập trình hoàn thiện script `build_submit_package.py` tự động đóng gói.
+- [ ] Cấu hình danh mục loại trừ: `.git`, `.venv`, `__pycache__`, `*.pyc`, `.pytest_cache`, `.DS_Store`.
+- [ ] Tự động tính toán mã băm SHA256 và lưu vào `submit/checksums.sha256`.
+- [ ] Kiểm tra cấu trúc tệp zip: Chứa đầy đủ `README.md`, `draft/edgeguard-app/`, `docs/`, `models/`.
+- [ ] Cấu hình `.gitignore` chặn `*.zip` để không bao giờ commit file nén lên GitHub.
+- [ ] Kiểm định Layer 6 trong `verify_final.py` đạt chuẩn `[PASSED]`.
+
+---
+
+## 6. MA TRẬN TIÊU CHÍ NGHIỆM THU (ACCEPTANCE CRITERIA MATRIX)
+
+| Tiêu chí | Ngưỡng cam kết | Kết quả dự kiến | Đánh giá |
+| :--- | :---: | :---: | :---: |
+| **Tên tệp nén** | `25730067_25730013.zip` | Chính xác `25730067_25730013.zip` | 🔲 PENDING |
+| **Thư mục gốc bên trong zip** | `25730067_25730013/` | 100% tệp nằm trong thư mục gốc | 🔲 PENDING |
+| **Dung lượng tệp zip** | < 10.0 MB | **< 5.0 MB** | 🔲 PENDING |
+| **Mã băm toàn vẹn** | SHA256 được tính toán | Ghi nhận trong log đóng gói | 🔲 PENDING |
+| **Kỷ luật Git Clean** | Không track file zip trong Git | `submit/` được giữ sạch | 🔲 PENDING |
+
+---
+
+## 7. BẰNG CHỨNG THỰC NGHIỆM (EVIDENCE SECTION)
+
+Kịch bản & Tiêu chuẩn kiểm chứng thực nghiệm khi kích hoạt Phase 11 qua script `build_submit_package.py`:
+```text
+TIÊU CHUẨN ĐÓNG GÓI HỒ SƠ NGHIỆM THU CUỐI KỲ:
+  1. Script build_submit_package.py quét toàn bộ tệp tin cần thiết của đồ án.
+  2. Bỏ qua hoàn toàn các tệp rác: .git, .venv, __pycache__, *.pyc, *.zip.
+  3. Đặt toàn bộ cây thư mục bên trong thư mục gốc: 25730067_25730013/.
+  4. Tính toán mã băm kiểm định SHA256 cho tệp zip.
+  5. Đảm bảo dung lượng tệp nén < 10.0 MB (mục tiêu < 5.0 MB) phù hợp cổng nộp bài Moodle UIT.
+```
+
+---
+
+## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
+
+> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 4 - 14/12/2026 - 16/12/2026):**
+> 1. **Mục tiêu phase:** Hoàn thành đóng gói hồ sơ nghiệm thu cuối kỳ đồ án CE340 thông qua script `build_submit_package.py`, xuất tệp zip chuẩn `25730067_25730013.zip` và dọn sạch workspace.
+> 2. **Chỉ dẫn cho Agent tiếp theo:** Kích hoạt Phase 11 sau khi Slide và Báo cáo học thuật đã hoàn tất; chạy kiểm định Layer 6 trong `verify_final.py` trước khi hoàn tất nộp bài.

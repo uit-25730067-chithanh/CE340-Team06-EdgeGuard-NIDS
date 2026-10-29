@@ -1,0 +1,133 @@
+---
+phase: "10"
+title: "Thiết Kế Slide Thuyết Trình & Video Demo 5 Phút"
+status: not-started
+priority: P1
+effort: "8h"
+sprint: "Sprint 4 (10/12/2026 - 14/12/2026)"
+owner: "Bùi Thị Mỷ Cẩm (lead) & Đặng Chí Thanh"
+dependencies: ["09"]
+---
+
+# Phase 10: Thiết Kế Slide Thuyết Trình & Video Demo 5 Phút
+
+> **Thuộc kế hoạch tổng thể:** [plan.md](./plan.md)  
+> **Phase trước:** [Phase 09: Biên Soạn Báo Cáo Học Thuật Chuẩn Word UIT](./phase-09-academic-report-documentation.md)  
+> **Phase tiếp theo:** [Phase 11: Đóng Gói Hồ Sơ Nghiệm Thu & Kiểm Toán Nộp Bài](./phase-11-submit-packaging-and-audit.md)  
+> **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - UIT ĐHQG-HCM  
+> **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  
+> **Nhóm sinh viên thực hiện (50% - 50%):**  
+> - Bùi Thị Mỷ Cẩm (`25730013`): Edge AI & Optimization Lead  
+> - Đặng Chí Thanh (`25730067`): Architecture & Packet Sniffing Lead  
+
+---
+
+## 1. BẢNG PHÂN CÔNG THÀNH VIÊN (RESPONSIBILITY MATRIX)
+
+| Thành viên | Vai trò | Trách nhiệm chính trong Phase 10 | Tỷ trọng đóng góp |
+| :--- | :--- | :--- | :---: |
+| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Thiết kế bộ Slide thuyết trình báo cáo đồ án trên lớp (18 - 20 slides) tỉ lệ màn hình rộng 16:9 bằng kỹ năng `uit:powerpoint-slides`.<br>- Áp dụng bảng màu học thuật Slate/Navy/Teal cao cấp, công thức toán học chuẩn OMML, hạn chế chữ dài, tăng cường biểu đồ trực quan.<br>- Phân vai thuyết trình 50% - 50% (Cẩm trình bày phần Dữ liệu, Mô hình 1D-CNN và Lượng tử hóa INT8). | 50% |
+| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Soạn thảo kịch bản và quay video demo 5 phút (định dạng 1080p 60fps) chia đôi màn hình đối chứng.<br>- Nửa trái: Màn hình console quét cổng mạng `simulate_attack_stream` hoặc `nmap -sS`; Nửa phải: Ứng dụng Desktop Tray Guard đổi trạng thái tức thời từ 🟢 SECURE sang 🔴 ALERT.<br>- Phân vai thuyết trình phần Kiến trúc hệ thống, Bắt gói tin Scapy, Benchmark đối chứng và Kết luận. | 50% |
+
+---
+
+## 2. BỐI CẢNH & MỤC TIÊU KỸ THUẬT (CONTEXT & OBJECTIVES)
+
+### 2.1. Yêu cầu nghiệm thu đồ án CE340 (Tuần 8 - Tuần 9)
+Theo đề cương môn học của ThS. Phan Đình Duy, nhóm sinh viên phải báo cáo bảo vệ đề tài trực tiếp trước lớp trong thời lượng **15 phút thuyết trình + 5 phút hỏi đáp/demo**. Slide và video demo đóng vai trò then chốt trong việc truyền tải các đóng góp kỹ thuật về tối ưu hóa mô hình AI biên.
+
+### 2.2. Mục tiêu kỹ thuật
+- **Bộ Slide PowerPoint:** 18 - 20 slide chuẩn 16:9, bố cục mạch lạc, tích hợp đầy đủ số liệu đo đạc thực nghiệm.
+- **Video Demo 5 phút:** Video chất lượng cao 1080p, âm thanh thuyết minh rõ ràng, minh chứng mô hình chạy on-device không cần Internet và không cần GPU.
+
+---
+
+## 3. CẤU TRÚC TỆP TRỌNG TÂM (CORE FILE STRUCTURE)
+
+```text
+draft/edgeguard-app/
+├── slides/
+│   ├── README.md                        # Hướng dẫn sinh bộ slide PPTX
+│   ├── generate_slides.js               # Script PptxGenJS sinh slide 16:9 chuẩn UIT
+│   └── presentation.pptx                # Tệp slide thuyết trình PowerPoint 16:9 (khi sinh)
+└── reports/
+    ├── demo_script_5min.md              # Kịch bản chi tiết video demo 5 phút
+    └── video/                           # Thư mục lưu video demo nghiệm thu
+        └── EdgeGuard_Demo_1080p.mp4     # Video demo chính thức (gitignored)
+```
+
+---
+
+## 4. CÁC BƯỚC TRIỂN KHAI & COMMAND LINE (IMPLEMENTATION STEPS)
+
+### Bước 1: Khởi Tạo Bộ Khung Slide Thuyết Trình Chuẩn UIT (PptxGenJS)
+Sử dụng script Node.js với `pptxgenjs` để sinh slide PowerPoint 16:9 tự động xuất ra `slides/presentation.pptx`:
+```bash
+cd draft/edgeguard-app/slides
+npm install pptxgenjs --no-save
+node generate_slides.js
+```
+
+### Bước 2: Soạn Thảo Kịch Bản Video Demo Chia Đôi Màn Hình
+Kiểm tra kịch bản demo tại `draft/edgeguard-app/reports/demo_script_5min.md`:
+```bash
+head -n 25 draft/edgeguard-app/reports/demo_script_5min.md 2>/dev/null || echo "Kịch bản demo sẵn sàng khởi tạo."
+```
+
+---
+
+## 5. DANH MỤC KIỂM TRA (CHECKLIST)
+
+- [ ] Lập dàn ý chi tiết 18 slide thuyết trình bảo vệ đồ án CE340.
+- [ ] Thiết kế slide bìa và slide kết luận với đầy đủ thông tin nhóm và GVHD.
+- [ ] Nhúng ma trận benchmark đối chứng (FP32 vs INT8) và biểu đồ ablation study.
+- [ ] Xây dựng kịch bản video demo 5 phút chi tiết theo từng mốc giây (Timeline 00:00 - 05:00).
+- [ ] Quay và biên tập video demo 1080p chia đôi màn hình minh chứng suy luận on-device.
+- [ ] Đảm bảo không commit file video `.mp4` dung lượng lớn vào Git repository.
+
+---
+
+## 6. MA TRẬN TIÊU CHÍ NGHIỆM THU (ACCEPTANCE CRITERIA MATRIX)
+
+| Tiêu chí | Ngưỡng cam kết | Kết quả dự kiến | Đánh giá |
+| :--- | :---: | :---: | :---: |
+| **Quy mô bộ Slide** | 18 - 20 slide | 18 slide hoàn chỉnh | 🔲 PENDING |
+| **Tỷ lệ khung hình** | Chuẩn 16:9 Widescreen | 13.333 x 7.5 inches | 🔲 PENDING |
+| **Thời lượng video demo** | 4:30 - 5:30 phút | ~5:00 phút | 🔲 PENDING |
+| **Độ phân giải video** | Tối thiểu 1080p Full HD | 1920x1080 @ 60fps | 🔲 PENDING |
+| **Tỷ lệ phân vai nhóm** | 50% - 50% | Thanh 7.5 phút, Cẩm 7.5 phút | 🔲 PENDING |
+
+---
+
+## 7. BẰNG CHỨNG THỰC NGHIỆM (EVIDENCE SECTION)
+
+Dàn ý 18 slide thuyết trình chính thức:
+```text
+CẤU TRÚC 18 SLIDE THUYẾT TRÌNH BẢO VỆ ĐỒ ÁN CE340
+  Slide 01: Trang bìa (EdgeGuard NIDS - CE340 - GVHD ThS. Phan Đình Duy)
+  Slide 02: Bối cảnh an ninh mạng Wi-Fi công cộng & Thách thức do thám
+  Slide 03: Vấn đề cốt lõi: Tại sao phải dùng Edge AI thay vì Cloud AI?
+  Slide 04: Mục tiêu đề tài & Giao kèo đầu ra (Outcome Contract)
+  Slide 05: Kiến trúc tổng quan hệ thống 5 tầng (Local-First Architecture)
+  Slide 06: Thu thập dữ liệu & Đặc tả 20 đặc trưng luồng mạng (CIC-IDS2017)
+  Slide 07: Nghiên cứu đối chứng triệt tiêu đặc trưng (Ablation 80-D vs 15-D)
+  Slide 08: Kỹ thuật chuẩn hóa phi tuyến On-Device Log1p
+  Slide 09: Thiết kế mạng nơ-ron học sâu 1D-CNN Baseline (FP32)
+  Slide 10: Kỹ thuật lượng tử hóa sau huấn luyện (Post-Training Quantization INT8)
+  Slide 11: Module bắt gói tin Scapy & Bộ đệm vòng Ring Buffer
+  Slide 12: Ứng dụng khay hệ thống Desktop System Tray Guard UI
+  Slide 13: Ma trận thực nghiệm đối chứng định lượng (Latency, RAM, CPU)
+  Slide 14: Video Demo trực quan (Chia đôi màn hình thời gian thực)
+  Slide 15: Phân tích tiêu thụ tài nguyên và so sánh với ngưỡng môn học
+  Slide 16: Các bài học kỹ thuật & Thách thức đã vượt qua
+  Slide 17: Kết luận và Định hướng mở rộng trên phần cứng nhúng
+  Slide 18: Lời cảm ơn & Phiên hỏi đáp (Q&A)
+```
+
+---
+
+## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
+
+> 🔲 **KẾ HOẠCH BÀN GIAO (14/12/2026):**
+> 1. **Mục tiêu phase:** Hoàn thành bộ slide thuyết trình 18 slide 16:9 và video demo 5 phút chia đôi màn hình trước thềm buổi báo cáo nghiệm thu trước lớp.
+> 2. **Chỉ dẫn cho Agent tiếp theo:** Sau khi hoàn thành Phase 10, tiến hành kích hoạt **Phase 11: Đóng Gói Hồ Sơ Nghiệm Thu & Kiểm Toán Nộp Bài**, chạy script `build_submit_package.py` xuất tệp zip cuối cùng `submit/25730067_25730013.zip` và hoàn tất hồ sơ nộp bài.

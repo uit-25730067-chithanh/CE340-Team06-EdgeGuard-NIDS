@@ -1,0 +1,123 @@
+---
+phase: "06"
+title: "Xây Dựng Ứng Dụng Khay Hệ Thống (Desktop Tray Guard)"
+status: not-started
+priority: P0
+effort: "5h"
+sprint: "Sprint 3 (19/11/2026 - 25/11/2026)"
+owner: "Đặng Chí Thanh (lead) & Bùi Thị Mỷ Cẩm"
+dependencies: ["05"]
+---
+
+# Phase 06: Xây Dựng Ứng Dụng Khay Hệ Thống (Desktop Tray Guard)
+
+> **Thuộc kế hoạch tổng thể:** [plan.md](./plan.md)  
+> **Phase trước:** [Phase 05: Bắt Gói Tin Mạng Scapy & Bộ Đệm Vòng (Ring Buffer)](./phase-05-scapy-sniffer-and-engine.md)  
+> **Phase tiếp theo:** [Phase 07: Đo Đạc Thực Nghiệm Đối Chứng & Ma Trận Benchmark](./phase-07-empirical-benchmarking-ablation.md)  
+> **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - UIT ĐHQG-HCM  
+> **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  
+> **Nhóm sinh viên thực hiện (50% - 50%):**  
+> - Đặng Chí Thanh (`25730067`): Architecture & Packet Sniffing Lead  
+> - Bùi Thị Mỷ Cẩm (`25730013`): Edge AI & Optimization Lead  
+
+---
+
+## 1. BẢNG PHÂN CÔNG THÀNH VIÊN (RESPONSIBILITY MATRIX)
+
+| Thành viên | Vai trò | Trách nhiệm chính trong Phase 06 | Tỷ trọng đóng góp |
+| :--- | :--- | :--- | :---: |
+| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Hiện thực lớp điều phối ứng dụng khay hệ thống `src/ui/tray_app.py` và điểm khởi chạy chính `main.py`.<br>- Lập trình máy trạng thái giao diện (State Machine): trạng thái an toàn (🟢 SECURE) và trạng thái báo động xâm nhập (🔴 ALERT).<br>- Tích hợp các cờ dòng lệnh linh hoạt: `--mode [int8|fp32]`, `--simulate`, `--interface`, `--duration`. | 50% |
+| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Thiết kế giao diện console telemetry trực quan và cơ chế thông báo nổi (Popup Notification / System Alert).<br>- Định dạng bản tin cảnh báo chi tiết: Địa chỉ IP kẻ tấn công, cổng dịch vụ bị nhắm tới, mốc thời gian và độ tin cậy của mô hình INT8.<br>- Viết unit test kiểm thử vòng đời ứng dụng khay hệ thống tại `tests/test_tray_app.py`. | 50% |
+
+---
+
+## 2. BỐI CẢNH & MỤC TIÊU KỸ THUẬT (CONTEXT & OBJECTIVES)
+
+### 2.1. Yêu cầu giao diện ứng dụng Edge AI
+Một ứng dụng AI biên nhắm đến bảo vệ an ninh mạng cá nhân không cần giao diện đồ họa nặng nề (như Electron hay webview tốn hàng trăm MB RAM). Thay vào đó, ứng dụng cần chạy thường trực dưới khay hệ thống (System Tray), tiêu thụ tối thiểu tài nguyên và chỉ xuất hiện khi có sự cố an ninh nghiêm trọng.
+
+### 2.2. Mục tiêu kỹ thuật
+- Giao diện console banner chuyên nghiệp, hiển thị rõ ràng thông tin môn học CE340, chế độ engine (`ONNX Runtime CPU INT8`) và trạng thái thời gian thực.
+- Thời gian phản hồi giao diện khi phát hiện mối đe dọa: **< 50 ms**.
+- Bộ nhớ RAM toàn bộ tiến trình ứng dụng khi chạy nền: **≤ 10.0 MB**.
+
+---
+
+## 3. CẤU TRÚC TỆP TRỌNG TÂM (CORE FILE STRUCTURE)
+
+```text
+draft/edgeguard-app/
+├── main.py                             # Entry point ứng dụng Desktop
+├── src/
+│   └── ui/
+│       ├── __init__.py
+│       └── tray_app.py                 # Module quản lý giao diện khay & cảnh báo
+├── assets/
+│   ├── icon_secure.png                 # Biểu tượng xanh an toàn
+│   └── icon_alert.png                  # Biểu tượng đỏ cảnh báo
+└── tests/
+    └── test_tray_app.py                # Unit test kiểm tra UI lifecycle
+```
+
+---
+
+## 4. CÁC BƯỚC TRIỂN KHAI & COMMAND LINE (IMPLEMENTATION STEPS)
+
+### Bước 1: Chạy Thử Nghiệm Ứng Dụng Với Chế Độ Mô Phỏng INT8
+```bash
+cd draft/edgeguard-app
+python3 main.py --mode int8 --simulate --duration 5
+```
+
+### Bước 2: Kiểm Tra Đối Chứng Chuyển Đổi Sang Chế Độ FP32
+```bash
+python3 main.py --mode fp32 --simulate --duration 5
+```
+
+---
+
+## 5. DANH MỤC KIỂM TRA (CHECKLIST)
+
+- [ ] Lập trình hoàn thiện điểm khởi chạy `main.py` nhận tham số CLI chuẩn `argparse`.
+- [ ] Xây dựng máy trạng thái giao diện chuyển đổi giữa 🟢 SECURE và 🔴 ALERT.
+- [ ] Hiển thị popup chi tiết thông tin cảnh báo khi phát hiện luồng PortScan.
+- [ ] Tích hợp cơ chế dừng chương trình an toàn qua tín hiệu ngắt `Ctrl+C` (Graceful Shutdown).
+- [ ] Kiểm soát mức tiêu thụ RAM toàn bộ tiến trình ứng dụng luôn ≤ 10.0 MB.
+- [ ] Viết unit tests kiểm thử khởi tạo và tắt ứng dụng tại `tests/test_tray_app.py`.
+
+---
+
+## 6. MA TRẬN TIÊU CHÍ NGHIỆM THU (ACCEPTANCE CRITERIA MATRIX)
+
+| Tiêu chí kỹ thuật | Ngưỡng cam kết | Kết quả dự kiến | Đánh giá |
+| :--- | :---: | :---: | :---: |
+| **Mức RAM thường trực** | ≤ 10.0 MB | **< 10.0 MB** | 🔲 PENDING |
+| **Thời gian xuất popup cảnh báo** | < 100 ms | **< 50 ms** | 🔲 PENDING |
+| **Hỗ trợ cờ dòng lệnh CLI** | `--mode`, `--simulate`, `--duration` | Đầy đủ và có mô tả trợ giúp `--help` | 🔲 PENDING |
+| **Khả năng tắt an toàn (Graceful Shutdown)** | Không để lại tiến trình mồ côi | Đóng socket và luồng sniffer sạch sẽ | 🔲 PENDING |
+
+---
+
+## 7. BẰNG CHỨNG THỰC NGHIỆM (EVIDENCE SECTION)
+
+Kịch bản & Tiêu chuẩn kiểm chứng thực nghiệm khi kích hoạt Phase 06:
+```text
+TIÊU CHUẨN KIỂM ĐỊNH DESKTOP SYSTEM TRAY GUARD UI:
+  1. main.py khởi động mượt mà với các tham số --mode, --simulate, --duration.
+  2. Hiển thị banner trạng thái ban đầu 🟢 SECURE khi không có hành vi bất thường.
+  3. Khi phát hiện luồng PortScan, chuyển đổi tức thì sang 🔴 ALERT kèm thông tin:
+     - IP tấn công (Attacker IP)
+     - Cổng mục tiêu (Target Port)
+     - Độ tin cậy (Confidence %)
+     - Độ trễ suy luận (Inference Latency ms)
+  4. Graceful shutdown: Đóng socket và luồng an toàn khi nhận SIGINT / Ctrl+C.
+  5. Giám sát RAM: Tổng mức tiêu thụ RSS duy trì <= 10.0 MB.
+```
+
+---
+
+## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
+
+> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 3 - 26/11/2026 - 02/12/2026):**
+> 1. **Mục tiêu phase:** Xây dựng ứng dụng khay hệ thống Desktop System Tray Guard gọn nhẹ (`main.py` và `src/ui/tray_app.py`), kiểm soát RAM dưới 10MB và cảnh báo tức thời.
+> 2. **Chỉ dẫn cho Agent tiếp theo:** Kích hoạt Phase 06 sau khi Phase 05 hoàn tất; kiểm tra giao diện và xử lý tín hiệu ngắt trước khi chuyển giao sang Phase 07 (Benchmarking).

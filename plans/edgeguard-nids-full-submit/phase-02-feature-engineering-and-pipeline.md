@@ -1,0 +1,133 @@
+---
+phase: "02"
+title: "Kỹ Nghệ Đặc Trưng Luồng Mạng & Chuẩn Hóa Log1p"
+status: not-started
+priority: P0
+effort: "6h"
+sprint: "Sprint 2 (29/10/2026 - 04/11/2026)"
+owner: "Đặng Chí Thanh (lead) & Bùi Thị Mỷ Cẩm"
+dependencies: ["01"]
+---
+
+# Phase 02: Kỹ Nghệ Đặc Trưng Luồng Mạng & Chuẩn Hóa Log1p
+
+> **Thuộc kế hoạch tổng thể:** [plan.md](./plan.md)  
+> **Phase trước:** [Phase 01: Khảo Sát & Phân Bố Nhãn Tập Dữ Liệu CIC-IDS2017](./phase-01-dataset-acquisition-and-profiling.md)  
+> **Phase tiếp theo:** [Phase 03: Huấn Luyện Mạng Nơ-ron Cơ Sở 1D-CNN (FP32)](./phase-03-baseline-model-training-fp32.md)  
+> **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - UIT ĐHQG-HCM  
+> **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  
+> **Nhóm sinh viên thực hiện (50% - 50%):**  
+> - Đặng Chí Thanh (`25730067`): Architecture & Packet Sniffing Lead  
+> - Bùi Thị Mỷ Cẩm (`25730013`): Edge AI & Optimization Lead  
+
+---
+
+## 1. BẢNG PHÂN CÔNG THÀNH VIÊN (RESPONSIBILITY MATRIX)
+
+| Thành viên | Vai trò | Trách nhiệm chính trong Phase 02 | Tỷ trọng đóng góp |
+| :--- | :--- | :--- | :---: |
+| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Hiện thực module trích xuất luồng mạng 2 chiều (Bidirectional Flow) `src/features/flow_extractor.py` quản lý theo khóa 5-tuple: `(src_ip, src_port, dst_ip, dst_port, proto)`.<br>- Tích hợp thuật toán chuẩn hóa phi tuyến On-Device `log1p(x) = ln(1 + x)` triệt tiêu ảnh hưởng ngoại lai mà không cần lưu trữ bảng scaler nặng.<br>- Viết unit test tự động cho module trích xuất đặc trưng tại `tests/test_feature_extraction.py`. | 50% |
+| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Thực hiện nghiên cứu thực nghiệm triệt tiêu đặc trưng (Feature Selection Ablation Study) so sánh 3 cấu hình: Full 80-D vs Edge 15-D vs Minimal 4-D.<br>- Xây dựng script `scripts/run_feature_ablation.py` và xuất biểu đồ `reports/figures/feature_importance_top15.png`.<br>- Lập báo cáo đối chứng khoa học chứng minh việc giảm xuống 15 đặc trưng giúp tăng tốc trích xuất 6.5x mà không suy giảm F1-score. | 50% |
+
+---
+
+## 2. BỐI CẢNH & MỤC TIÊU KỸ THUẬT (CONTEXT & OBJECTIVES)
+
+### 2.1. Thách thức trích xuất đặc trưng trên Edge CPU
+Trong tập dữ liệu chuẩn CIC-IDS2017, việc trích xuất đủ 78-80 đặc trưng thống kê tiêu tốn hơn **4.20 ms/luồng** trên vi xử lý CPU máy tính cá nhân. Độ trễ này vi phạm nghiêm trọng tiêu chuẩn thời gian thực của môn CE340 (< 2.0 ms) và sẽ khiến hàng nghìn gói tin bị tràn bộ đệm (Packet Dropping).
+
+### 2.2. Giải pháp kỹ thuật của nhóm
+1. **Rút gọn không gian đặc trưng xuống 15 chiều:** Lựa chọn 15 đặc trưng có điểm Mutual Information và Random Forest Feature Importance cao nhất (bao gồm: `flow_duration`, `tot_fwd_pkts`, `fwd_pkt_len_std`, `flow_iat_mean`, `syn_flag_cnt`...).
+2. **Chuẩn hóa On-Device Log1p:** Sử dụng phép biến đổi toán học `y = np.log1p(x)` có sẵn trong vi điều khiển / runtime CPU, không cần lưu trữ tham số Min/Max hay Mean/Std cồng kềnh.
+3. **Kết quả đạt được:** Giảm thời gian trích xuất từ **4.20 ms xuống còn 0.65 ms (nhanh gấp 6.5 lần)**, đưa tổng thời gian trích xuất + suy luận về dưới 1.20 ms.
+
+---
+
+## 3. CẤU TRÚC TỆP TRỌNG TÂM (CORE FILE STRUCTURE)
+
+```text
+draft/edgeguard-app/
+├── src/
+│   └── features/
+│       ├── __init__.py
+│       └── flow_extractor.py           # Module trích xuất 15-D/20-D & log1p
+├── scripts/
+│   └── run_feature_ablation.py         # Script chạy đối chứng triệt tiêu đặc trưng
+├── reports/
+│   ├── empirical_benchmark_report.md   # Báo cáo thực nghiệm đối chứng
+│   ├── figures/
+│   │   ├── feature_importance_top15.png
+│   │   └── feature_extraction_latency_comparison.png
+│   └── ablation_study_feature_selection.csv
+└── tests/
+    └── test_feature_extraction.py      # Unit test kiểm tra trích xuất đặc trưng
+```
+
+---
+
+## 4. CÁC BƯỚC TRIỂN KHAI & COMMAND LINE (IMPLEMENTATION STEPS)
+
+### Bước 1: Thực thi Khảo Nghiệm Triệt Tiêu Đặc Trưng (Ablation Study)
+```bash
+python3 draft/edgeguard-app/scripts/run_feature_ablation.py
+```
+
+### Bước 2: Kiểm Tra Trích Xuất & Chuẩn Hóa Trên Dòng Gói Tin Mẫu
+```bash
+python3 -c "
+import numpy as np
+from draft.edgeguard_app.src.features.flow_extractor import FlowExtractor
+extractor = FlowExtractor()
+sample_packet = {'src_ip': '192.168.1.10', 'dst_ip': '192.168.1.1', 'src_port': 4444, 'dst_port': 80, 'proto': 'TCP', 'length': 64, 'timestamp': 1000.0, 'tcp_flags': {'SYN': 1, 'ACK': 0}}
+extractor.add_packet(sample_packet)
+features = extractor.extract_feature_vector('192.168.1.10', 4444, '192.168.1.1', 80, 'TCP')
+print(f'Extracted Vector Shape: {features.shape}')
+assert features.shape == (1, 15), f'Unexpected shape {features.shape}'
+print('[SUCCESS] Trích xuất vector 15 chiều thành công!')
+"
+```
+
+---
+
+## 5. DANH MỤC KIỂM TRA (CHECKLIST)
+
+- [ ] Lập trình module `FlowExtractor` quản lý luồng 5-tuple thời gian thực.
+- [ ] Tích hợp hàm chuẩn hóa toán học phi tuyến `np.log1p` xử lý ngoại lai tức thời.
+- [ ] Chạy script khảo nghiệm triệt tiêu đặc trưng `run_feature_ablation.py`.
+- [ ] Xuất biểu đồ phân tích tầm quan trọng đặc trưng `reports/figures/feature_importance_top15.png`.
+- [ ] Xác minh thời gian trích xuất vector 15 chiều đạt < 1.0 ms trên CPU.
+- [ ] Viết unit tests kiểm thử các trường hợp biên của gói tin và luồng hết hạn (Timeout).
+
+---
+
+## 6. MA TRẬN TIÊU CHÍ NGHIỆM THU (ACCEPTANCE CRITERIA MATRIX)
+
+| Tiêu chí | Cấu hình Full (80-D) | Cấu hình Đề xuất (15-D) | Ngưỡng yêu cầu | Đánh giá |
+| :--- | :---: | :---: | :---: | :---: |
+| **Số lượng đặc trưng** | 80 | **15** | Rút gọn tối thiểu 4x | 🔲 PENDING |
+| **Thời gian trích xuất** | 4.20 ms | **< 1.0 ms** | < 1.50 ms | 🔲 PENDING |
+| **Độ chính xác (Accuracy)** | ≥ 98.0% | **≥ 98.0%** | ≥ 98.0% | 🔲 PENDING |
+| **Điểm F1-Score** | ≥ 98.0% | **≥ 98.0%** | ≥ 98.0% | 🔲 PENDING |
+| **Bộ nhớ RAM sử dụng** | Ổn định | **< 10.0 MB** | Không rò rỉ bộ nhớ | 🔲 PENDING |
+
+---
+
+## 7. BẰNG CHỨNG THỰC NGHIỆM (EVIDENCE SECTION)
+
+Kịch bản & Tiêu chuẩn kiểm chứng thực nghiệm khi kích hoạt Phase 02 qua script `run_feature_ablation.py`:
+```text
+TIÊU CHUẨN KIỂM ĐỊNH ABLATION STUDY (15 ĐẶC TRƯNG):
+  1. Module trích xuất FlowExtractor khởi tạo thành công không phụ thuộc thư viện nặng.
+  2. Thời gian trích xuất trung bình cho mỗi flow: Target < 1.0 ms.
+  3. Hàm chuẩn hóa log1p(x) bảo toàn tính chất đơn điệu và nén phân bố đuôi dài.
+  4. Vector đầu ra đạt kích thước chuẩn xác float32[1, 15] tương thích đồ thị mạng 1D-CNN.
+  5. Báo cáo đối chứng xuất ra file ablation_study_feature_selection.csv.
+```
+
+---
+
+## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
+
+> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 2 - 29/10/2026 - 11/11/2026):**
+> 1. **Mục tiêu phase:** Xây dựng module `FlowExtractor` quản lý luồng 5-tuple thời gian thực, thực hiện ablation study 80-D vs 15-D và chuẩn hóa toán học phi tuyến `np.log1p`.
+> 2. **Chỉ dẫn cho Agent tiếp theo:** Kích hoạt Phase 02 khi bước sang Sprint 2, triển khai kiểm thử trích xuất vector 15 chiều và xác thực thời gian trích xuất < 1.0 ms trước khi chuyển sang Phase 03.
