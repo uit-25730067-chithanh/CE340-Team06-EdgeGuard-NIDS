@@ -45,28 +45,10 @@
 
 ## II. BỘ DỮ LIỆU CHUẨN & VECTOR 20 ĐẶC TRƯNG LUỒNG MẠNG (CIC-IDS2017)
 
-Để mô hình học được hành vi quét cổng bất thường và phân biệt với lưu lượng bình thường, hệ thống trích xuất 20 đặc trưng số tiêu chuẩn từ luồng mạng (TCP/UDP Bidirectional Flow):
+Hệ thống trích xuất vector 20 đặc trưng số tiêu chuẩn từ luồng mạng (TCP/UDP Bidirectional Flow) chuẩn CIC-IDS2017 phục vụ phát hiện tấn công PortScan và phân loại lưu lượng Benign.
 
-1. `flow_duration`: Thời gian luồng tồn tại (microseconds).
-2. `tot_fwd_pkts`: Tổng số gói tin chiều thuận (Client -> Host).
-3. `tot_bwd_pkts`: Tổng số gói tin chiều nghịch (Host -> Client).
-4. `totlen_fwd_pkts`: Tổng byte tải trọng chiều thuận.
-5. `totlen_bwd_pkts`: Tổng byte tải trọng chiều nghịch.
-6. `fwd_pkt_len_max`: Kích thước gói tin lớn nhất chiều thuận.
-7. `fwd_pkt_len_min`: Kích thước gói tin nhỏ nhất chiều thuận.
-8. `fwd_pkt_len_mean`: Chiều dài trung bình gói tin thuận.
-9. `fwd_pkt_len_std`: Độ lệch chuẩn chiều dài gói tin thuận.
-10. `bwd_pkt_len_mean`: Chiều dài trung bình gói tin nghịch.
-11. `flow_byts_s`: Tốc độ truyền tải byte/giây (Bytes/s).
-12. `flow_pkts_s`: Tốc độ gói tin/giây (Packets/s).
-13. `flow_iat_mean`: Thời gian cách nhau trung bình giữa các gói (Inter-Arrival Time).
-14. `flow_iat_std`: Độ lệch chuẩn IAT luồng.
-15. `flow_iat_max`: Khoảng thời gian IAT lớn nhất.
-16. `flow_iat_min`: Khoảng thời gian IAT nhỏ nhất.
-17. `fwd_iat_mean`: IAT trung bình của chiều thuận.
-18. `syn_flag_cnt`: Số lượng cờ SYN trong luồng (dấu hiệu nhận diện then chốt của SYN Scan).
-19. `ack_flag_cnt`: Số lượng cờ ACK trong luồng.
-20. `down_up_ratio`: Tỷ số giữa số gói nhận và gửi (`bwd / fwd`).
+> [!NOTE]
+> Toàn bộ danh mục 20 đặc trưng luồng mạng, công thức trích xuất và cơ chế chuẩn hóa log1p được quy định tập trung tại tài liệu kiến trúc SSOT: [`docs/edge-nids-architecture.md`](./docs/edge-nids-architecture.md).
 
 ---
 
