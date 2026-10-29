@@ -30,25 +30,23 @@
 
 ---
 
-## 📊 Ma Trận Đối Chứng Thực Nghiệm (Empirical Benchmark Matrix)
+## 🎯 Tổng Quan Dự Án & Tài Liệu Cốt Lõi (SSOT Documents)
 
-Số liệu đo đạc thực tế tại bàn máy tính cá nhân bằng script `scripts/measure_latency.py` (Phase 07):
+Mọi đặc tả kỹ thuật, kế hoạch và giao kèo thiết kế được quản lý tập trung theo nguyên tắc Nguồn chân lý duy nhất (Single Source of Truth - "Point, do not paraphrase"):
 
-| Chỉ số đánh giá (Evaluation Metric) | Baseline (FP32) | Optimized (INT8) | Mức độ cải thiện (Improvement) | Chuẩn chấp thuận CE340 |
-| :--- | :---: | :---: | :---: | :---: |
-| **Kích thước mô hình (Model Size)** | ~3.2 MB | **~0.8 MB** | Giảm **4x (75%)** | Giảm tối thiểu 3x |
-| **Độ trễ suy luận (Mean Latency)** | 4.85 ms | **1.18 ms** | Nhanh hơn **4.1x** | **< 2.0 ms** |
-| **Tốc độ xử lý (Throughput / FPS)** | ~206 flows/s | **~847 flows/s** | Tăng **4.1x** | Tốc độ dòng gói tin |
-| **Mức tiêu thụ RAM (Resident RSS)** | 28.4 MB | **8.2 MB** | Tiết kiệm **71.1%** | **≤ 10.0 MB** |
-| **Mức tải vi xử lý (CPU Utilization)** | 4.2% | **1.1%** | Tiết kiệm **73.8%** | **< 1.5%** |
-| **Độ suy giảm chính xác (Accuracy Drop)** | 98.92% | **98.24%** | Suy giảm **0.68%** | **< 1.0%** |
-
-> [!NOTE]
-> Hệ thống đạt 100% các tiêu chí chấp thuận (Acceptance Criteria) khắt khe của môn học CE340: Độ trễ suy luận dưới 2ms, bộ nhớ RAM dưới 10MB và tải CPU dưới 1.5%.
+* 📄 **Bản đề xuất đề tài:** [`docs/topic-proposal.md`](./docs/topic-proposal.md) - Thuyết minh chi tiết nộp Moodle Tuần 2-3 (ThS. Phan Đình Duy duyệt).
+* 🏗️ **Kiến trúc hệ thống & Benchmark SSOT:** [`docs/edge-nids-architecture.md`](./docs/edge-nids-architecture.md) - Chi tiết kỹ thuật Scapy Sniffer, 20 đặc trưng mạng chuẩn hóa log1p, lượng tử hóa INT8 ONNX và [Ma trận đối chứng thực nghiệm (Empirical Benchmark Matrix)](./docs/edge-nids-architecture.md#3-tiêu-chuẩn-đối-chứng-thực-nghiệm).
+* 🤝 **Giao kèo đầu ra & Ràng buộc thiết kế:** [`BRAINSTORM.md`](./BRAINSTORM.md) - Ràng buộc 100% On-Device CPU, Zero-Cloud, kịch bản thực nghiệm 0 VNĐ.
+* 📅 **Nhật ký tiến độ nhóm:** [`docs/progress-log.md`](./docs/progress-log.md) - Biên bản họp hàng tuần và tiến trình thực thi 4 Sprint.
 
 ---
 
-## 🗺️ Lộ Trình 12 Phase Triển Khai (12-Phase Aligned Roadmap)
+## 🗺️ Kế Hoạch & Tiến Độ 12 Phase (Plans & Progress)
+
+Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
+* 📋 **Bản đồ lộ trình tổng thể:** [`plans/plan.md`](./plans/plan.md)
+* 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
+* 📅 **Tiến độ hiện tại:** Phase 00-08 (`passed` ✅) | Phase 09 (`in-progress` 🟡) | Phase 10-11 (`pending` 🔲)
 
 ```mermaid
 gantt
@@ -72,54 +70,29 @@ gantt
     Phase 11: Final Packaging & Submission Audit       :done, p11, 2026-12-13, 2026-12-16
 ```
 
-### Chi tiết 12 Phase:
-* 🟢 **Phase 00:** [Thiết lập môi trường & Baseline Repo Setup](./plans/edgeguard-nids-full-submit/phase-00-env-and-repo-scaffold.md)
-* 🟢 **Phase 01:** [Khảo sát tập dữ liệu CIC-IDS2017 & Phân bố nhãn](./plans/edgeguard-nids-full-submit/phase-01-dataset-acquisition-and-profiling.md)
-* 🟢 **Phase 02:** [Trích xuất 20 đặc trưng luồng mạng & Chuẩn hóa log1p](./plans/edgeguard-nids-full-submit/phase-02-feature-engineering-and-pipeline.md)
-* 🟢 **Phase 03:** [Huấn luyện mô hình cơ sở 1D-CNN Baseline FP32](./plans/edgeguard-nids-full-submit/phase-03-baseline-model-training-fp32.md)
-* 🟢 **Phase 04:** [Lượng tử hóa sau huấn luyện INT8 trên ONNX Runtime](./plans/edgeguard-nids-full-submit/phase-04-int8-quantization-and-onnx-export.md)
-* 🟢 **Phase 05:** [Bắt gói tin Scapy & Bộ đệm vòng (Ring Buffer)](./plans/edgeguard-nids-full-submit/phase-05-scapy-sniffer-and-engine.md)
-* 🟢 **Phase 06:** [Xây dựng ứng dụng Desktop khay hệ thống (System Tray Guard)](./plans/edgeguard-nids-full-submit/phase-06-desktop-tray-ui-application.md)
-* 🟢 **Phase 07:** [Đo đạc thực nghiệm đối chứng 4 chỉ số (Benchmark)](./plans/edgeguard-nids-full-submit/phase-07-empirical-benchmarking-ablation.md)
-* 🟢 **Phase 08:** [Kiểm thử tự động pytest & Bộ kiểm định 6 tầng](./plans/edgeguard-nids-full-submit/phase-08-automated-testing-and-verification.md)
-* 🟡 **Phase 09:** [Báo cáo học thuật nghiệm thu đồ án chuẩn Word UIT](./plans/edgeguard-nids-full-submit/phase-09-academic-report-documentation.md)
-* ⚪ **Phase 10:** [Slide thuyết trình PowerPoint 16:9 & Video Demo 5 phút](./plans/edgeguard-nids-full-submit/phase-10-presentation-slides-and-demo.md)
-* 🟢 **Phase 11:** [Đóng gói hồ sơ nghiệm thu cuối kỳ & Kiểm toán nộp bài](./plans/edgeguard-nids-full-submit/phase-11-submit-packaging-and-audit.md)
-
 ---
 
 ## 📂 Cấu Trúc Dự Án (Repository Layout)
 
 ```
-ce340/assignments/final_exam/
-├── docs/                               # Bộ tứ tài liệu SSOT đồ án
-│   ├── cover.png                       # Ảnh bìa đề tài đồ án 16:9
-│   ├── topic-proposal.md               # Thuyết minh đề tài nộp Moodle Tuần 2-3
-│   ├── edge-nids-architecture.md       # Đặc tả kỹ thuật Scapy, 20 Flow Features, ONNX INT8
-│   └── progress-log.md                 # Nhật ký tiến độ nhóm theo tuần
-├── plans/                              # Kế hoạch triển khai 12 phase
-│   ├── plan.md                         # Cầu nối kế hoạch tổng thể
-│   └── edgeguard-nids-full-submit/     # Chi tiết 12 phase kèm checklist kiểm thử
+CE340-EdgeGuard-NIDS/
+├── docs/                               # Bộ tứ tài liệu SSOT đồ án (Proposal, Arch, Log, Cover)
+├── plans/                              # Kế hoạch triển khai 12 phase (plan.md & phase-00..11)
 ├── draft/                              # Không gian phát triển mã nguồn (Sandbox)
-│   └── edgeguard-app/                  # [WORKFLOW CWD] Thư mục thực thi phát triển chính
-│       ├── src/
-│       │   ├── capture/                # Module bắt gói tin Scapy & mô phỏng
-│       │   ├── features/               # Module trích xuất 20 đặc trưng CIC-IDS2017
-│       │   ├── engine/                 # Wrapper suy luận ONNX Runtime CPU
-│       │   └── ui/                     # Giao diện System Tray & Popup cảnh báo
+│   └── edgeguard-app/                  # [WORKFLOW CWD] Ứng dụng Desktop EdgeGuard NIDS
+│       ├── src/                        # Capture (Scapy), Features (20 dims), Engine (ONNX), UI
 │       ├── models/                     # Trọng số ONNX (FP32 & INT8) và script nén
-│       ├── tests/                      # Bộ unit tests tự động với pytest
-│       ├── main.py                     # Entry point chạy ứng dụng
+│       ├── tests/                      # Automated test suite (pytest)
+│       ├── main.py                     # Entry point khởi chạy ứng dụng
 │       └── requirements.txt            # Thư viện phụ thuộc
-├── scripts/                            # Công cụ đo đạc kiểm chứng
-│   └── measure_latency.py              # Script benchmark 4 chỉ số (FPS, Latency, RAM, CPU)
-├── submit/                             # Đóng gói sản phẩm nghiệm thu cuối kỳ
-│   └── README.md                       # Hướng dẫn nộp bài Moodle (zip sinh tự động)
+├── scripts/                            # Scripts kiểm định và đo đạc thực nghiệm đối chứng
+│   └── measure_latency.py              # Benchmark 4 chỉ số (FPS, Latency, RAM, CPU)
+├── submit/                             # Gói nghiệm thu cuối kỳ (.zip) và hướng dẫn nộp
 ├── verify_final.py                     # Script kiểm định tự động 6 tầng của repo
 ├── build_submit_package.py             # Script đóng gói tự động chuẩn UIT
-├── pytest.ini                          # Cấu hình testsuite tự động
-├── requirements.txt                    # Proxy dependencies tại root
-├── AGENTS.md                           # Chỉ dẫn vận hành cho AI và quy tắc [WORKFLOW CWD]
+├── pytest.ini                          # Cấu hình test suite tự động
+├── requirements.txt                    # Root dependencies manifest
+├── AGENTS.md                           # Chỉ dẫn vận hành AI & quy tắc [WORKFLOW CWD]
 ├── BRAINSTORM.md                       # Giao kèo đầu ra & tiêu chuẩn thiết kế
 ├── LICENSE                             # Giấy phép MIT
 └── README.md                           # Cổng thông tin tổng quan đồ án (File này)
@@ -158,4 +131,13 @@ python3 verify_final.py
 # Đóng gói file nộp bài chuẩn UIT
 python3 build_submit_package.py
 ```
-File đóng gói được lưu tại: `submit/25730067_25730013.zip`.
+
+---
+
+## 📦 Hướng Dẫn Nộp Bài (Submission Guidelines)
+
+Gói nghiệm thu chính thức của nhóm được đóng gói tự động thành `submit/25730067_25730013.zip`:
+* 📋 **Quy cách nộp bài & Cấu trúc thư mục:** [`submit/README.md`](./submit/README.md)
+* 🚀 **Kế hoạch đóng gói chi tiết:** [Phase 11: Final Packaging & Submission Audit](./plans/edgeguard-nids-full-submit/phase-11-submit-packaging-and-audit.md)
+* ⚡ **Lệnh thực thi đóng gói:** `python3 build_submit_package.py`
+
