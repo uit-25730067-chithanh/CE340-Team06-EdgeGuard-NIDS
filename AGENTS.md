@@ -75,6 +75,15 @@ ce340/assignments/final_exam/
 
 ## 5. Git & Contribution Protocols
 
-- **Pull Request Mandatory:** Mọi đóng góp code/docs tại repository này bắt buộc thực hiện trên nhánh tính năng và mở PR chuẩn `uu:git-split-push` có review và `--assignee "@me"`.
+- **Pull Request Mandatory:** Mọi đóng góp code/docs tại repository này bắt buộc thực hiện trên nhánh tính năng và mở PR chuẩn `uu:git-split-push` có review chéo giữa 2 thành viên (@uit-25730067-chithanh và @25730013).
+- **PR Title & Language:** Viết bằng Tiếng Anh (English), dạng Title Case, Imperative Verb. Không dùng tiền tố `feat:`, `fix:`, `docs:`, v.v.
+- **PR Body & Comments:** Viết bằng Tiếng Việt dạng nested bullets.
+- **Tự động gắn Metadata (GitHub Projects):**
+  - `--assignee "@me"` (hoặc người phụ trách).
+  - `--label` vai trò (`role:tech` / `role:product`) và loại việc (`type:infra`, `type:feature`, `type:docs`, v.v.).
+  - `--milestone "Sprint X..."` bám sát tiến độ Sprint hiện tại.
+  - Development Linking: Bắt buộc có `Closes #<issue_number>` trong PR body để khi merge, GitHub tự đóng Issue và chuyển card sang `✅ Done`.
+  - Vệ sinh Board: KHÔNG thêm PR trực tiếp vào GitHub Project board để tránh trùng lặp thẻ trên bảng.
 - **Git Host Alias:** Luôn sử dụng alias SSH `Host github.com-uit` và tài khoản sinh viên `uit-25730067-chithanh`.
 - **No Heavy Binaries:** Tuyệt đối không commit file `.zip` nén hay checkpoint trọng số >50MB vào Git.
+- **Human-Only Merge Gate:** Agent tuyệt đối không tự ý merge PR. Quyền merge thuộc về thành viên nhóm.
