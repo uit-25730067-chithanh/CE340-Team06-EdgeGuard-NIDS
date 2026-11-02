@@ -1,0 +1,59 @@
+"""
+EdgeGuard NIDS - Configuration & Architectural Constants.
+Course: Trí tuệ nhân tạo cho hệ thống nhúng (CE340) - ThS. Phan Đình Duy
+Team: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
+Phase: Phase 00 (Scaffold & Environment Setup)
+"""
+
+from dataclasses import dataclass, field
+from typing import Dict, List
+
+# Reproducibility seed
+RANDOM_STATE: int = 42
+
+# Target technical thresholds for CE340 project deliverables
+TARGET_METRICS: Dict[str, float] = {
+    "MAX_INFERENCE_LATENCY_MS": 1.5,   # Maximum allowed CPU inference latency per flow (ms)
+    "MAX_MODEL_SIZE_KB": 100.0,        # Maximum quantized INT8 ONNX model size (KB)
+    "MIN_F1_SCORE": 0.95,              # Minimum F1-score for PortScan detection
+    "MAX_RAM_USAGE_MB": 80.0,          # Maximum resident memory foot-print (MB)
+}
+
+# Binary classification labels for network flow intrusion detection
+CLASS_LABELS: Dict[int, str] = {
+    0: "BENIGN",
+    1: "ATTACK_PORTSCAN",
+}
+
+# Standardized 15-dimensional edge-optimized feature space (CIC-IDS2017 subset)
+FEATURE_NAMES_15: List[str] = [
+    "flow_duration",
+    "tot_fwd_pkts",
+    "tot_bwd_pkts",
+    "totlen_fwd_pkts",
+    "totlen_bwd_pkts",
+    "fwd_pkt_len_mean",
+    "bwd_pkt_len_mean",
+    "flow_byts_s",
+    "flow_pkts_s",
+    "flow_iat_mean",
+    "flow_iat_std",
+    "syn_flag_cnt",
+    "ack_flag_cnt",
+    "down_up_ratio",
+    "init_bwd_win_byts",
+]
+
+
+@dataclass
+class EdgeGuardConfig:
+    """Core runtime configuration for EdgeGuard NIDS application."""
+
+    interface: str = "en0"
+    window_timeout_sec: float = 3.0
+    syn_alert_threshold: int = 10
+    use_int8: bool = True
+    model_fp32_name: str = "edgeguard_fp32.onnx"
+    model_int8_name: str = "edgeguard_int8.onnx"
+    log_level: str = "INFO"
+    tags: List[str] = field(default_factory=lambda: ["edge_ai", "ce340", "nids"])

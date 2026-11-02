@@ -1,54 +1,89 @@
-# AGENTS.md — CE340 Final Project Context
+# AGENTS.md - CE340 Final Project Context & AI Rules
 
-> Agent context file. Cung cấp quy tắc và chỉ dẫn vận hành cho AI assistants làm việc với đồ án môn học CE340.
-
----
-
-## 1. Project Identity
-
-- **Course:** CE340 — Trí tuệ nhân tạo cho hệ thống nhúng (Embedded AI Systems), Khoa Kỹ thuật Máy tính, UIT ĐHQG-HCM
-- **Instructor:** ThS. Phan Đình Duy
-- **Assignment:** Final Project / Đồ án môn học (30% tổng kết quả học phần)
-- **Author:** Đặng Chí Thanh (`25730067@ms.uit.edu.vn`)
-- **Current Status:** 🟡 Scouting & Topic Evaluation Phase (Chưa chốt nhóm và đề tài chính thức)
-- **Idea Bank & Documentation:** [`tmp/01_danh_gia_va_de_xuat_de_tai_ce340.md`](./tmp/01_danh_gia_va_de_xuat_de_tai_ce340.md)
+> Master guidance for AI coding assistants working in the **CE340 Final Exam Repository**.  
+> Course: Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - Khoa Kỹ thuật Máy tính, UIT ĐHQG-HCM  
+> Instructor: ThS. Phan Đình Duy  
 
 ---
 
-## 2. Core CE340 Guidelines (ThS. Phan Đình Duy)
+## 1. Project Identity & Scope
 
-* **Bản chất Kỹ thuật Máy tính:** Không đơn thuần là huấn luyện mô hình sâu, mà là tối ưu hóa mô hình AI để thực thi trên môi trường bị giới hạn tài nguyên (Low-Power, Resource-Constrained Edge).
-* **Tiêu chuẩn tối ưu hóa:** Bắt buộc áp dụng kỹ thuật nén mô hình: Lượng tử hóa sau huấn luyện (Post-Training Quantization INT8/FP16), Cắt tỉa (Pruning) hoặc Chắt lọc tri thức (Knowledge Distillation).
-* **Kiểm chứng thực nghiệm (Empirical Verification):** Bắt buộc đo đạc và đối sánh 4 chỉ số qua benchmark script tự động ([scripts/measure_latency.py](./scripts/measure_latency.py)):
-  1. Độ trễ suy luận (Inference Latency ms)
-  2. Tốc độ khung hình (FPS)
-  3. Mức tiêu thụ bộ nhớ RAM (MB)
-  4. Độ suy giảm chính xác (Accuracy / mAP degradation %)
-* **Quy chuẩn video demo 5 phút:** Video ghi lại màn hình chạy thực nghiệm thực tế, chia đôi màn hình đối chứng (Baseline FP32 vs Optimized INT8), có console log hiển thị latency/RAM.
+- **Official Topic:** EdgeGuard NIDS - Hệ Thống AI Biên Phát Hiện Xâm Nhập Mạng Cục Bộ Tại Card Mạng (Wi-Fi Cafe Guard).
+- **Team Members (2 Students - 50% / 50% Flexible Pairing):**
+  - **Đặng Chí Thanh (MSSV: `25730067`)** - Architecture & Packet Sniffing Lead (`25730067@ms.uit.edu.vn`)
+  - **Bùi Thị Mỷ Cẩm (MSSV: `25730013`)** - Edge AI & Optimization Lead (`25730013@ms.uit.edu.vn`)
+- **Core Technology:** On-Device 1D-CNN INT8 Quantized on **ONNX Runtime CPU**.
+- **Edge Philosophy:** **100% Zero-Cloud, Zero-Camera, Zero-Sensor**. Exploits local Network Interface Card (NIC) telemetry and host CPU.
 
 ---
 
-## 3. Directory Layout
+## 2. Mandatory Directive: `[WORKFLOW CWD]`
+
+> [!IMPORTANT]
+> **MANDATORY WORKSPACE CONTEXT:** Mọi lệnh thực thi phát triển mã nguồn, huấn luyện mô hình, lượng tử hóa và chạy ứng dụng Desktop **BẮT BUỘC** phải lấy thư mục làm việc tại:
+> ```bash
+> cd draft/edgeguard-app/
+> ```
+> Không tạo code mới trực tiếp tại thư mục gốc repository để đảm bảo cách ly sạch sẽ giữa tài liệu học vụ (`docs/`, `plans/`) và mã nguồn thực thi (`draft/edgeguard-app/`).
+
+---
+
+## 3. CE340 Engineering & Optimization Rules (ThS. Phan Đình Duy)
+
+1. **Hardware-Constrained Edge Computing:** Không huấn luyện mô hình cồng kềnh. Bắt buộc áp dụng Post-Training Quantization (INT8) và thực thi trên ONNX Runtime CPU.
+2. **Strict Acceptance Criteria (Ma trận 4 chỉ số):**
+   - Độ trễ suy luận trung bình (Mean Latency): **< 2.0 ms**
+   - Mức tiêu thụ bộ nhớ RAM: **≤ 10.0 MB**
+   - Mức tải CPU (CPU Utilization): **< 1.5%**
+   - Suy giảm độ chính xác kiểm chứng: **< 1.0%**
+3. **Anti-"True === True" Empirical Verification:** Không tuyên bố mô hình hoạt động dựa trên lý thuyết hay giả lập suông. Phải chạy đo đạc bằng script `scripts/measure_latency.py` (Phase 07) và cung cấp output CLI thực tế.
+4. **Kịch bản thực nghiệm 0 VNĐ tại bàn:** Sử dụng luồng mô phỏng gói tin SYN hoặc quét `nmap -sS` từ máy ảo/máy nội bộ để kiểm chứng hành vi đổi màu khay hệ thống (🟢 SECURE -> 🔴 ALERT).
+
+---
+
+## 4. Directory Layout
 
 ```
 ce340/assignments/final_exam/
-├── docs/                          ← Đề bài gốc, mẫu thuyết minh đề tài, nhật ký tuần
-├── plans/                         ← Kế hoạch thực hiện từng Tuần / Sprint
-├── draft/                         ← Workspace mã nguồn phát triển (Mô hình & Desktop App)
-├── submit/                        ← Đóng gói sản phẩm nghiệm thu cuối kỳ (Source, Installer, Video Demo)
-├── scripts/                       ← Scripts đo đạc benchmark (FPS, Latency, Memory)
-├── tmp/                           ← Thư mục lưu trữ tài liệu nháp & khảo sát ý tưởng
-│   ├── 01_danh_gia_va_de_xuat_de_tai_ce340.md # Báo cáo chi tiết 10 đề tài tiềm năng
-│   └── README.md                  # Hướng dẫn đối soát tài liệu nháp
-├── AGENTS.md                      ← Chỉ dẫn vận hành cho AI và thành viên dự án (File này)
-├── BRAINSTORM.md                  ← Giao kèo đầu ra & tiêu chuẩn thiết kế
-├── .gitignore                     ← Quy tắc bỏ qua tệp rác và thư mục tạm
-└── README.md                      ← Cổng thông tin tổng quan dự án
+├── docs/                               # Bộ tứ tài liệu SSOT đồ án
+│   ├── cover.png                       # Ảnh bìa đề tài đồ án 16:9
+│   ├── topic-proposal.md               # Thuyết minh đề tài nộp Moodle Tuần 2-3
+│   ├── edge-nids-architecture.md       # Đặc tả kỹ thuật kiến trúc hệ thống
+│   └── progress-log.md                 # Nhật ký tiến độ nhóm theo tuần
+├── plans/                              # Kế hoạch triển khai theo Phase
+│   ├── plan.md                         # Cầu nối kế hoạch tổng thể
+│   └── edgeguard-nids-full-submit/     # 12 Phase chi tiết kèm checklist
+├── draft/edgeguard-app/                # [WORKFLOW CWD] Mã nguồn ứng dụng Desktop
+│   ├── src/                            # Modules: capture, features, engine, ui
+│   ├── models/                         # Trọng số ONNX (FP32 & INT8)
+│   ├── tests/                          # Bộ unit tests tự động với pytest
+│   ├── main.py                         # Điểm khởi chạy ứng dụng
+│   └── requirements.txt
+├── scripts/                            # Scripts kiểm định và đo đạc
+│   └── measure_latency.py              # Script đo đạc đối chứng FP32 vs INT8
+├── submit/                             # Thư mục nộp bài nghiệm thu
+│   └── README.md                       # Hướng dẫn nộp bài Moodle
+├── verify_final.py                     # Script kiểm định tự động 6 tầng của repo
+├── build_submit_package.py             # Script đóng gói tự động chuẩn UIT
+├── pytest.ini                          # Cấu hình testsuite tự động
+├── README.md                           # Cổng thông tin tổng quan đồ án
+├── BRAINSTORM.md                       # Giao kèo đầu ra & tiêu chuẩn thiết kế
+└── LICENSE                             # Giấy phép MIT
 ```
 
 ---
 
-## 4. Communication & Language Protocol
+## 5. Git & Contribution Protocols
 
-* **Thảo luận với người dùng:** Tiếng Việt (Vietnamese) súc tích, trực diện.
-* **Mã nguồn & Tài liệu kỹ thuật:** Tiếng Anh cho code, commits, comments, biến, class; Tiếng Việt cho báo cáo học vụ nộp Thầy Duy.
+- **Pull Request Mandatory:** Mọi đóng góp code/docs tại repository này bắt buộc thực hiện trên nhánh tính năng và mở PR chuẩn `uu:git-split-push` có review chéo giữa 2 thành viên (@uit-25730067-chithanh và @25730013).
+- **PR Title & Language:** Viết bằng Tiếng Anh (English), dạng Title Case, Imperative Verb. Không dùng tiền tố `feat:`, `fix:`, `docs:`, v.v.
+- **PR Body & Comments:** Viết bằng Tiếng Việt dạng nested bullets.
+- **Tự động gắn Metadata (GitHub Projects):**
+  - `--assignee "@me"` (hoặc người phụ trách).
+  - `--label` vai trò (`role:tech` / `role:product`) và loại việc (`type:infra`, `type:feature`, `type:docs`, v.v.).
+  - `--milestone "Sprint X..."` bám sát tiến độ Sprint hiện tại.
+  - Development Linking: Bắt buộc có `Closes #<issue_number>` trong PR body để khi merge, GitHub tự đóng Issue và chuyển card sang `✅ Done`.
+  - Vệ sinh Board: KHÔNG thêm PR trực tiếp vào GitHub Project board để tránh trùng lặp thẻ trên bảng.
+- **Git Host Alias:** Luôn sử dụng alias SSH `Host github.com-uit` và tài khoản sinh viên `uit-25730067-chithanh`.
+- **No Heavy Binaries:** Tuyệt đối không commit file `.zip` nén hay checkpoint trọng số >50MB vào Git.
+- **Human-Only Merge Gate:** Agent tuyệt đối không tự ý merge PR. Quyền merge thuộc về thành viên nhóm.

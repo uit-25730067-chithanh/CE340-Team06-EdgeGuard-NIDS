@@ -1,48 +1,143 @@
-# CE340 — Final Project Index
+# EdgeGuard NIDS - Hệ Thống AI Biên Phát Hiện Xâm Nhập Mạng Cục Bộ Tại Card Mạng
 
-> **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) — Khoa Kỹ thuật Máy tính, UIT ĐHQG-HCM  
+<p align="center">
+  <img src="./docs/cover.png" alt="EdgeGuard NIDS Cover Banner" width="100%" style="border-radius: 8px;" />
+</p>
+
+<p align="center">
+  <a href="https://www.uit.edu.vn/"><img src="https://img.shields.io/badge/UIT-CE340-blue.svg" alt="UIT CE340" /></a>
+  <a href="https://github.com/uit-25730067-chithanh/CE340-EdgeGuard-NIDS"><img src="https://img.shields.io/badge/GitHub-CE340--EdgeGuard--NIDS-181717.svg?logo=github" alt="GitHub Repo" /></a>
+  <img src="https://img.shields.io/badge/Semester-HK5%20(2026--2027)-green.svg" alt="Semester" />
+  <img src="https://img.shields.io/badge/Instructor-ThS.%20Phan%20%C4%90%C3%ACnh%20Duy-orange.svg" alt="Instructor" />
+  <img src="https://img.shields.io/badge/Team-Thanh%20%26%20C%E1%BA%A9m-purple.svg" alt="Team" />
+  <img src="https://img.shields.io/badge/Edge%20AI-ONNX%20INT8-success.svg" alt="Edge AI" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-lightgrey.svg" alt="License" /></a>
+</p>
+
+> **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - Khoa Kỹ thuật Máy tính, UIT ĐHQG-HCM  
 > **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  
-> **Sinh viên:** Đặng Chí Thanh (`25730067`)  
-> **Trạng thái:** 🟡 Giai đoạn Khảo sát & Định hình Đề tài (Awaiting Topic Selection)  
-> **Định hướng công nghệ:** On-Device Edge AI / Local-First Desktop App (macOS `.dmg` & Windows `.exe`) + Lượng tử hóa INT8 (ONNX Runtime / TFLite Runtime)  
+> **Đề tài chính thức:** **EdgeGuard NIDS - Hệ Thống AI Biên Phát Hiện Xâm Nhập Mạng Cục Bộ Tại Card Mạng (Wi-Fi Cafe Guard)**  
+> **Sinh viên thực hiện:** Đặng Chí Thanh (`25730067`) & Bùi Thị Mỷ Cẩm (`25730013`)  
 
 ---
 
-## 📌 Khảo Sát Đề Tài & Ngân Hàng Ý Tưởng (Topic Scouting)
+## 👥 Bảng Phân Công Thành Viên Nhóm (Team Allocation)
 
-Hồ sơ nghiên cứu và phân tích 10 đề tài tiềm năng (được chọn lọc theo tiêu chí thực tế, 100% không dùng camera, không cảm biến ngoài, test 0 VNĐ tại bàn) hiện được lưu trữ an toàn tại:
-
-* 📄 **Báo cáo chi tiết 10 đề tài:** [`tmp/01_danh_gia_va_de_xuat_de_tai_ce340.md`](./tmp/01_danh_gia_va_de_xuat_de_tai_ce340.md)
-* 🗂️ **Nhật ký trao đổi nội bộ:** [`tmp/README.md`](./tmp/README.md)
-* 💡 **Giao kèo & Nguyên tắc thiết kế:** [`BRAINSTORM.md`](./BRAINSTORM.md)
+| STT | Họ và Tên | MSSV | Email UIT | Vai trò chính trong dự án | Tỷ lệ đóng góp |
+| :---: | :--- | :---: | :--- | :--- | :---: |
+| 1 | **Đặng Chí Thanh** | `25730067` | `25730067@ms.uit.edu.vn` | **Architecture & Packet Sniffing Lead**: Thiết kế kiến trúc hệ thống, module bắt gói tin Scapy, ứng dụng Desktop khay hệ thống, tooling đo đạc & packaging | **50%** |
+| 2 | **Bùi Thị Mỷ Cẩm** | `25730013` | `25730013@ms.uit.edu.vn` | **Edge AI & Optimization Lead**: Xử lý dữ liệu CIC-IDS2017, huấn luyện mô hình 1D-CNN, lượng tử hóa sau huấn luyện INT8, đánh giá suy giảm độ chính xác | **50%** |
 
 ---
 
-## 📂 Cấu Trúc Dự Án (Directory Layout)
+## 🎯 Tổng Quan Dự Án & Tài Liệu Cốt Lõi (SSOT Documents)
+
+Mọi đặc tả kỹ thuật, kế hoạch và giao kèo thiết kế được quản lý tập trung theo nguyên tắc Nguồn chân lý duy nhất (Single Source of Truth - "Point, do not paraphrase"):
+
+* 📄 **Bản đề xuất đề tài:** [`docs/topic-proposal.md`](./docs/topic-proposal.md) - Thuyết minh chi tiết nộp Moodle Tuần 2-3 (ThS. Phan Đình Duy duyệt).
+* 🏗️ **Kiến trúc hệ thống & Benchmark SSOT:** [`docs/edge-nids-architecture.md`](./docs/edge-nids-architecture.md) - Chi tiết kỹ thuật Scapy Sniffer, 20 đặc trưng mạng chuẩn hóa log1p, lượng tử hóa INT8 ONNX và [Ma trận đối chứng thực nghiệm (Empirical Benchmark Matrix)](./docs/edge-nids-architecture.md#3-tiêu-chuẩn-đối-chứng-thực-nghiệm).
+* 🤝 **Giao kèo đầu ra & Ràng buộc thiết kế:** [`BRAINSTORM.md`](./BRAINSTORM.md) - Ràng buộc 100% On-Device CPU, Zero-Cloud, kịch bản thực nghiệm 0 VNĐ.
+* 📅 **Nhật ký tiến độ nhóm:** [`docs/progress-log.md`](./docs/progress-log.md) - Biên bản họp hàng tuần và tiến trình thực thi 4 Sprint.
+
+---
+
+## 🗺️ Kế Hoạch & Tiến Độ 12 Phase (Plans & Progress)
+
+Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
+* 📋 **Bản đồ lộ trình tổng thể:** [`plans/plan.md`](./plans/plan.md)
+* 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
+* 📅 **Tiến độ hiện tại:** Phase 00-08 (`passed` ✅) | Phase 09 (`in-progress` 🟡) | Phase 10-11 (`pending` 🔲)
+
+```mermaid
+gantt
+    title LỘ TRÌNH 12 PHASE ĐỒ ÁN CE340 (EDGEGUARD NIDS)
+    dateFormat  YYYY-MM-DD
+    section Sprint 1: Setup & Data
+    Phase 00: Environment & Baseline Setup             :done, p0, 2026-10-22, 2026-10-28
+    Phase 01: Dataset Acquisition & Profiling          :done, p1, 2026-10-22, 2026-10-28
+    section Sprint 2: Feature & Models
+    Phase 02: Feature Engineering & Pipeline           :done, p2, 2026-10-29, 2026-11-04
+    Phase 03: Baseline Model Training (FP32)           :done, p3, 2026-11-05, 2026-11-08
+    Phase 04: INT8 Quantization & ONNX Export          :done, p4, 2026-11-08, 2026-11-11
+    section Sprint 3: Sniffer & Telemetry
+    Phase 05: Scapy Sniffer & Engine                   :done, p5, 2026-11-12, 2026-11-18
+    Phase 06: Desktop System Tray App                  :done, p6, 2026-11-15, 2026-11-20
+    Phase 07: Empirical Benchmarking & Ablation        :done, p7, 2026-11-21, 2026-11-23
+    Phase 08: Test Suite & 6-Layer Verification        :done, p8, 2026-11-23, 2026-11-25
+    section Sprint 4: Report & Submit
+    Phase 09: Academic Report (Word UIT)               :active, p9, 2026-11-26, 2026-12-07
+    Phase 10: Presentation Slides & Demo Video         :p10, 2026-12-08, 2026-12-12
+    Phase 11: Final Packaging & Submission Audit       :done, p11, 2026-12-13, 2026-12-16
+```
+
+---
+
+## 📂 Cấu Trúc Dự Án (Repository Layout)
 
 ```
-ce340/assignments/final_exam/
-├── docs/                          ← Đề bài môn học, mẫu thuyết minh đề tài, nhật ký tuần
-│   ├── thuyet-minh-de-tai-template.md
-│   └── nhat-ky-tien-do-tuan.md
-├── plans/                         ← Kế hoạch thực hiện từng Sprint / Tuần
-├── draft/                         ← Workspace mã nguồn phát triển (Mô hình & Desktop App)
-├── submit/                        ← Đóng gói sản phẩm nghiệm thu cuối kỳ (Source, Installer, Video Demo)
-├── scripts/                       ← Scripts đo đạc benchmark (FPS, Latency, Memory)
-│   └── measure_latency.py
-├── tmp/                           ← Thư mục lưu trữ tài liệu nháp & khảo sát ý tưởng
-│   ├── 01_danh_gia_va_de_xuat_de_tai_ce340.md # Chi tiết 10 đề tài tiềm năng
-│   └── README.md                  # Hướng dẫn đối soát tài liệu nháp
-├── AGENTS.md                      ← Chỉ dẫn vận hành cho AI và thành viên dự án
-├── BRAINSTORM.md                  ← Giao kèo đầu ra & tiêu chuẩn thiết kế
-├── .gitignore                     ← Quy tắc bỏ qua tệp rác và thư mục tạm
-└── README.md                      ← Cổng thông tin tổng quan dự án (File này)
+CE340-EdgeGuard-NIDS/
+├── docs/                               # Bộ tứ tài liệu SSOT đồ án (Proposal, Arch, Log, Cover)
+├── plans/                              # Kế hoạch triển khai 12 phase (plan.md & phase-00..11)
+├── draft/                              # Không gian phát triển mã nguồn (Sandbox)
+│   └── edgeguard-app/                  # [WORKFLOW CWD] Ứng dụng Desktop EdgeGuard NIDS
+│       ├── src/                        # Capture (Scapy), Features (20 dims), Engine (ONNX), UI
+│       ├── models/                     # Trọng số ONNX (FP32 & INT8) và script nén
+│       ├── tests/                      # Automated test suite (pytest)
+│       ├── main.py                     # Entry point khởi chạy ứng dụng
+│       └── requirements.txt            # Thư viện phụ thuộc
+├── scripts/                            # Scripts kiểm định và đo đạc thực nghiệm đối chứng
+│   └── measure_latency.py              # Benchmark 4 chỉ số (FPS, Latency, RAM, CPU)
+├── submit/                             # Gói nghiệm thu cuối kỳ (.zip) và hướng dẫn nộp
+├── verify_final.py                     # Script kiểm định tự động 6 tầng của repo
+├── build_submit_package.py             # Script đóng gói tự động chuẩn UIT
+├── pytest.ini                          # Cấu hình test suite tự động
+├── requirements.txt                    # Root dependencies manifest
+├── AGENTS.md                           # Chỉ dẫn vận hành AI & quy tắc [WORKFLOW CWD]
+├── BRAINSTORM.md                       # Giao kèo đầu ra & tiêu chuẩn thiết kế
+├── LICENSE                             # Giấy phép MIT
+└── README.md                           # Cổng thông tin tổng quan đồ án (File này)
 ```
 
 ---
 
-## 🧭 Kế Hoạch Tiếp Theo
+## ⚡ Hướng Dẫn Vận Hành Nhanh (Quickstart)
 
-1. Đọc và thẩm định danh sách 10 đề tài tại [`tmp/01_danh_gia_va_de_xuat_de_tai_ce340.md`](./tmp/01_danh_gia_va_de_xuat_de_tai_ce340.md).
-2. Chốt thành viên nhóm và lựa chọn 1 đề tài chính thức.
-3. Hoàn thiện file thuyết minh đề tài sơ lược (khoảng 100 từ) nộp link Moodle Tuần 2 và bản thuyết minh chi tiết Tuần 3.
+### 1. Cài Đặt Môi Trường
+```bash
+pip install -r requirements.txt
+```
+
+### 2. Chạy Kiểm Thử Tự Động (Unit Tests)
+```bash
+pytest
+```
+
+### 3. Đo Đạc Benchmark Thực Nghiệm Đối Chứng (FP32 vs INT8)
+```bash
+python3 scripts/measure_latency.py
+```
+
+### 4. Chạy Thử Ứng Dụng Desktop EdgeGuard (Chế Độ Mô Phỏng 0 VNĐ)
+```bash
+cd draft/edgeguard-app
+python3 main.py --mode int8 --simulate
+```
+
+### 5. Kiểm Định 6 Tầng Toàn Diện & Đóng Gói Nghiệm Thu
+```bash
+# Kiểm định toàn diện repo
+python3 verify_final.py
+
+# Đóng gói file nộp bài chuẩn UIT
+python3 build_submit_package.py
+```
+
+---
+
+## 📦 Hướng Dẫn Nộp Bài (Submission Guidelines)
+
+Gói nghiệm thu chính thức của nhóm được đóng gói tự động thành `submit/25730067_25730013.zip`:
+* 📋 **Quy cách nộp bài & Cấu trúc thư mục:** [`submit/README.md`](./submit/README.md)
+* 🚀 **Kế hoạch đóng gói chi tiết:** [Phase 11: Final Packaging & Submission Audit](./plans/edgeguard-nids-full-submit/phase-11-submit-packaging-and-audit.md)
+* ⚡ **Lệnh thực thi đóng gói:** `python3 build_submit_package.py`
+

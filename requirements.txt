@@ -1,0 +1,5 @@
+# ==============================================================================
+# UIT CE340 Final Project - Proxy Requirements File
+# Points to draft/edgeguard-app/requirements.txt for local virtualenv setup
+# ==============================================================================
+-r draft/edgeguard-app/requirements.txt
