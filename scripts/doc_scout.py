@@ -379,22 +379,23 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
             return warn_msg, False
 
     print(f"[Tier 2] Bắt đầu gọi Gemini Semantic Doc Scout (Diff: {len(md_diff)} ký tự)...")
-    max_chars = 15000
+    max_chars = 10000
     if len(md_diff) > max_chars:
-        md_diff = md_diff[:max_chars] + "\n\n... [Diff đã được rút gọn do vượt quá 15,000 ký tự] ..."
+        md_diff = md_diff[:max_chars] + "\n\n... [Diff đã được rút gọn do vượt quá 10,000 ký tự] ..."
 
-    # Thu thập Ground Truth Bundle từ các tài liệu SSOT và cây thư mục đĩa
+    # Thu thập Ground Truth Bundle từ các tài liệu SSOT và cây thư mục đĩa (rút gọn tối ưu token)
     gt_sections = []
-    for gt_file in [ARCH_DOC, "draft/edgeguard-app/src/config.py", SSOT_PLAN]:
+    file_limits = {ARCH_DOC: 3000, "draft/edgeguard-app/src/config.py": 2000, SSOT_PLAN: 3000}
+    for gt_file, char_limit in file_limits.items():
         p = ROOT / gt_file
         if p.exists():
-            gt_sections.append(f"#### [TỆP CHUẨN SSOT] `{gt_file}`:\n```\n{p.read_text(encoding='utf-8')[:6000]}\n```")
+            gt_sections.append(f"#### [TỆP CHUẨN SSOT] `{gt_file}`:\n```\n{p.read_text(encoding='utf-8')[:char_limit]}\n```")
 
     disk_files = []
     for p in ROOT.rglob("*"):
         if p.is_file() and not any(part in EXCLUDE_DIRS for part in p.parts):
             disk_files.append(str(p.as_posix()))
-    disk_tree_summary = "\n".join(f"- {f}" for f in sorted(disk_files)[:120])
+    disk_tree_summary = "\n".join(f"- {f}" for f in sorted(disk_files)[:80])
     gt_sections.append(f"#### [DANH SÁCH FILE THỰC TẾ TRÊN ĐĨA] (Tổng {len(disk_files)} files):\n{disk_tree_summary}")
 
     ground_truth_context = "\n\n".join(gt_sections)
@@ -448,24 +449,23 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
         "generationConfig": {"temperature": 0.1, "topP": 0.95, "maxOutputTokens": 4096}
     }
 
-    candidate_models = [preferred_model, "gemini-3.5-flash", "gemini-3-flash-preview"]
+    candidate_models = [preferred_model, "gemini-3-flash-preview", "gemini-3.5-flash"]
     models_to_try = list(dict.fromkeys([m for m in candidate_models if m]))
     tier2_report = ""
     tier2_has_critical = False
-    delays = [2, 10, 25, 45]
-    last_err_code = None
+    delays = [0, 15, 30, 45]
 
     for model in models_to_try:
         api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        req = urllib.request.Request(
-            api_url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "x-goog-api-key": gemini_api_key},
-            method="POST"
-        )
         for attempt, delay in enumerate(delays, 1):
             if delay > 0:
                 time.sleep(delay)
+            req = urllib.request.Request(
+                api_url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json", "x-goog-api-key": gemini_api_key},
+                method="POST"
+            )
             try:
                 with urllib.request.urlopen(req, timeout=120) as resp:
                     res_data = json.loads(resp.read().decode("utf-8"))
@@ -481,11 +481,10 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
                     print(f"[Tier 2] Thẩm định thành công với model '{model}'.")
                     break
             except urllib.error.HTTPError as err:
-                last_err_code = err.code
                 print(f"[Tier 2] Model '{model}' attempt {attempt} gặp HTTP {err.code}: {err.reason}")
                 if err.code == 429:
-                    print("[Tier 2] Gặp rate-limit HTTP 429, tạm dừng 15s để giải phóng hạn mức...")
-                    time.sleep(15)
+                    print(f"[Tier 2] Gặp rate-limit HTTP 429 trên '{model}', tạm dừng 25s giải phóng hạn mức...")
+                    time.sleep(25)
                 elif err.code not in (500, 502, 503, 504) or attempt == len(delays):
                     break
             except Exception as err:
@@ -495,20 +494,12 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
             break
 
     if not tier2_report:
-        if last_err_code == 429:
-            tier2_report = (
-                "⚠️ [RATE-LIMIT] Gemini API tạm thời đạt giới hạn tần suất truy vấn (HTTP 429 Too Many Requests).\n"
-                "Toàn bộ Tầng 1 (Static Guard) & verify_final.py (7 Layers) đã thẩm định 100% đạt chuẩn.\n"
-                "Thẩm định ngữ nghĩa Tầng 2 sẽ được tái kích hoạt trong lần chạy tiếp theo."
-            )
-            tier2_has_critical = False
-        else:
-            tier2_report = (
-                "❌ [CRITICAL] Không thể kết nối với Gemini API để thực hiện thẩm định Tầng 2 (Lỗi kết nối / Service Unavailable).\n"
-                "Thẩm định ngữ nghĩa Tầng 2 (AI Semantic Guard) là chốt chặn bắt buộc để chống Spec-Drift và Duplicate.\n"
-                "👉 PR bị chặn cho tới khi AI Semantic Guard được thực thi thành công!"
-            )
-            tier2_has_critical = True
+        tier2_report = (
+            "❌ [CRITICAL] Không thể kết nối với Gemini API để thực hiện thẩm định Tầng 2 (Lỗi kết nối / Service Unavailable / Quota Exhausted).\n"
+            "Thẩm định ngữ nghĩa Tầng 2 (AI Semantic Guard) là chốt chặn bắt buộc để chống Spec-Drift và Duplicate.\n"
+            "👉 PR bị chặn cho tới khi AI Semantic Guard được thực thi thành công!"
+        )
+        tier2_has_critical = True
 
     return tier2_report, tier2_has_critical
 

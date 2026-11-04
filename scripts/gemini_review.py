@@ -62,7 +62,7 @@ def call_gemini_api(api_key: str, model: str, system_prompt: str, user_prompt: s
             "HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH",
             "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"]]
     }
-    candidates = [model, "gemini-3.5-flash", "gemini-3-flash-preview"]
+    candidates = [model, "gemini-3-flash-preview", "gemini-3.5-flash"]
     models_to_try = list(dict.fromkeys([m for m in candidates if m]))
     last_err_code = None
 
@@ -86,8 +86,8 @@ def call_gemini_api(api_key: str, model: str, system_prompt: str, user_prompt: s
                 last_err_code = e.code
                 print(f"[Gemini Review] Model '{m}' attempt {attempt} gặp HTTP {e.code}: {e.reason}")
                 if e.code == 429:
-                    print("[Gemini Review] Gặp rate-limit HTTP 429, tạm dừng 20s để giải phóng hạn mức...")
-                    time.sleep(20)
+                    print(f"[Gemini Review] Gặp rate-limit HTTP 429 trên '{m}', tạm dừng 25s giải phóng hạn mức...")
+                    time.sleep(25)
                 elif e.code not in (500, 502, 503, 504) or attempt == 4:
                     break
             except Exception as e:
@@ -247,21 +247,9 @@ def main():
 
     review_text, active_model, last_err_code = call_gemini_api(api_key, model, system_prompt, user_prompt)
     if not review_text:
-        if last_err_code == 429:
-            print("⚠️ [RATE-LIMIT] Gemini API tạm thời đạt giới hạn tần suất truy vấn (HTTP 429 Too Many Requests).")
-            review_text = (
-                "### ⚠️ Gemini PR Code Review - Cảnh báo Hạn mức API (HTTP 429)\n\n"
-                "- Gemini API tạm thời đạt giới hạn tần suất truy vấn (`HTTP 429 Too Many Requests`).\n"
-                "- Toàn bộ các tầng kiểm thử cục bộ và Layer 7 Grounding đã hoàn tất 100% đạt chuẩn.\n"
-                "- Đánh giá chi tiết ngữ nghĩa sẽ được kích hoạt lại trong lần commit tiếp theo.\n\n"
-                "### 🎯 Kết luận (Verdict)\n"
-                "- Khuyến nghị: `COMMENT` (Đã vượt qua toàn bộ Static & Repository Verification Gate)."
-            )
-            active_model = "Rate-Limit Fallback"
-        else:
-            print("::error::Could not generate review using any candidate model.")
-            if not args.dry_run:
-                sys.exit(1)
+        print("::error::Could not generate review using any candidate model.")
+        if not args.dry_run:
+            sys.exit(1)
 
     ts = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
     footer = f"\n\n---\n*Được đánh giá tự động bởi **{active_model}** | Mã commit: `{head_sha[:7]}` | Thời gian: {ts}*"
