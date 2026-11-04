@@ -142,8 +142,8 @@ File size: 0.16 MB | Duplicate rows: 0
 
 Lưu ý dữ liệu cho các phase sau:
 - Sau khi loại dòng trùng trên 15 đặc trưng, PortScan chỉ còn 1,922 vector duy nhất (từ 158,930 luồng). Lấy 1,000 mẫu là gần một nửa tập duy nhất, cần tách train/test trước khi chuẩn hóa ở Phase 02.
-- `syn_flag_cnt` trung bình: BENIGN 0.03, PortScan 0.00. Đặc trưng này không phân biệt được PortScan trên dữ liệu thực, trái với mô tả trong `data/README.md` và `docs/`. Cần đánh giá lại ở Phase 02 (ablation).
-- `init_bwd_win_byts` chứa giá trị -1 (không có cửa sổ TCP chiều về), xử lý ở Phase 02.
+- Cờ TCP bất thường (đo trên toàn bộ file Friday PortScan, 158,804 luồng PortScan và 127,292 luồng BENIGN sau khi loại NaN/Inf): 100% luồng PortScan có `syn_flag_cnt` = 0 (BENIGN: 4.7% luồng có SYN = 1), `ACK Flag Count` = 0.000 (BENIGN: 0.277) và `PSH Flag Count` = 1.000 (BENIGN: 0.239). `syn_flag_cnt` vì vậy có thông tin nhưng đảo chiều so với mô tả trong `draft/edgeguard-app/data/README.md` và `docs/`. Nguyên nhân (nghi do cách CICFlowMeter gán cờ) chưa kiểm chứng. Nếu mô hình học theo các cờ này, gói tin thật do Scapy tính ở Phase 05 có thể lệch phân phối. Cần đánh giá ở Phase 02 (ablation).
+- `init_bwd_win_byts` chứa giá trị -1 (585 trong 2,000 mẫu) và cũng có giá trị 0 thật (392 mẫu). `log1p(-1)` ra `-inf`, còn `clip(lower=0)` làm -1 trùng với 0. Cần xử lý riêng trước log1p ở Phase 02. Chỉ 22.6% luồng có -1 trên toàn file có `tot_bwd_pkts` = 0, nên nguyên nhân của giá trị -1 chưa rõ.
 
 ---
 
