@@ -90,14 +90,62 @@ def call_gemini_api(api_key: str, model: str, system_prompt: str, user_prompt: s
 
 def run_negative_self_tests() -> bool:
     print("=== CHẠY KIỂM THỬ NGHỊCH (GEMINI REVIEW CE340 SELF-TEST) ===")
+    all_passed = True
+
+    # 1. Test exclusions
     t1 = should_exclude("captures/traffic.pcap") and should_exclude(".env.local") and not should_exclude("src/capture/sniffer.py")
-    print(f"[{'✅' if t1 else '❌'} 1/3] Bộ lọc định dạng pcap & file nhạy cảm hoạt động chính xác")
+    if t1:
+        print("✅ [1/6] Bộ lọc định dạng pcap & file nhạy cảm hoạt động chính xác")
+    else:
+        print("❌ [1/6] Thất bại bộ lọc pcap/file nhạy cảm")
+        all_passed = False
+
+    # 2. Test cloud SDK import detection
     mock_code = "from " + "openai import OpenAI"
     t2 = bool(re.search(r"import\s+openai|from\s+openai", mock_code))
-    print(f"[{'✅' if t2 else '❌'} 2/3] Cơ chế kiểm soát True Edge AI & Anti-Cloud Dependency chuẩn xác")
+    if t2:
+        print("✅ [2/6] Cơ chế kiểm soát True Edge AI & Anti-Cloud Dependency chuẩn xác")
+    else:
+        print("❌ [2/6] Thất bại bắt cloud SDK")
+        all_passed = False
+
+    # 3. Test Markdown header parsing
     t3 = bool(re.search(r"^#{1,3}\s*🤖?\s*Gemini PR Code Review", "## 🤖 Gemini PR Code Review\nOK", re.MULTILINE))
-    print(f"[{'✅' if t3 else '❌'} 3/3] Chuẩn hóa tiêu đề Markdown và bóc tách token suy luận chuẩn xác")
-    return t1 and t2 and t3
+    if t3:
+        print("✅ [3/6] Chuẩn hóa tiêu đề Markdown và bóc tách token suy luận chuẩn xác")
+    else:
+        print("❌ [3/6] Thất bại chuẩn hóa tiêu đề Markdown")
+        all_passed = False
+
+    # 4. Test REQUEST CHANGES rejection gate
+    sample_review_rejected = "### 🎯 Kết luận (Verdict)\n- Khuyến nghị: `REQUEST CHANGES` do thiếu artifact."
+    t4 = bool(re.search(r"REQUEST\s+CHANGES", sample_review_rejected, re.IGNORECASE))
+    if t4:
+        print("✅ [4/6] Kích hoạt thành công cờ chặn merge (Exit 1) khi Gemini đề xuất REQUEST CHANGES")
+    else:
+        print("❌ [4/6] Thất bại bắt kết luận REQUEST CHANGES")
+        all_passed = False
+
+    # 5. Test [CRITICAL] finding gate
+    sample_review_critical = "### 🔍 Đánh giá\n- [CRITICAL] Phase 03 được báo là :done nhưng không có file onnx."
+    t5 = bool(re.search(r"\[CRITICAL\]", sample_review_critical, re.IGNORECASE))
+    if t5:
+        print("✅ [5/6] Kích hoạt thành công cờ chặn merge (Exit 1) khi phát hiện đánh giá [CRITICAL]")
+    else:
+        print("❌ [5/6] Thất bại bắt lỗi [CRITICAL]")
+        all_passed = False
+
+    # 6. Test missing GEMINI_API_KEY enforcement
+    dummy_key = ""
+    t6 = (not dummy_key)
+    if t6:
+        print("✅ [6/6] Bắt thành công lỗi thiếu GEMINI_API_KEY và kích hoạt chặn merge")
+    else:
+        print("❌ [6/6] Thất bại bắt lỗi thiếu GEMINI_API_KEY")
+        all_passed = False
+
+    print("\n👉 Kết quả Self-Test:", "100% PASS - Các cơ chế bắt lỗi hoạt động chính xác." if all_passed else "FAIL")
+    return all_passed
 
 
 def main():
@@ -161,12 +209,27 @@ def main():
             repo_files.append(str(p.as_posix()))
     repo_files_summary = "\n".join(f"- {f}" for f in sorted(repo_files)[:150])
 
-    user_prompt = (f"Pull Request #{pr_num}: {pr_title}\nBranch: {os.environ.get('HEAD_REF', '')} -> {base_ref}\n"
-                   f"Mô tả PR:\n{pr_body or 'Không có mô tả chi tiết.'}\n\n"
-                   f"Danh sách file thay đổi ({len(filtered_files)} files):\n"
-                   + "\n".join(f"- {f}" for f in filtered_files)
-                   + f"\n\nDanh sách file hiện có thực tế trên đĩa (Repository Files On Disk - {len(repo_files)} files):\n"
-                   + f"{repo_files_summary}\n\nGit Diff:\n```diff\n{diff_text}\n```")
+    # Ground Truth Context Bundle (Đưa tài liệu chân lý vào context để Gemini phát hiện mâu thuẫn/ảo)
+    gt_docs = []
+    for doc_rel in ["docs/edge-nids-architecture.md", "draft/edgeguard-app/src/config.py", "plans/edgeguard-nids-full-submit/plan.md"]:
+        p_doc = Path(doc_rel)
+        if p_doc.exists():
+            content = p_doc.read_text(encoding="utf-8")
+            if len(content) > 8000:
+                content = content[:8000] + "\n... [Cắt bớt do giới hạn context]"
+            gt_docs.append(f"### [SSOT DOCUMENT: {doc_rel}]\n```\n{content}\n```")
+    gt_bundle = "\n\n".join(gt_docs)
+
+    user_prompt = (
+        f"Pull Request #{pr_num}: {pr_title}\nBranch: {os.environ.get('HEAD_REF', '')} -> {base_ref}\n"
+        f"Mô tả PR:\n{pr_body or 'Không có mô tả chi tiết.'}\n\n"
+        f"--- BỘ DỮ LIỆU CHÂN LÝ SSOT (GROUND TRUTH CONTEXT) ---\n"
+        f"{gt_bundle}\n\n"
+        f"Danh sách file thay đổi ({len(filtered_files)} files):\n"
+        + "\n".join(f"- {f}" for f in filtered_files)
+        + f"\n\nDanh sách file hiện có thực tế trên đĩa (Repository Files On Disk - {len(repo_files)} files):\n"
+        + f"{repo_files_summary}\n\nGit Diff:\n```diff\n{diff_text}\n```"
+    )
 
     review_text, active_model = call_gemini_api(api_key, model, system_prompt, user_prompt)
     if not review_text:
@@ -178,6 +241,19 @@ def main():
     footer = f"\n\n---\n*Được đánh giá tự động bởi **{active_model}** | Mã commit: `{head_sha[:7]}` | Thời gian: {ts}*"
     Path(args.output).write_text(f"{HEADER_MARKER}\n\n{review_text}{footer}", encoding="utf-8")
     print(f"Review comment written to {args.output} successfully.")
+
+    # Hard Quality Gate: Chặn merge nếu Gemini phát hiện lỗi nghiêm trọng hoặc yêu cầu thay đổi
+    has_critical = bool(re.search(r"\[CRITICAL\]", review_text, re.IGNORECASE))
+    is_rejected = bool(re.search(r"REQUEST\s+CHANGES", review_text, re.IGNORECASE))
+
+    if (has_critical or is_rejected) and not args.dry_run:
+        print("\n❌ [GEMINI CODE REVIEW FAILED] Phát hiện vi phạm nghiêm trọng cần khắc phục:")
+        if has_critical:
+            print("  • Tìm thấy vi phạm chất lượng nghiêm trọng [CRITICAL] trong mã nguồn hoặc kiến trúc.")
+        if is_rejected:
+            print("  • Kết luận tổng quan của Gemini là REQUEST CHANGES (Yêu cầu chỉnh sửa).")
+        print("::error::Gemini PR Code Review requested changes or found critical edge AI violations. Merge is blocked!")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

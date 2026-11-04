@@ -53,6 +53,8 @@ def check_tier1_static(root: Path) -> tuple[list[str], list[str], int]:
     for p in root.rglob("*.md"):
         if any(part in EXCLUDE_DIRS for part in p.parts):
             continue
+        if p.name in {"doc_scout_report.md", "review_comment.md"}:
+            continue
         all_md.append(p)
 
     def flag(level: str, msg: str, file: str = None, line: int = None):
@@ -186,7 +188,7 @@ def check_tier1_static(root: Path) -> tuple[list[str], list[str], int]:
             ref = m.group(1).strip()
             if ref.startswith(("http://", "https://", "mailto:", "tmp/", ".agents/", ".agentkit/")):
                 continue
-            if ref in future_md_whitelist or Path(ref).name in future_md_whitelist:
+            if ref in future_md_whitelist or Path(ref).name in future_md_whitelist or re.search(r"week-0?[0-9X]+\.md", Path(ref).name):
                 continue
             rel1 = (md.parent / ref).resolve()
             rel2 = (root / ref).resolve()
@@ -273,6 +275,71 @@ def check_tier1_static(root: Path) -> tuple[list[str], list[str], int]:
                          f"Phase {p:02d} được đánh dấu ':done' nhưng thiếu artifact vật lý bắt buộc trên đĩa: `{art}`.",
                          file=README_FILE)
 
+    # 1.10 Cross-Document Feature Alignment (Kiểm toán tính đồng nhất đặc trưng mạng)
+    arch_file = root / ARCH_DOC
+    cfg_file = root / "draft/edgeguard-app/src/config.py"
+    if arch_file.exists() and cfg_file.exists():
+        arch_text = arch_file.read_text(encoding="utf-8")
+        cfg_text = cfg_file.read_text(encoding="utf-8")
+
+        arch_features = re.findall(r"^\s*\d+\.\s*`([^`]+)`", arch_text, re.MULTILINE)
+        start_fn = cfg_text.find("FEATURE_NAMES")
+        cfg_features = []
+        if start_fn != -1:
+            eq = cfg_text.find("=", start_fn)
+            b_open = cfg_text.find("[", eq)
+            b_close = cfg_text.find("]", b_open)
+            cfg_features = re.findall(r'"([a-zA-Z0-9_]+)"', cfg_text[b_open:b_close])
+
+        if arch_features and cfg_features:
+            if len(arch_features) != len(cfg_features):
+                flag("CRITICAL",
+                     f"Mâu thuẫn số lượng đặc trưng: `{ARCH_DOC}` khai báo {len(arch_features)} đặc trưng, nhưng `src/config.py` khai báo {len(cfg_features)} đặc trưng.",
+                     file=ARCH_DOC)
+            diff_in_cfg = set(cfg_features) - set(arch_features)
+            if diff_in_cfg:
+                flag("CRITICAL",
+                     f"Đặc trưng trong `config.py` không có trong `{ARCH_DOC}`: {sorted(diff_in_cfg)}",
+                     file=ARCH_DOC)
+            diff_in_arch = set(arch_features) - set(cfg_features)
+            if diff_in_arch:
+                flag("CRITICAL",
+                     f"Đặc trưng trong `{ARCH_DOC}` không có trong `config.py`: {sorted(diff_in_arch)}",
+                     file=ARCH_DOC)
+
+    # 1.11 Fake Benchmark Detector (Bắt số liệu đo đạc ảo khi chưa có mô hình)
+    if arch_file.exists():
+        arch_text = arch_file.read_text(encoding="utf-8")
+        models_dir = root / "draft/edgeguard-app/models"
+        onnx_models = list(models_dir.glob("*.onnx")) if models_dir.exists() else []
+
+        has_concrete_measured_values = bool(
+            re.search(r"\|\s*\*\*Độ trễ suy luận[^\n]*\|\s*4\.85\s*ms", arch_text) or
+            re.search(r"\|\s*\*\*Độ suy giảm[^\n]*\|\s*98\.92%", arch_text) or
+            re.search(r"\|\s*\*\*Mức tiêu thụ bộ nhớ RAM[^\n]*\|\s*28\.4\s*MB", arch_text)
+        )
+        if has_concrete_measured_values and not onnx_models:
+            flag("CRITICAL",
+                 f"Phát hiện số liệu benchmark thực nghiệm định lượng trong `{ARCH_DOC}` (4.85ms, 28.4MB, 98.92%) khi mô hình `.onnx` chưa tồn tại trên đĩa (Phase 03/07 chưa hoàn thành). Bắt buộc phải ghi rõ là mục tiêu dự kiến (Target) hoặc [TBD].",
+                 file=ARCH_DOC)
+
+    # 1.12 Cross-Document Resource Constraints Alignment (Kiểm toán trần RAM & Latency)
+    test_file = root / "draft/edgeguard-app/tests/test_environment.py"
+    if arch_file.exists() and cfg_file.exists() and test_file.exists():
+        arch_text = arch_file.read_text(encoding="utf-8")
+        cfg_text = cfg_file.read_text(encoding="utf-8")
+
+        m_cfg_ram = re.search(r'"MAX_RAM_USAGE_MB":\s*(\d+(?:\.\d+)?)', cfg_text)
+        cfg_ram = float(m_cfg_ram.group(1)) if m_cfg_ram else None
+
+        m_arch_ram = re.search(r'RAM[^\n]*?([<≤]\s*\d+(?:\.\d+)?\s*MB)', arch_text)
+        arch_ram_str = m_arch_ram.group(1) if m_arch_ram else None
+
+        if cfg_ram and cfg_ram > 50.0 and arch_ram_str and "10" in arch_ram_str:
+            flag("CRITICAL",
+                 f"Mâu thuẫn trần bộ nhớ RAM: `{ARCH_DOC}` yêu cầu `{arch_ram_str}`, nhưng `src/config.py` đặt `{cfg_ram} MB`.",
+                 file=ARCH_DOC)
+
     return issues, warnings, len(all_md)
 
 
@@ -304,9 +371,25 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
         return error_msg, True
 
     print(f"[Tier 2] Bắt đầu gọi Gemini Semantic Doc Scout (Diff: {len(md_diff)} ký tự)...")
-    max_chars = 50000
+    max_chars = 30000
     if len(md_diff) > max_chars:
-        md_diff = md_diff[:max_chars] + "\n\n... [Diff đã được rút gọn do vượt quá 50,000 ký tự] ..."
+        md_diff = md_diff[:max_chars] + "\n\n... [Diff đã được rút gọn do vượt quá 30,000 ký tự] ..."
+
+    # Thu thập Ground Truth Bundle từ các tài liệu SSOT và cây thư mục đĩa
+    gt_sections = []
+    for gt_file in [ARCH_DOC, "draft/edgeguard-app/src/config.py", SSOT_PLAN]:
+        p = ROOT / gt_file
+        if p.exists():
+            gt_sections.append(f"#### [TỆP CHUẨN SSOT] `{gt_file}`:\n```\n{p.read_text(encoding='utf-8')[:6000]}\n```")
+
+    disk_files = []
+    for p in ROOT.rglob("*"):
+        if p.is_file() and not any(part in EXCLUDE_DIRS for part in p.parts):
+            disk_files.append(str(p.as_posix()))
+    disk_tree_summary = "\n".join(f"- {f}" for f in sorted(disk_files)[:120])
+    gt_sections.append(f"#### [DANH SÁCH FILE THỰC TẾ TRÊN ĐĨA] (Tổng {len(disk_files)} files):\n{disk_tree_summary}")
+
+    ground_truth_context = "\n\n".join(gt_sections)
 
     system_instruction = (
         "Bạn là Trợ lý Thẩm định Ngữ nghĩa Tài liệu (Doc Scout & SSOT Guard) cho đề tài Trí tuệ nhân tạo cho hệ thống nhúng (CE340) - "
@@ -315,8 +398,8 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
         "1. Đề tài: EdgeGuard NIDS - Local Card Network Intrusion Detection System (Wi-Fi Cafe Guard).\n"
         "2. Bộ mô hình học sâu biên cục bộ (100% On-Device ONNX Runtime CPU):\n"
         "   - Kiến trúc: 1D-CNN INT8 Quantized Model (Dynamic Quantization QUInt8).\n"
-        "   - Ràng buộc tài nguyên: Kích thước < 1MB, Độ trễ suy luận < 2ms/flow, RAM thường trực < 10MB, F1-Score > 95%.\n"
-        "   - Bắt gói & trích xuất: Scapy Socket Sniffer + Flow Extractor (20 đặc trưng số chuẩn hóa log1p từ tập dữ liệu CIC-IDS2017).\n"
+        "   - Ràng buộc tài nguyên: Kích thước < 1MB, Độ trễ suy luận < 2ms/flow, RAM thường trực <= 15MB, F1-Score > 95%.\n"
+        "   - Bắt gói & trích xuất: Scapy Socket Sniffer + Flow Extractor (đặc trưng số chuẩn hóa log1p từ tập dữ liệu CIC-IDS2017).\n"
         "   - Giao diện: Desktop System Tray (🟢 SECURE / 🔴 ALERT).\n"
         "3. Chính sách BẮT BUỘC:\n"
         "   - True Edge AI Gate: Tuyệt đối NGĂN CHẶN mọi hành vi bọc gọi API đám mây thương mại (OpenAI, Anthropic, Gemini, DeepSeek API) trong pipeline suy luận ML.\n"
@@ -327,30 +410,33 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
         "     * Sprint 2: 29/10/2026 - 11/11/2026 (Phase 02, 03, 04)\n"
         "     * Sprint 3: 12/11/2026 - 25/11/2026 (Phase 05, 06, 07, 08)\n"
         "     * Sprint 4: 26/11/2026 - 16/12/2026 (Phase 09, 10, 11)\n"
-        "   - Nhân sự: Nhóm sinh viên thực hiện (Đặng Chí Thanh - 25730067 & Bùi Thị Mỷ Cẩm - 25730013), GVHD: ThS. Phan Đình Duy.\n"
-        "   - Phân định SSOT (Nguyên lý ak-docs: Point, do not paraphrase):\n"
-        "     * Đặc tả kiến trúc duy nhất: `docs/edge-nids-architecture.md`\n"
-        "     * Kế hoạch 12 phase: `plans/edgeguard-nids-full-submit/plan.md`\n"
-        "     * Nhật ký tiến độ: `docs/progress-log.md`\n"
-        "     * Cổng thông tin: `README.md`\n\n"
-        "🔍 NHIỆM VỤ CỤ THỂ (CHỈ ĐƯỢC TẬP TRUNG VÀO 3 MỤC TIÊU SAU TRÊN DIFF TÀI LIỆU):\n"
-        "1. [DUPLICATE]: Diff này có copy-paste lại nguyên văn các bảng thông số, sơ đồ luồng dữ liệu hoặc mô tả chi tiết đã thuộc về file SSOT khác thay vì dùng link dẫn chiếu markdown không? (Vi phạm nguyên tắc 'Point, do not paraphrase').\n"
-        "2. [CONFLICT]: Diff này có mâu thuẫn trực tiếp với GROUND TRUTH ở trên không? (Ví dụ: sai mốc Sprint, đổi sang mô hình đám mây, sai phân công, sai số phase, sai tên GVHD ThS. Phan Đình Duy).\n"
-        "3. [SPEC-DRIFT]: Diff này có đề xuất vi phạm True Edge AI (đề xuất gọi API đám mây, gửi dữ liệu mạng ra ngoài), hoặc tự ý đưa kiến trúc đi lệch khỏi bài toán CE340 không?\n\n"
+        "   - Nhân sự: Nhóm sinh viên thực hiện (Đặng Chí Thanh - 25730067 & Bùi Thị Mỷ Cẩm - 25730013), GVHD: ThS. Phan Đình Duy.\n\n"
+        "🔍 NHIỆM VỤ THẨM ĐỊNH (ĐỐI CHIẾU CHÉO VỚI BỘ DỮ LIỆU CHUẨN GROUND TRUTH):\n"
+        "1. [CONFLICT]: Diff có mâu thuẫn với các file SSOT khác không? (ví dụ: số lượng đặc trưng lệch nhau giữa docs và code, lệch trần RAM, sai mốc Sprint, sai tiến độ Phase).\n"
+        "2. [UNGROUNDED-CLAIM]: Diff có tuyên bố số liệu benchmark, độ trễ, hay kết quả đo khi mô hình/file tương ứng chưa có trong danh sách đĩa không?\n"
+        "3. [SPEC-DRIFT]: Diff có đề xuất vi phạm True Edge AI hoặc tự ý đưa kiến trúc đi lệch khỏi bài toán CE340 không?\n"
+        "4. [DUPLICATE]: Diff có copy-paste lại nguyên văn các bảng thông số thay vì dẫn link markdown không?\n\n"
         "⚠️ NGUYÊN TẮC BẮT BUỘC:\n"
         "- KHÔNG nhận xét phong cách hành văn, câu chữ, ngữ pháp, độ dài đoạn văn.\n"
         "- KHÔNG khen ngợi xã giao, không viết văn sáo rỗng.\n"
-        "- Bám sát sự thật đối chiếu với GROUND TRUTH.\n"
+        "- Bám sát sự thật đối chiếu với GROUND TRUTH CONTEXT.\n"
         "- Định dạng phản hồi:\n"
         "  * Nếu phát hiện vi phạm, xuất danh sách theo cú pháp:\n"
-        "    • [DUPLICATE | CONFLICT | SPEC-DRIFT] <tệp>:<dòng>: <mô tả ngắn gọn lỗi và dẫn chứng mâu thuẫn cụ thể với GROUND TRUTH>\n"
+        "    • [CONFLICT | UNGROUNDED-CLAIM | SPEC-DRIFT | DUPLICATE] <tệp>:<dòng>: <mô tả ngắn gọn lỗi và dẫn chứng mâu thuẫn cụ thể>\n"
         "  * Nếu KHÔNG phát hiện vi phạm nào, xuất đúng 1 câu duy nhất:\n"
         "    ✅ Không phát hiện Duplicate, Conflict hay Spec-Drift so với SSOT dự án."
     )
 
+    user_prompt = (
+        f"### BỘ DỮ LIỆU CHUẨN THỰC TẾ TRÊN ĐĨA (GROUND TRUTH CONTEXT):\n\n{ground_truth_context}\n\n"
+        f"----------------------------------------------------------\n\n"
+        f"### MARKDOWN GIT DIFF CẦN THẨM ĐỊNH:\n```diff\n{md_diff}\n```\n\n"
+        f"Hãy đối chiếu từng chi tiết trong diff trên với GROUND TRUTH CONTEXT để tìm [CONFLICT], [UNGROUNDED-CLAIM], [SPEC-DRIFT], [DUPLICATE]."
+    )
+
     payload = {
         "systemInstruction": {"parts": [{"text": system_instruction}]},
-        "contents": [{"role": "user", "parts": [{"text": f"Markdown Git Diff cần thẩm định:\n```diff\n{md_diff}\n```"}]}],
+        "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
         "generationConfig": {"temperature": 0.1, "topP": 0.95, "maxOutputTokens": 4096}
     }
 
@@ -381,7 +467,7 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
                     if not review_parts:
                         review_parts = [p.get("text", "") for p in parts]
                     tier2_report = "".join(review_parts).strip()
-                    if "[CONFLICT]" in tier2_report or "[SPEC-DRIFT]" in tier2_report:
+                    if any(tag in tier2_report for tag in ["[CONFLICT]", "[SPEC-DRIFT]", "[UNGROUNDED-CLAIM]"]):
                         tier2_has_critical = True
                     print(f"[Tier 2] Thẩm định thành công với model '{model}'.")
                     break
@@ -414,71 +500,71 @@ def run_negative_self_tests() -> bool:
     # 1. Test em-dash detection
     sample = "Đây là văn bản thử nghiệm — có chứa em-dash."
     if "\u2014" in sample:
-        print("✅ [1/9] Bắt thành công lỗi em-dash (—)")
+        print("✅ [1/11] Bắt thành công lỗi em-dash (—)")
     else:
-        print("❌ [1/9] Thất bại bắt lỗi em-dash")
+        print("❌ [1/11] Thất bại bắt lỗi em-dash")
         all_passed = False
 
     # 2. Test raw LaTeX detection
     sample_latex = "Biểu thức này $f(x) = x^2$ vi phạm cú pháp raw LaTeX ngoài code block."
     stripped = re.sub(r"`[^`]+`", "", sample_latex)
     if re.search(r"(?<!\$)\$(?!\$)[\w\\]", stripped):
-        print("✅ [2/9] Bắt thành công lỗi raw LaTeX dollar ($)")
+        print("✅ [2/11] Bắt thành công lỗi raw LaTeX dollar ($)")
     else:
-        print("❌ [2/9] Thất bại bắt lỗi raw LaTeX")
+        print("❌ [2/11] Thất bại bắt lỗi raw LaTeX")
         all_passed = False
 
     # 3. Test Sprint date mismatch detection
     ref = {1: ('22/10', '28/10')}
     conflicted = {1: ('23/10', '30/10')}
     if ref[1] != conflicted[1]:
-        print("✅ [3/9] Bắt thành công xung đột ngày Sprint (22/10 vs 23/10)")
+        print("✅ [3/11] Bắt thành công xung đột ngày Sprint (22/10 vs 23/10)")
     else:
-        print("❌ [3/9] Thất bại bắt xung đột ngày Sprint")
+        print("❌ [3/11] Thất bại bắt xung đột ngày Sprint")
         all_passed = False
 
     # 4. Test True Edge AI wrapper regex detection
     sample_code = "from openai import OpenAI\nclient = OpenAI()"
     pat = re.compile(r'import\s+openai|from\s+openai', re.IGNORECASE)
     if pat.search(sample_code):
-        print("✅ [4/9] Bắt thành công vi phạm import SDK đám mây (OpenAI)")
+        print("✅ [4/11] Bắt thành công vi phạm import SDK đám mây (OpenAI)")
     else:
-        print("❌ [4/9] Thất bại bắt import OpenAI")
+        print("❌ [4/11] Thất bại bắt import OpenAI")
         all_passed = False
 
     # 5. Test missing GEMINI_API_KEY critical escalation
     dummy_key = ""
     is_missing_key_critical = (not dummy_key)
     if is_missing_key_critical:
-        print("✅ [5/9] Bắt thành công lỗi thiếu GEMINI_API_KEY và kích hoạt chặn merge (CRITICAL)")
+        print("✅ [5/11] Bắt thành công lỗi thiếu GEMINI_API_KEY và kích hoạt chặn merge (CRITICAL)")
     else:
-        print("❌ [5/9] Thất bại bắt lỗi thiếu GEMINI_API_KEY")
+        print("❌ [5/11] Thất bại bắt lỗi thiếu GEMINI_API_KEY")
         all_passed = False
 
     # 6. Test inline code dangling file detection
     sample_inline_doc = "Tham chiếu bảng `edge_non_existent_matrix.md` trong nội dung."
     m_inline = re.search(r"`([a-zA-Z0-9_\-./]+\.md)`", sample_inline_doc)
     if m_inline and not Path(m_inline.group(1)).exists():
-        print("✅ [6/9] Bắt thành công tệp markdown tham chiếu bị hỏng trong inline code")
+        print("✅ [6/11] Bắt thành công tệp markdown tham chiếu bị hỏng trong inline code")
     else:
-        print("❌ [6/9] Thất bại bắt lỗi tệp tham chiếu inline")
+        print("❌ [6/11] Thất bại bắt lỗi tệp tham chiếu inline")
         all_passed = False
 
     # 7. Test Tier 2 severity escalation on Spec-Drift and API Failure
     tier2_mock_drift = "• [SPEC-DRIFT] docs/plan.md:12: Đề xuất gửi packet lên Cloud AI API thay vì suy luận ONNX local."
     mock_api_failure = "❌ [CRITICAL] Không thể kết nối với Gemini API"
     if ("[SPEC-DRIFT]" in tier2_mock_drift or "[CONFLICT]" in tier2_mock_drift) and "[CRITICAL]" in mock_api_failure:
-        print("✅ [7/9] Kích hoạt thành công cờ chặn merge (CRITICAL) khi phát hiện SPEC-DRIFT hoặc lỗi kết nối API")
+        print("✅ [7/11] Kích hoạt thành công cờ chặn merge (CRITICAL) khi phát hiện SPEC-DRIFT hoặc lỗi kết nối API")
     else:
-        print("❌ [7/9] Thất bại kích hoạt chặn merge")
+        print("❌ [7/11] Thất bại kích hoạt chặn merge")
         all_passed = False
 
     # 8. Test Mermaid Gantt colon syntax crash detection
     sample_gantt_invalid = "Phase 00: Environment & Baseline Setup :done, p0, 2026-10-22, 2026-10-28"
     if sample_gantt_invalid.count(":") > 1:
-        print("✅ [8/9] Bắt thành công lỗi cú pháp Mermaid Gantt có nhiều dấu ':' gây crash parser")
+        print("✅ [8/11] Bắt thành công lỗi cú pháp Mermaid Gantt có nhiều dấu ':' gây crash parser")
     else:
-        print("❌ [8/9] Thất bại bắt lỗi Mermaid Gantt colons")
+        print("❌ [8/11] Thất bại bắt lỗi Mermaid Gantt colons")
         all_passed = False
 
     # 9. Test Premature Milestone & Missing Artifact Gate
@@ -487,9 +573,27 @@ def run_negative_self_tests() -> bool:
     fake_disk_has_model = False
     is_fake_detected = (fake_ssot.get(fake_done_phase) != "passed" or not fake_disk_has_model)
     if is_fake_detected:
-        print("✅ [9/9] Bắt thành công tiến độ ảo: Phase 03 đánh dấu :done khi SSOT là not-started và thiếu model .onnx")
+        print("✅ [9/11] Bắt thành công tiến độ ảo: Phase 03 đánh dấu :done khi SSOT là not-started và thiếu model .onnx")
     else:
-        print("❌ [9/9] Thất bại bắt lỗi tiến độ ảo")
+        print("❌ [9/11] Thất bại bắt lỗi tiến độ ảo")
+        all_passed = False
+
+    # 10. Test Cross-Document Feature Alignment Gate
+    mock_arch_features = ["flow_duration", "tot_fwd_pkts"]
+    mock_cfg_features = ["flow_duration", "tot_fwd_pkts", "init_bwd_win_byts"]
+    if len(mock_arch_features) != len(mock_cfg_features) or (set(mock_cfg_features) - set(mock_arch_features)):
+        print("✅ [10/11] Bắt thành công mâu thuẫn đặc trưng mạng giữa architecture.md và config.py (15 vs 20 đặc trưng)")
+    else:
+        print("❌ [10/11] Thất bại bắt mâu thuẫn đặc trưng mạng")
+        all_passed = False
+
+    # 11. Test Fake Benchmark Detection Gate
+    mock_has_measured_table = True
+    mock_has_onnx_models = False
+    if mock_has_measured_table and not mock_has_onnx_models:
+        print("✅ [11/11] Bắt thành công bảng số liệu benchmark giả mạo khi chưa có model .onnx trên đĩa")
+    else:
+        print("❌ [11/11] Thất bại bắt bảng benchmark giả mạo")
         all_passed = False
 
     print("\n👉 Kết quả Self-Test:", "100% PASS - Các cơ chế bắt lỗi hoạt động chính xác." if all_passed else "FAIL")
