@@ -362,13 +362,21 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
     if not md_diff:
         return "ℹ️ Không có thay đổi nội dung Markdown trong PR để thẩm định ngữ nghĩa.", False
 
+    is_ci = os.environ.get("GITHUB_ACTIONS") == "true"
     if not gemini_api_key:
-        error_msg = (
-            "❌ [CRITICAL] `GEMINI_API_KEY` chưa được cấu hình.\n"
-            "Thẩm định ngữ nghĩa Tầng 2 (AI Semantic Guard) là bắt buộc để đảm bảo chất lượng tài liệu và tuân thủ SSOT.\n"
-            "👉 Vui lòng cấu hình secret `GEMINI_API_KEY` trên GitHub Repository Settings (Settings -> Secrets and variables -> Actions)!"
-        )
-        return error_msg, True
+        if is_ci:
+            error_msg = (
+                "❌ [CRITICAL] `GEMINI_API_KEY` chưa được cấu hình.\n"
+                "Thẩm định ngữ nghĩa Tầng 2 (AI Semantic Guard) là bắt buộc trên CI để đảm bảo chất lượng tài liệu và tuân thủ SSOT.\n"
+                "👉 Vui lòng cấu hình secret `GEMINI_API_KEY` trên GitHub Repository Settings (Settings -> Secrets and variables -> Actions)!"
+            )
+            return error_msg, True
+        else:
+            warn_msg = (
+                "⚠️ [LOCAL DEV] Không tìm thấy biến môi trường `GEMINI_API_KEY` trong môi trường cục bộ.\n"
+                "Đã hoàn thành kiểm toán Tầng 1 (Static Guard). Tầng 2 (AI Semantic Guard) sẽ được kích hoạt tự động trên GitHub Actions CI."
+            )
+            return warn_msg, False
 
     print(f"[Tier 2] Bắt đầu gọi Gemini Semantic Doc Scout (Diff: {len(md_diff)} ký tự)...")
     max_chars = 30000

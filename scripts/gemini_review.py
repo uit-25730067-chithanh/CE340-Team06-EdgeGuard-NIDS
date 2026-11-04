@@ -159,11 +159,17 @@ def main():
         sys.exit(0 if run_negative_self_tests() else 1)
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    is_ci = os.environ.get("GITHUB_ACTIONS") == "true"
     if not api_key:
-        print("::error::GEMINI_API_KEY secret is not configured. Gemini PR Code Review is mandatory to ensure ML rigor and edge security!")
-        print("::error::Please configure GEMINI_API_KEY in GitHub Repository Secrets (Settings -> Secrets and variables -> Actions).")
-        if not args.dry_run:
-            sys.exit(1)
+        if is_ci:
+            print("::error::GEMINI_API_KEY secret is not configured on CI. Gemini PR Code Review is mandatory to ensure ML rigor and edge security!")
+            print("::error::Please configure GEMINI_API_KEY in GitHub Repository Secrets (Settings -> Secrets and variables -> Actions).")
+            if not args.dry_run:
+                sys.exit(1)
+        else:
+            print("⚠️ [LOCAL DEV] GEMINI_API_KEY chưa được đặt trong môi trường cục bộ. Review AI sẽ được kích hoạt tự động trên GitHub Actions CI.")
+            if not args.dry_run:
+                sys.exit(0)
 
     base_ref = os.environ.get("BASE_REF", "").strip()
     head_sha = os.environ.get("HEAD_SHA", "").strip() or "HEAD"
