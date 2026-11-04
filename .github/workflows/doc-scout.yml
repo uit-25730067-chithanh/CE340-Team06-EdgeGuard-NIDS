@@ -48,7 +48,7 @@ jobs:
       - name: Stagger Gemini API Call
         run: |
           echo "Staggering API calls to prevent concurrent rate-limiting with Gemini PR Review..."
-          sleep 35
+          sleep 45
 
       - name: Run Two-Tier Doc Scout (Static Guard + Gemini Semantic Audit)
         id: scout

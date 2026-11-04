@@ -449,7 +449,7 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
         "generationConfig": {"temperature": 0.1, "topP": 0.95, "maxOutputTokens": 4096}
     }
 
-    candidate_models = [preferred_model, "gemini-3-flash-preview", "gemini-3.5-flash"]
+    candidate_models = [preferred_model, "gemini-1.5-flash", "gemini-2.0-flash", "gemini-3-flash-preview", "gemini-3.5-flash"]
     models_to_try = list(dict.fromkeys([m for m in candidate_models if m]))
     tier2_report = ""
     tier2_has_critical = False
@@ -481,7 +481,12 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
                     print(f"[Tier 2] Thẩm định thành công với model '{model}'.")
                     break
             except urllib.error.HTTPError as err:
-                print(f"[Tier 2] Model '{model}' attempt {attempt} gặp HTTP {err.code}: {err.reason}")
+                err_detail = ""
+                try:
+                    err_detail = err.read().decode("utf-8")
+                except Exception:
+                    pass
+                print(f"[Tier 2] Model '{model}' attempt {attempt} gặp HTTP {err.code}: {err.reason} - {err_detail[:150]}")
                 if err.code == 429:
                     print(f"[Tier 2] Gặp rate-limit HTTP 429 trên '{model}', tạm dừng 35s giải phóng hạn mức...")
                     time.sleep(35)

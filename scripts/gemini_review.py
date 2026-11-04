@@ -62,7 +62,7 @@ def call_gemini_api(api_key: str, model: str, system_prompt: str, user_prompt: s
             "HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH",
             "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"]]
     }
-    candidates = [model, "gemini-3-flash-preview", "gemini-3.5-flash"]
+    candidates = [model, "gemini-1.5-flash", "gemini-2.0-flash", "gemini-3-flash-preview", "gemini-3.5-flash"]
     models_to_try = list(dict.fromkeys([m for m in candidates if m]))
     last_err_code = None
 
@@ -84,7 +84,12 @@ def call_gemini_api(api_key: str, model: str, system_prompt: str, user_prompt: s
                         return (txt[h.start():] if h else txt), m, None
             except urllib.error.HTTPError as e:
                 last_err_code = e.code
-                print(f"[Gemini Review] Model '{m}' attempt {attempt} gặp HTTP {e.code}: {e.reason}")
+                err_detail = ""
+                try:
+                    err_detail = e.read().decode("utf-8")
+                except Exception:
+                    pass
+                print(f"[Gemini Review] Model '{m}' attempt {attempt} gặp HTTP {e.code}: {e.reason} - {err_detail[:150]}")
                 if e.code == 429:
                     print(f"[Gemini Review] Gặp rate-limit HTTP 429 trên '{m}', tạm dừng 35s giải phóng hạn mức...")
                     time.sleep(35)
