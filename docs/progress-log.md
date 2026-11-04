@@ -23,61 +23,63 @@
 ---
 
 ### 📌 Tuần 3 (29/10 - 04/11/2026): Thuyết Minh Đề Tài Chi Tiết & Chuẩn Hóa Đặc Trưng (Sprint 2 - Phần 1)
-* **Mục tiêu:** Nộp bản Thuyết minh đề tài chi tiết theo mẫu của ThS. Phan Đình Duy, hoàn thiện pipeline trích xuất 20 đặc trưng luồng mạng (Phase 02).
+* **Mục tiêu:** Nộp bản Thuyết minh đề tài chi tiết theo mẫu của ThS. Phan Đình Duy, hoàn thiện khảo sát dữ liệu (Phase 01) và bắt đầu pipeline trích xuất 20 đặc trưng luồng mạng (Phase 02).
 * **Công việc triển khai:**
   - [x] Hoàn thiện bản Thuyết minh đề tài chi tiết tại `docs/topic-proposal.md`.
   - [x] Đặc tả 20 đặc trưng luồng mạng (Flow Features) trong `docs/edge-nids-architecture.md`.
   - [x] Thiết lập kế hoạch 12 Phase tại `plans/edgeguard-nids-full-submit/`.
-  - [x] Xây dựng module trích xuất đặc trưng và chuẩn hóa log1p.
+  - [x] Hoàn thành khảo sát dữ liệu CIC-IDS2017 & gán nhãn cân bằng 2,000 mẫu (Phase 01 - Đã merge PR #2).
+  - [ ] Xây dựng module trích xuất đặc trưng và chuẩn hóa log1p (Phase 02 - Đang triển khai).
 * **Phân công:** Thanh (Kiến trúc & Thuyết minh) | Cẩm (Khảo sát dữ liệu & Kỹ nghệ đặc trưng).
+* **Đánh giá:** Hoàn thành nghiệm thu Phase 00 và Phase 01. Đang tiến hành Phase 02.
 
 ---
 
 ### 📌 Tuần 4 (05/11 - 11/11/2026): Huấn Luyện FP32 & Lượng Tử Hóa INT8 ONNX (Sprint 2 - Phần 2)
 * **Mục tiêu:** Huấn luyện mô hình 1D-CNN Baseline FP32 (Phase 03) và lượng tử hóa sang INT8 ONNX Runtime CPU (Phase 04).
-* **Công việc triển khai:**
-  - [x] Huấn luyện mô hình cơ sở 1D-CNN đạt Accuracy ≥ 98% trên nhãn PortScan/Benign.
-  - [x] Xuất mô hình sang chuẩn ONNX `models/edgeguard_fp32.onnx`.
-  - [x] Áp dụng `quantize_dynamic` với kiểu dữ liệu `QUInt8`, kiểm soát suy giảm Accuracy < 1.0%.
-  - [x] Xuất file mô hình tối ưu `models/edgeguard_int8.onnx`.
+* **Kế hoạch triển khai dự kiến:**
+  - [ ] Huấn luyện mô hình cơ sở 1D-CNN đạt Accuracy ≥ 98% trên nhãn PortScan/Benign.
+  - [ ] Xuất mô hình sang chuẩn ONNX `models/edgeguard_fp32.onnx`.
+  - [ ] Áp dụng `quantize_dynamic` với kiểu dữ liệu `QUInt8`, kiểm soát suy giảm Accuracy < 1.0%.
+  - [ ] Xuất file mô hình tối ưu `models/edgeguard_int8.onnx`.
 * **Phân công:** Cẩm (Huấn luyện, Lượng tử hóa & Đánh giá Accuracy) | Thanh (Kiểm thử nạp mô hình & Đo kích thước tệp).
 
 ---
 
 ### 📌 Tuần 5 (12/11 - 18/11/2026): Module Bắt Gói Tin Scapy & Ứng Dụng Khay Hệ Thống (Sprint 3 - Phần 1)
 * **Mục tiêu:** Xây dựng module bắt gói tin thời gian thực Scapy (Phase 05) và ứng dụng Desktop khay hệ thống (Phase 06).
-* **Công việc triển khai:**
-  - [x] Xây dựng `src/capture/sniffer.py` hỗ trợ bắt gói tin thời gian thực và mô phỏng luồng an toàn.
-  - [x] Hoàn thiện `src/features/flow_extractor.py` quản lý luồng 5-tuple và trích xuất vector 20-D.
-  - [x] Hoàn thiện `src/ui/tray_app.py` hiển thị trạng thái Xanh (Secure) và Đỏ (Alert).
+* **Kế hoạch triển khai dự kiến:**
+  - [ ] Xây dựng `src/capture/sniffer.py` hỗ trợ bắt gói tin thời gian thực và mô phỏng luồng an toàn.
+  - [ ] Hoàn thiện `src/features/flow_extractor.py` quản lý luồng 5-tuple và trích xuất vector 20-D.
+  - [ ] Hoàn thiện `src/ui/tray_app.py` hiển thị trạng thái Xanh (Secure) và Đỏ (Alert).
 * **Phân công:** Thanh (Code Sniffer & Desktop UI) | Cẩm (Kiểm thử chức năng phân loại).
 
 ---
 
 ### 📌 Tuần 6 (19/11 - 25/11/2026): Đo Đạc Thực Nghiệm Đối Chứng & Test Suite 6 Tầng (Sprint 3 - Phần 2)
 * **Mục tiêu:** Đo đạc đối chứng định lượng 4 chỉ số (Phase 07) và thiết lập test suite tự động 6 tầng (Phase 08).
-* **Công việc triển khai:**
-  - [x] Thực hiện đo đạc benchmark thực tế trên CPU (Latency 1.18ms, RAM 8.2MB, CPU 1.1%).
-  - [x] Lập bảng ma trận đối chứng Baseline FP32 vs Optimized INT8.
-  - [x] Viết bộ unit tests tự động với pytest (`draft/edgeguard-app/tests/`).
-  - [x] Xây dựng bộ công cụ kiểm định tự động `verify_final.py`.
+* **Kế hoạch triển khai dự kiến:**
+  - [ ] Thực hiện đo đạc benchmark thực tế trên CPU (Latency < 2.0ms, RAM ≤ 10MB, CPU < 1.5%).
+  - [ ] Lập bảng ma trận đối chứng Baseline FP32 vs Optimized INT8.
+  - [ ] Viết bộ unit tests tự động với pytest (`draft/edgeguard-app/tests/`).
+  - [ ] Xây dựng bộ công cụ kiểm định tự động `verify_final.py`.
 * **Phân công:** Thanh (Đo đạc hiệu năng & Tooling) | Cẩm (Thống kê số liệu & Ma trận đối chứng).
 
 ---
 
 ### 📌 Tuần 7 - 8 (26/11 - 09/12/2026): Báo Cáo Học Thuật Nghiệm Thu Chuẩn Word UIT (Sprint 4 - Phần 1)
 * **Mục tiêu:** Soạn thảo báo cáo học thuật hoàn chỉnh ≥ 20 trang theo quy cách học thuật UIT (Phase 09).
-* **Công việc triển khai:**
-  - [x] Biên soạn đầy đủ 5 chương nội dung học thuật từ cơ sở lý thuyết đến thực nghiệm.
-  - [x] Trình bày bảng biểu chuẩn Deep Navy, công thức OMML và định dạng Times New Roman 13pt.
+* **Kế hoạch triển khai dự kiến:**
+  - [ ] Biên soạn đầy đủ 5 chương nội dung học thuật từ cơ sở lý thuyết đến thực nghiệm.
+  - [ ] Trình bày bảng biểu chuẩn Deep Navy, công thức OMML và định dạng Times New Roman 13pt.
 * **Phân công:** Cả nhóm cùng thực hiện.
 
 ---
 
 ### 📌 Tuần 8 - 9 (10/12 - 16/12/2026): Slide Thuyết Trình, Video Demo & Gói Nộp Bài (Sprint 4 - Phần 2)
 * **Mục tiêu:** Hoàn thiện Slide PPTX 16:9, video demo 5 phút và đóng gói nghiệm thu `submit/25730067_25730013.zip` (Phase 10 & 11).
-* **Công việc triển khai:**
-  - [x] Thiết kế slide thuyết trình bảo vệ đề tài tỉ lệ 16:9 chuẩn nhận diện UIT.
-  - [x] Quay video demo 5 phút đối chứng trực quan FP32 vs INT8.
-  - [x] Chạy script `build_submit_package.py` tự động băm SHA256 và đóng gói nộp bài.
+* **Kế hoạch triển khai dự kiến:**
+  - [ ] Thiết kế slide thuyết trình bảo vệ đề tài tỉ lệ 16:9 chuẩn nhận diện UIT.
+  - [ ] Quay video demo 5 phút đối chứng trực quan FP32 vs INT8.
+  - [ ] Chạy script `build_submit_package.py` tự động băm SHA256 và đóng gói nộp bài.
 * **Phân công:** Thanh & Cẩm phối hợp hoàn thiện.
