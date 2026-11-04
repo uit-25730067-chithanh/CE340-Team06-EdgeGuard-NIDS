@@ -30,6 +30,11 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Install Dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install pytest numpy
+
       - name: Run Negative Self-Tests (Empirical Verification Gate)
         run: python3 scripts/doc_scout.py --test
 
