@@ -218,6 +218,10 @@ def main():
         "4. 🧩 Network Sniffing & Resource Lifecycle: Quản lý socket Scapy, giải phóng buffer, tránh phình RAM khi tổng hợp luồng.\n"
         "5. 🔒 Bảo mật Secret, Quản trị Git: Không hardcode key/password; không commit pcap lớn; 0 em dash, 0 raw LaTeX dollar; file < 200 dòng.\n"
         "6. 🚨 Milestone & Artifact Grounding (Chống Khai Báo Tiến Độ Ảo): Đối chiếu nghiêm ngặt giữa PR Diff và Danh Sách File Hiện Có Trên Đĩa (Repository Files On Disk). Nếu PR diff hoặc mô tả PR tuyên bố hoàn thành (done/passed) Phase hoặc tính năng nào mà file mã nguồn/mô hình tương ứng KHÔNG CÓ TRÊN ĐĨA, BẮT BUỘC ĐÁNH GIÁ [CRITICAL] và kết luận REQUEST CHANGES.\n\n"
+        "QUY TẮC PHÂN LOẠI NHÃN (TAG DISCIPLINE):\n"
+        "- Chỉ gắn nhãn [CRITICAL] khi có vi phạm thực sự nghiêm trọng ngăn cản việc merge PR (như bọc gọi Cloud API, rò rỉ secret, hoặc khai báo :done cho Phase mà chưa có artifact trên đĩa). Khi có [CRITICAL], kết luận bắt buộc là REQUEST CHANGES.\n"
+        "- Tuyệt đối KHÔNG gắn nhãn [CRITICAL] cho các phase đang triển khai (:active / in-progress) hoặc dự kiến (pending), hoặc các khuyến nghị kỹ thuật cho tương lai. Đối với các lưu ý hoặc khuyến nghị, BẮT BUỘC dùng [WARNING] hoặc [SUGGESTION].\n"
+        "- Nếu PR đạt yêu cầu kỹ thuật và kết luận là APPROVE, tuyệt đối KHÔNG chứa bất kỳ mục [CRITICAL] nào trong bài review.\n\n"
         "Cấu trúc Markdown bắt buộc:\n"
         "## 🤖 Gemini PR Code Review\n"
         "### 📋 Tổng quan (Overview)\n- Tóm tắt và đánh giá tổng thể độ an toàn hệ thống nhúng.\n\n"
@@ -264,11 +268,12 @@ def main():
     Path(args.output).write_text(f"{HEADER_MARKER}\n\n{review_text}{footer}", encoding="utf-8")
     print(f"Review comment written to {args.output} successfully.")
 
-    # Hard Quality Gate: Chặn merge nếu Gemini phát hiện lỗi nghiêm trọng hoặc yêu cầu thay đổi
+    # Hard Quality Gate: Chặn merge nếu Gemini yêu cầu REQUEST CHANGES hoặc có [CRITICAL] chưa được resolve
     has_critical = bool(re.search(r"(?:^|\n)\s*[-*•]?\s*\[CRITICAL\](?!\s*(?:0|không|none|zero|passed))", review_text, re.IGNORECASE))
     is_rejected = bool(re.search(r"REQUEST\s+CHANGES", review_text, re.IGNORECASE))
+    is_approved = bool(re.search(r"APPROVE", review_text, re.IGNORECASE))
 
-    if (has_critical or is_rejected) and not args.dry_run:
+    if (is_rejected or (has_critical and not is_approved)) and not args.dry_run:
         print("\n❌ [GEMINI CODE REVIEW FAILED] Phát hiện vi phạm nghiêm trọng cần khắc phục:")
         if has_critical:
             print("  • Tìm thấy vi phạm chất lượng nghiêm trọng [CRITICAL] trong mã nguồn hoặc kiến trúc.")
