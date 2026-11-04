@@ -379,9 +379,9 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
             return warn_msg, False
 
     print(f"[Tier 2] Bắt đầu gọi Gemini Semantic Doc Scout (Diff: {len(md_diff)} ký tự)...")
-    max_chars = 30000
+    max_chars = 15000
     if len(md_diff) > max_chars:
-        md_diff = md_diff[:max_chars] + "\n\n... [Diff đã được rút gọn do vượt quá 30,000 ký tự] ..."
+        md_diff = md_diff[:max_chars] + "\n\n... [Diff đã được rút gọn do vượt quá 15,000 ký tự] ..."
 
     # Thu thập Ground Truth Bundle từ các tài liệu SSOT và cây thư mục đĩa
     gt_sections = []
@@ -452,7 +452,7 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
     models_to_try = list(dict.fromkeys([m for m in candidate_models if m]))
     tier2_report = ""
     tier2_has_critical = False
-    delays = [2, 5, 10, 20]
+    delays = [2, 10, 25, 45]
 
     for model in models_to_try:
         api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -481,7 +481,10 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
                     break
             except urllib.error.HTTPError as err:
                 print(f"[Tier 2] Model '{model}' attempt {attempt} gặp HTTP {err.code}: {err.reason}")
-                if err.code not in (429, 500, 502, 503, 504) or attempt == len(delays):
+                if err.code == 429:
+                    print("[Tier 2] Gặp rate-limit HTTP 429, tạm dừng 15s để giải phóng hạn mức...")
+                    time.sleep(15)
+                elif err.code not in (500, 502, 503, 504) or attempt == len(delays):
                     break
             except Exception as err:
                 print(f"[Tier 2] Model '{model}' attempt {attempt} thất bại: {err}")

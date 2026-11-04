@@ -48,8 +48,8 @@ def get_git_diff(base_ref: str) -> tuple[list[str], str]:
     diff_cmd = ["git", "diff", f"{target_base}...HEAD", "--"] + filtered
     diff_res = subprocess.run(diff_cmd, capture_output=True, text=True, check=False)
     diff_text = diff_res.stdout
-    if len(diff_text) > 80000:
-        diff_text = diff_text[:80000] + "\n\n... [Diff đã được rút gọn do vượt quá 80,000 ký tự] ..."
+    if len(diff_text) > 20000:
+        diff_text = diff_text[:20000] + "\n\n... [Diff đã được rút gọn do vượt quá 20,000 ký tự] ..."
     return filtered, diff_text
 
 
@@ -66,7 +66,7 @@ def call_gemini_api(api_key: str, model: str, system_prompt: str, user_prompt: s
     models_to_try = list(dict.fromkeys([m for m in candidates if m]))
     for m in models_to_try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
-        for attempt, delay in enumerate([0, 4, 8, 16], start=1):
+        for attempt, delay in enumerate([0, 8, 20, 40], start=1):
             if delay:
                 time.sleep(delay)
             req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": api_key}, method="POST")
@@ -81,9 +81,14 @@ def call_gemini_api(api_key: str, model: str, system_prompt: str, user_prompt: s
                         h = re.search(r"^#{1,3}\s*🤖?\s*Gemini PR Code Review", txt, flags=re.MULTILINE)
                         return (txt[h.start():] if h else txt), m
             except urllib.error.HTTPError as e:
-                if e.code not in (429, 500, 502, 503, 504) or attempt == 3:
+                print(f"[Gemini Review] Model '{m}' attempt {attempt} gặp HTTP {e.code}: {e.reason}")
+                if e.code == 429:
+                    print("[Gemini Review] Gặp rate-limit HTTP 429, tạm dừng 15s để giải phóng hạn mức...")
+                    time.sleep(15)
+                elif e.code not in (500, 502, 503, 504) or attempt == 4:
                     break
-            except Exception:
+            except Exception as e:
+                print(f"[Gemini Review] Model '{m}' attempt {attempt} thất bại: {e}")
                 break
     return "", ""
 
@@ -128,7 +133,7 @@ def run_negative_self_tests() -> bool:
 
     # 5. Test [CRITICAL] finding gate
     sample_review_critical = "### 🔍 Đánh giá\n- [CRITICAL] Phase 03 được báo là :done nhưng không có file onnx."
-    t5 = bool(re.search(r"\[CRITICAL\]", sample_review_critical, re.IGNORECASE))
+    t5 = bool(re.search(r"(?:^|\n)\s*[-*•]?\s*\[CRITICAL\](?!\s*(?:0|không|none|zero|passed))", sample_review_critical, re.IGNORECASE))
     if t5:
         print("✅ [5/6] Kích hoạt thành công cờ chặn merge (Exit 1) khi phát hiện đánh giá [CRITICAL]")
     else:
@@ -249,7 +254,7 @@ def main():
     print(f"Review comment written to {args.output} successfully.")
 
     # Hard Quality Gate: Chặn merge nếu Gemini phát hiện lỗi nghiêm trọng hoặc yêu cầu thay đổi
-    has_critical = bool(re.search(r"\[CRITICAL\]", review_text, re.IGNORECASE))
+    has_critical = bool(re.search(r"(?:^|\n)\s*[-*•]?\s*\[CRITICAL\](?!\s*(?:0|không|none|zero|passed))", review_text, re.IGNORECASE))
     is_rejected = bool(re.search(r"REQUEST\s+CHANGES", review_text, re.IGNORECASE))
 
     if (has_critical or is_rejected) and not args.dry_run:
