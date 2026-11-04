@@ -62,11 +62,11 @@ def call_gemini_api(api_key: str, model: str, system_prompt: str, user_prompt: s
             "HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH",
             "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"]]
     }
-    candidates = [model, "gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
+    candidates = [model, "gemini-3.5-flash", "gemini-3-flash-preview"]
     models_to_try = list(dict.fromkeys([m for m in candidates if m]))
     for m in models_to_try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
-        for attempt, delay in enumerate([0, 4, 8], start=1):
+        for attempt, delay in enumerate([0, 4, 8, 16], start=1):
             if delay:
                 time.sleep(delay)
             req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": api_key}, method="POST")
