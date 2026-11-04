@@ -41,6 +41,11 @@ jobs:
       - name: Run Repository Verifier (7 Layers - Milestone SSOT & Artifact Grounding)
         run: python3 verify_final.py
 
+      - name: Stagger Gemini API Call
+        run: |
+          echo "Staggering API calls to prevent concurrent rate-limiting with Gemini PR Review..."
+          sleep 25
+
       - name: Run Two-Tier Doc Scout (Static Guard + Gemini Semantic Audit)
         id: scout
         env:
