@@ -23,10 +23,10 @@
 ---
 
 ### 📌 Tuần 3 (29/10 - 04/11/2026): Thuyết Minh Đề Tài Chi Tiết & Chuẩn Hóa Đặc Trưng (Sprint 2 - Phần 1)
-* **Mục tiêu:** Nộp bản Thuyết minh đề tài chi tiết theo mẫu của ThS. Phan Đình Duy, hoàn thiện khảo sát dữ liệu (Phase 01) và bắt đầu pipeline trích xuất 20 đặc trưng luồng mạng (Phase 02).
+* **Mục tiêu:** Nộp bản Thuyết minh đề tài chi tiết theo mẫu của ThS. Phan Đình Duy, hoàn thiện khảo sát dữ liệu (Phase 01) và bắt đầu pipeline trích xuất 15 đặc trưng luồng mạng tối ưu cho thiết bị biên (Phase 02).
 * **Công việc triển khai:**
   - [x] Hoàn thiện bản Thuyết minh đề tài chi tiết tại `docs/topic-proposal.md`.
-  - [x] Đặc tả 20 đặc trưng luồng mạng (Flow Features) trong `docs/edge-nids-architecture.md`.
+  - [x] Đặc tả 15 đặc trưng luồng mạng tối ưu cho thiết bị biên trong `docs/edge-nids-architecture.md`.
   - [x] Thiết lập kế hoạch 12 Phase tại `plans/edgeguard-nids-full-submit/`.
   - [x] Hoàn thành khảo sát dữ liệu CIC-IDS2017 & gán nhãn cân bằng 2,000 mẫu (Phase 01 - Đã merge PR #2).
   - [ ] Xây dựng module trích xuất đặc trưng và chuẩn hóa log1p (Phase 02 - Đang triển khai).
@@ -50,7 +50,7 @@
 * **Mục tiêu:** Xây dựng module bắt gói tin thời gian thực Scapy (Phase 05) và ứng dụng Desktop khay hệ thống (Phase 06).
 * **Kế hoạch triển khai dự kiến:**
   - [ ] Xây dựng `src/capture/sniffer.py` hỗ trợ bắt gói tin thời gian thực và mô phỏng luồng an toàn.
-  - [ ] Hoàn thiện `src/features/flow_extractor.py` quản lý luồng 5-tuple và trích xuất vector 20-D.
+  - [ ] Hoàn thiện `src/features/flow_extractor.py` quản lý luồng 5-tuple và trích xuất vector 15 chiều (15-D).
   - [ ] Hoàn thiện `src/ui/tray_app.py` hiển thị trạng thái Xanh (Secure) và Đỏ (Alert).
 * **Phân công:** Thanh (Code Sniffer & Desktop UI) | Cẩm (Kiểm thử chức năng phân loại).
 
