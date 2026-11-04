@@ -642,7 +642,19 @@ def main():
     tier2_report, tier2_has_critical = check_tier2_semantic(base_ref, gemini_api_key, preferred_model)
 
     # Tổng hợp báo cáo
-    lines_out = ["<!-- gemini-doc-scout -->", "", "## 📄 Doc Scout & SSOT Guard Report"]
+    has_failure = bool(tier1_issues or tier2_has_critical)
+    if has_failure:
+        banner = (
+            "> ⛔ **DOC SCOUT QUALITY GATE: FAILED (CHẶN MERGE)**\n"
+            "> Phát hiện vi phạm tài liệu, cú pháp hoặc sai lệch SSOT cần khắc phục trước khi merge."
+        )
+    else:
+        banner = (
+            "> ✅ **DOC SCOUT QUALITY GATE: PASSED**\n"
+            "> Toàn bộ kiểm toán tài liệu, cú pháp và tính nhất quán SSOT đều đạt chuẩn."
+        )
+
+    lines_out = ["<!-- gemini-doc-scout -->", "", "## 📄 Doc Scout & SSOT Guard Report", "", banner]
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
     lines_out += ["", "### 🔍 Tầng 1: Kiểm toán Cú pháp & Liên kết (Static Guard)"]

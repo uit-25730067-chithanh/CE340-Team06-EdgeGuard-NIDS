@@ -156,9 +156,24 @@ def run_negative_self_tests() -> bool:
     dummy_key = ""
     t6 = (not dummy_key)
     if t6:
-        print("✅ [6/6] Bắt thành công lỗi thiếu GEMINI_API_KEY và kích hoạt chặn merge")
+        print("✅ [6/7] Bắt thành công lỗi thiếu GEMINI_API_KEY và kích hoạt chặn merge")
     else:
-        print("❌ [6/6] Thất bại bắt lỗi thiếu GEMINI_API_KEY")
+        print("❌ [6/7] Thất bại bắt lỗi thiếu GEMINI_API_KEY")
+        all_passed = False
+
+    # 7. Test contradictory verdict override & strict gate (has_critical + APPROVE)
+    sample_contradictory = "### 🔍 Đánh giá\n- [CRITICAL] Lỗi nghiêm trọng.\n\n### 🎯 Kết luận (Verdict)\n- Khuyến nghị: `APPROVE`"
+    t7_crit = bool(re.search(r"(?:^|\n)\s*[-*•]?\s*\[CRITICAL\](?!\s*(?:0|không|none|zero|passed))", sample_contradictory, re.IGNORECASE))
+    t7_overridden = re.sub(
+        r"###\s*🎯\s*Kết\s*luận[^\n]*\n(?:[^\n]*\n)*",
+        "### 🎯 Kết luận (Verdict)\n- ❌ **REQUEST CHANGES**: Bị từ chối tự động do bài review phát hiện vi phạm `[CRITICAL]` chưa được giải quyết!\n\n",
+        sample_contradictory
+    )
+    t7_rej = bool(re.search(r"REQUEST\s+CHANGES", t7_overridden, re.IGNORECASE))
+    if t7_crit and t7_rej:
+        print("✅ [7/7] Bắt thành công mâu thuẫn [CRITICAL] + APPROVE, tự động ghi đè thành REQUEST CHANGES và chặn merge")
+    else:
+        print("❌ [7/7] Thất bại xử lý mâu thuẫn [CRITICAL] + APPROVE")
         all_passed = False
 
     print("\n👉 Kết quả Self-Test:", "100% PASS - Các cơ chế bắt lỗi hoạt động chính xác." if all_passed else "FAIL")
@@ -263,17 +278,38 @@ def main():
         if not args.dry_run:
             sys.exit(1)
 
-    ts = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
-    footer = f"\n\n---\n*Được đánh giá tự động bởi **{active_model}** | Mã commit: `{head_sha[:7]}` | Thời gian: {ts}*"
-    Path(args.output).write_text(f"{HEADER_MARKER}\n\n{review_text}{footer}", encoding="utf-8")
-    print(f"Review comment written to {args.output} successfully.")
-
-    # Hard Quality Gate: Chặn merge nếu Gemini yêu cầu REQUEST CHANGES hoặc có [CRITICAL] chưa được resolve
+    # Hard Quality Gate: Chặn merge tuyệt đối nếu có vi phạm [CRITICAL] hoặc yêu cầu REQUEST CHANGES
     has_critical = bool(re.search(r"(?:^|\n)\s*[-*•]?\s*\[CRITICAL\](?!\s*(?:0|không|none|zero|passed))", review_text, re.IGNORECASE))
     is_rejected = bool(re.search(r"REQUEST\s+CHANGES", review_text, re.IGNORECASE))
-    is_approved = bool(re.search(r"APPROVE", review_text, re.IGNORECASE))
 
-    if (is_rejected or (has_critical and not is_approved)) and not args.dry_run:
+    # Nếu có vi phạm [CRITICAL] nhưng kết luận lại là APPROVE -> Cưỡng chế ghi đè Verdict thành REQUEST CHANGES
+    if has_critical and not is_rejected:
+        print("⚠️ [Gemini Review] Phát hiện vi phạm [CRITICAL] nhưng kết luận chưa phải REQUEST CHANGES. Cưỡng chế ghi đè kết luận thành REQUEST CHANGES!")
+        review_text = re.sub(
+            r"###\s*🎯\s*Kết\s*luận[^\n]*\n(?:[^\n]*\n)*",
+            "### 🎯 Kết luận (Verdict)\n- ❌ **REQUEST CHANGES**: Bị chặn merge tự động do bài review phát hiện vi phạm `[CRITICAL]` chưa được giải quyết!\n\n",
+            review_text
+        )
+        is_rejected = True
+
+    # Tạo status banner đồng bộ 100% với kết quả CI Check (ngăn chặn mâu thuẫn check đỏ nhưng comment xanh)
+    if has_critical or is_rejected:
+        banner = (
+            "> ⛔ **GEMINI CODE REVIEW GATE: FAILED (CHẶN MERGE)**\n"
+            "> Phát hiện vi phạm chất lượng nghiêm trọng `[CRITICAL]` hoặc yêu cầu `REQUEST CHANGES`. Pull Request bị chặn merge cho đến khi khắc phục toàn bộ các điểm nêu dưới đây.\n\n"
+        )
+    else:
+        banner = (
+            "> ✅ **GEMINI CODE REVIEW GATE: PASSED**\n"
+            "> Không phát hiện vi phạm nghiêm trọng về True Edge AI, Secret, cú pháp hay Artifact. Khuyến nghị: `APPROVE`.\n\n"
+        )
+
+    ts = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
+    footer = f"\n\n---\n*Được đánh giá tự động bởi **{active_model}** | Mã commit: `{head_sha[:7]}` | Thời gian: {ts}*"
+    Path(args.output).write_text(f"{HEADER_MARKER}\n\n{banner}{review_text}{footer}", encoding="utf-8")
+    print(f"Review comment written to {args.output} successfully.")
+
+    if (has_critical or is_rejected) and not args.dry_run:
         print("\n❌ [GEMINI CODE REVIEW FAILED] Phát hiện vi phạm nghiêm trọng cần khắc phục:")
         if has_critical:
             print("  • Tìm thấy vi phạm chất lượng nghiêm trọng [CRITICAL] trong mã nguồn hoặc kiến trúc.")
