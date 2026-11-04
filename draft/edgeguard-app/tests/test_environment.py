@@ -47,7 +47,8 @@ def test_target_metrics_thresholds():
     assert TARGET_METRICS["MAX_INFERENCE_LATENCY_MS"] <= 2.0
     assert TARGET_METRICS["MAX_MODEL_SIZE_KB"] <= 100.0
     assert TARGET_METRICS["MIN_F1_SCORE"] >= 0.90
-    assert TARGET_METRICS["MAX_RAM_USAGE_MB"] <= 100.0
+    assert TARGET_METRICS["MAX_RAM_USAGE_MB"] <= 15.0
+    assert TARGET_METRICS["MAX_RAM_USAGE_MB"] == 10.0
 
 
 def test_edgeguard_config_instantiation():
