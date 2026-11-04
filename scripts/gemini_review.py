@@ -48,8 +48,8 @@ def get_git_diff(base_ref: str) -> tuple[list[str], str]:
     diff_cmd = ["git", "diff", f"{target_base}...HEAD", "--"] + filtered
     diff_res = subprocess.run(diff_cmd, capture_output=True, text=True, check=False)
     diff_text = diff_res.stdout
-    if len(diff_text) > 20000:
-        diff_text = diff_text[:20000] + "\n\n... [Diff đã được rút gọn do vượt quá 20,000 ký tự] ..."
+    if len(diff_text) > 12000:
+        diff_text = diff_text[:12000] + "\n\n... [Diff đã được rút gọn do vượt quá 12,000 ký tự] ..."
     return filtered, diff_text
 
 
@@ -73,7 +73,7 @@ def call_gemini_api(api_key: str, model: str, system_prompt: str, user_prompt: s
                 time.sleep(delay)
             req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": api_key}, method="POST")
             try:
-                with urllib.request.urlopen(req, timeout=120) as resp:
+                with urllib.request.urlopen(req, timeout=180) as resp:
                     data = json.loads(resp.read().decode())
                 cand = data.get("candidates", [])
                 if cand:
@@ -91,8 +91,9 @@ def call_gemini_api(api_key: str, model: str, system_prompt: str, user_prompt: s
                 elif e.code not in (500, 502, 503, 504) or attempt == 4:
                     break
             except Exception as e:
-                print(f"[Gemini Review] Model '{m}' attempt {attempt} thất bại: {e}")
-                break
+                print(f"[Gemini Review] Model '{m}' attempt {attempt} gặp lỗi: {e}")
+                if attempt == 4:
+                    break
     return "", "", last_err_code
 
 
@@ -221,16 +222,15 @@ def main():
     for p in Path(".").rglob("*"):
         if p.is_file() and not any(part in EXCLUDE_DIRS for part in p.parts):
             repo_files.append(str(p.as_posix()))
-    repo_files_summary = "\n".join(f"- {f}" for f in sorted(repo_files)[:150])
+    repo_files_summary = "\n".join(f"- {f}" for f in sorted(repo_files)[:80])
 
     # Ground Truth Context Bundle (Đưa tài liệu chân lý vào context để Gemini phát hiện mâu thuẫn/ảo)
     gt_docs = []
-    for doc_rel in ["docs/edge-nids-architecture.md", "draft/edgeguard-app/src/config.py", "plans/edgeguard-nids-full-submit/plan.md"]:
+    file_limits = {"docs/edge-nids-architecture.md": 3000, "draft/edgeguard-app/src/config.py": 2000, "plans/edgeguard-nids-full-submit/plan.md": 3000}
+    for doc_rel, char_limit in file_limits.items():
         p_doc = Path(doc_rel)
         if p_doc.exists():
-            content = p_doc.read_text(encoding="utf-8")
-            if len(content) > 8000:
-                content = content[:8000] + "\n... [Cắt bớt do giới hạn context]"
+            content = p_doc.read_text(encoding="utf-8")[:char_limit]
             gt_docs.append(f"### [SSOT DOCUMENT: {doc_rel}]\n```\n{content}\n```")
     gt_bundle = "\n\n".join(gt_docs)
 
