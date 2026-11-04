@@ -98,7 +98,7 @@ assert nan_count == 0 and inf_count == 0, 'Data contains invalid values!'
 ## 5. DANH MỤC KIỂM TRA (CHECKLIST)
 
 - [x] Thu thập thành công mẫu lưu lượng mạng chuẩn CIC-IDS2017 (Friday PortScan), bản mirror Hugging Face, đối chiếu số dòng với số liệu công bố (286,467 luồng).
-- [x] Xây dựng notebook phân tích dữ liệu khám phá `01_eda_cicids2017_flow_analysis.ipynb` (lưu chưa chạy, các ô code đã chạy thử không lỗi).
+- [x] Xây dựng notebook phân tích dữ liệu khám phá `01_eda_cicids2017_flow_analysis.ipynb` (đã thực thi bằng nbconvert ngày 04/11/2026, 6/6 ô code có output, không lỗi).
 - [x] Lọc sạch tập dữ liệu: loại bỏ 100% giá trị rỗng (`NaN`) và giá trị vô hạn (`inf`).
 - [x] Cân bằng phân bố nhãn tỷ lệ 1:1 (1,000 Benign vs 1,000 PortScan).
 - [x] Đảm bảo dung lượng tệp dữ liệu xử lý nhẹ (0.16 MB) và không vi phạm quy định Git size.
