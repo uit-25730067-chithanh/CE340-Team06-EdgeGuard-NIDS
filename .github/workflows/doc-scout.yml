@@ -33,6 +33,9 @@ jobs:
       - name: Run Negative Self-Tests (Empirical Verification Gate)
         run: python3 scripts/doc_scout.py --test
 
+      - name: Run Repository Verifier (7 Layers - Milestone SSOT & Artifact Grounding)
+        run: python3 verify_final.py
+
       - name: Run Two-Tier Doc Scout (Static Guard + Gemini Semantic Audit)
         id: scout
         env:

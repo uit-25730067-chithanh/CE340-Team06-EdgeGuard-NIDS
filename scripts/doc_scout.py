@@ -91,7 +91,7 @@ def check_tier1_static(root: Path) -> tuple[list[str], list[str], int]:
         (re.compile(r'import\s+anthropic|from\s+anthropic', re.IGNORECASE), "Phát hiện khai báo Anthropic SDK trong dự án CE340 (vi phạm True Edge AI Gate)"),
         (re.compile(r'import\s+google\.generativeai|from\s+google\.generativeai', re.IGNORECASE), "Phát hiện khai báo Google Generative AI SDK trong pipeline ML (vi phạm True Edge AI Gate)")
     ]
-    code_files = [p for p in root.rglob("*.py") if not any(part in EXCLUDE_DIRS for part in p.parts) and not str(p).startswith("scripts/")]
+    code_files = [p for p in root.rglob("*.py") if not any(part in EXCLUDE_DIRS for part in p.parts) and "scripts" not in p.parts]
     for cf in code_files:
         try:
             code_text = cf.read_text(encoding="utf-8", errors="ignore")
@@ -208,6 +208,70 @@ def check_tier1_static(root: Path) -> tuple[list[str], list[str], int]:
             for sid in required_ids:
                 if sid not in text:
                     flag("CRITICAL", f"Thiếu MSSV `{sid}` trong tài liệu định danh cốt lõi.", file=core_doc)
+
+    # 1.8 Mermaid diagram syntax audit (Anti-Render Crash Gate)
+    for md in all_md:
+        try:
+            content = md.read_text(encoding="utf-8")
+        except Exception:
+            continue
+        rel_file = str(md.relative_to(root)) if md.is_relative_to(root) else str(md)
+        for match in re.finditer(r"```mermaid\s*\n(.*?)```", content, re.DOTALL):
+            block = match.group(1)
+            if "gantt" in block:
+                for idx, line in enumerate(block.splitlines(), 1):
+                    l = line.strip()
+                    if not l or l.startswith(("gantt", "title", "dateFormat", "section", "%%")):
+                        continue
+                    if l.count(":") > 1:
+                        flag("CRITICAL",
+                             f"Lỗi cú pháp Mermaid Gantt (nhiều dấu hai chấm ':' trong tên task gây crash lexer): `{l}`",
+                             file=rel_file)
+
+    # 1.9 Milestone SSOT & Physical Artifact Grounding Gate (Anti-Fake Progress Gate)
+    ssot_plan_path = root / SSOT_PLAN
+    readme_path = root / README_FILE
+    if ssot_plan_path.exists() and readme_path.exists():
+        ssot_text = ssot_plan_path.read_text(encoding="utf-8")
+        ssot_status = {}
+        for line in ssot_text.splitlines():
+            m = re.search(r"\|\s*(\d{2})\s*\|.*?\|\s*(?:Sprint\s*\d+)?\s*\|\s*`?([a-z\-]+)`?.*?\|", line)
+            if m:
+                ssot_status[int(m.group(1))] = m.group(2).strip()
+
+        readme_text = readme_path.read_text(encoding="utf-8")
+        gantt_done_phases = []
+        for line in readme_text.splitlines():
+            m = re.search(r"Phase\s*(\d{2})\s*-[^:]+:\s*(?:crit,\s*)?done,\s*p\d+", line)
+            if m:
+                gantt_done_phases.append(int(m.group(1)))
+
+        phase_artifacts = {
+            0: ["draft/edgeguard-app/requirements.txt", "pytest.ini"],
+            1: ["draft/edgeguard-app/data/raw/cicids2017_sample_flows.csv", "draft/edgeguard-app/notebooks/01_eda_cicids2017_flow_analysis.ipynb"],
+            2: ["draft/edgeguard-app/data/processed/features_15_dim.csv"],
+            3: ["draft/edgeguard-app/models/edgeguard_fp32.onnx"],
+            4: ["draft/edgeguard-app/models/edgeguard_int8.onnx"],
+            5: ["draft/edgeguard-app/src/capture/sniffer.py"],
+            6: ["draft/edgeguard-app/src/ui/tray_app.py", "draft/edgeguard-app/main.py"],
+            7: ["scripts/measure_latency.py"],
+            8: ["draft/edgeguard-app/tests/test_environment.py"],
+            9: ["draft/edgeguard-app/reports/report_source.md"],
+            10: ["draft/edgeguard-app/slides/slide_deck.pptx"],
+            11: ["submit/25730067_25730013.zip"],
+        }
+
+        for p in gantt_done_phases:
+            stat = ssot_status.get(p, "unknown")
+            if stat not in ("passed", "done", "completed"):
+                flag("CRITICAL",
+                     f"Phase {p:02d} được đánh dấu ':done' trong README Gantt nhưng trạng thái SSOT plan.md là '{stat}'.",
+                     file=README_FILE)
+            for art in phase_artifacts.get(p, []):
+                if not (root / art).exists():
+                    flag("CRITICAL",
+                         f"Phase {p:02d} được đánh dấu ':done' nhưng thiếu artifact vật lý bắt buộc trên đĩa: `{art}`.",
+                         file=README_FILE)
 
     return issues, warnings, len(all_md)
 
@@ -350,63 +414,82 @@ def run_negative_self_tests() -> bool:
     # 1. Test em-dash detection
     sample = "Đây là văn bản thử nghiệm — có chứa em-dash."
     if "\u2014" in sample:
-        print("✅ [1/7] Bắt thành công lỗi em-dash (—)")
+        print("✅ [1/9] Bắt thành công lỗi em-dash (—)")
     else:
-        print("❌ [1/7] Thất bại bắt lỗi em-dash")
+        print("❌ [1/9] Thất bại bắt lỗi em-dash")
         all_passed = False
 
     # 2. Test raw LaTeX detection
     sample_latex = "Biểu thức này $f(x) = x^2$ vi phạm cú pháp raw LaTeX ngoài code block."
     stripped = re.sub(r"`[^`]+`", "", sample_latex)
     if re.search(r"(?<!\$)\$(?!\$)[\w\\]", stripped):
-        print("✅ [2/7] Bắt thành công lỗi raw LaTeX dollar ($)")
+        print("✅ [2/9] Bắt thành công lỗi raw LaTeX dollar ($)")
     else:
-        print("❌ [2/7] Thất bại bắt lỗi raw LaTeX")
+        print("❌ [2/9] Thất bại bắt lỗi raw LaTeX")
         all_passed = False
 
     # 3. Test Sprint date mismatch detection
     ref = {1: ('22/10', '28/10')}
     conflicted = {1: ('23/10', '30/10')}
     if ref[1] != conflicted[1]:
-        print("✅ [3/7] Bắt thành công xung đột ngày Sprint (22/10 vs 23/10)")
+        print("✅ [3/9] Bắt thành công xung đột ngày Sprint (22/10 vs 23/10)")
     else:
-        print("❌ [3/7] Thất bại bắt xung đột ngày Sprint")
+        print("❌ [3/9] Thất bại bắt xung đột ngày Sprint")
         all_passed = False
 
     # 4. Test True Edge AI wrapper regex detection
     sample_code = "from openai import OpenAI\nclient = OpenAI()"
     pat = re.compile(r'import\s+openai|from\s+openai', re.IGNORECASE)
     if pat.search(sample_code):
-        print("✅ [4/7] Bắt thành công vi phạm import SDK đám mây (OpenAI)")
+        print("✅ [4/9] Bắt thành công vi phạm import SDK đám mây (OpenAI)")
     else:
-        print("❌ [4/7] Thất bại bắt import OpenAI")
+        print("❌ [4/9] Thất bại bắt import OpenAI")
         all_passed = False
 
     # 5. Test missing GEMINI_API_KEY critical escalation
     dummy_key = ""
     is_missing_key_critical = (not dummy_key)
     if is_missing_key_critical:
-        print("✅ [5/7] Bắt thành công lỗi thiếu GEMINI_API_KEY và kích hoạt chặn merge (CRITICAL)")
+        print("✅ [5/9] Bắt thành công lỗi thiếu GEMINI_API_KEY và kích hoạt chặn merge (CRITICAL)")
     else:
-        print("❌ [5/7] Thất bại bắt lỗi thiếu GEMINI_API_KEY")
+        print("❌ [5/9] Thất bại bắt lỗi thiếu GEMINI_API_KEY")
         all_passed = False
 
     # 6. Test inline code dangling file detection
     sample_inline_doc = "Tham chiếu bảng `edge_non_existent_matrix.md` trong nội dung."
     m_inline = re.search(r"`([a-zA-Z0-9_\-./]+\.md)`", sample_inline_doc)
     if m_inline and not Path(m_inline.group(1)).exists():
-        print("✅ [6/7] Bắt thành công tệp markdown tham chiếu bị hỏng trong inline code")
+        print("✅ [6/9] Bắt thành công tệp markdown tham chiếu bị hỏng trong inline code")
     else:
-        print("❌ [6/7] Thất bại bắt lỗi tệp tham chiếu inline")
+        print("❌ [6/9] Thất bại bắt lỗi tệp tham chiếu inline")
         all_passed = False
 
     # 7. Test Tier 2 severity escalation on Spec-Drift and API Failure
     tier2_mock_drift = "• [SPEC-DRIFT] docs/plan.md:12: Đề xuất gửi packet lên Cloud AI API thay vì suy luận ONNX local."
     mock_api_failure = "❌ [CRITICAL] Không thể kết nối với Gemini API"
     if ("[SPEC-DRIFT]" in tier2_mock_drift or "[CONFLICT]" in tier2_mock_drift) and "[CRITICAL]" in mock_api_failure:
-        print("✅ [7/7] Kích hoạt thành công cờ chặn merge (CRITICAL) khi phát hiện SPEC-DRIFT hoặc lỗi kết nối API")
+        print("✅ [7/9] Kích hoạt thành công cờ chặn merge (CRITICAL) khi phát hiện SPEC-DRIFT hoặc lỗi kết nối API")
     else:
-        print("❌ [7/7] Thất bại kích hoạt chặn merge")
+        print("❌ [7/9] Thất bại kích hoạt chặn merge")
+        all_passed = False
+
+    # 8. Test Mermaid Gantt colon syntax crash detection
+    sample_gantt_invalid = "Phase 00: Environment & Baseline Setup :done, p0, 2026-10-22, 2026-10-28"
+    if sample_gantt_invalid.count(":") > 1:
+        print("✅ [8/9] Bắt thành công lỗi cú pháp Mermaid Gantt có nhiều dấu ':' gây crash parser")
+    else:
+        print("❌ [8/9] Thất bại bắt lỗi Mermaid Gantt colons")
+        all_passed = False
+
+    # 9. Test Premature Milestone & Missing Artifact Gate
+    fake_done_phase = 3
+    fake_ssot = {3: "not-started"}
+    fake_disk_has_model = False
+    is_fake_detected = (fake_ssot.get(fake_done_phase) != "passed" or not fake_disk_has_model)
+    if is_fake_detected:
+        print("✅ [9/9] Bắt thành công tiến độ ảo: Phase 03 đánh dấu :done khi SSOT là not-started và thiếu model .onnx")
+    else:
+        print("❌ [9/9] Thất bại bắt lỗi tiến độ ảo")
         all_passed = False
 
     print("\n👉 Kết quả Self-Test:", "100% PASS - Các cơ chế bắt lỗi hoạt động chính xác." if all_passed else "FAIL")

@@ -140,12 +140,13 @@ def main():
         "(1D-CNN INT8 Quantized, ONNX Runtime CPU, 15-20 chiều đặc trưng luồng mạng).\n\n"
         "🎯 TRIẾT LÝ REVIEW (HIGH SIGNAL-TO-NOISE RATIO):\n"
         "Tập trung vào suy luận AI cục bộ hiệu năng cao trên tài nguyên phần cứng nhúng hạn chế (RAM < 10MB, Latency < 1ms). "
-        "Tuyệt đối không bắt bẻ cú pháp vụn vặt mà linter đã xử lý. Đánh giá 5 trụ cột:\n"
+        "Tuyệt đối không bắt bẻ cú pháp vụn vặt mà linter đã xử lý. Đánh giá 6 trụ cột:\n"
         "1. 🚫 True Edge AI & Anti-Cloud Dependency: Ngăn chặn bọc gọi API đám mây (OpenAI, Gemini API); chạy 100% On-Device ONNX.\n"
         "2. ⚡ Model Optimization & Benchmarks: Đối chứng định lượng FP32 vs INT8 (Size < 1MB, Latency < 1ms, RAM < 10MB, F1 > 95%).\n"
         "3. 🛡️ Zero Data Leakage & Feature Rigor: Chuẩn hóa log1p/scaler fit trên train; đồng nhất đặc trưng luồng; cấm synthetic traffic.\n"
         "4. 🧩 Network Sniffing & Resource Lifecycle: Quản lý socket Scapy, giải phóng buffer, tránh phình RAM khi tổng hợp luồng.\n"
-        "5. 🔒 Bảo mật Secret, Quản trị Git: Không hardcode key/password; không commit pcap lớn; 0 em dash, 0 raw LaTeX dollar; file < 200 dòng.\n\n"
+        "5. 🔒 Bảo mật Secret, Quản trị Git: Không hardcode key/password; không commit pcap lớn; 0 em dash, 0 raw LaTeX dollar; file < 200 dòng.\n"
+        "6. 🚨 Milestone & Artifact Grounding (Chống Khai Báo Tiến Độ Ảo): Đối chiếu nghiêm ngặt giữa PR Diff và Danh Sách File Hiện Có Trên Đĩa (Repository Files On Disk). Nếu PR diff hoặc mô tả PR tuyên bố hoàn thành (done/passed) Phase hoặc tính năng nào mà file mã nguồn/mô hình tương ứng KHÔNG CÓ TRÊN ĐĨA, BẮT BUỘC ĐÁNH GIÁ [CRITICAL] và kết luận REQUEST CHANGES.\n\n"
         "Cấu trúc Markdown bắt buộc:\n"
         "## 🤖 Gemini PR Code Review\n"
         "### 📋 Tổng quan (Overview)\n- Tóm tắt và đánh giá tổng thể độ an toàn hệ thống nhúng.\n\n"
@@ -153,10 +154,19 @@ def main():
         "### 💡 Đề xuất Tối ưu (High-Impact Recommendations)\n- Gợi ý cải tiến định lượng.\n\n"
         "### 🎯 Kết luận (Verdict)\n- Khuyến nghị: `APPROVE`, `COMMENT`, hoặc `REQUEST CHANGES`."
     )
+
+    repo_files = []
+    for p in Path(".").rglob("*"):
+        if p.is_file() and not any(part in EXCLUDE_DIRS for part in p.parts):
+            repo_files.append(str(p.as_posix()))
+    repo_files_summary = "\n".join(f"- {f}" for f in sorted(repo_files)[:150])
+
     user_prompt = (f"Pull Request #{pr_num}: {pr_title}\nBranch: {os.environ.get('HEAD_REF', '')} -> {base_ref}\n"
                    f"Mô tả PR:\n{pr_body or 'Không có mô tả chi tiết.'}\n\n"
                    f"Danh sách file thay đổi ({len(filtered_files)} files):\n"
-                   + "\n".join(f"- {f}" for f in filtered_files) + f"\n\nGit Diff:\n```diff\n{diff_text}\n```")
+                   + "\n".join(f"- {f}" for f in filtered_files)
+                   + f"\n\nDanh sách file hiện có thực tế trên đĩa (Repository Files On Disk - {len(repo_files)} files):\n"
+                   + f"{repo_files_summary}\n\nGit Diff:\n```diff\n{diff_text}\n```")
 
     review_text, active_model = call_gemini_api(api_key, model, system_prompt, user_prompt)
     if not review_text:
