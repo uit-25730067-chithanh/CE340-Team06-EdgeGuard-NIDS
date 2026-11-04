@@ -4,7 +4,7 @@ title: "Đề Cương Chi Tiết & Bảng Kế Hoạch 10 Tuần Đồ Án (Tu�
 status: in-progress
 priority: P0
 effort: "6h"
-sprint: "Sprint 1 (21/10/2026 - 10/11/2026)"
+sprint: "Sprint 1 (22/10/2026 - 28/10/2026) & Sprint 2 (29/10/2026 - 11/11/2026)"
 owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
 dependencies: []
 ---

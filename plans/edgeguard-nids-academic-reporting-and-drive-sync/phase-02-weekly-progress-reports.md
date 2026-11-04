@@ -4,7 +4,7 @@ title: "Hệ Thống Báo Cáo Tiến Độ Tuần Định Kỳ (Tuần 4 - Tu�
 status: not-started
 priority: P1
 effort: "8h"
-sprint: "Sprint 2 & Sprint 3 (11/11/2026 - 08/12/2026)"
+sprint: "Sprint 2 (29/10/2026 - 11/11/2026) & Sprint 3 (12/11/2026 - 25/11/2026)"
 owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
 dependencies: ["01"]
 ---

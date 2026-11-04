@@ -4,7 +4,7 @@ title: "Biên Soạn & Nghiệm Thu Báo Cáo Đồ Án Chính Thức (30 - 70 T
 status: not-started
 priority: P0
 effort: "12h"
-sprint: "Sprint 4 (03/12/2026 - 10/12/2026)"
+sprint: "Sprint 4 (26/11/2026 - 16/12/2026)"
 owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
 dependencies: ["02"]
 ---
