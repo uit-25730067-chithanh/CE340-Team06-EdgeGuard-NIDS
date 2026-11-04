@@ -379,13 +379,13 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
             return warn_msg, False
 
     print(f"[Tier 2] Bắt đầu gọi Gemini Semantic Doc Scout (Diff: {len(md_diff)} ký tự)...")
-    max_chars = 10000
+    max_chars = 8000
     if len(md_diff) > max_chars:
-        md_diff = md_diff[:max_chars] + "\n\n... [Diff đã được rút gọn do vượt quá 10,000 ký tự] ..."
+        md_diff = md_diff[:max_chars] + "\n\n... [Diff đã được rút gọn do vượt quá 8,000 ký tự] ..."
 
     # Thu thập Ground Truth Bundle từ các tài liệu SSOT và cây thư mục đĩa (rút gọn tối ưu token)
     gt_sections = []
-    file_limits = {ARCH_DOC: 3000, "draft/edgeguard-app/src/config.py": 2000, SSOT_PLAN: 3000}
+    file_limits = {ARCH_DOC: 1500, "draft/edgeguard-app/src/config.py": 1200, SSOT_PLAN: 1800}
     for gt_file, char_limit in file_limits.items():
         p = ROOT / gt_file
         if p.exists():
@@ -395,7 +395,7 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
     for p in ROOT.rglob("*"):
         if p.is_file() and not any(part in EXCLUDE_DIRS for part in p.parts):
             disk_files.append(str(p.as_posix()))
-    disk_tree_summary = "\n".join(f"- {f}" for f in sorted(disk_files)[:80])
+    disk_tree_summary = "\n".join(f"- {f}" for f in sorted(disk_files)[:50])
     gt_sections.append(f"#### [DANH SÁCH FILE THỰC TẾ TRÊN ĐĨA] (Tổng {len(disk_files)} files):\n{disk_tree_summary}")
 
     ground_truth_context = "\n\n".join(gt_sections)
@@ -453,7 +453,7 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
     models_to_try = list(dict.fromkeys([m for m in candidate_models if m]))
     tier2_report = ""
     tier2_has_critical = False
-    delays = [0, 15, 30, 45]
+    delays = [0, 20, 35, 50]
 
     for model in models_to_try:
         api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -483,13 +483,17 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
             except urllib.error.HTTPError as err:
                 print(f"[Tier 2] Model '{model}' attempt {attempt} gặp HTTP {err.code}: {err.reason}")
                 if err.code == 429:
-                    print(f"[Tier 2] Gặp rate-limit HTTP 429 trên '{model}', tạm dừng 25s giải phóng hạn mức...")
-                    time.sleep(25)
-                elif err.code not in (500, 502, 503, 504) or attempt == len(delays):
+                    print(f"[Tier 2] Gặp rate-limit HTTP 429 trên '{model}', tạm dừng 35s giải phóng hạn mức...")
+                    time.sleep(35)
+                elif err.code in (500, 502, 503, 504):
+                    print(f"[Tier 2] Gặp lỗi phía server Google HTTP {err.code}, tạm dừng 20s phục hồi...")
+                    time.sleep(20)
+                elif attempt == len(delays):
                     break
             except Exception as err:
                 print(f"[Tier 2] Model '{model}' attempt {attempt} thất bại: {err}")
-                break
+                if attempt == len(delays):
+                    break
         if tier2_report:
             break
 

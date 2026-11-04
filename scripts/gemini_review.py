@@ -48,8 +48,8 @@ def get_git_diff(base_ref: str) -> tuple[list[str], str]:
     diff_cmd = ["git", "diff", f"{target_base}...HEAD", "--"] + filtered
     diff_res = subprocess.run(diff_cmd, capture_output=True, text=True, check=False)
     diff_text = diff_res.stdout
-    if len(diff_text) > 12000:
-        diff_text = diff_text[:12000] + "\n\n... [Diff đã được rút gọn do vượt quá 12,000 ký tự] ..."
+    if len(diff_text) > 8000:
+        diff_text = diff_text[:8000] + "\n\n... [Diff đã được rút gọn do vượt quá 8,000 ký tự] ..."
     return filtered, diff_text
 
 
@@ -68,7 +68,7 @@ def call_gemini_api(api_key: str, model: str, system_prompt: str, user_prompt: s
 
     for m in models_to_try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
-        for attempt, delay in enumerate([0, 10, 25, 45], start=1):
+        for attempt, delay in enumerate([0, 20, 35, 50], start=1):
             if delay:
                 time.sleep(delay)
             req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": api_key}, method="POST")
@@ -86,9 +86,12 @@ def call_gemini_api(api_key: str, model: str, system_prompt: str, user_prompt: s
                 last_err_code = e.code
                 print(f"[Gemini Review] Model '{m}' attempt {attempt} gặp HTTP {e.code}: {e.reason}")
                 if e.code == 429:
-                    print(f"[Gemini Review] Gặp rate-limit HTTP 429 trên '{m}', tạm dừng 25s giải phóng hạn mức...")
-                    time.sleep(25)
-                elif e.code not in (500, 502, 503, 504) or attempt == 4:
+                    print(f"[Gemini Review] Gặp rate-limit HTTP 429 trên '{m}', tạm dừng 35s giải phóng hạn mức...")
+                    time.sleep(35)
+                elif e.code in (500, 502, 503, 504):
+                    print(f"[Gemini Review] Gặp lỗi phía server Google HTTP {e.code}, tạm dừng 20s phục hồi...")
+                    time.sleep(20)
+                elif attempt == 4:
                     break
             except Exception as e:
                 print(f"[Gemini Review] Model '{m}' attempt {attempt} gặp lỗi: {e}")
@@ -222,11 +225,11 @@ def main():
     for p in Path(".").rglob("*"):
         if p.is_file() and not any(part in EXCLUDE_DIRS for part in p.parts):
             repo_files.append(str(p.as_posix()))
-    repo_files_summary = "\n".join(f"- {f}" for f in sorted(repo_files)[:80])
+    repo_files_summary = "\n".join(f"- {f}" for f in sorted(repo_files)[:50])
 
     # Ground Truth Context Bundle (Đưa tài liệu chân lý vào context để Gemini phát hiện mâu thuẫn/ảo)
     gt_docs = []
-    file_limits = {"docs/edge-nids-architecture.md": 3000, "draft/edgeguard-app/src/config.py": 2000, "plans/edgeguard-nids-full-submit/plan.md": 3000}
+    file_limits = {"docs/edge-nids-architecture.md": 1500, "draft/edgeguard-app/src/config.py": 1200, "plans/edgeguard-nids-full-submit/plan.md": 1800}
     for doc_rel, char_limit in file_limits.items():
         p_doc = Path(doc_rel)
         if p_doc.exists():
