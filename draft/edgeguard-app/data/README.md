@@ -44,7 +44,7 @@ Hệ thống rút gọn từ 80 đặc trưng chuẩn CIC-IDS2017 xuống 15 đ�
 | 9 | `flow_pkts_s` | float32 | Tốc độ gói tin của luồng (packets/giây) |
 | 10 | `flow_iat_mean` | float32 | Khoảng thời gian trung bình giữa 2 gói tin liên tiếp (IAT) |
 | 11 | `flow_iat_std` | float32 | Độ lệch chuẩn của khoảng thời gian giữa các gói tin |
-| 12 | `syn_flag_cnt` | int32 | Số lượng cờ SYN xuất hiện (đặc trưng phân biệt PortScan) |
+| 12 | `syn_flag_cnt` | int32 | Số lượng cờ SYN xuất hiện. Trên CIC-IDS2017 Friday PortScan, 100% luồng PortScan có giá trị 0 và 4.7% luồng BENIGN có giá trị 1 (đảo chiều, cần ablation ở Phase 02) |
 | 13 | `ack_flag_cnt` | int32 | Số lượng cờ ACK xuất hiện trong luồng |
 | 14 | `down_up_ratio` | float32 | Tỷ lệ gói tin tải về so với tải lên (Download/Upload) |
 | 15 | `init_bwd_win_byts` | int32 | Kích thước TCP Window chiều về khởi tạo |
