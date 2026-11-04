@@ -7,7 +7,7 @@ effort: ~50h (Nhóm 2 thành viên: Đặng Chí Thanh & Bùi Thị Mỷ Cẩm)
 branch: main
 tags: [ce340, edge-ai, nids, onnx, int8, scapy, 1d-cnn, academic, submit]
 created: 2026-10-22
-updated: 2026-10-28
+updated: 2026-11-04
 sprints: 4 sprints | Bắt đầu: 22/10/2026 | Nghiệm thu cuối kỳ: 16/12/2026
 ---
 
@@ -51,7 +51,7 @@ Xây dựng hệ thống học máy biên hoàn chỉnh (On-Device Edge AI) bả
 | # | Phase | Người phụ trách chính | Sprint | Trạng thái | Tiêu chí nghiệm thu (Gate) |
 | :---: | :--- | :--- | :---: | :---: | :--- |
 | 00 | [Environment & Baseline Setup](./phase-00-env-and-repo-scaffold.md) | **Thanh** & **Cẩm** | Sprint 1 | `passed` ✅ | ONNX Runtime CPU, Scapy, pytest sẵn sàng, `verify_final.py` pass 100% |
-| 01 | [Dataset Acquisition & Profiling](./phase-01-dataset-acquisition-and-profiling.md) | **Cẩm** (lead) + **Thanh** | Sprint 1 | `in-progress` 🟡 | 2,000 mẫu CIC-IDS2017 PortScan/Benign cân bằng, phân bố nhãn minh bạch |
+| 01 | [Dataset Acquisition & Profiling](./phase-01-dataset-acquisition-and-profiling.md) | **Cẩm** (lead) + **Thanh** | Sprint 1 | `passed` ✅ | 2,000 mẫu CIC-IDS2017 PortScan/Benign cân bằng, phân bố nhãn minh bạch |
 | 02 | [Feature Engineering & Pipeline](./phase-02-feature-engineering-and-pipeline.md) | **Thanh** (lead) + **Cẩm** | Sprint 2 | `not-started` 🔲 | Trích xuất đủ 20 đặc trưng luồng, chuẩn hóa log1p, lưu `features_15_dim.csv` |
 | 03 | [Baseline Model Training (FP32)](./phase-03-baseline-model-training-fp32.md) | **Cẩm** (lead) + **Thanh** | Sprint 2 | `not-started` 🔲 | 1D-CNN đạt Accuracy ≥ 98.5% trên tập test, xuất file `edgeguard_fp32.onnx` |
 | 04 | [INT8 Quantization & ONNX Export](./phase-04-int8-quantization-and-onnx-export.md) | **Cẩm** (lead) + **Thanh** | Sprint 2 | `not-started` 🔲 | Lượng tử hóa INT8 giảm kích thước 4x (0.8 MB), suy giảm chính xác < 1.0% |

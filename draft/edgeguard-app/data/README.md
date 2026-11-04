@@ -20,9 +20,9 @@ data/
 ├── README.md                           # Tài liệu hướng dẫn & từ điển dữ liệu (Tệp này)
 ├── pcaps/                              # (Cục bộ) Thư mục chứa các bản ghi PCAP thử nghiệm
 ├── raw/                                # Dữ liệu luồng mạng thô trích xuất từ CIC-IDS2017
-│   └── cicids2017_sample_flows.csv     # Mẫu dữ liệu luồng kiểm thử ban đầu (Phase 01)
-└── processed/                          # Dữ liệu đặc trưng 15 chiều sau tiền xử lý (Phase 02)
-    └── .gitkeep                        # Giữ thư mục trên Git khi chưa trích xuất
+│   └── cicids2017_sample_flows.csv     # Mẫu tổng hợp 300 dòng, KHÔNG phải CIC-IDS2017 thật, không dùng huấn luyện
+└── processed/                          # Dữ liệu đặc trưng 15 chiều từ CIC-IDS2017 thật (Phase 01)
+    └── features_15_dim.csv             # 2,000 mẫu cân bằng, sinh bởi scripts/prepare_dataset.py
 ```
 
 ---
@@ -48,3 +48,13 @@ Hệ thống rút gọn từ 80 đặc trưng chuẩn CIC-IDS2017 xuống 15 đ�
 | 13 | `ack_flag_cnt` | int32 | Số lượng cờ ACK xuất hiện trong luồng |
 | 14 | `down_up_ratio` | float32 | Tỷ lệ gói tin tải về so với tải lên (Download/Upload) |
 | 15 | `init_bwd_win_byts` | int32 | Kích thước TCP Window chiều về khởi tạo |
+
+---
+
+## 4. Nguồn Dữ Liệu & Cách Tái Tạo (Provenance)
+
+* **Nguồn gốc:** CIC-IDS2017, Canadian Institute for Cybersecurity, University of New Brunswick (https://www.unb.ca/cic/datasets/ids-2017.html). Trang tải chính thức yêu cầu điền form đăng ký.
+* **Bản đã dùng:** `MachineLearningCSV.zip` (235 MB) từ mirror Hugging Face `bencorn/CICIDS2017`, tệp `Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv`. Đã đối chiếu: 286,467 luồng, 158,930 PortScan và 127,537 BENIGN, khớp số liệu công bố.
+* **Tái tạo:** `python scripts/prepare_dataset.py --src <CSV Friday PortScan>` rồi `python scripts/validate_dataset.py`. Seed cố định 42, chạy lại cho file giống hệt.
+* **Xử lý:** loại dòng NaN/Inf, loại dòng trùng trên 15 đặc trưng, lấy mẫu 1,000 BENIGN + 1,000 PortScan.
+* **Trích dẫn:** Sharafaldin, Habibi Lashkari, Ghorbani. "Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization". ICISSP 2018.
