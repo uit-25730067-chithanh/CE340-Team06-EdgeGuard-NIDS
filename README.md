@@ -17,11 +17,11 @@
 > **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - Khoa Kỹ thuật Máy tính, UIT ĐHQG-HCM  
 > **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  
 > **Đề tài chính thức:** **EdgeGuard NIDS - Hệ Thống AI Biên Phát Hiện Xâm Nhập Mạng Cục Bộ Tại Card Mạng (Wi-Fi Cafe Guard)**  
-> **Sinh viên thực hiện:** Đặng Chí Thanh (`25730067`) & Bùi Thị Mỷ Cẩm (`25730013`)  
+> **Sinh viên thực hiện:** Đặng Chí Thanh (`25730067`) & Bùi Thị Mỷ Cẩm (`25730013`) (Nhóm 6 - CE340.G12.LT.TTNT)  
 
 ---
 
-## 👥 Bảng Phân Công Thành Viên Nhóm (Team Allocation)
+## 👥 Bảng Phân Công Thành Viên Nhóm (Team Allocation - Nhóm 6)
 
 | STT | Họ và Tên | MSSV | Email UIT | Vai trò chính trong dự án | Tỷ lệ đóng góp |
 | :---: | :--- | :---: | :--- | :--- | :---: |
