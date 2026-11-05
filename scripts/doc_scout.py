@@ -107,7 +107,11 @@ def check_tier1_static(root: Path) -> tuple[list[str], list[str], int]:
     # 1. Thu thập tất cả tệp markdown
     all_md = []
     for p in root.rglob("*.md"):
-        if any(part in EXCLUDE_DIRS for part in p.parts):
+        try:
+            rel_parts = p.relative_to(root).parts
+        except Exception:
+            rel_parts = p.parts
+        if any(part in EXCLUDE_DIRS for part in rel_parts):
             continue
         if p.name in {"doc_scout_report.md", "review_comment.md"}:
             continue
@@ -149,7 +153,15 @@ def check_tier1_static(root: Path) -> tuple[list[str], list[str], int]:
         (re.compile(r'import\s+anthropic|from\s+anthropic', re.IGNORECASE), "Phát hiện khai báo Anthropic SDK trong dự án CE340 (vi phạm True Edge AI Gate)"),
         (re.compile(r'import\s+google\.generativeai|from\s+google\.generativeai', re.IGNORECASE), "Phát hiện khai báo Google Generative AI SDK trong pipeline ML (vi phạm True Edge AI Gate)")
     ]
-    code_files = [p for p in root.rglob("*.py") if not any(part in EXCLUDE_DIRS for part in p.parts) and "scripts" not in p.parts]
+    code_files = []
+    for p in root.rglob("*.py"):
+        try:
+            rel_parts = p.relative_to(root).parts
+        except Exception:
+            rel_parts = p.parts
+        if any(part in EXCLUDE_DIRS for part in rel_parts) or "scripts" in rel_parts:
+            continue
+        code_files.append(p)
     for cf in code_files:
         try:
             code_text = cf.read_text(encoding="utf-8", errors="ignore")
@@ -451,7 +463,11 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
 
     disk_files = []
     for p in ROOT.rglob("*"):
-        if p.is_file() and not any(part in EXCLUDE_DIRS for part in p.parts):
+        try:
+            rel_parts = p.relative_to(ROOT).parts
+        except Exception:
+            rel_parts = p.parts
+        if p.is_file() and not any(part in EXCLUDE_DIRS for part in rel_parts):
             disk_files.append(str(p.as_posix()))
     disk_tree_summary = "\n".join(f"- {f}" for f in sorted(disk_files)[:50])
     gt_sections.append(f"#### [DANH SÁCH FILE THỰC TẾ TRÊN ĐĨA] (Tổng {len(disk_files)} files):\n{disk_tree_summary}")

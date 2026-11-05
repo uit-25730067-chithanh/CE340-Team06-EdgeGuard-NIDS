@@ -229,7 +229,11 @@ def main():
 
     repo_files = []
     for p in Path(".").rglob("*"):
-        if p.is_file() and not any(part in EXCLUDE_DIRS for part in p.parts):
+        try:
+            rel_parts = p.relative_to(Path(".")).parts
+        except Exception:
+            rel_parts = p.parts
+        if p.is_file() and not any(part in EXCLUDE_DIRS for part in rel_parts):
             repo_files.append(str(p.as_posix()))
     repo_files_summary = "\n".join(f"- {f}" for f in sorted(repo_files)[:50])
 
