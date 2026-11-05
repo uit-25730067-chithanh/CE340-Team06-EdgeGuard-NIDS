@@ -46,28 +46,28 @@ Mọi đặc tả kỹ thuật, kế hoạch và giao kèo thiết kế được
 Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 📋 **Bản đồ lộ trình tổng thể:** [`plans/plan.md`](./plans/plan.md)
 * 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
-* 📅 **Tiến độ hiện tại:** Phase 00-08 (`passed` ✅) | Phase 09 (`in-progress` 🟡) | Phase 10-11 (`pending` 🔲)
+* 📅 **Tiến độ hiện tại:** Phase 00-01 (`passed` ✅) | Phase 02 (`in-progress` 🟡) | Phase 03-11 (`pending` 🔲)
 
 ```mermaid
 gantt
     title LỘ TRÌNH 12 PHASE ĐỒ ÁN CE340 (EDGEGUARD NIDS)
     dateFormat  YYYY-MM-DD
     section Sprint 1: Setup & Data
-    Phase 00: Environment & Baseline Setup             :done, p0, 2026-10-22, 2026-10-28
-    Phase 01: Dataset Acquisition & Profiling          :done, p1, 2026-10-22, 2026-10-28
+    Phase 00 - Environment & Baseline Setup               :done, p0, 2026-10-22, 2026-10-28
+    Phase 01 - Dataset Acquisition & Profiling            :done, p1, 2026-10-22, 2026-10-28
     section Sprint 2: Feature & Models
-    Phase 02: Feature Engineering & Pipeline           :done, p2, 2026-10-29, 2026-11-04
-    Phase 03: Baseline Model Training (FP32)           :done, p3, 2026-11-05, 2026-11-08
-    Phase 04: INT8 Quantization & ONNX Export          :done, p4, 2026-11-08, 2026-11-11
+    Phase 02 - Feature Engineering & Pipeline             :active, p2, 2026-10-29, 2026-11-04
+    Phase 03 - Baseline Model Training (FP32)             :p3, 2026-11-05, 2026-11-08
+    Phase 04 - INT8 Quantization & ONNX Export            :p4, 2026-11-08, 2026-11-11
     section Sprint 3: Sniffer & Telemetry
-    Phase 05: Scapy Sniffer & Engine                   :done, p5, 2026-11-12, 2026-11-18
-    Phase 06: Desktop System Tray App                  :done, p6, 2026-11-15, 2026-11-20
-    Phase 07: Empirical Benchmarking & Ablation        :done, p7, 2026-11-21, 2026-11-23
-    Phase 08: Test Suite & 6-Layer Verification        :done, p8, 2026-11-23, 2026-11-25
+    Phase 05 - Scapy Sniffer & Engine                     :p5, 2026-11-12, 2026-11-18
+    Phase 06 - Desktop System Tray App                    :p6, 2026-11-15, 2026-11-20
+    Phase 07 - Empirical Benchmarking & Ablation          :p7, 2026-11-21, 2026-11-23
+    Phase 08 - Test Suite & 6-Layer Verification          :p8, 2026-11-23, 2026-11-25
     section Sprint 4: Report & Submit
-    Phase 09: Academic Report (Word UIT)               :active, p9, 2026-11-26, 2026-12-07
-    Phase 10: Presentation Slides & Demo Video         :p10, 2026-12-08, 2026-12-12
-    Phase 11: Final Packaging & Submission Audit       :done, p11, 2026-12-13, 2026-12-16
+    Phase 09 - Academic Report (Word UIT)                 :p9, 2026-11-26, 2026-12-07
+    Phase 10 - Presentation Slides & Demo Video           :p10, 2026-12-08, 2026-12-12
+    Phase 11 - Final Packaging & Submission Audit         :p11, 2026-12-13, 2026-12-16
 ```
 
 ---
@@ -117,8 +117,9 @@ pytest
 python3 scripts/measure_latency.py
 ```
 
-### 4. Chạy Thử Ứng Dụng Desktop EdgeGuard (Chế Độ Mô Phỏng 0 VNĐ)
+### 4. Chạy Thử Ứng Dụng Desktop EdgeGuard (Chế Độ Mô Phỏng 0 VNĐ - Kế Hoạch Sprint 3)
 ```bash
+# Lệnh chạy ứng dụng (sẽ sẵn sàng sau khi hoàn thiện Phase 06 trong Sprint 3)
 cd draft/edgeguard-app
 python3 main.py --mode int8 --simulate
 ```

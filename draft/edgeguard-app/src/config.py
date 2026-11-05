@@ -16,7 +16,7 @@ TARGET_METRICS: Dict[str, float] = {
     "MAX_INFERENCE_LATENCY_MS": 1.5,   # Maximum allowed CPU inference latency per flow (ms)
     "MAX_MODEL_SIZE_KB": 100.0,        # Maximum quantized INT8 ONNX model size (KB)
     "MIN_F1_SCORE": 0.95,              # Minimum F1-score for PortScan detection
-    "MAX_RAM_USAGE_MB": 80.0,          # Maximum resident memory foot-print (MB)
+    "MAX_RAM_USAGE_MB": 10.0,          # Maximum resident memory footprint for edge CPU (MB)
 }
 
 # Binary classification labels for network flow intrusion detection

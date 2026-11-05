@@ -236,9 +236,85 @@ def check_layer_6_packaging():
     return all_in
 
 
+def check_layer_7_milestones_and_artifacts():
+    print_header("LAYER 7: Milestone SSOT & Physical Artifact Grounding Gate")
+    all_ok = True
+
+    # 1. Check Mermaid Gantt diagram syntax in all markdown files
+    for root, _, files in os.walk(BASE_DIR):
+        if any(part in root.split(os.sep) for part in [".git", ".venv", "venv", "__pycache__", ".pytest_cache", "tmp", "node_modules"]):
+            continue
+        for file in files:
+            if not file.endswith(".md"):
+                continue
+            fp = Path(root) / file
+            rel_p = fp.relative_to(BASE_DIR)
+            content = fp.read_text(encoding="utf-8", errors="ignore")
+            for match in re.finditer(r"```mermaid\s*\n(.*?)```", content, re.DOTALL):
+                block = match.group(1)
+                if "gantt" in block:
+                    for line_idx, line in enumerate(block.splitlines(), 1):
+                        l = line.strip()
+                        if not l or l.startswith(("gantt", "title", "dateFormat", "section", "%%")):
+                            continue
+                        if l.count(":") > 1:
+                            print(f"  [MERMAID SYNTAX ERROR] {rel_p}: Task line has multiple colons (crashes Mermaid lexer): {l}")
+                            all_ok = False
+
+    # 2. Check SSOT plan status vs README Gantt :done vs physical artifacts
+    ssot_plan_path = BASE_DIR / "plans/edgeguard-nids-full-submit/plan.md"
+    readme_path = BASE_DIR / "README.md"
+
+    if ssot_plan_path.exists() and readme_path.exists():
+        ssot_text = ssot_plan_path.read_text(encoding="utf-8")
+        ssot_status = {}
+        for line in ssot_text.splitlines():
+            m = re.search(r"\|\s*(\d{2})\s*\|.*?\|\s*(?:Sprint\s*\d+)?\s*\|\s*`?([a-z\-]+)`?.*?\|", line)
+            if m:
+                ssot_status[int(m.group(1))] = m.group(2).strip()
+
+        readme_text = readme_path.read_text(encoding="utf-8")
+        gantt_done_phases = []
+        for line in readme_text.splitlines():
+            m = re.search(r"Phase\s*(\d{2})\s*-[^:]+:\s*(?:crit,\s*)?done,\s*p\d+", line)
+            if m:
+                gantt_done_phases.append(int(m.group(1)))
+
+        phase_artifacts = {
+            0: ["draft/edgeguard-app/requirements.txt", "pytest.ini"],
+            1: ["draft/edgeguard-app/data/raw/cicids2017_sample_flows.csv", "draft/edgeguard-app/notebooks/01_eda_cicids2017_flow_analysis.ipynb"],
+            2: ["draft/edgeguard-app/data/processed/features_15_dim.csv"],
+            3: ["draft/edgeguard-app/models/edgeguard_fp32.onnx"],
+            4: ["draft/edgeguard-app/models/edgeguard_int8.onnx"],
+            5: ["draft/edgeguard-app/src/capture/sniffer.py"],
+            6: ["draft/edgeguard-app/src/ui/tray_app.py", "draft/edgeguard-app/main.py"],
+            7: ["scripts/measure_latency.py"],
+            8: ["draft/edgeguard-app/tests/test_environment.py"],
+            9: ["draft/edgeguard-app/reports/report_source.md"],
+            10: ["draft/edgeguard-app/slides/slide_deck.pptx"],
+            11: ["submit/25730067_25730013.zip"],
+        }
+
+        for p in gantt_done_phases:
+            stat = ssot_status.get(p, "unknown")
+            if stat not in ("passed", "done", "completed"):
+                print(f"  [PREMATURE MILESTONE] Phase {p:02d} is marked :done in README Gantt, but SSOT status is '{stat}'!")
+                all_ok = False
+            for art in phase_artifacts.get(p, []):
+                if not (BASE_DIR / art).exists():
+                    print(f"  [MISSING ARTIFACT] Phase {p:02d} is marked :done in README Gantt, but required artifact '{art}' does not exist on disk!")
+                    all_ok = False
+
+        if all_ok:
+            print(f"  [PASSED] All {len(gantt_done_phases)} completed milestones verified against SSOT plan and physical disk artifacts.")
+            print("  [PASSED] 100% of Mermaid Gantt diagram blocks have valid token separation.")
+
+    return all_ok
+
+
 def main():
     print("=" * 65)
-    print("  CE340 FINAL PROJECT REPOSITORY VERIFIER (6 LAYERS)")
+    print("  CE340 FINAL PROJECT REPOSITORY VERIFIER (7 LAYERS)")
     print("=" * 65)
 
     l1 = check_layer_1_directories()
@@ -247,6 +323,7 @@ def main():
     l4 = check_layer_4_markdown_links()
     l5 = check_layer_5_pytest()
     l6 = check_layer_6_packaging()
+    l7 = check_layer_7_milestones_and_artifacts()
 
     print("\n" + "=" * 65)
     print("                    FINAL VERIFICATION SUMMARY")
@@ -257,9 +334,10 @@ def main():
     print(f"  Layer 4: Markdown Links Integrity    : [{'PASSED' if l4 else 'FAILED'}]")
     print(f"  Layer 5: Test Suite Execution        : [{'PASSED' if l5 else 'FAILED'}]")
     print(f"  Layer 6: Packaging & Zip Archive     : [{'PASSED' if l6 else 'FAILED'}]")
+    print(f"  Layer 7: Milestone SSOT & Artifacts  : [{'PASSED' if l7 else 'FAILED'}]")
     print("=" * 65)
 
-    if all([l1, l2, l3, l4, l5, l6]):
+    if all([l1, l2, l3, l4, l5, l6, l7]):
         print("  🎉 100% CHECKS PASSED! REPOSITORY IS 100% READY FOR SUBMISSION!")
         print("=" * 65 + "\n")
         sys.exit(0)
