@@ -467,9 +467,9 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
             rel_parts = p.relative_to(ROOT).parts
         except Exception:
             rel_parts = p.parts
-        if p.is_file() and not any(part in EXCLUDE_DIRS for part in rel_parts):
+        if p.is_file() and not any(part in EXCLUDE_DIRS for part in rel_parts) and not any(part.startswith(".git") for part in rel_parts):
             disk_files.append(str(p.as_posix()))
-    disk_tree_summary = "\n".join(f"- {f}" for f in sorted(disk_files)[:50])
+    disk_tree_summary = "\n".join(f"- {f}" for f in sorted(disk_files)[:200])
     gt_sections.append(f"#### [DANH SÁCH FILE THỰC TẾ TRÊN ĐĨA] (Tổng {len(disk_files)} files):\n{disk_tree_summary}")
 
     ground_truth_context = "\n\n".join(gt_sections)
@@ -519,7 +519,7 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
         "generationConfig": {"temperature": 0.1, "topP": 0.95, "maxOutputTokens": 4096}
     }
 
-    candidate_models = ["gemini-3.5-flash-lite", preferred_model, "gemini-1.5-flash", "gemini-2.0-flash", "gemini-3-flash-preview", "gemini-3.5-flash"]
+    candidate_models = ["gemini-3.5-flash-lite", preferred_model, "gemini-3-flash-preview", "gemini-2.5-flash", "gemini-1.5-flash", "gemini-2.0-flash"]
     models_to_try = list(dict.fromkeys([m for m in candidate_models if m]))
     tier2_report = ""
     tier2_has_critical = False
@@ -552,6 +552,8 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
                     break
             except urllib.error.HTTPError as err:
                 print(f"[Tier 2] Model '{model}' attempt {attempt} gặp HTTP {err.code}: {err.reason}")
+                if err.code == 404:
+                    break
                 if err.code == 429 or err.code in (500, 502, 503, 504):
                     if attempt == len(delays):
                         break
