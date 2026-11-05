@@ -15,10 +15,10 @@ sprints: 4 sprints | Bắt đầu: 21/10/2026 | Nghiệm thu cuối kỳ: 16/12/
 
 > **Môn học:** CE340 - Trí tuệ Nhân tạo cho Hệ thống Nhúng (CE340.G12.LT.TTNT)  
 > **Giảng viên hướng dẫn:** ThS. Phan Đình Duy (Khoa Kỹ thuật Máy tính - UIT)  
-> **Nhóm thực hiện (Nhóm 6 - 50% - 50%):**  
+> **Nhóm thực hiện (50% - 50%):**  
 > - Đặng Chí Thanh (`25730067`): Kiến trúc hệ thống, Packet Sniffing Lead  
 > - Bùi Thị Mỷ Cẩm (`25730013`): Mô hình hóa AI, Tối ưu hóa INT8 Lead  
-> **Thư mục nộp bài Google Drive:** [Google Drive Nhóm 6](https://drive.google.com/drive/folders/1pSPRGyh3sj83dzIwuuS2zbn-Qzt_rgPz)  
+> **Thư mục nộp bài Google Drive:** [Google Drive - Thư mục Nhóm 6](https://drive.google.com/drive/folders/1pSPRGyh3sj83dzIwuuS2zbn-Qzt_rgPz)  
 > **Kế hoạch kỹ thuật song song:** [plans/edgeguard-nids-full-submit/plan.md](../edgeguard-nids-full-submit/plan.md)  
 > **Nguồn tri thức trực tiếp (SSOT):** Bài giảng Buổi 3 (`buoi_3_lecture.md`)  
 

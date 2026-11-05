@@ -15,10 +15,10 @@ dependencies: ["02"]
 > **Kế hoạch kỹ thuật song song:** [Phase 09 của Technical Plan](../edgeguard-nids-full-submit/plan.md)  
 > **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - UIT ĐHQG-HCM  
 > **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  
-> **Nhóm thực hiện (Nhóm 6 - 50% - 50%):**  
+> **Nhóm thực hiện (50% - 50%):**  
 > - Đặng Chí Thanh (`25730067`): Kiến trúc hệ thống, Packet Sniffing Lead  
 > - Bùi Thị Mỷ Cẩm (`25730013`): Mô hình hóa AI, Tối ưu hóa INT8 Lead  
-> **Thư mục nộp bài:** [Google Drive Nhóm 6](https://drive.google.com/drive/folders/1pSPRGyh3sj83dzIwuuS2zbn-Qzt_rgPz)  
+> **Thư mục nộp bài:** [Google Drive - Thư mục Nhóm 6](https://drive.google.com/drive/folders/1pSPRGyh3sj83dzIwuuS2zbn-Qzt_rgPz)  
 
 ---
 

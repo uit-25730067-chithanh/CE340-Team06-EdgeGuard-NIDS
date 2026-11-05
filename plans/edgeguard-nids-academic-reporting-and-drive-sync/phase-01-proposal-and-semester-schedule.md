@@ -15,10 +15,10 @@ dependencies: []
 > **Kế hoạch kỹ thuật song song:** [Phase 00 & Phase 01 của Technical Plan](../edgeguard-nids-full-submit/plan.md)  
 > **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - UIT ĐHQG-HCM  
 > **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  
-> **Nhóm thực hiện (Nhóm 6 - 50% - 50%):**  
+> **Nhóm thực hiện (50% - 50%):**  
 > - Đặng Chí Thanh (`25730067`): Kiến trúc hệ thống, Packet Sniffing Lead  
 > - Bùi Thị Mỷ Cẩm (`25730013`): Mô hình hóa AI, Tối ưu hóa INT8 Lead  
-> **Thư mục nộp bài:** [Google Drive Nhóm 6](https://drive.google.com/drive/folders/1pSPRGyh3sj83dzIwuuS2zbn-Qzt_rgPz)  
+> **Thư mục nộp bài:** [Google Drive - Thư mục Nhóm 6](https://drive.google.com/drive/folders/1pSPRGyh3sj83dzIwuuS2zbn-Qzt_rgPz)  
 > **Căn cứ bài giảng trực tiếp:** `buoi_3_lecture.md` (Mục 2, 3, 4)  
 
 ---
@@ -28,7 +28,7 @@ dependencies: []
 | Thành viên | Vai trò | Trách nhiệm chính trong Phase 01 | Tỷ trọng đóng góp |
 | :--- | :--- | :--- | :---: |
 | **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Soạn thảo cấu trúc Đề cương chi tiết và Kế hoạch 10 tuần.<br>- Xây dựng sơ đồ khối kiến trúc hệ thống 5 tầng (Traffic -> Scapy -> 15 đặc trưng -> ONNX INT8 -> Tray UI).<br>- Viết script Python `scripts/generate_proposal_docx.py` và `scripts/update_schedule_xlsx.py` để tự động hóa đổ dữ liệu sang Office. | 50% |
-| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Tổng hợp và trích dẫn tối thiểu 4 tài liệu tham khảo: 2 bài báo quốc tế (CIC-IDS2017, TinyML NIDS công bố trong 3-5 năm gần đây) và 2 nghiên cứu trong nước.<br>- Chuẩn hóa mục tiêu 2 cấp độ: Mục tiêu chung (4-5 dòng) và mục tiêu cụ thể định lượng (F1 ≥ 98%, latency < 2ms/flow, RAM ≤ 10MB).<br>- Xác lập "vòng kim cô" Giới hạn đề tài (Scope): Card mạng Wi-Fi, CPU máy tính không GPU, phát hiện PortScan/SYN Scan. | 50% |
+| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Tổng hợp và trích dẫn tối thiểu 4 tài liệu tham khảo: 2 bài báo quốc tế (CIC-IDS2017, TinyML NIDS công bố trong 3-5 năm gần đây) và 2 nghiên cứu trong nước.<br>- Chuẩn hóa mục tiêu 2 cấp độ: Mục tiêu chung (4-5 dòng) và mục tiêu cụ thể định lượng (F1 ≥ 95.0%, latency < 1.5ms/flow, RAM ≤ 10MB) bám sát các ngưỡng kỹ thuật trong `src/config.py` và `architecture.md`.<br>- Xác lập "vòng kim cô" Giới hạn đề tài (Scope): Card mạng Wi-Fi, CPU máy tính không GPU, phát hiện PortScan/SYN Scan. | 50% |
 
 ---
 
@@ -54,7 +54,7 @@ dependencies: []
 
 ### Bước 2: Review Gate & Nghiệm thu nội dung Markdown
 - Kiểm tra tính chặt chẽ của các đề mục, không có lỗi ngữ pháp lớn, tuyệt đối không dùng dấu gạch nối dài em dash hay raw LaTeX `$`.
-- Xác nhận các thông tin định danh: Nhóm 6, MSSV 25730067 (Thanh), MSSV 25730013 (Cẩm), GVHD ThS. Phan Đình Duy.
+- Xác nhận các thông tin định danh: Nhóm sinh viên Đặng Chí Thanh (MSSV `25730067`) và Bùi Thị Mỷ Cẩm (MSSV `25730013`), GVHD ThS. Phan Đình Duy (Lớp CE340.G12.LT.TTNT, thư mục Google Drive Nhóm 6).
 
 ### Bước 3: Hiện thực Script Python đổ dữ liệu vào file Office gốc
 - Tận dụng `python-docx` để đọc mẫu `docs/templates/1_mau_de_cuong_chi_tiet.docx`, thay thế các trường thông tin và lưu ra `docs/formal-artifacts/Đề cương chi tiết CITD CE340 - Nhóm 6.docx`.
