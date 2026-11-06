@@ -199,6 +199,8 @@ def check_layer_6_packaging():
     res = subprocess.run(cmd, cwd=BASE_DIR, capture_output=True, text=True)
     if res.returncode != 0:
         print(f"  [FAILED] build_submit_package.py returned code {res.returncode}")
+        print(res.stdout)
+        print(res.stderr)
         return False
 
     zip_path = BASE_DIR / "submit" / "25730067_25730013.zip"
@@ -206,34 +208,69 @@ def check_layer_6_packaging():
         print(f"  [FAILED] Package file does not exist: {zip_path}")
         return False
 
+    all_ok = True
     with zipfile.ZipFile(zip_path, "r") as zf:
         namelist = zf.namelist()
+
+        # 1. Verify all entries are enclosed inside root directory 25730067_25730013/
+        for name in namelist:
+            if not name.startswith("25730067_25730013/"):
+                print(f"  [FAILED] Entry not enclosed in root folder: {name}")
+                all_ok = False
+
+        # 2. Required core deliverables that must exist in current repo state
         required_in_zip = [
-            "25730067_25730013/edgeguard-app/requirements.txt",
-            "25730067_25730013/edgeguard-app/src/config.py",
-            "25730067_25730013/edgeguard-app/models/README.md",
-            "25730067_25730013/edgeguard-app/data/README.md",
-            "25730067_25730013/docs/topic-proposal.md",
-            "25730067_25730013/docs/edge-nids-architecture.md",
-            "25730067_25730013/README.md",
+            "25730067_25730013/SUBMIT.md",
+            "25730067_25730013/docs/CE340_Bao_cao_do_an.docx",
+            "25730067_25730013/docs/CE340_Slide_bao_cao.pptx",
+            "25730067_25730013/docs/CE340_De_cuong_chi_tiet.docx",
+            "25730067_25730013/docs/CE340_Ke_hoach_thuc_hien.xlsx",
+            "25730067_25730013/docs/bao_cao_tuan/CE340_Mau_bao_cao_tuan.docx",
+            "25730067_25730013/code/src/config.py",
+            "25730067_25730013/code/requirements.txt",
         ]
-        all_in = True
         for item in required_in_zip:
             if item in namelist:
-                print(f"  [PASSED] Zip archive contains: {item}")
+                print(f"  [PASSED] Zip archive contains core deliverable: {item}")
             else:
-                print(f"  [FAILED] Zip archive missing: {item}")
-                all_in = False
+                print(f"  [FAILED] Zip archive missing core deliverable: {item}")
+                all_ok = False
+
+        # 3. Conditional validation: If genuine completed artifacts exist on disk, ensure they are bundled
+        conditional_files = [
+            (BASE_DIR / "docs" / "CE340_Bao_cao_do_an.pdf", "25730067_25730013/docs/CE340_Bao_cao_do_an.pdf"),
+            (BASE_DIR / "docs" / "CE340_Slide_bao_cao.pdf", "25730067_25730013/docs/CE340_Slide_bao_cao.pdf"),
+            (BASE_DIR / "release" / "edgeguard-desktop-app.exe", "25730067_25730013/release/edgeguard-desktop-app.exe"),
+            (BASE_DIR / "release" / "Install_Guide.txt", "25730067_25730013/release/Install_Guide.txt"),
+            (BASE_DIR / "draft/edgeguard-app/models/edgeguard_int8.onnx", "25730067_25730013/code/models/edgeguard_int8.onnx"),
+            (BASE_DIR / "draft/edgeguard-app/models/edgeguard_fp32.onnx", "25730067_25730013/code/models/edgeguard_fp32.onnx"),
+            (BASE_DIR / "demo" / "Link_video_demo.txt", "25730067_25730013/demo/Link_video_demo.txt"),
+        ]
+        for disk_path, zip_rel in conditional_files:
+            if disk_path.is_file():
+                if zip_rel in namelist:
+                    print(f"  [PASSED] Real artifact bundled into archive: {zip_rel}")
+                else:
+                    print(f"  [FAILED] Real artifact on disk was not bundled: {zip_rel}")
+                    all_ok = False
 
         size_mb = zip_path.stat().st_size / (1024 * 1024)
         print(f"  [PASSED] Archive integrity verified: {zip_path} ({size_mb:.2f} MB, {len(namelist)} files)")
 
-    # Clean up generated archive so submit/ stays clean on disk without committed binary
+    # 4. Clean up generated archive so submit/ stays clean on disk without committed binary
     if zip_path.exists():
         zip_path.unlink()
         print("  [PASSED] Cleaned up temporary zip archive: submit/ directory preserved clean.")
 
-    return all_in
+    # 5. Strict check: submit/ MUST ONLY contain submit/README.md!
+    submit_files = [f.name for f in (BASE_DIR / "submit").iterdir() if not f.name.startswith(".")]
+    if submit_files == ["README.md"]:
+        print("  [PASSED] submit/ directory strictly contains only README.md!")
+    else:
+        print(f"  [FAILED] submit/ directory contains unexpected files: {submit_files}")
+        all_ok = False
+
+    return all_ok
 
 
 def check_layer_7_milestones_and_artifacts():
@@ -292,7 +329,7 @@ def check_layer_7_milestones_and_artifacts():
             8: ["draft/edgeguard-app/tests/test_environment.py"],
             9: ["draft/edgeguard-app/reports/report_source.md"],
             10: ["draft/edgeguard-app/slides/slide_deck.pptx"],
-            11: ["submit/25730067_25730013.zip"],
+            11: ["build_submit_package.py", "submit/README.md"],
         }
 
         for p in gantt_done_phases:

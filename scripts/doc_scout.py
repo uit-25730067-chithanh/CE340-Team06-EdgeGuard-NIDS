@@ -251,6 +251,7 @@ def check_tier1_static(root: Path) -> tuple[list[str], list[str], int]:
         "work-rules.md",
         "proposal.md",
         "plan-schedule.md",
+        "SUBMIT.md",
     }
     for md in all_md:
         # Nếu tệp thuộc thư mục kế hoạch (plans/) hoặc nháp (tmp/), cho phép tự do nhắc đến các file tương lai hoặc bài giảng
@@ -339,7 +340,7 @@ def check_tier1_static(root: Path) -> tuple[list[str], list[str], int]:
             8: ["draft/edgeguard-app/tests/test_environment.py"],
             9: ["draft/edgeguard-app/reports/report_source.md"],
             10: ["draft/edgeguard-app/slides/slide_deck.pptx"],
-            11: ["submit/25730067_25730013.zip"],
+            11: ["build_submit_package.py", "submit/README.md"],
         }
 
         for p in gantt_done_phases:
@@ -467,9 +468,9 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
             rel_parts = p.relative_to(ROOT).parts
         except Exception:
             rel_parts = p.parts
-        if p.is_file() and not any(part in EXCLUDE_DIRS for part in rel_parts):
+        if p.is_file() and not any(part in EXCLUDE_DIRS for part in rel_parts) and not any(part.startswith(".git") for part in rel_parts):
             disk_files.append(str(p.as_posix()))
-    disk_tree_summary = "\n".join(f"- {f}" for f in sorted(disk_files)[:50])
+    disk_tree_summary = "\n".join(f"- {f}" for f in sorted(disk_files)[:200])
     gt_sections.append(f"#### [DANH SÁCH FILE THỰC TẾ TRÊN ĐĨA] (Tổng {len(disk_files)} files):\n{disk_tree_summary}")
 
     ground_truth_context = "\n\n".join(gt_sections)
@@ -489,7 +490,7 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
         "   - Zero Synthetic Traffic: Không tự bịa đặt hay sinh dữ liệu mạng giả mạo không kiểm chứng.\n"
         "   - Cấu trúc: Đúng 12 Phases (Phase 00 đến Phase 11).\n"
         "   - 4 Sprints (Bắt đầu: 22/10/2026 | Nghiệm thu cuối kỳ: 16/12/2026).\n"
-        "   - Nhân sự: Nhóm sinh viên thực hiện (Đặng Chí Thanh - 25730067 & Bùi Thị Mỷ Cẩm - 25730013), GVHD: ThS. Phan Đình Duy.\n\n"
+        "   - Nhân sự: Nhóm sinh viên thực hiện (Đặng Chí Thanh - 25730067 & Bùi Thị Mỷ Cẩm - 25730013 - Nhóm 6 / Lớp CE340.G12.LT.TTNT), GVHD: ThS. Phan Đình Duy.\n\n"
         "🔍 NHIỆM VỤ THẨM ĐỊNH (ĐỐI CHIẾU CHÉO VỚI BỘ DỮ LIỆU CHUẨN GROUND TRUTH):\n"
         "1. [CONFLICT]: Diff có mâu thuẫn với các file SSOT khác không? (ví dụ: số lượng đặc trưng lệch nhau giữa docs và code, lệch trần RAM, sai mốc Sprint, sai tiến độ Phase).\n"
         "2. [UNGROUNDED-CLAIM]: Diff có tuyên bố số liệu benchmark, độ trễ, hay kết quả đo khi mô hình/file tương ứng chưa có trong danh sách đĩa không?\n"
@@ -519,7 +520,7 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
         "generationConfig": {"temperature": 0.1, "topP": 0.95, "maxOutputTokens": 4096}
     }
 
-    candidate_models = ["gemini-3.5-flash-lite", preferred_model, "gemini-1.5-flash", "gemini-2.0-flash", "gemini-3-flash-preview", "gemini-3.5-flash"]
+    candidate_models = ["gemini-3.5-flash-lite", preferred_model, "gemini-3-flash-preview", "gemini-2.5-flash", "gemini-1.5-flash", "gemini-2.0-flash"]
     models_to_try = list(dict.fromkeys([m for m in candidate_models if m]))
     tier2_report = ""
     tier2_has_critical = False
@@ -552,6 +553,8 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
                     break
             except urllib.error.HTTPError as err:
                 print(f"[Tier 2] Model '{model}' attempt {attempt} gặp HTTP {err.code}: {err.reason}")
+                if err.code == 404:
+                    break
                 if err.code == 429 or err.code in (500, 502, 503, 504):
                     if attempt == len(delays):
                         break

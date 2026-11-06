@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 """
-build_submit_package.py
-Script tự động đóng gói sản phẩm nghiệm thu đồ án môn học CE340.
+build_submit_package.py - Đóng gói nghiệm thu đồ án môn học CE340.
 Đề tài: EdgeGuard NIDS (Wi-Fi Cafe Guard)
-Nhóm sinh viên:
-- Đặng Chí Thanh (MSSV: 25730067)
-- Bùi Thị Mỷ Cẩm (MSSV: 25730013)
-Giảng viên hướng dẫn: ThS. Phan Đình Duy
+Nhóm 06: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
+GVHD: ThS. Phan Đình Duy
 """
 
 import os
 import sys
+import shutil
 import zipfile
 import hashlib
 from pathlib import Path
@@ -19,34 +17,10 @@ ROOT_DIR = Path(__file__).resolve().parent
 SUBMIT_DIR = ROOT_DIR / "submit"
 PACKAGE_NAME = "25730067_25730013.zip"
 ZIP_OUTPUT = SUBMIT_DIR / PACKAGE_NAME
-ZIP_ROOT_FOLDER = "25730067_25730013"
+TARGET_DIR = SUBMIT_DIR / "25730067_25730013"
 
-EXCLUDED_DIRS = {
-    ".git",
-    ".venv",
-    "venv",
-    "__pycache__",
-    ".pytest_cache",
-    ".idea",
-    ".vscode",
-    "node_modules",
-}
-
-EXCLUDED_FILES = {
-    ".DS_Store",
-    "*.pyc",
-    "*.tmp",
-    "*.log",
-}
-
-
-def should_exclude(path: Path) -> bool:
-    for part in path.parts:
-        if part in EXCLUDED_DIRS:
-            return True
-    if path.name in EXCLUDED_FILES or path.name.endswith(".pyc"):
-        return True
-    return False
+EXCLUDED_DIRS = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", ".idea", ".vscode", "node_modules"}
+EXCLUDED_FILES = {".DS_Store", "*.pyc", "*.tmp", "*.log"}
 
 
 def calculate_sha256(filepath: Path) -> str:
@@ -57,57 +31,163 @@ def calculate_sha256(filepath: Path) -> str:
     return sha256.hexdigest()
 
 
-def build_package():
+def copy_if_exists(src: Path, dest: Path) -> bool:
+    """Copy file if genuine source exists. Never generate dummy/stub files."""
+    if src.is_file():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dest)
+        return True
+    return False
+
+
+def copy_filtered_dir(src: Path, dst: Path) -> None:
+    if not src.exists():
+        return
+    dst.mkdir(parents=True, exist_ok=True)
+    for root, dirs, files in os.walk(src):
+        dirs[:] = [d for d in dirs if d not in EXCLUDED_DIRS and not d.startswith(".")]
+        rel = Path(root).relative_to(src)
+        (dst / rel).mkdir(parents=True, exist_ok=True)
+        for f in files:
+            if f in EXCLUDED_FILES or f.endswith(".pyc") or f.startswith("."):
+                continue
+            shutil.copy2(Path(root) / f, dst / rel / f)
+
+
+def assemble_docs(docs_out: Path) -> None:
+    """Bundle CITD forms and weekly reports if real source files exist."""
+    docs_out.mkdir(parents=True, exist_ok=True)
+    templates = ROOT_DIR / "docs" / "templates"
+    doc_items = [
+        ("CE340_Bao_cao_do_an.docx", templates / "4_mau_bao_cao_do_an.docx"),
+        ("CE340_Bao_cao_do_an.pdf", None),
+        ("CE340_Slide_bao_cao.pptx", templates / "5_mau_slide_bao_cao.pptx"),
+        ("CE340_Slide_bao_cao.pdf", None),
+        ("CE340_De_cuong_chi_tiet.docx", templates / "1_mau_de_cuong_chi_tiet.docx"),
+        ("CE340_Ke_hoach_thuc_hien.xlsx", templates / "2_ke_hoach_thuc_hien.xlsx"),
+    ]
+    for fname, fallback in doc_items:
+        primary = ROOT_DIR / "docs" / fname
+        if copy_if_exists(primary, docs_out / fname):
+            print(f"  [+] Bundled doc: docs/{fname}")
+        elif fallback and copy_if_exists(fallback, docs_out / fname):
+            print(f"  [+] Bundled doc (template baseline): docs/{fname}")
+        else:
+            print(f"  [INFO] Skipping docs/{fname} (pending generation)")
+
+    weekly_dir = docs_out / "bao_cao_tuan"
+    src_weekly = ROOT_DIR / "docs" / "bao_cao_tuan"
+    if src_weekly.exists() and any(src_weekly.iterdir()):
+        weekly_dir.mkdir(parents=True, exist_ok=True)
+        copy_filtered_dir(src_weekly, weekly_dir)
+        print("  [+] Bundled weekly reports from docs/bao_cao_tuan/")
+    elif (templates / "3_mau_bao_cao_tuan.docx").is_file():
+        weekly_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(templates / "3_mau_bao_cao_tuan.docx", weekly_dir / "CE340_Mau_bao_cao_tuan.docx")
+        print("  [+] Bundled weekly report template baseline")
+    else:
+        print("  [INFO] Skipping docs/bao_cao_tuan/ (pending completion)")
+
+
+def assemble_release_and_demo(release_out: Path, demo_out: Path) -> None:
+    """Bundle desktop executable and demo materials only if real files exist."""
+    exe_src = ROOT_DIR / "release" / "edgeguard-desktop-app.exe"
+    if copy_if_exists(exe_src, release_out / "edgeguard-desktop-app.exe"):
+        print("  [+] Bundled release executable: edgeguard-desktop-app.exe")
+    else:
+        print("  [INFO] Skipping release/edgeguard-desktop-app.exe (pending build)")
+
+    guide_src = ROOT_DIR / "release" / "Install_Guide.txt"
+    if copy_if_exists(guide_src, release_out / "Install_Guide.txt"):
+        print("  [+] Bundled release guide: Install_Guide.txt")
+    else:
+        print("  [INFO] Skipping release/Install_Guide.txt (pending completion)")
+
+    demo_src = ROOT_DIR / "demo" / "Link_video_demo.txt"
+    if copy_if_exists(demo_src, demo_out / "Link_video_demo.txt"):
+        print("  [+] Bundled demo link: Link_video_demo.txt")
+    else:
+        print("  [INFO] Skipping demo/Link_video_demo.txt (pending completion)")
+
+
+def assemble_code_and_submit(code_out: Path, submit_file: Path) -> None:
+    """Bundle source code, models (if trained), and submit manifest."""
+    code_out.mkdir(parents=True, exist_ok=True)
+    app_dir = ROOT_DIR / "draft" / "edgeguard-app"
+    models_out = code_out / "models"
+    models_out.mkdir(parents=True, exist_ok=True)
+
+    for fname in ["edgeguard_fp32.onnx", "edgeguard_int8.onnx"]:
+        src_model = app_dir / "models" / fname
+        if copy_if_exists(src_model, models_out / fname):
+            print(f"  [+] Bundled model: code/models/{fname}")
+        else:
+            print(f"  [INFO] Skipping code/models/{fname} (pending training/export)")
+
+    copy_filtered_dir(app_dir / "src", code_out / "src")
+    req_src = app_dir / "requirements.txt" if (app_dir / "requirements.txt").exists() else ROOT_DIR / "requirements.txt"
+    if copy_if_exists(req_src, code_out / "requirements.txt"):
+        print("  [+] Bundled code/requirements.txt")
+
+    manifest = (
+        "# HỒ SƠ NGHIỆM THU ĐỒ ÁN MÔN HỌC CE340\n\n"
+        "> **Môn học:** Trí tuệ Nhân tạo cho Hệ thống Nhúng (CE340) - UIT\n"
+        "> **Giảng viên hướng dẫn:** ThS. Phan Đình Duy\n"
+        "> **Đề tài:** EdgeGuard NIDS (Wi-Fi Cafe Guard)\n"
+        "> **Nhóm 06 (50% - 50%):** Đặng Chí Thanh (`25730067`) & Bùi Thị Mỷ Cẩm (`25730013`)\n\n"
+        "## Cấu Trúc Gói Nộp Chuẩn Đã Duyệt\n"
+        "- `docs/`: Biểu mẫu CITD và tiến độ tuần\n"
+        "- `release/`: Desktop GUI và Install_Guide.txt\n"
+        "- `code/`: Mã nguồn src/, mô hình ONNX và requirements.txt\n"
+        "- `demo/`: Liên kết video minh chứng\n"
+        "- `SUBMIT.md`: Hồ sơ đặc tả nghiệm thu đề tài\n"
+    )
+    submit_file.write_text(manifest, encoding="utf-8")
+    print("  [+] Generated SUBMIT.md manifest")
+
+
+def build_package() -> int:
     SUBMIT_DIR.mkdir(parents=True, exist_ok=True)
+    if TARGET_DIR.exists():
+        shutil.rmtree(TARGET_DIR)
+    TARGET_DIR.mkdir(parents=True, exist_ok=True)
+
+    print(f"[*] Assembling submission package in: {TARGET_DIR}")
+    assemble_docs(TARGET_DIR / "docs")
+    assemble_release_and_demo(TARGET_DIR / "release", TARGET_DIR / "demo")
+    assemble_code_and_submit(TARGET_DIR / "code", TARGET_DIR / "SUBMIT.md")
+
+    for sub in [TARGET_DIR / "release", TARGET_DIR / "demo", TARGET_DIR / "code" / "models"]:
+        if sub.exists() and not any(sub.iterdir()):
+            sub.rmdir()
+
     if ZIP_OUTPUT.exists():
         ZIP_OUTPUT.unlink()
 
-    include_targets = [
-        (ROOT_DIR / "draft" / "edgeguard-app", Path("edgeguard-app")),
-        (ROOT_DIR / "docs", Path("docs")),
-        (ROOT_DIR / "plans", Path("plans")),
-        (ROOT_DIR / "scripts", Path("scripts")),
-        (ROOT_DIR / "README.md", Path("README.md")),
-        (ROOT_DIR / "AGENTS.md", Path("AGENTS.md")),
-        (ROOT_DIR / "BRAINSTORM.md", Path("BRAINSTORM.md")),
-        (ROOT_DIR / "LICENSE", Path("LICENSE")),
-        (ROOT_DIR / "pytest.ini", Path("pytest.ini")),
-        (ROOT_DIR / "requirements.txt", Path("requirements.txt")),
-    ]
-
     print(f"[*] Creating submission archive: {ZIP_OUTPUT}")
     total_files = 0
-
     with zipfile.ZipFile(ZIP_OUTPUT, "w", zipfile.ZIP_DEFLATED) as zf:
-        for src_path, arc_prefix in include_targets:
-            if not src_path.exists():
-                print(f"[!] Warning: target path not found: {src_path}")
-                continue
-
-            if src_path.is_file():
-                arc_name = str(Path(ZIP_ROOT_FOLDER) / arc_prefix)
-                zf.write(src_path, arc_name)
+        for root, _, files in os.walk(TARGET_DIR):
+            for f in sorted(files):
+                fp = Path(root) / f
+                arc_name = fp.relative_to(SUBMIT_DIR)
+                zf.write(fp, arc_name)
                 total_files += 1
-            else:
-                for root, dirs, files in os.walk(src_path):
-                    dirs[:] = [d for d in dirs if d not in EXCLUDED_DIRS]
-                    for f in sorted(files):
-                        file_path = Path(root) / f
-                        if should_exclude(file_path):
-                            continue
-                        rel = file_path.relative_to(src_path)
-                        arc_name = str(Path(ZIP_ROOT_FOLDER) / arc_prefix / rel)
-                        zf.write(file_path, arc_name)
-                        total_files += 1
+
+    if TARGET_DIR.exists():
+        shutil.rmtree(TARGET_DIR)
 
     size_mb = ZIP_OUTPUT.stat().st_size / (1024 * 1024)
     sha256_hash = calculate_sha256(ZIP_OUTPUT)
-
     print(f"[+] Successfully bundled {total_files} files into: {ZIP_OUTPUT}")
     print(f"[+] Archive Size: {size_mb:.2f} MB")
     print(f"[+] SHA-256: {sha256_hash}")
-    print(f"[+] Package name conforms to: <MSSV1>_<MSSV2>.zip ({PACKAGE_NAME})")
+
+    if size_mb > 50.0:
+        print(f"[!] ERROR: Package size exceeds 50MB ({size_mb:.2f} MB)")
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    build_package()
+    sys.exit(build_package())

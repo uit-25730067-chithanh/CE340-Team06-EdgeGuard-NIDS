@@ -81,5 +81,5 @@
 * **Kế hoạch triển khai dự kiến:**
   - [ ] Thiết kế slide thuyết trình bảo vệ đề tài tỉ lệ 16:9 chuẩn nhận diện UIT.
   - [ ] Quay video demo 5 phút đối chứng trực quan FP32 vs INT8.
-  - [ ] Chạy script `build_submit_package.py` tự động băm SHA256 và đóng gói nộp bài.
+  - [ ] Chạy script `build_submit_package.py` tự động đóng gói 5 thành phần chuẩn (`docs/`, `release/`, `code/`, `demo/`, `SUBMIT.md`) và tính toán SHA256 checksum (không sinh file dummy/stub).
 * **Phân công:** Thanh & Cẩm phối hợp hoàn thiện.

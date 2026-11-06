@@ -61,10 +61,10 @@ ce340/assignments/final_exam/
 │   └── requirements.txt
 ├── scripts/                            # Scripts kiểm định và đo đạc
 │   └── measure_latency.py              # Script đo đạc đối chứng FP32 vs INT8
-├── submit/                             # Thư mục nộp bài nghiệm thu
-│   └── README.md                       # Hướng dẫn nộp bài Moodle
-├── verify_final.py                     # Script kiểm định tự động 6 tầng của repo
-├── build_submit_package.py             # Script đóng gói tự động chuẩn UIT
+├── submit/                             # Thư mục nộp bài (chỉ chứa duy nhất submit/README.md)
+│   └── README.md                       # Hướng dẫn nộp bài Moodle & cấu trúc 5 thành phần
+├── verify_final.py                     # Script kiểm định tự động 7 tầng của repo
+├── build_submit_package.py             # Script đóng gói tự động chuẩn UIT (docs, release, code, demo, SUBMIT.md)
 ├── pytest.ini                          # Cấu hình testsuite tự động
 ├── README.md                           # Cổng thông tin tổng quan đồ án
 ├── BRAINSTORM.md                       # Giao kèo đầu ra & tiêu chuẩn thiết kế
@@ -86,4 +86,5 @@ ce340/assignments/final_exam/
   - Vệ sinh Board: KHÔNG thêm PR trực tiếp vào GitHub Project board để tránh trùng lặp thẻ trên bảng.
 - **Git Host Alias:** Luôn sử dụng alias SSH `Host github.com-uit` và tài khoản sinh viên `uit-25730067-chithanh`.
 - **No Heavy Binaries:** Tuyệt đối không commit file `.zip` nén hay checkpoint trọng số >50MB vào Git.
+- **Strict Submit Cleanliness & No Dummy Files:** Thư mục `submit/` trên Git CHỈ ĐƯỢC CHỨA DUY NHẤT `submit/README.md`. Script `build_submit_package.py` copy file thật khi tồn tại, ghi log bỏ qua nếu chưa hoàn tất; TUYỆT ĐỐI KHÔNG sinh file dummy/stub (.zip, .pdf, .exe giả).
 - **Human-Only Merge Gate:** Agent tuyệt đối không tự ý merge PR. Quyền merge thuộc về thành viên nhóm.

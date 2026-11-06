@@ -1,0 +1,70 @@
+---
+phase: "03"
+title: "Biên Soạn & Nghiệm Thu Báo Cáo Đồ Án Chính Thức (30 - 70 Trang)"
+status: not-started
+priority: P0
+effort: "12h"
+sprint: "Sprint 4 (03/12/2026 - 10/12/2026)"
+owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
+dependencies: ["02"]
+---
+
+# Phase 03: Biên Soạn & Nghiệm Thu Báo Cáo Đồ Án Chính Thức (30 - 70 Trang)
+
+> **Thuộc kế hoạch:** [plan.md](./plan.md)  
+> **Kế hoạch kỹ thuật song song:** [Phase 09 của Technical Plan](../edgeguard-nids-full-submit/plan.md)  
+> **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - UIT ĐHQG-HCM  
+> **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  
+> **Nhóm thực hiện (50% - 50%):**  
+> - Đặng Chí Thanh (`25730067`): Kiến trúc hệ thống, Packet Sniffing Lead  
+> - Bùi Thị Mỷ Cẩm (`25730013`): Mô hình hóa AI, Tối ưu hóa INT8 Lead  
+> **Thư mục nộp bài:** [Google Drive - Thư mục Nhóm 6](https://drive.google.com/drive/folders/1pSPRGyh3sj83dzIwuuS2zbn-Qzt_rgPz)  
+
+---
+
+## 1. BẢNG PHÂN CÔNG THÀNH VIÊN (RESPONSIBILITY MATRIX)
+
+| Thành viên | Vai trò | Trách nhiệm chính trong Phase 03 | Tỷ trọng đóng góp |
+| :--- | :--- | :--- | :---: |
+| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Khởi tạo cấu trúc tài liệu Word từ `docs/templates/4_mau_bao_cao_do_an.docx`.<br>- Biên soạn Chương 1 (Tổng quan về đề tài), Chương 3 (Phân tích và thiết kế hệ thống: Kiến trúc 5 tầng, Scapy Sniffer, Ring Buffer, Desktop Tray UI).<br>- Cấu hình Native Word TOC, canh chỉnh thụt đầu dòng 0.35 inch, giãn dòng 1.3, font Times New Roman 13pt. | 50% |
+| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Biên soạn Chương 2 (Cơ sở lý thuyết: Mạng 1D-CNN, Lượng tử hóa INT8, ONNX Runtime CPU, CIC-IDS2017).<br>- Biên soạn Chương 4 (Kết quả thực nghiệm: Biểu đồ đối chứng 4 chỉ số Latency, RAM, CPU, Accuracy, ma trận nhầm lẫn).<br>- Biên soạn Chương 5 (Kết luận và hướng phát triển) và Danh mục tài liệu tham khảo chuẩn IEEE. | 50% |
+
+---
+
+## 2. QUY CHUẨN BÁO CÁO TỪ GIẢNG VIÊN & KHOA (TRANSCRIPT BUỔI 3)
+
+* **Dung lượng quy định:** Bắt buộc từ **30 trang đến 70 trang** (ThS. Phan Đình Duy nhấn mạnh: "Ít nhất 30 trang, nhiều nhất là 70 trang... chắt lọc lại, đọc lại, sửa lại theo ý của mình").
+* **Định dạng bàn giao:** Bắt buộc nộp cả **file Word (.docx)** và **file PDF (.pdf)** vào thư mục Nhóm 6 trên Google Drive để tránh bị nhảy trang, vỡ định dạng khi mở trên các máy tính khác nhau.
+* **Cấu trúc 5 chương chuẩn:**
+  1. Trang bìa, Bìa lót, Lời cảm ơn, Nhận xét GVHD, Tóm tắt đề tài.
+  2. Mục lục, Danh mục hình vẽ, Danh mục bảng biểu.
+  3. **Chương 1:** Tổng quan về đề tài (Tính cấp thiết, mục tiêu, phạm vi, giải pháp, cấu trúc báo cáo).
+  4. **Chương 2:** Cơ sở lý thuyết (Kiến trúc Edge AI, tối ưu hóa mạng nơ-ron, giao thức mạng, khoảng 5-8 trang).
+  5. **Chương 3:** Phân tích và thiết kế hệ thống (Kiến trúc chi tiết, tiền xử lý đặc trưng, 1D-CNN INT8, Scapy Sniffer, Tray UI - phần trọng tâm nhất).
+  6. **Chương 4:** Kết quả thực nghiệm (Môi trường triển khai, biểu đồ đo lường benchmark định lượng, so sánh đối chứng FP32 vs INT8).
+  7. **Chương 5:** Kết luận và hướng phát triển (Đánh giá hoàn thành mục tiêu, hạn chế, hướng mở rộng).
+  8. Tài liệu tham khảo & Phụ lục.
+
+---
+
+## 3. BIÊN GIỚI XUẤT FILE & PHÂN ĐỊNH TRÁCH NHIỆM
+
+* **Trách nhiệm của Agent:**
+  - Soạn thảo nội dung bản thảo Markdown hoàn chỉnh và chất lượng cao.
+  - Sử dụng công cụ `uit:academic-report` và `python-docx` để tự động hóa sinh file Word `docs/formal-artifacts/Báo cáo đồ án môn học - Nhóm 6.docx` chuẩn 100% Black typography, font Times New Roman 13pt.
+  - Nhúng đầy đủ sơ đồ vector, hình ảnh minh chứng thực tế từ `reports/figures/`.
+* **Trách nhiệm độc quyền của User:**
+  - Mở file Word trên Microsoft Word để kiểm tra bố cục trang cuối cùng.
+  - Thực hiện xuất/chuyển đổi sang file PDF (`Báo cáo đồ án môn học - Nhóm 6.pdf`). Tuyệt đối cấm Agent tự ý chạy các công cụ chuyển đổi sang PDF.
+  - Tải cả 2 file (.docx và .pdf) lên thư mục Nhóm 6 trên Google Drive trước thời hạn báo cáo.
+
+---
+
+## 4. DANH MỤC KIỂM TRA (CHECKLIST)
+
+- [ ] Soạn thảo bản thảo Markdown chi tiết 5 chương của báo cáo đồ án.
+- [ ] Rà soát số liệu thực nghiệm khớp 100% với log đo đạc thực tế tại Phase 07 Technical Plan.
+- [ ] Sinh file Word chính thức đạt dung lượng 30 - 70 trang từ template của thầy.
+- [ ] Kiểm tra mục lục động Native Word TOC, danh mục hình và bảng biểu.
+- [ ] Bàn giao file Word cho User kiểm tra và chuyển đổi sang PDF.
+- [ ] Xác nhận đã nộp cả 2 file Word và PDF lên Google Drive Nhóm 6 trước ngày 08/12/2026.
