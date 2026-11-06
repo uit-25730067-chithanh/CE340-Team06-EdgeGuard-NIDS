@@ -209,13 +209,21 @@ def check_layer_6_packaging():
     with zipfile.ZipFile(zip_path, "r") as zf:
         namelist = zf.namelist()
         required_in_zip = [
-            "25730067_25730013/edgeguard-app/requirements.txt",
-            "25730067_25730013/edgeguard-app/src/config.py",
-            "25730067_25730013/edgeguard-app/models/README.md",
-            "25730067_25730013/edgeguard-app/data/README.md",
-            "25730067_25730013/docs/topic-proposal.md",
-            "25730067_25730013/docs/edge-nids-architecture.md",
-            "25730067_25730013/README.md",
+            "25730067_25730013/docs/CE340_Bao_cao_do_an.docx",
+            "25730067_25730013/docs/CE340_Bao_cao_do_an.pdf",
+            "25730067_25730013/docs/CE340_Slide_bao_cao.pptx",
+            "25730067_25730013/docs/CE340_Slide_bao_cao.pdf",
+            "25730067_25730013/docs/CE340_De_cuong_chi_tiet.docx",
+            "25730067_25730013/docs/CE340_Ke_hoach_thuc_hien.xlsx",
+            "25730067_25730013/docs/bao_cao_tuan/CE340_Mau_bao_cao_tuan.docx",
+            "25730067_25730013/release/edgeguard-desktop-app.exe",
+            "25730067_25730013/release/Install_Guide.txt",
+            "25730067_25730013/code/models/edgeguard_fp32.onnx",
+            "25730067_25730013/code/models/edgeguard_int8.onnx",
+            "25730067_25730013/code/src/config.py",
+            "25730067_25730013/code/requirements.txt",
+            "25730067_25730013/demo/Link_video_demo.txt",
+            "25730067_25730013/SUBMIT.md",
         ]
         all_in = True
         for item in required_in_zip:

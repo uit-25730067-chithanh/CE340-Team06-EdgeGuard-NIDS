@@ -78,7 +78,7 @@ python3 verify_final.py
 - [ ] Lập trình hoàn thiện script `build_submit_package.py` tự động đóng gói.
 - [ ] Cấu hình danh mục loại trừ: `.git`, `.venv`, `__pycache__`, `*.pyc`, `.pytest_cache`, `.DS_Store`.
 - [ ] Tự động tính toán mã băm SHA256 và lưu vào `submit/checksums.sha256`.
-- [ ] Kiểm tra cấu trúc tệp zip: Chứa đầy đủ `README.md`, `draft/edgeguard-app/`, `docs/`, `models/`.
+- [ ] Kiểm tra cấu trúc tệp zip: Chứa đầy đủ `docs/`, `release/`, `code/`, `demo/`, `SUBMIT.md`.
 - [ ] Cấu hình `.gitignore` chặn `*.zip` để không bao giờ commit file nén lên GitHub.
 - [ ] Kiểm định Layer 6 trong `verify_final.py` đạt chuẩn `[PASSED]`.
 

@@ -15,19 +15,33 @@ Gói nghiệm thu được đóng gói tự động theo đúng quy định cú 
 
 ## 2. Cấu Trúc Thành Phần Gói Nghiệm Thu
 
-```
+```text
 submit/
 └── 25730067_25730013/ (hoặc file nén 25730067_25730013.zip)
-    ├── src/                 # Module bắt gói tin, trích xuất đặc trưng và suy luận ONNX
-    ├── models/              # Mô hình cơ sở FP32 và mô hình lượng tử hóa INT8 ONNX
-    ├── data/                # Mẫu luồng mạng CIC-IDS2017 và dữ liệu tiền xử lý
-    ├── notebooks/           # Jupyter Notebooks thực nghiệm EDA, huấn luyện và lượng tử hóa
-    ├── reports/             # Báo cáo thực nghiệm đối chứng và biểu đồ ablation study
-    ├── docs/                # Thuyết minh đề tài, đặc tả kiến trúc và nhật ký tiến độ
-    ├── tests/               # Bộ kiểm thử tự động pytest
-    ├── scripts/             # Script đo đạc đối chứng 4 chỉ số (measure_latency.py)
-    ├── requirements.txt     # Danh mục thư viện phụ thuộc
-    └── README.md            # Hướng dẫn cài đặt và thiết lập môi trường chạy
+    ├── docs/
+    │   ├── CE340_Bao_cao_do_an.docx
+    │   ├── CE340_Bao_cao_do_an.pdf
+    │   ├── CE340_Slide_bao_cao.pptx
+    │   ├── CE340_Slide_bao_cao.pdf
+    │   ├── CE340_De_cuong_chi_tiet.docx
+    │   ├── CE340_Ke_hoach_thuc_hien.xlsx
+    │   └── bao_cao_tuan/
+    │       └── CE340_Mau_bao_cao_tuan.docx
+    ├── release/
+    │   ├── edgeguard-desktop-app.exe
+    │   └── Install_Guide.txt
+    ├── code/
+    │   ├── models/ (file ONNX INT8 và FP32)
+    │   │   ├── edgeguard_fp32.onnx
+    │   │   ├── edgeguard_int8.onnx
+    │   │   └── README.md
+    │   ├── src/
+    │   │   ├── __init__.py
+    │   │   └── config.py
+    │   └── requirements.txt
+    ├── demo/
+    │   └── Link_video_demo.txt
+    └── SUBMIT.md
 ```
 
 ---
