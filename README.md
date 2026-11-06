@@ -124,9 +124,9 @@ cd draft/edgeguard-app
 python3 main.py --mode int8 --simulate
 ```
 
-### 5. Kiểm Định 6 Tầng Toàn Diện & Đóng Gói Nghiệm Thu
+### 5. Kiểm Định 7 Tầng Toàn Diện & Đóng Gói Nghiệm Thu
 ```bash
-# Kiểm định toàn diện repo
+# Kiểm định toàn diện repo (7 tầng)
 python3 verify_final.py
 
 # Đóng gói file nộp bài chuẩn UIT
@@ -137,8 +137,16 @@ python3 build_submit_package.py
 
 ## 📦 Hướng Dẫn Nộp Bài (Submission Guidelines)
 
-Gói nghiệm thu chính thức của nhóm được đóng gói tự động thành `submit/25730067_25730013.zip`:
-* 📋 **Quy cách nộp bài & Cấu trúc thư mục:** [`submit/README.md`](./submit/README.md)
+Gói nghiệm thu chính thức của nhóm được đóng gói tự động thành `submit/25730067_25730013.zip` tuân thủ cấu trúc 5 thành phần chuẩn đã duyệt:
+* 📄 **`docs/`:** Biểu mẫu học vụ CITD (`CE340_De_cuong_chi_tiet.docx`, `CE340_Ke_hoach_thuc_hien.xlsx`, `CE340_Bao_cao_do_an.docx/.pdf`, `CE340_Slide_bao_cao.pptx/.pdf`) và tiến độ tuần trong `bao_cao_tuan/`.
+* 💻 **`release/`:** Ứng dụng Desktop App GUI (`edgeguard-desktop-app.exe`) và hướng dẫn cài đặt (`Install_Guide.txt`).
+* 🧠 **`code/`:** Mô hình AI tối ưu INT8 ONNX (`edgeguard_int8.onnx`), baseline FP32, mã nguồn thực thi `src/` và `requirements.txt`.
+* 🎥 **`demo/`:** Liên kết video minh chứng thực nghiệm (`Link_video_demo.txt`).
+* 📋 **`SUBMIT.md`:** Hồ sơ tổng quan nghiệm thu đề tài.
+
+**Quy tắc Git Clean:** Thư mục `submit/` trên Git **CHỈ ĐƯỢC CHỨA DUY NHẤT** [`submit/README.md`](./submit/README.md). Tệp nén `.zip` được sinh on-demand qua `build_submit_package.py`, script chỉ copy tệp thật khi tồn tại, tuyệt đối không sinh file dummy/stub rác.
+
+* 📋 **Quy cách nộp bài chi tiết:** [`submit/README.md`](./submit/README.md)
 * 🚀 **Kế hoạch đóng gói chi tiết:** [Phase 11: Final Packaging & Submission Audit](./plans/edgeguard-nids-full-submit/phase-11-submit-packaging-and-audit.md)
 * ⚡ **Lệnh thực thi đóng gói:** `python3 build_submit_package.py`
 

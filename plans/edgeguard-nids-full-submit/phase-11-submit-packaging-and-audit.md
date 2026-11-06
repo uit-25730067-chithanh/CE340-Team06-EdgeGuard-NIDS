@@ -35,8 +35,14 @@ dependencies: ["10"]
 ### 2.1. Quy định nộp bài học vụ UIT
 Khi nộp bài nghiệm thu cuối kỳ trên hệ thống Moodle UIT, giảng viên yêu cầu:
 1. **Quy ước đặt tên tệp nén:** Bắt buộc tuân thủ định dạng `<MSSV1>_<MSSV2>.zip` (`25730067_25730013.zip`).
-2. **Cấu trúc bên trong tệp nén:** Toàn bộ nội dung đồ án phải nằm trong một thư mục gốc cùng tên với tệp zip (`25730067_25730013/`).
-3. **Kỷ luật Git:** Thư mục `submit/` trên GitHub **TUYỆT ĐỐI KHÔNG** được lưu trữ tệp `.zip` nhị phân (gây phình to kích thước repo). Tệp zip chỉ được sinh ra on-demand khi chạy script `build_submit_package.py` trước thời điểm nộp bài.
+2. **Cấu trúc bên trong tệp nén:** Toàn bộ nội dung đồ án phải nằm trong một thư mục gốc cùng tên với tệp zip (`25730067_25730013/`), gồm 5 thành phần chuẩn đã duyệt:
+   - `docs/`: Biểu mẫu học vụ CITD và tiến độ tuần.
+   - `release/`: Ứng dụng Desktop App GUI và hướng dẫn cài đặt.
+   - `code/`: Mô hình tối ưu INT8 ONNX, baseline FP32, mã nguồn `src/` và `requirements.txt`.
+   - `demo/`: Liên kết video minh chứng thực nghiệm.
+   - `SUBMIT.md`: Hồ sơ đặc tả nghiệm thu đề tài.
+3. **Kỷ luật Git:** Thư mục `submit/` trên GitHub **CHỈ ĐƯỢC CHỨA DUY NHẤT** tệp `submit/README.md`. Tệp zip chỉ được sinh ra on-demand khi chạy script `build_submit_package.py` trước thời điểm nộp bài.
+4. **Tuyệt đối không dummy/stub files:** Script đóng gói chỉ copy tệp thật khi tồn tại, ghi log bỏ qua nếu chưa hoàn tất; tuyệt đối không sinh file giả mạo (.zip, .pdf, .exe giả).
 
 ### 2.2. Mục tiêu kỹ thuật
 - Tự động hóa 100% quá trình tạo gói nộp bài với 1 lệnh duy nhất.
@@ -50,11 +56,17 @@ Khi nộp bài nghiệm thu cuối kỳ trên hệ thống Moodle UIT, giảng v
 ```text
 ce340/assignments/final_exam/
 ├── build_submit_package.py             # Script đóng gói tự động chuẩn UIT
-├── verify_final.py                     # Script kiểm định 6 tầng bao gồm Layer 6 Package
+├── verify_final.py                     # Script kiểm định 7 tầng bao gồm Layer 6 Package
 └── submit/
-    ├── README.md                       # Hướng dẫn nộp bài Moodle
-    ├── 25730067_25730013.zip           # Tệp nén nộp bài (on-demand, gitignored)
-    └── checksums.sha256                # Mã băm kiểm tra toàn vẹn
+    └── README.md                       # Hướng dẫn nộp bài Moodle (duy nhất trên Git)
+
+Cấu trúc gói nén on-demand: 25730067_25730013.zip
+└── 25730067_25730013/
+    ├── docs/                           # Biểu mẫu CITD và tiến độ tuần
+    ├── release/                        # Desktop App GUI và Install_Guide.txt
+    ├── code/                           # Trọng số ONNX INT8, src/ và requirements.txt
+    ├── demo/                           # Link_video_demo.txt
+    └── SUBMIT.md                       # Hồ sơ nghiệm thu đồ án
 ```
 
 ---

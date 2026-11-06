@@ -339,7 +339,7 @@ def check_tier1_static(root: Path) -> tuple[list[str], list[str], int]:
             8: ["draft/edgeguard-app/tests/test_environment.py"],
             9: ["draft/edgeguard-app/reports/report_source.md"],
             10: ["draft/edgeguard-app/slides/slide_deck.pptx"],
-            11: ["submit/25730067_25730013.zip"],
+            11: ["build_submit_package.py", "submit/README.md"],
         }
 
         for p in gantt_done_phases:

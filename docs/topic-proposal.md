@@ -69,7 +69,7 @@ Hệ thống NIDS truyền thống thường phụ thuộc vào việc chuyển 
 * **Mô hình AI:** Cặp mô hình đối chứng `edgeguard_fp32.onnx` và `edgeguard_int8.onnx`.
 * **Báo cáo & Thử nghiệm:** Bảng số liệu benchmark 4 chỉ số (Latency, Throughput, RAM, CPU) trích xuất tự động bằng script `scripts/measure_latency.py`.
 * **Video Demo 5 phút:** Video quay màn hình chia đôi đối chứng (Baseline FP32 vs Optimized INT8) kèm kịch bản quét nmap tại bàn.
-* **Gói nghiệm thu:** File nén chuẩn `submit/25730067_25730013.zip`.
+* **Gói nghiệm thu:** File nén chuẩn `submit/25730067_25730013.zip` chứa 5 thành phần chuẩn đã duyệt (`docs/` chứa biểu mẫu CITD và tiến độ tuần, `release/` chứa Desktop App GUI, `code/` chứa mô hình INT8 ONNX và `src/`, `demo/` chứa liên kết video, `SUBMIT.md` hồ sơ nghiệm thu). Thư mục `submit/` trong Git chỉ lưu `submit/README.md`.
 
 ---
 

@@ -34,7 +34,13 @@ dependencies: ["03", "04"]
 ## 2. QUY CHUẨN ĐÓNG GÓI NỘP BÀI HỌC VỤ UIT
 
 1. **Quy ước đặt tên tệp nén:** Bắt buộc tuân thủ định dạng `<MSSV1>_<MSSV2>.zip` (`25730067_25730013.zip`).
-2. **Cấu trúc bên trong tệp nén:** Toàn bộ nội dung đồ án phải nằm trong một thư mục gốc cùng tên với tệp zip (`25730067_25730013/`) để khi giải nén không làm tràn tệp ra ngoài.
+2. **Cấu trúc bên trong tệp nén:** Toàn bộ nội dung đồ án phải nằm trong một thư mục gốc cùng tên với tệp zip (`25730067_25730013/`), gồm 5 thành phần chuẩn đã duyệt:
+   - `docs/`: Chứa các biểu mẫu CITD và tiến độ tuần.
+   - `release/`: Chứa ứng dụng Desktop App GUI và hướng dẫn cài đặt.
+   - `code/`: Chứa mô hình INT8 ONNX, baseline FP32, mã nguồn `src/` và `requirements.txt`.
+   - `demo/`: Chứa liên kết video minh chứng thực nghiệm.
+   - `SUBMIT.md`: Hồ sơ đặc tả nghiệm thu đề tài.
+   *Lưu ý:* Thư mục `submit/` trong Git repository chỉ lưu duy nhất `submit/README.md`, tuyệt đối không lưu file nén `.zip` hay file dummy/stub giả.
 3. **Danh mục các tài liệu phải hiện diện trên Google Drive Nhóm 6:**
    - `Đề cương chi tiết CITD CE340 - Nhóm 6.docx`
    - `Kế hoạch thực hiện đồ án, chuyên đề - Nhóm 6.xlsx` (đã cập nhật 100% tiến độ)

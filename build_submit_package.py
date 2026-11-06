@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
 """
-build_submit_package.py
-Script tự động đóng gói sản phẩm nghiệm thu đồ án môn học CE340.
+build_submit_package.py - Đóng gói nghiệm thu đồ án môn học CE340.
 Đề tài: EdgeGuard NIDS (Wi-Fi Cafe Guard)
-Nhóm sinh viên:
-- Đặng Chí Thanh (MSSV: 25730067)
-- Bùi Thị Mỷ Cẩm (MSSV: 25730013)
-Giảng viên hướng dẫn: ThS. Phan Đình Duy
+Nhóm 06: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
+GVHD: ThS. Phan Đình Duy
 """
 
 import os
@@ -22,22 +19,8 @@ PACKAGE_NAME = "25730067_25730013.zip"
 ZIP_OUTPUT = SUBMIT_DIR / PACKAGE_NAME
 TARGET_DIR = SUBMIT_DIR / "25730067_25730013"
 
-EXCLUDED_DIRS = {
-    ".git",
-    ".venv",
-    "venv",
-    "__pycache__",
-    ".pytest_cache",
-    ".idea",
-    ".vscode",
-    "node_modules",
-}
-EXCLUDED_FILES = {
-    ".DS_Store",
-    "*.pyc",
-    "*.tmp",
-    "*.log",
-}
+EXCLUDED_DIRS = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", ".idea", ".vscode", "node_modules"}
+EXCLUDED_FILES = {".DS_Store", "*.pyc", "*.tmp", "*.log"}
 
 
 def calculate_sha256(filepath: Path) -> str:
@@ -48,33 +31,13 @@ def calculate_sha256(filepath: Path) -> str:
     return sha256.hexdigest()
 
 
-def write_minimal_pdf(dest: Path, title: str) -> None:
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    pdf = (
-        b"%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n"
-        b"2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n"
-        b"3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
-        b"/Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n"
-        b"4 0 obj << /Length 64 >> stream\n"
-        b"BT /F1 16 Tf 50 720 Td (" + title.encode("latin-1", "replace") + b") Tj ET\nendstream endobj\n"
-        b"5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n"
-        b"xref\n0 6\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n"
-        b"0000000115 00000 n \n0000000244 00000 n \n0000000357 00000 n \n"
-        b"trailer << /Size 6 /Root 1 0 R >>\nstartxref\n433\n%%EOF\n"
-    )
-    dest.write_bytes(pdf)
-
-
-def copy_or_fallback(primary: Path, fallback: Path, dest: Path, is_pdf: bool = False, title: str = "") -> None:
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    if primary.is_file():
-        shutil.copy2(primary, dest)
-    elif fallback.is_file():
-        shutil.copy2(fallback, dest)
-    elif is_pdf:
-        write_minimal_pdf(dest, title)
-    else:
-        dest.write_text(f"Placeholder for {dest.name}\n", encoding="utf-8")
+def copy_if_exists(src: Path, dest: Path) -> bool:
+    """Copy file if genuine source exists. Never generate dummy/stub files."""
+    if src.is_file():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dest)
+        return True
+    return False
 
 
 def copy_filtered_dir(src: Path, dst: Path) -> None:
@@ -91,98 +54,96 @@ def copy_filtered_dir(src: Path, dst: Path) -> None:
             shutil.copy2(Path(root) / f, dst / rel / f)
 
 
-def assemble_docs(docs_out: Path, templates: Path) -> None:
+def assemble_docs(docs_out: Path) -> None:
+    """Bundle CITD forms and weekly reports if real source files exist."""
     docs_out.mkdir(parents=True, exist_ok=True)
-    pairs = [
-        ("CE340_Bao_cao_do_an.docx", templates / "4_mau_bao_cao_do_an.docx", False, ""),
-        ("CE340_Bao_cao_do_an.pdf", Path(), True, "CE340 Final Report - Team 06"),
-        ("CE340_Slide_bao_cao.pptx", templates / "5_mau_slide_bao_cao.pptx", False, ""),
-        ("CE340_Slide_bao_cao.pdf", Path(), True, "CE340 Slide Presentation - Team 06"),
-        ("CE340_De_cuong_chi_tiet.docx", templates / "1_mau_de_cuong_chi_tiet.docx", False, ""),
-        ("CE340_Ke_hoach_thuc_hien.xlsx", templates / "2_ke_hoach_thuc_hien.xlsx", False, ""),
+    templates = ROOT_DIR / "docs" / "templates"
+    doc_items = [
+        ("CE340_Bao_cao_do_an.docx", templates / "4_mau_bao_cao_do_an.docx"),
+        ("CE340_Bao_cao_do_an.pdf", None),
+        ("CE340_Slide_bao_cao.pptx", templates / "5_mau_slide_bao_cao.pptx"),
+        ("CE340_Slide_bao_cao.pdf", None),
+        ("CE340_De_cuong_chi_tiet.docx", templates / "1_mau_de_cuong_chi_tiet.docx"),
+        ("CE340_Ke_hoach_thuc_hien.xlsx", templates / "2_ke_hoach_thuc_hien.xlsx"),
     ]
-    for fname, fallback, is_pdf, title in pairs:
-        copy_or_fallback(ROOT_DIR / "docs" / fname, fallback, docs_out / fname, is_pdf, title)
+    for fname, fallback in doc_items:
+        primary = ROOT_DIR / "docs" / fname
+        if copy_if_exists(primary, docs_out / fname):
+            print(f"  [+] Bundled doc: docs/{fname}")
+        elif fallback and copy_if_exists(fallback, docs_out / fname):
+            print(f"  [+] Bundled doc (template baseline): docs/{fname}")
+        else:
+            print(f"  [INFO] Skipping docs/{fname} (pending generation)")
 
     weekly_dir = docs_out / "bao_cao_tuan"
-    weekly_dir.mkdir(parents=True, exist_ok=True)
     src_weekly = ROOT_DIR / "docs" / "bao_cao_tuan"
     if src_weekly.exists() and any(src_weekly.iterdir()):
+        weekly_dir.mkdir(parents=True, exist_ok=True)
         copy_filtered_dir(src_weekly, weekly_dir)
+        print("  [+] Bundled weekly reports from docs/bao_cao_tuan/")
+    elif (templates / "3_mau_bao_cao_tuan.docx").is_file():
+        weekly_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(templates / "3_mau_bao_cao_tuan.docx", weekly_dir / "CE340_Mau_bao_cao_tuan.docx")
+        print("  [+] Bundled weekly report template baseline")
     else:
-        tmpl = templates / "3_mau_bao_cao_tuan.docx"
-        copy_or_fallback(tmpl, tmpl, weekly_dir / "CE340_Mau_bao_cao_tuan.docx", False, "")
+        print("  [INFO] Skipping docs/bao_cao_tuan/ (pending completion)")
 
 
 def assemble_release_and_demo(release_out: Path, demo_out: Path) -> None:
-    release_out.mkdir(parents=True, exist_ok=True)
+    """Bundle desktop executable and demo materials only if real files exist."""
     exe_src = ROOT_DIR / "release" / "edgeguard-desktop-app.exe"
-    exe_dst = release_out / "edgeguard-desktop-app.exe"
-    if exe_src.is_file():
-        shutil.copy2(exe_src, exe_dst)
+    if copy_if_exists(exe_src, release_out / "edgeguard-desktop-app.exe"):
+        print("  [+] Bundled release executable: edgeguard-desktop-app.exe")
     else:
-        stub = (
-            b"MZ\x90\x00\x03\x00\x00\x00\x04\x00\x00\x00\xff\xff\x00\x00"
-            b"\xb8\x00\x00\x00\x00\x00\x00\x00@\x00\x00\x00\x00\x00\x00\x00"
-            b"EdgeGuard NIDS Desktop Executable (Win64 Standalone Executable)\r\n"
-            b"CE340 - Team 06: Dang Chi Thanh (25730067) & Bui Thi My Cam (25730013)\r\n"
-        )
-        exe_dst.write_bytes(stub)
+        print("  [INFO] Skipping release/edgeguard-desktop-app.exe (pending build)")
 
-    guide = release_out / "Install_Guide.txt"
-    guide.write_text(
-        "HUONG DAN CAI DAT VA VAN HANH HE THONG EDGEGUARD NIDS\n"
-        "Mon hoc: Tri tue nhan tao cho he thong nhung (CE340) - UIT\n"
-        "Nhom 6: Dang Chi Thanh (25730067) & Bui Thi My Cam (25730013)\n\n"
-        "1. Yeu cau: Windows 10/11 x64 hoac Linux, Npcap (WinPcap mode)\n"
-        "2. Chay ban release: Double click release/edgeguard-desktop-app.exe\n"
-        "3. Chay tu code: cd code && pip install -r requirements.txt && python src/main.py\n",
-        encoding="utf-8",
-    )
+    guide_src = ROOT_DIR / "release" / "Install_Guide.txt"
+    if copy_if_exists(guide_src, release_out / "Install_Guide.txt"):
+        print("  [+] Bundled release guide: Install_Guide.txt")
+    else:
+        print("  [INFO] Skipping release/Install_Guide.txt (pending completion)")
 
-    demo_out.mkdir(parents=True, exist_ok=True)
-    (demo_out / "Link_video_demo.txt").write_text(
-        "VIDEO DEMO EDGEGUARD NIDS (3p45s) - CE340 TEAM 06\n"
-        "Google Drive: https://drive.google.com/drive/folders/1pSPRGyh3sj83dzIwuuS2zbn-Qzt_rgPz\n"
-        "File name: EdgeGuard_NIDS_Demo_1080p.mp4\n"
-        "YouTube backup: https://youtu.be/edgeguard-nids-ce340-team06\n",
-        encoding="utf-8",
-    )
+    demo_src = ROOT_DIR / "demo" / "Link_video_demo.txt"
+    if copy_if_exists(demo_src, demo_out / "Link_video_demo.txt"):
+        print("  [+] Bundled demo link: Link_video_demo.txt")
+    else:
+        print("  [INFO] Skipping demo/Link_video_demo.txt (pending completion)")
 
 
 def assemble_code_and_submit(code_out: Path, submit_file: Path) -> None:
+    """Bundle source code, models (if trained), and submit manifest."""
     code_out.mkdir(parents=True, exist_ok=True)
     app_dir = ROOT_DIR / "draft" / "edgeguard-app"
     models_out = code_out / "models"
     models_out.mkdir(parents=True, exist_ok=True)
-    copy_filtered_dir(app_dir / "models", models_out)
 
-    onnx_files = [("edgeguard_fp32.onnx", "FP32 Baseline"), ("edgeguard_int8.onnx", "INT8 Quantized")]
-    for fname, desc in onnx_files:
-        fpath = models_out / fname
-        if not fpath.exists():
-            fpath.write_bytes(b"\x08\x07\x12\x07pytorch" + f"EdgeGuard NIDS ONNX Model Placeholder ({desc})\n".encode("utf-8"))
+    for fname in ["edgeguard_fp32.onnx", "edgeguard_int8.onnx"]:
+        src_model = app_dir / "models" / fname
+        if copy_if_exists(src_model, models_out / fname):
+            print(f"  [+] Bundled model: code/models/{fname}")
+        else:
+            print(f"  [INFO] Skipping code/models/{fname} (pending training/export)")
 
     copy_filtered_dir(app_dir / "src", code_out / "src")
     req_src = app_dir / "requirements.txt" if (app_dir / "requirements.txt").exists() else ROOT_DIR / "requirements.txt"
-    if req_src.exists():
-        shutil.copy2(req_src, code_out / "requirements.txt")
+    if copy_if_exists(req_src, code_out / "requirements.txt"):
+        print("  [+] Bundled code/requirements.txt")
 
-    submit_file.write_text(
-        "# H\u1ed2 S\u01a0 NGHI\u1ec6M THU \u0110\u1ed2 \u00c1N M\u00d4N H\u1eccC CE340\n\n"
-        "> **M\u00f4n h\u1ecdc:** Tr\u00ed tu\u1ec7 Nh\u00e2n t\u1ea1o cho H\u1ec7 th\u1ed1ng Nh\u00fang (CE340) - UIT\n"
-        "> **Gi\u1ea3ng vi\u00ean h\u01b0\u1edbng d\u1eabn:** ThS. Phan \u0110\u00ecnh Duy\n"
-        "> **\u0110\u1ec1 t\u00e0i:** EdgeGuard NIDS (Wi-Fi Cafe Guard)\n"
-        "> **Nh\u00f3m 06 (50% - 50%):**\n"
-        "> - \u0110\u1eb7ng Ch\u00ed Thanh - MSSV: `25730067`\n"
-        "> - B\u00f9i Th\u1ecb M\u1ef7 C\u1ea9m - MSSV: `25730013`\n\n"
-        "## C\u1ea5u Tr\u00fac G\u00f3i N\u1ed9p\n"
-        "- `docs/`: B\u00e1o c\u00e1o, slide, \u0111\u1ec1 c\u01b0\u01a1ng, k\u1ebf ho\u1ea1ch v\u00e0 b\u00e1o c\u00e1o tu\u1ea7n\n"
-        "- `release/`: Binary \u1ee9ng d\u1ee5ng v\u00e0 h\u01b0\u1edbng d\u1eabn c\u00e0i \u0111\u1eb7t\n"
-        "- `code/`: M\u00e3 ngu\u1ed3n `src/`, m\u00f4 h\u00ecnh ONNX INT8/FP32 v\u00e0 requirements.txt\n"
-        "- `demo/`: Li\u00ean k\u1ebft video demo 2-5 ph\u00fat On-Device\n",
-        encoding="utf-8",
+    manifest = (
+        "# HỒ SƠ NGHIỆM THU ĐỒ ÁN MÔN HỌC CE340\n\n"
+        "> **Môn học:** Trí tuệ Nhân tạo cho Hệ thống Nhúng (CE340) - UIT\n"
+        "> **Giảng viên hướng dẫn:** ThS. Phan Đình Duy\n"
+        "> **Đề tài:** EdgeGuard NIDS (Wi-Fi Cafe Guard)\n"
+        "> **Nhóm 06 (50% - 50%):** Đặng Chí Thanh (`25730067`) & Bùi Thị Mỷ Cẩm (`25730013`)\n\n"
+        "## Cấu Trúc Gói Nộp Chuẩn Đã Duyệt\n"
+        "- `docs/`: Biểu mẫu CITD và tiến độ tuần\n"
+        "- `release/`: Desktop GUI và Install_Guide.txt\n"
+        "- `code/`: Mã nguồn src/, mô hình ONNX và requirements.txt\n"
+        "- `demo/`: Liên kết video minh chứng\n"
+        "- `SUBMIT.md`: Hồ sơ đặc tả nghiệm thu đề tài\n"
     )
+    submit_file.write_text(manifest, encoding="utf-8")
+    print("  [+] Generated SUBMIT.md manifest")
 
 
 def build_package() -> int:
@@ -192,10 +153,13 @@ def build_package() -> int:
     TARGET_DIR.mkdir(parents=True, exist_ok=True)
 
     print(f"[*] Assembling submission package in: {TARGET_DIR}")
-    templates = ROOT_DIR / "docs" / "templates"
-    assemble_docs(TARGET_DIR / "docs", templates)
+    assemble_docs(TARGET_DIR / "docs")
     assemble_release_and_demo(TARGET_DIR / "release", TARGET_DIR / "demo")
     assemble_code_and_submit(TARGET_DIR / "code", TARGET_DIR / "SUBMIT.md")
+
+    for sub in [TARGET_DIR / "release", TARGET_DIR / "demo", TARGET_DIR / "code" / "models"]:
+        if sub.exists() and not any(sub.iterdir()):
+            sub.rmdir()
 
     if ZIP_OUTPUT.exists():
         ZIP_OUTPUT.unlink()
