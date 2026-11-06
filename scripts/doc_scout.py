@@ -251,6 +251,7 @@ def check_tier1_static(root: Path) -> tuple[list[str], list[str], int]:
         "work-rules.md",
         "proposal.md",
         "plan-schedule.md",
+        "SUBMIT.md",
     }
     for md in all_md:
         # Nếu tệp thuộc thư mục kế hoạch (plans/) hoặc nháp (tmp/), cho phép tự do nhắc đến các file tương lai hoặc bài giảng
