@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://www.uit.edu.vn/"><img src="https://img.shields.io/badge/UIT-CE340-blue.svg" alt="UIT CE340" /></a>
-  <a href="https://github.com/uit-25730067-chithanh/CE340-EdgeGuard-NIDS"><img src="https://img.shields.io/badge/GitHub-CE340--EdgeGuard--NIDS-181717.svg?logo=github" alt="GitHub Repo" /></a>
+  <a href="https://github.com/uit-25730067-chithanh/CE340-Team06-EdgeGuard-NIDS"><img src="https://img.shields.io/badge/GitHub-CE340--Team06--EdgeGuard--NIDS-181717.svg?logo=github" alt="GitHub Repo" /></a>
   <img src="https://img.shields.io/badge/Semester-HK5%20(2026--2027)-green.svg" alt="Semester" />
   <img src="https://img.shields.io/badge/Instructor-ThS.%20Phan%20%C4%90%C3%ACnh%20Duy-orange.svg" alt="Instructor" />
   <img src="https://img.shields.io/badge/Team-Thanh%20%26%20C%E1%BA%A9m-purple.svg" alt="Team" />
@@ -75,7 +75,7 @@ gantt
 ## 📂 Cấu Trúc Dự Án (Repository Layout)
 
 ```
-CE340-EdgeGuard-NIDS/
+CE340-Team06-EdgeGuard-NIDS/
 ├── docs/                               # Bộ tứ tài liệu SSOT đồ án (Proposal, Arch, Log, Cover)
 ├── plans/                              # Kế hoạch triển khai 12 phase (plan.md & phase-00..11)
 ├── draft/                              # Không gian phát triển mã nguồn (Sandbox)
