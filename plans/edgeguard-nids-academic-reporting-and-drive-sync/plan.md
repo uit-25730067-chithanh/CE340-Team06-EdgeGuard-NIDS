@@ -71,8 +71,8 @@ Kế hoạch này được xây dựng bám sát 100% các chỉ đạo và quy 
 
 ```text
 [1. Markdown SSOT]           ──> [2. Review Gate]             ──> [3. Automated Office Fill] ──> [4. Google Drive Sync]
-  docs/proposal/ (Draft)          Đối chiếu log thực nghiệm        Script Python tự động            Upload vào folder
-  docs/weekly-reports/             Rà soát Black typography         (python-docx, openpyxl,          Nhóm 6 trên Drive
+  docs/academic/ (Flat SSOT)      Đối chiếu log thực nghiệm        Script Python tự động            Upload vào folder
+                                  Rà soát Black typography         (python-docx, openpyxl,          Nhóm 6 trên Drive
                                    Loại trừ raw LaTeX & em dash      python-pptx)                    cho ThS. Phan Đình Duy
 ```
 
@@ -83,9 +83,9 @@ Kế hoạch này được xây dựng bám sát 100% các chỉ đạo và quy 
   4. `4_mau_bao_cao_do_an.docx` (31 KB)
   5. `5_mau_slide_bao_cao.pptx` (1.4 MB)
 * **Phân định rõ Cấu trúc (Plan) và Thực thi (Execution):**
-  - Giai đoạn hiện tại: Chốt cấu trúc Kế hoạch song song và mở Pull Request phê duyệt kế hoạch.
+  - Giai đoạn hiện tại: Chốt cấu trúc phẳng tại `docs/academic/README.md` và mở Pull Request phê duyệt cấu trúc.
   - Bản thảo nháp nội dung Đề cương chi tiết và Kế hoạch 10 tuần được lưu tạm tại `tmp/draft_proposal/` để tham khảo khi bước vào Phase 01.
-  - Khi bắt đầu thực thi từng Phase: Soạn thảo Markdown chính thức tại `docs/weekly-reports/` hoặc `docs/proposal/`, chạy review nghiệm thu rồi mới sinh file Office ra `docs/formal-artifacts/` để tải lên Google Drive.
+  - Khi bắt đầu thực thi từng Phase: Soạn thảo Markdown chính thức tại cấu trúc phẳng `docs/academic/`, chạy review nghiệm thu rồi mới sinh file Office để tải lên Google Drive. Tuyệt đối không khởi tạo tệp rỗng hay stub giả mạo.
 
 ---
 

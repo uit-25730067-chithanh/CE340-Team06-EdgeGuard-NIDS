@@ -50,7 +50,7 @@ dependencies: ["02"]
 ## 3. BIÊN GIỚI XUẤT FILE & PHÂN ĐỊNH TRÁCH NHIỆM
 
 * **Trách nhiệm của Agent:**
-  - Soạn thảo nội dung bản thảo Markdown hoàn chỉnh và chất lượng cao.
+  - Soạn thảo nội dung bản thảo Markdown hoàn chỉnh tại `docs/academic/4-bao-cao-do-an.md`.
   - Sử dụng công cụ `uit:academic-report` và `python-docx` để tự động hóa sinh file Word `docs/formal-artifacts/Báo cáo đồ án môn học - Nhóm 6.docx` chuẩn 100% Black typography, font Times New Roman 13pt.
   - Nhúng đầy đủ sơ đồ vector, hình ảnh minh chứng thực tế từ `reports/figures/`.
 * **Trách nhiệm độc quyền của User:**
@@ -62,7 +62,7 @@ dependencies: ["02"]
 
 ## 4. DANH MỤC KIỂM TRA (CHECKLIST)
 
-- [ ] Soạn thảo bản thảo Markdown chi tiết 5 chương của báo cáo đồ án.
+- [ ] Soạn thảo bản thảo Markdown chi tiết 5 chương của báo cáo đồ án tại `docs/academic/4-bao-cao-do-an.md`.
 - [ ] Rà soát số liệu thực nghiệm khớp 100% với log đo đạc thực tế tại Phase 07 Technical Plan.
 - [ ] Sinh file Word chính thức đạt dung lượng 30 - 70 trang từ template của thầy.
 - [ ] Kiểm tra mục lục động Native Word TOC, danh mục hình và bảng biểu.

@@ -18,26 +18,30 @@ docs/academic/
 └── 5-slide-bao-cao.md             # Ánh xạ từ docs/templates/5_mau_slide_bao_cao.pptx (16:9 bảo vệ 10 phút)
 ```
 
+> [!NOTE]
+> **Nguyên tắc Khởi tạo Cấu trúc (Structure Scaffolding Policy):**  
+> Ở giai đoạn này, PR chỉ khởi tạo duy nhất tệp `README.md` để chốt quy ước kiến trúc phẳng và ma trận phân vai SSOT. Nhóm kiên quyết **không khởi tạo tệp rỗng (empty stub) hay tệp giả mạo**. Các tệp Markdown nội dung sẽ được tạo kèm dữ liệu thật trong từng Phase thực thi tương ứng bám sát lộ trình tại `plans/edgeguard-nids-academic-reporting-and-drive-sync/`.
+
 ---
 
 ## 2. Ma Trận Ánh Xạ Biểu Mẫu & Phân Công Trách Nhiệm
 
 Nhóm hoạt động theo cơ chế phối hợp chéo linh hoạt (50% - 50% Flexible Pairing):
 
-| STT | Biểu mẫu gốc (`docs/templates/`) | Tệp Markdown SSOT (`docs/academic/`) | Phụ trách chính | Phối hợp / Review | Mục tiêu & Sản phẩm đầu ra |
+| STT | Biểu mẫu gốc (`docs/templates/`) | Tệp Markdown SSOT dự kiến | Phụ trách chính | Phối hợp / Review | Mục tiêu & Sản phẩm đầu ra |
 | :---: | :--- | :--- | :--- | :--- | :--- |
-| **1** | `1_mau_de_cuong_chi_tiet.docx` | `1-de-cuong-chi-tiet.md` | **Đặng Chí Thanh** | Bùi Thị Mỷ Cẩm | Đề cương chi tiết 7 mục chuẩn UIT: Scope đề tài, tối thiểu 4 tài liệu tham khảo IEEE, mục tiêu 2 cấp độ và sơ đồ kiến trúc. |
-| **2** | `2_ke_hoach_thuc_hien.xlsx` | `2-ke-hoach-thuc-hien.md` | **Đặng Chí Thanh** | Bùi Thị Mỷ Cẩm | Kế hoạch thực hiện 10 tuần, phân bổ công việc theo tuần và đồng bộ trạng thái nghiệm thu. |
-| **3** | `3_mau_bao_cao_tuan.docx` | `3-mau-bao-cao-tuan.md` | **Bùi Thị Mỷ Cẩm** | Đặng Chí Thanh | Báo cáo tiến độ tuần định kỳ nộp thứ Bảy hàng tuần lên Google Drive Nhóm 6, kèm log thực nghiệm. |
-| **4** | `4_mau_bao_cao_do_an.docx` | `4-bao-cao-do-an.md` | **Đặng Chí Thanh** (Lead) | Bùi Thị Mỷ Cẩm (Co-lead) | Cuốn báo cáo đồ án 5 chương chuẩn UIT (độ dài 30 - 70 trang), 100% Black typography, số liệu khớp Phase 07. |
-| **5** | `5_mau_slide_bao_cao.pptx` | `5-slide-bao-cao.md` | **Bùi Thị Mỷ Cẩm** (Lead) | Đặng Chí Thanh (Co-lead) | Kịch bản Slide 16:9 thuyết trình 10 phút bảo vệ, cấu trúc 5 phần cô đọng, công thức và hình vẽ minh họa. |
+| **1** | `1_mau_de_cuong_chi_tiet.docx` | **1-de-cuong-chi-tiet.md** | **Đặng Chí Thanh** | Bùi Thị Mỷ Cẩm | Đề cương chi tiết 7 mục chuẩn UIT: Scope đề tài, tối thiểu 4 tài liệu tham khảo IEEE, mục tiêu 2 cấp độ và sơ đồ kiến trúc. |
+| **2** | `2_ke_hoach_thuc_hien.xlsx` | **2-ke-hoach-thuc-hien.md** | **Đặng Chí Thanh** | Bùi Thị Mỷ Cẩm | Kế hoạch thực hiện 10 tuần, phân bổ công việc theo tuần và đồng bộ trạng thái nghiệm thu. |
+| **3** | `3_mau_bao_cao_tuan.docx` | **3-mau-bao-cao-tuan.md** | **Bùi Thị Mỷ Cẩm** | Đặng Chí Thanh | Báo cáo tiến độ tuần định kỳ nộp thứ Bảy hàng tuần lên Google Drive Nhóm 6, kèm log thực nghiệm. |
+| **4** | `4_mau_bao_cao_do_an.docx` | **4-bao-cao-do-an.md** | **Đặng Chí Thanh** (Lead) | Bùi Thị Mỷ Cẩm (Co-lead) | Cuốn báo cáo đồ án 5 chương chuẩn UIT (độ dài 30 - 70 trang), 100% Black typography, số liệu khớp Phase 07. |
+| **5** | `5_mau_slide_bao_cao.pptx` | **5-slide-bao-cao.md** | **Bùi Thị Mỷ Cẩm** (Lead) | Đặng Chí Thanh (Co-lead) | Kịch bản Slide 16:9 thuyết trình 10 phút bảo vệ, cấu trúc 5 phần cô đọng, công thức và hình vẽ minh họa. |
 
 ---
 
 ## 3. Quy Ước Đặt Tên Đặc Biệt Cho Mục 3 (Báo Cáo Tuần)
 
 Do môn học kéo dài **10 tuần**, tệp số 3 được quản lý linh hoạt như sau:
-* `3-mau-bao-cao-tuan.md`: Tệp biểu mẫu khung chuẩn mực, chứa cấu trúc báo cáo tuần theo quy định của ThS. Phan Đình Duy.
+* Khi bước vào Phase 02, tệp biểu mẫu **3-mau-bao-cao-tuan.md** sẽ được khởi tạo chứa cấu trúc báo cáo tuần theo quy định của ThS. Phan Đình Duy.
 * Khi thực hiện báo cáo từng tuần, thành viên phụ trách (bạn Cẩm) nhân bản tệp mẫu thành các tệp cụ thể theo quy ước số thứ tự:
   - `3.1-bao-cao-tuan-1`: Báo cáo tiến độ Tuần 1
   - `3.2-bao-cao-tuan-2`: Báo cáo tiến độ Tuần 2
