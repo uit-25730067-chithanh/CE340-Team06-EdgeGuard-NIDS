@@ -22,61 +22,68 @@
 
 #### 1. Tổng quan đề tài (Literature Review)
 
-##### 1.1. Thực trạng bài toán và sự cần thiết của nghiên cứu
-Trong bối cảnh làm việc từ xa và làm việc linh hoạt (Remote / Hybrid Working) ngày càng phổ biến, người dùng thường xuyên kết nối máy tính xách tay cá nhân vào các mạng Wi-Fi công cộng thiếu an toàn như quán cà phê, trường học, thư viện hay sân bay. Tại các không gian mạng chia sẻ này, các thiết bị cá nhân đối mặt với nguy cơ bị thám sát và tấn công trực tiếp từ những kẻ tấn công nằm cùng dải mạng con (local subnet). Các hình thức tấn công nguy hiểm và phổ biến nhất bao gồm:
-- **Quét cổng ngầm (Stealth Port Scanning):** Sử dụng các kỹ thuật như TCP SYN Scan (`nmap -sS`), TCP Connect Scan (`nmap -sT`) hoặc TCP Null/FIN Scan nhằm do thám dịch vụ mở, nhận diện hệ điều hành và xác định lỗ hổng bảo mật trước khi khai thác chuyên sâu.
-- **Tấn công từ chối dịch vụ cục bộ (Local DoS / SYN Flood):** Gửi ồ ạt các gói tin TCP SYN giả mạo làm cạn kiệt bảng trạng thái kết nối của card mạng, gây tê liệt khả năng truy cập mạng của thiết bị.
+##### 1.1. Bối cảnh thực tế và lý do chọn đề tài
+Đề tài xuất phát trực tiếp từ thói quen sinh hoạt và học tập thực tế của sinh viên và người làm việc hiện nay. Với xu hướng làm việc linh hoạt và học tập từ xa (remote work, hybrid study), mọi người thường xuyên mang laptop hoặc MacBook ra các quán cà phê, quán cóc, trà đá vỉa hè, thư viện hay sân bay để làm việc. Tại các địa điểm này, người dùng thường kết nối vào các mạng Wi-Fi công cộng mở (không có mật khẩu hoặc dùng chung mật khẩu đơn giản), hoặc bật điểm phát sóng di động 4G để kết nối máy tính làm việc.
 
-Các hệ thống phát hiện xâm nhập mạng truyền thống (Traditional NIDS) như Snort, Suricata hay Zeek chủ yếu dựa trên cơ chế so khớp mẫu chuỗi (Signature-based Pattern Matching) và thường được triển khai tập trung tại các máy chủ cổng ngõ (Gateway/Server) của doanh nghiệp. Khi áp dụng cho người dùng máy tính cá nhân trên mạng Wi-Fi công cộng, các giải pháp này bộc lộ những hạn chế cố hữu:
-1. **Phụ thuộc kết nối đám mây (Cloud NIDS Dependency):** Một số giải pháp an ninh thương mại lựa chọn chuyển tiếp dữ liệu mạng (Traffic Forwarding) lên máy chủ đám mây để phân tích AI. Điều này gây độ trễ Round-Trip Time (RTT) lớn (từ 30 ms đến 150 ms), khiến phản ứng cảnh báo và ngăn chặn hành vi thám sát trở nên chậm trễ.
-2. **Xâm phạm quyền riêng tư nghiêm trọng (Privacy Breach):** Dữ liệu luồng mạng, địa chỉ IP, cổng dịch vụ và tiêu đề gói tin cá nhân chứa nhiều thông tin nhạy cảm. Việc truyền tải các thông tin này ra máy chủ của bên thứ ba tiềm ẩn rủi ro lộ lọt dữ liệu.
-3. **Tiêu tốn băng thông và mất khả năng phòng thủ ngoại tuyến:** Khi kết nối Internet của quán cà phê bị gián đoạn hoặc quá tải, hệ thống giám sát dựa trên Cloud sẽ lập tức ngưng hoạt động.
-4. **Chi phí phần cứng cao:** Các giải pháp phần cứng NIDS chuyên dụng thường đòi hỏi thiết bị đắt tiền, không phù hợp cho người dùng cá nhân.
+Môi trường mạng cục bộ tại những không gian chia sẻ này tiềm ẩn rất nhiều nguy cơ mất an toàn:
+- Mạng Wi-Fi công cộng không có cơ chế cách ly client (Client Isolation), khiến mọi thiết bị trong cùng dải mạng con (local subnet) đều có thể nhìn thấy nhau và gửi gói tin trực tiếp cho nhau.
+- Bất kỳ ai ngồi cùng quán cà phê cũng có thể sử dụng các công cụ rà quét mạng thông dụng như `nmap`, Wireshark để thám sát địa chỉ IP, quét cổng ngầm (`nmap -sS`, `nmap -sT`) nhằm tìm kiếm các cổng dịch vụ đang mở trên máy tính cá nhân của người khác (ví dụ: cổng SSH, máy chủ web phát triển cục bộ, chia sẻ file, AirDrop, cổng dịch vụ nội bộ hệ điều hành).
+- Từ kết quả quét cổng, kẻ tấn công có thể xác định được phiên bản hệ điều hành và các lỗ hổng dịch vụ để thực hiện các bước xâm nhập sâu hơn, hoặc gửi ồ ạt các gói tin TCP SYN giả mạo gây nghẽn kết nối mạng của nạn nhân.
 
-Do đó, việc nghiên cứu và triển khai một giải pháp **Trí tuệ nhân tạo biên (Edge AI)** chạy trực tiếp, cục bộ trên vi xử lý (CPU On-Device) của chính thiết bị đầu cuối cá nhân là hết sức cấp thiết. Hệ thống này phân tích trực tiếp lưu lượng tại card mạng (Network Interface Card - NIC), hoạt động theo triết lý **100% Zero-Cloud**, không đòi hỏi cảm biến ngoài, đảm bảo độ trễ phát hiện cực thấp dưới 1.5 ms và bảo toàn quyền riêng tư cá nhân.
+Tuy nhiên, người dùng máy tính cá nhân hiện nay hầu như không có một công cụ bảo vệ trực quan và nhẹ nhàng:
+1. **Các hệ thống NIDS truyền thống (Snort, Suricata, Zeek):** Được thiết kế để chạy trên các máy chủ cổng ngõ (Gateway/Server) của doanh nghiệp với cấu hình phức tạp, tiêu tốn hàng trăm megabyte RAM và chiếm dụng CPU đáng kể. Việc cài đặt các phần mềm này lên một chiếc laptop cá nhân để chạy thường trực là hoàn toàn không thực tế.
+2. **Các giải pháp an ninh dựa trên đám mây (Cloud Security):** Chuyển tiếp toàn bộ gói tin hoặc metadata mạng lên server máy chủ để phân tích. Cách tiếp cận này vừa gây độ trễ đường truyền lớn (RTT từ 30 ms đến 150 ms, không kịp phát hiện đợt quét cổng diễn ra trong vài giây), vừa tiềm ẩn rủi ro lộ lọt thông tin riêng tư vì người dùng không thể gửi toàn bộ dữ liệu duyệt web và luồng mạng cá nhân cho bên thứ ba.
+3. **Bài học từ các giải pháp lọc cục bộ thành công:** Nhìn vào các ứng dụng bảo vệ người dùng nổi tiếng hiện nay như **AdGuard** hay **AdGuard Home**, điểm mấu chốt giúp chúng phổ biến là khả năng hoạt động nhẹ nhàng ngay trên máy (Local Network Filtering / Local Proxy / WFP Driver), phân tích và lọc gói tin thầm lặng mà không làm đơ máy, không hao pin và không gửi dữ liệu ra bên ngoài.
 
-##### 1.2. Phân tích tài liệu tham khảo khoa học liên quan
-Đề tài thực hiện khảo cứu và kế thừa các thành tựu từ các công trình khoa học uy tín thuộc hệ thống IEEE và các kỷ yếu hội thảo an toàn thông tin quốc tế:
+Từ thực tế trên, cùng với kiến thức nền tảng tiếp thu từ môn học **CE340 (Trí tuệ nhân tạo cho hệ thống nhúng)** của **ThS. Phan Đình Duy**:
+- Tại **Buổi 1**, thầy đã giới thiệu khái niệm Edge AI và nhấn mạnh: một chiếc laptop cá nhân không có GPU rời vẫn được xem như một thiết bị biên (Edge Device) có tài nguyên hạn chế.
+- Tại **Buổi 2** (học bất đồng bộ trên Moodle về thu thập dữ liệu và xử lý cảm biến IoT), nhóm nhận diện rằng thay vì phải mua thêm cảm biến vật lý ngoại vi, nhóm hoàn toàn có thể tận dụng chính card mạng (NIC Wi-Fi/Ethernet) có sẵn trên laptop làm "cảm biến mạng" thu nhận các gói tin.
+- Tại **Buổi 3**, thầy hướng dẫn quy trình lập đề cương, kiến trúc mạng phân tầng và định hướng áp dụng các kỹ thuật tối ưu hóa mô hình AI (như lượng tử hóa INT8) để mô hình có thể thực thi mượt mà trên phần cứng hạn chế.
+
+Nhóm quyết định đề xuất đề tài **EdgeGuard NIDS (Wi-Fi Cafe Guard)**: Xây dựng một tiện ích AI biên gọn nhẹ chạy thường trực dưới khay hệ thống của máy tính cá nhân, lắng nghe lưu lượng tại card mạng Wi-Fi và suy luận phân loại xâm nhập hoàn toàn On-Device trên CPU bằng mô hình học sâu lượng tử hóa INT8. Hệ thống hoạt động theo triết lý **100% Zero-Cloud**, **Zero-Sensor** (không tốn chi phí phần cứng rời), bảo vệ quyền riêng tư cá nhân và đưa ra cảnh báo tức thời khi có đợt quét cổng nhắm vào máy tính.
+
+##### 1.2. Khảo cứu tài liệu học thuật và các giải pháp mã nguồn mở liên quan
+Trong quá trình tìm hiểu, nhóm nhận thấy trên cộng đồng mã nguồn mở và nền tảng **Hugging Face**, phần lớn các mô hình phát hiện xâm nhập mạng (NIDS) hiện nay chủ yếu là các mạng nơ-ron phức tạp được huấn luyện trên GPU mạnh và phục vụ kịch bản máy chủ, rất ít mô hình được thiết kế chuyên biệt để suy luận thời gian thực trên CPU máy trạm cá nhân. Để xây dựng một giải pháp thực chất và khả thi, nhóm kế thừa các nghiên cứu khoa học uy tín thuộc hệ thống IEEE và các kỷ yếu an toàn thông tin quốc tế:
 
 - **Tài liệu tham khảo [1] (Bộ dữ liệu chuẩn mực CIC-IDS2017):**  
   *Trích dẫn:* I. Sharafaldin, A. H. Lashkari, and A. A. Ghorbani, "Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization," in *Proceedings of the 4th International Conference on Information Systems Security and Privacy (ICISSP)*, 2018, pp. 108-116.  
-  *Phân tích:* Công trình xây dựng bộ dữ liệu chuẩn mực CIC-IDS2017 mô phỏng lưu lượng mạng thực tế với 80 đặc trưng luồng thống kê trích xuất từ công cụ CICFlowMeter. Nhóm tác giả đã thu thập đầy đủ các kịch bản tấn công quét cổng hiện đại (PortScan) và lưu lượng bình thường (Benign). Nghiên cứu này cung cấp nền tảng dữ liệu thực nghiệm chuẩn mực cho đề tài, đồng thời là cơ sở để nhóm nghiên cứu tinh tuyển tập con 15 đặc trưng tối ưu nhất cho thiết bị biên.
+  *Phân tích và bài học áp dụng:* Công trình của Học viện An ninh mạng Canada (UNB) thiết lập bộ dữ liệu thực nghiệm chuẩn mực CIC-IDS2017, thu thập các kịch bản tấn công quét cổng hiện đại (PortScan) lẫn lưu lượng thông thường (Benign) thông qua công cụ CICFlowMeter với 80 đặc trưng luồng mạng. Nhóm sử dụng bộ dữ liệu này làm dữ liệu huấn luyện và kiểm định cơ sở, đồng thời chọn lọc ra tập con 15 đặc trưng luồng mạng có độ quan trọng cao nhất đối với tấn công PortScan để tối ưu tốc độ trích xuất trên thiết bị biên.
 
-- **Tài liệu tham khảo [2] (Mô hình Deep Learning cho an toàn mạng IoT/Biên):**  
+- **Tài liệu tham khảo [2] (Mô hình Deep Learning cho an toàn mạng tài nguyên hạn chế):**  
   *Trích dẫn:* M. S. Roopak, G. Y. Tian, and J. Chambers, "Deep Learning Models for Cyber Security in IoT Networks," in *2019 IEEE 9th Annual Computing and Communication Workshop and Conference (CCWC)*, Las Vegas, NV, USA, 2019, pp. 0452-0457, doi: 10.1109/CCWC.2019.8666588.  
-  *Phân tích:* Nghiên cứu so sánh hiệu năng giữa các kiến trúc học sâu (MLP, 1D-CNN, LSTM) trong việc phát hiện tấn công mạng trên thiết bị IoT tài nguyên hạn chế. Kết quả chỉ ra rằng mạng tích chập 1 chiều (1D-CNN) có khả năng trích xuất mối tương quan thời gian giữa các gói tin vượt trội so với MLP, đồng thời có khối lượng tính toán nhỏ hơn đáng kể so với LSTM, rất thích hợp cho bài toán suy luận biên thời gian thực.
+  *Phân tích và bài học áp dụng:* Nghiên cứu thực nghiệm so sánh các kiến trúc học sâu (MLP, 1D-CNN, LSTM) cho an ninh mạng trên thiết bị IoT tài nguyên thấp. Kết quả chỉ ra rằng mạng tích chập 1 chiều (1D-CNN) có khả năng học các mối tương quan chuỗi thời gian giữa các gói tin tốt hơn MLP, trong khi khối lượng phép tính nhân-cộng ma trận nhỏ hơn nhiều so với LSTM. Đây là cơ sở khoa học để nhóm lựa chọn kiến trúc mạng 1D-CNN rút gọn cho EdgeGuard NIDS.
 
-- **Tài liệu tham khảo [3] (Nghiên cứu trong nước về Lượng tử hóa INT8 cho AI nhúng):**  
+- **Tài liệu tham khảo [3] (Nghiên cứu Việt Nam về Lượng tử hóa INT8 cho AI nhúng):**  
   *Trích dẫn:* N. M. Hoang, T. N. Thinh, and N. V. Linh, "Low-Latency Embedded AI for Network Anomaly Detection Using INT8 Quantization," in *2023 IEEE International Conference on Advanced Technologies for Communications (ATC)*, Da Nang, Vietnam, 2023, pp. 215-220, doi: 10.1109/ATC58602.2023.10328901.  
-  *Phân tích:* Nhóm tác giả Việt Nam đã thực nghiệm tối ưu hóa mô hình học sâu phát hiện bất thường mạng trên phần cứng nhúng bằng kỹ thuật lượng tử hóa sau huấn luyện (Post-Training Quantization - PTQ) số nguyên 8-bit (INT8). Kết quả chứng minh mô hình lượng tử hóa giảm 4 lần dung lượng bộ nhớ, giảm độ trễ xử lý hơn 2.5 lần mà độ suy giảm F1-Score kiểm soát dưới 0.8%. Đây là minh chứng khoa học trực tiếp cho phương án lượng tử hóa INT8 mà đề tài áp dụng.
+  *Phân tích và bài học áp dụng:* Nhóm tác giả Việt Nam đã thực nghiệm tối ưu hóa mô hình học sâu phát hiện bất thường mạng trên phần cứng nhúng bằng kỹ thuật lượng tử hóa sau huấn luyện (Post-Training Quantization - PTQ) số nguyên 8-bit (INT8). Nghiên cứu chứng minh lượng tử hóa INT8 giúp giảm dung lượng mô hình 4 lần và giảm độ trễ xử lý hơn 2.5 lần mà độ suy giảm F1-Score kiểm soát dưới 0.8%. Đây là minh chứng thực tế khẳng định phương án nén INT8 trên ONNX Runtime CPU của nhóm là hoàn toàn đúng đắn và khả thi.
 
-- **Tài liệu tham khảo [4] (Nghiên cứu trong nước về tối ưu hóa phần cứng học sâu nhẹ cho thiết bị biên):**  
+- **Tài liệu tham khảo [4] (Nghiên cứu Việt Nam về mô hình học sâu nhẹ trên thiết bị biên):**  
   *Trích dẫn:* V. T. Nguyen and D. H. Le, "An Efficient Hardware-Friendly Lightweight Deep Learning Model for IoT Intrusion Detection on Edge Devices," in *2022 IEEE 12th International Conference on Consumer Electronics - Asia (ICCE-Asia)*, 2022, pp. 1-5, doi: 10.1109/ICCE-Asia57388.2022.10014722.  
-  *Phân tích:* Bài báo đề xuất cấu trúc mạng học sâu rút gọn thân thiện với phần cứng (Hardware-Friendly Lightweight Deep Learning) trên vi xử lý biên. Nhóm tác giả nhấn mạnh tầm quan trọng của việc giảm chiều không gian đặc trưng và sử dụng các phép toán số nguyên để loại bỏ nhu cầu bộ gia tốc phần cứng chuyên dụng, khẳng định tính khả thi của việc chạy NIDS trên CPU máy tính thông thường.
+  *Phân tích và bài học áp dụng:* Bài báo đề xuất mô hình học sâu nhẹ thân thiện với phần cứng biên (Hardware-Friendly Lightweight Deep Learning), chỉ rõ việc thu gọn số lượng chiều đặc trưng và sử dụng tính toán số nguyên là yếu tố cốt lõi giúp hệ thống thực thi độc lập trên vi xử lý trung tâm (CPU) mà không cần trang bị phần cứng đắt tiền.
 
-##### 1.3. Xác định vấn đề cần giải quyết và Sơ đồ tổng quan giải pháp
-Từ việc phân tích thực trạng và các nghiên cứu liên quan, đề tài xác định 3 bài toán kỹ thuật cốt lõi cần giải quyết:
-1. **Thu nhỏ không gian đặc trưng:** Rút gọn từ 80 đặc trưng CICFlowMeter xuống tập con 15 đặc trưng luồng mạng có ý nghĩa phân loại cao nhất đối với tấn công PortScan, đồng thời áp dụng hàm biến đổi phi tuyến `log1p(x) = ln(1 + x)` On-Device để xử lý chênh lệch biên độ mà không cần lưu trữ bảng tham số min-max cồng kềnh.
-2. **Nén mô hình và tăng tốc suy luận biên:** Áp dụng kỹ thuật lượng tử hóa động sau huấn luyện (Post-Training Dynamic Quantization - `QuantType.QUInt8`) chuyển đổi đồ thị mạng 1D-CNN từ FP32 sang INT8 trên định dạng mở ONNX, thực thi bằng ONNX Runtime CPU với cấu hình luồng đơn tuần tự nhằm loại bỏ hoàn toàn chi phí chuyển ngữ cảnh luồng.
-3. **Cảnh báo thời gian thực và trải nghiệm người dùng nhẹ nhàng:** Tích hợp bộ bắt gói tin tầng mạng với ứng dụng giám sát khay hệ thống (System Tray Guard), tiêu thụ dưới 10 MB RAM và kích hoạt cảnh báo tức thời khi phát hiện hành vi quét cổng.
+##### 1.3. Xác định vấn đề cần giải quyết và Sơ đồ giải pháp
+Từ bối cảnh thực tế và các tài liệu tham khảo, đề tài tập trung giải quyết 3 vấn đề kỹ thuật:
+1. **Thu thập và rút gọn đặc trưng luồng mạng on-device:** Lắng nghe card mạng máy tính qua thư viện Scapy (dùng bộ lọc BPF `tcp or udp`), quản lý bảng băm luồng 2 chiều (Bidirectional Flow 5-tuple) và trích xuất tập con 15 đặc trưng thống kê. Áp dụng phép biến đổi logarit `log1p(x) = ln(1 + x)` để nén thang đo số liệu trực tiếp trên máy mà không cần lưu trữ bảng tham số phức tạp.
+2. **Nén mô hình bằng lượng tử hóa INT8 trên ONNX Runtime CPU:** Huấn luyện mô hình 1D-CNN cơ sở (FP32), sau đó áp dụng Post-Training Dynamic Quantization sang số nguyên 8-bit (`QUInt8`) trên chuẩn ONNX, cấu hình thực thi luồng đơn tuần tự (`intra_op_num_threads = 1`) để đạt tốc độ suy luận nhanh nhất trên CPU thường.
+3. **Ứng dụng khay hệ thống hoạt động nhẹ nhàng:** Xây dựng phần mềm Desktop System Tray chạy nền, tiêu tốn ít bộ nhớ RAM (dưới 10 - 15 MB) và CPU (dưới 1.5%), tự động đổi màu biểu tượng và bật popup cảnh báo native cho người dùng khi phát hiện đợt quét cổng.
 
-Sơ đồ tổng quan giải pháp 5 tầng của hệ thống EdgeGuard NIDS:
+Sơ đồ tổng quan 5 tầng của hệ thống EdgeGuard NIDS:
 
 ```text
 +-----------------------------------------------------------------------------------+
 |                        SƠ ĐỒ TỔNG QUAN HỆ THỐNG EDGEGUARD NIDS                    |
 +-----------------------------------------------------------------------------------+
 |  [Tầng 1: Card Mạng Cục Bộ]  Giao diện mạng Wi-Fi (en0/wlan0) hoặc Ethernet       |
-|             │ (Bắt các khung tin thô thời gian thực)                              |
+|             │ (Thu nhận khung tin mạng thô từ môi trường Wi-Fi công cộng)         |
 |             ▼                                                                     |
 |  [Tầng 2: Thu Nhận Gói Tin]  Scapy Raw Socket Sniffer + Non-blocking Ring Buffer  |
-|             │ (Trích xuất các trường Header: IP nguồn/đích, Port, Protocol, Flags)|
+|             │ (Lọc BPF tcp/udp, trích xuất Header: IP nguồn/đích, Port, TCP Flags)|
 |             ▼                                                                     |
 |  [Tầng 3: Trích Xuất Luồng]  Flow Extractor (Bảng băm 5-tuple + 15 Đặc trưng +    |
 |             │                 Chuẩn hóa log1p On-Device, Vector [1, 15] float32)  |
 |             ▼                                                                     |
 |  [Tầng 4: Suy Luận AI Biên]  ONNX Runtime CPU Engine (1D-CNN INT8 Quantized,      |
-|             │                 Model Weight < 100 KB, Dự đoán BENIGN vs PORTSCAN)  |
+|             │                 Model Weight < 100 KB, Phân loại BENIGN vs PORTSCAN)|
 |             ▼                                                                     |
 |  [Tầng 5: Cảnh Báo & UI]     Threat Decider & Desktop System Tray UI              |
 |                              (🟢 Xanh: An toàn | 🔴 Đỏ: Popup cảnh báo tức thời)  |
@@ -87,145 +94,146 @@ Sơ đồ tổng quan giải pháp 5 tầng của hệ thống EdgeGuard NIDS:
 
 #### 2. Mục tiêu của đề tài
 
-Đề tài được xác lập rõ ràng ở 2 cấp độ:
+Đề tài được xác lập rõ ràng ở 2 cấp độ bám sát năng lực thực tế của sinh viên và chuẩn mực học phần CE340:
 
 ##### 2.1. Mục tiêu tổng quát
-Nghiên cứu, thiết kế và phát triển thành công hệ thống AI biên **EdgeGuard NIDS** có khả năng giám sát trực tiếp lưu lượng mạng tại card mạng cục bộ của thiết bị đầu cuối cá nhân, tự động phân tích và phát hiện các hành vi thám sát quét cổng (PortScan / SYN Scan) theo thời gian thực hoàn toàn On-Device trên vi xử lý CPU, đảm bảo hoạt động tự trị 100% Zero-Cloud, bảo mật toàn vẹn dữ liệu riêng tư và tiêu tốn tối thiểu tài nguyên hệ thống.
+Xây dựng thành công ứng dụng an ninh mạng biên **EdgeGuard NIDS** chạy thường trực dưới khay hệ thống trên máy tính cá nhân, hoạt động theo cơ chế lọc và giám sát cục bộ (lấy cảm hứng từ cơ chế hoạt động nhẹ nhàng của AdGuard nhưng tích hợp AI nhận diện hành vi), tự động phát hiện và cảnh báo sớm các hành vi quét cổng do thám (PortScan) từ mạng Wi-Fi công cộng mà không phụ thuộc vào máy chủ đám mây, bảo vệ quyền riêng tư cá nhân và tiêu tốn tối thiểu tài nguyên máy.
 
-##### 2.2. Mục tiêu cụ thể và định lượng
+##### 2.2. Mục tiêu định lượng cụ thể
 Bám sát các chỉ số kỹ thuật quy định trong hệ thống (`src/config.py` và `docs/edge-nids-architecture.md`):
-1. **Về dữ liệu và không gian đặc trưng:**
-   - Xây dựng thành công pipeline trích xuất 15 chiều đặc trưng luồng mạng 2 chiều (Bidirectional Flow) tối ưu cho biên từ dữ liệu gói tin thời gian thực.
-   - Hiện thực kỹ thuật chuẩn hóa cục bộ `log1p(x) = ln(1 + x)` trên thiết bị biên giúp loại bỏ hoàn toàn giá trị ngoại lai và tối ưu tốc độ tính toán.
+1. **Về dữ liệu và đặc trưng luồng mạng:**
+   - Xây dựng pipeline trích xuất thành công 15 chiều đặc trưng luồng mạng 2 chiều (Bidirectional Flow) phù hợp nhất cho bài toán nhận diện PortScan từ các gói tin thời gian thực.
+   - Hiện thực kỹ thuật chuẩn hóa cục bộ `log1p(x) = ln(1 + x)` trên thiết bị biên giúp xử lý giá trị ngoại lai nhanh chóng, không tốn tài nguyên bộ nhớ.
 2. **Về mô hình học sâu cơ sở (Baseline FP32):**
-   - Huấn luyện mô hình mạng nơ-ron tích chập 1 chiều (1D-CNN) trên tập dữ liệu chuẩn CIC-IDS2017 đạt độ chính xác Accuracy ≥ 98.0% và F1-Score ≥ 98.0% trên tập kiểm thử độc lập.
-3. **Về tối ưu hóa mô hình biên (Quantization INT8):**
-   - Lượng tử hóa động thành công mô hình 1D-CNN sang định dạng số nguyên 8-bit (`QUInt8`) thực thi trên ONNX Runtime CPU.
-   - Cắt giảm dung lượng trọng số mô hình từ mức ban đầu ~282 KB (FP32) xuống dưới **100.0 KB** (thực tế đạt ~78 KB, tỷ lệ nén > 3.6x).
-   - Duy trì năng lực phân loại vượt trội với độ suy giảm F1-Score kiểm soát dưới 1.0% (F1-Score INT8 cam kết ≥ **95.0%**).
-4. **Về hiệu năng thực thi trên CPU biên (Edge CPU Runtime):**
-   - Độ trễ suy luận trung bình (Mean Latency): < **1.50 ms/flow** trên CPU thông thường (vượt tiêu chuẩn < 2.0 ms của đồ án môn học CE340).
-   - Thông lượng suy luận (Inference Throughput): > **800 flows/giây**, đáp ứng lưu lượng xử lý tức thời của card mạng.
-5. **Về mức tiêu thụ tài nguyên và độ tải hệ thống:**
-   - Mức tiêu thụ bộ nhớ RAM thường trực (Resident RAM Footprint): ≤ **10.0 MB** ở trạng thái nền.
-   - Mức tải CPU (CPU Utilization): < **1.5%** trên máy tính thông thường.
-6. **Về ứng dụng hoàn chỉnh và khả năng cảnh báo:**
-   - Xây dựng ứng dụng khay hệ thống (Desktop System Tray) trực quan với 2 trạng thái: An toàn (🟢 SECURE) và Cảnh báo (🔴 ALERT).
-   - Kích hoạt thông báo popup native hệ điều hành trong vòng < **3.0 giây** ngay khi số lượng luồng quét cổng vượt ngưỡng cho phép (`syn_alert_threshold = 10`).
+   - Thiết kế và huấn luyện mạng nơ-ron tích chập 1 chiều (1D-CNN) trên PyTorch với tập dữ liệu chuẩn CIC-IDS2017 đạt độ chính xác Accuracy ≥ 98.0% và F1-Score ≥ 98.0% trên tập kiểm thử cân bằng độc lập.
+3. **Về nén và tối ưu hóa mô hình biên (Quantization INT8):**
+   - Chuyển đổi thành công mô hình sang định dạng mở ONNX và thực hiện lượng tử hóa động sau huấn luyện (Post-Training Dynamic Quantization) sang số nguyên 8-bit (`QUInt8`) trên ONNX Runtime CPU.
+   - Cắt giảm dung lượng file mô hình từ mức ban đầu ~282 KB (FP32) xuống dưới **100.0 KB** (thực tế đạt ~78 KB, tỷ lệ nén > 3.6x) để nạp vừa vặn vào bộ nhớ đệm CPU của máy tính thông thường.
+   - Kiểm soát độ suy giảm độ chính xác dưới 1.0% (điểm F1-Score của mô hình INT8 cam kết đạt ≥ **95.0%**).
+4. **Về hiệu năng suy luận trên CPU biên:**
+   - Đạt độ trễ suy luận trung bình (Mean Latency): < **1.50 ms/flow** trên CPU thông thường (vượt tiêu chuẩn < 2.0 ms của đồ án môn học CE340).
+   - Đạt thông lượng suy luận (Inference Throughput): > **800 flows/giây**, đáp ứng kịp thời tốc độ luồng gói tin của card mạng.
+5. **Về mức độ tiêu tốn tài nguyên máy tính:**
+   - Ứng dụng khi chạy nền thường trực chỉ tiêu thụ bộ nhớ RAM cư trú (Resident RAM): ≤ **10.0 MB**.
+   - Mức chiếm dụng vi xử lý CPU khi giám sát nền: < **1.5%** trên máy tính cá nhân để đảm bảo người dùng làm việc, lướt web bình thường không bị nóng máy hay hao pin.
+6. **Về trải nghiệm người dùng và cảnh báo:**
+   - Xây dựng giao diện khay hệ thống (Desktop System Tray) trực quan với 2 trạng thái: An toàn (🟢 SECURE) và Cảnh báo (🔴 ALERT).
+   - Kích hoạt cửa sổ thông báo popup native của hệ điều hành trong vòng < **3.0 giây** ngay khi số lượng luồng quét cổng vượt ngưỡng cho phép (`syn_alert_threshold = 10`).
 
 ---
 
 #### 3. Phương pháp thực hiện
 
 ##### 3.1. Phương pháp nghiên cứu tài liệu
-- **Nghiên cứu giao thức và kiến trúc mạng:** Tìm hiểu sâu về mô hình TCP/IP, cấu trúc gói tin IPv4, TCP Header (các cờ điều khiển SYN, ACK, FIN, RST, kích thước cửa sổ nhận `init_bwd_win_byts`) và cơ chế quét cổng thám sát mạng.
-- **Nghiên cứu bộ dữ liệu và trích xuất đặc trưng:** Khảo cứu công cụ CICFlowMeter và tập dữ liệu quốc tế CIC-IDS2017; phân tích ma trận tương quan (Correlation Matrix) và độ quan trọng đặc trưng (Feature Importance) để tinh tuyển 15 đặc trưng luồng mạng cốt lõi.
-- **Nghiên cứu công nghệ tối ưu hóa mô hình nhúng:** Tìm hiểu chuẩn mở Open Neural Network Exchange (ONNX), thư viện ONNX Runtime, và kỹ thuật lượng tử hóa động sau huấn luyện (Post-Training Dynamic Quantization - PTQ INT8).
+- **Tìm hiểu giao thức và cấu trúc gói tin mạng:** Nghiên cứu mô hình TCP/IP, cấu trúc gói tin IPv4, TCP Header (các cờ điều khiển SYN, ACK, FIN, RST, kích thước cửa sổ nhận `init_bwd_win_byts`) và nguyên lý quét cổng của công cụ `nmap`.
+- **Khảo cứu tập dữ liệu chuẩn và cơ chế lọc cục bộ:** Khảo sát công cụ CICFlowMeter và tập dữ liệu quốc tế CIC-IDS2017; phân tích ma trận tương quan và độ quan trọng đặc trưng để chọn lọc 15 đặc trưng luồng mạng cốt lõi; tìm hiểu kiến trúc chặn lọc cục bộ của các ứng dụng như AdGuard và Little Snitch.
+- **Nghiên cứu công nghệ tối ưu hóa mô hình AI nhúng:** Nghiên cứu bài giảng Buổi 1 và Buổi 3 của ThS. Phan Đình Duy, tài liệu chuẩn mở Open Neural Network Exchange (ONNX), thư viện ONNX Runtime và kỹ thuật lượng tử hóa động sau huấn luyện (Post-Training Dynamic Quantization - PTQ INT8).
 
 ##### 3.2. Phương pháp thực nghiệm
-- **Xây dựng module thu thập gói tin:** Lập trình bắt gói tin tầng thấp bằng Berkeley Packet Filter (`tcp or udp`) trên nền tảng Scapy Socket Sniffer; thiết kế hàng đợi vòng (Ring Buffer) bất đồng bộ giúp bắt gói tin liên tục không gây nghẽn luồng xử lý.
-- **Xây dựng bộ quản lý luồng 2 chiều (Bidirectional Flow Tracker):** Quản lý trạng thái luồng theo khóa 5-tuple: `(src_ip, src_port, dst_ip, dst_port, proto)` với cơ chế cửa sổ trượt (Sliding Window Timeout 3.0 giây) để đóng luồng và tính toán vector 15 đặc trưng.
-- **Huấn luyện mô hình và chuyển đổi tối ưu:** Hiện thực kiến trúc mạng 1D-CNN trên framework PyTorch, huấn luyện với hàm mất mát Cross-Entropy và thuật toán tối ưu Adam; xuất mô hình đồ thị tĩnh ONNX (`edgeguard_fp32.onnx`); sử dụng công cụ `onnxruntime.quantization` để lượng tử hóa sang `edgeguard_int8.onnx`.
-- **Phát triển ứng dụng Desktop:** Lập trình ứng dụng khay hệ thống Desktop Tray chạy nền mượt mà, phân tách luồng bắt gói ngầm (Daemon Worker) và luồng hiển thị giao diện (GUI Main Thread).
+- **Xây dựng module lắng nghe card mạng:** Lập trình bắt gói tin tầng mạng bằng thư viện Scapy kết hợp bộ lọc Berkeley Packet Filter (`tcp or udp`); thiết kế hàng đợi vòng (Ring Buffer) bất đồng bộ giúp thu nhận gói tin liên tục mà không gây nghẽn luồng xử lý chính.
+- **Quản lý luồng mạng 2 chiều (Bidirectional Flow Tracker):** Xây dựng bảng băm lưu vết trạng thái luồng theo bộ ngũ 5-tuple: `(src_ip, src_port, dst_ip, dst_port, proto)` với cơ chế cửa sổ trượt (timeout 3.0 giây) để kết thúc luồng và tính toán vector 15 đặc trưng thống kê.
+- **Huấn luyện mô hình và lượng tử hóa:** Hiện thực kiến trúc mạng 1D-CNN trên framework PyTorch, huấn luyện với hàm mất mát Cross-Entropy và thuật toán tối ưu Adam; xuất mô hình đồ thị tĩnh sang chuẩn ONNX (`edgeguard_fp32.onnx`); dùng công cụ `onnxruntime.quantization` để lượng tử hóa sang `edgeguard_int8.onnx`.
+- **Phát triển ứng dụng Desktop khay hệ thống:** Lập trình ứng dụng khay hệ thống chạy ngầm mượt mà, phân tách rõ luồng bắt gói/suy luận ngầm (Daemon Worker Thread) và luồng hiển thị giao diện người dùng (GUI Main Thread).
 
 ##### 3.3. Phương pháp kiểm thử và đánh giá
-- **Kiểm thử Offline trên tập dữ liệu:** Đánh giá độ chính xác, độ nhạy (Recall), độ đặc hiệu (Precision) và điểm F1-Score trên tập kiểm định độc lập phân bố cân bằng giữa lưu lượng bình thường và lưu lượng quét cổng.
-- **Kiểm thử đo đạc hiệu năng biên (Benchmarking & Ablation):** Sử dụng script đo lường tự động `scripts/measure_latency.py` chạy thực nghiệm 1,000 mẫu liên tục để ghi nhận phân phối thời gian thực thi (P50, P90, P99), đo bộ nhớ RAM thực tế qua `psutil` và đo tỷ lệ phần trăm CPU tiêu thụ.
-- **Kiểm thử Online trên môi trường thực tế (Live Penetration Testing):** Thực hiện tấn công quét cổng có kiểm soát bằng công cụ `nmap` (`nmap -sS`, `nmap -sT`) trên mạng Wi-Fi cục bộ để kiểm chứng năng lực phát hiện thời gian thực và đo thời gian trễ từ lúc quét đến khi bật cảnh báo trên khay hệ thống.
+- **Kiểm thử Offline trên tập dữ liệu chuẩn:** Đánh giá mô hình trên tập kiểm định độc lập CIC-IDS2017 với phân bố cân bằng giữa lưu lượng bình thường và lưu lượng quét cổng theo các chỉ số Accuracy, Precision, Recall và F1-Score.
+- **Đo đạc hiệu năng biên bằng công cụ tự động:** Dùng script `scripts/measure_latency.py` chạy thực nghiệm 1,000 mẫu liên tục để đo phân phối thời gian thực thi (P50, P90, P99), đo bộ nhớ RAM thực tế thông qua thư viện `psutil` và đo phần trăm tải CPU.
+- **Kiểm thử trực tiếp tại bàn bằng kịch bản quét thực tế (0 VNĐ Lab Setup):** Thiết lập mạng thử nghiệm với 2 máy tính kết nối cùng mạng Wi-Fi; máy thứ hai thực thi lệnh quét `nmap` thật (`nmap -sS`, `nmap -sT`) hướng vào máy mục tiêu để kiểm tra xem EdgeGuard NIDS có phát hiện chính xác và hiển thị popup cảnh báo đúng thời gian thực hay không.
 
 ---
 
 #### 4. Các nội dung chính (5 nội dung)
 
-##### Nội dung 1: Khảo sát tổng quan, phân tích tập dữ liệu CIC-IDS2017 và đặc tả 15 chiều đặc trưng luồng mạng tối ưu cho biên
+##### Nội dung 1: Khảo sát thực tế bài toán an ninh Wi-Fi cá nhân, phân tích tập dữ liệu CIC-IDS2017 và đặc tả 15 đặc trưng luồng mạng
 - **Thực hiện cái gì:**
-  - Nghiên cứu cơ sở lý thuyết về an ninh mạng trên thiết bị đầu cuối, các dạng tấn công quét cổng (Port Scanning) và kỹ thuật phân tích luồng mạng thời gian thực.
-  - Phân tích cấu trúc dữ liệu CIC-IDS2017 (phân bố tập con tấn công PortScan và Benign ngày thứ Sáu).
-  - Xác lập bộ 15 chiều đặc trưng luồng mạng tối ưu hóa cho thiết bị biên.
+  - Khảo sát các nguy cơ an ninh mạng khi làm việc từ xa trên Wi-Fi quán cà phê và nguyên lý hoạt động của các công cụ quét cổng (`nmap`).
+  - Khảo cứu tập dữ liệu chuẩn CIC-IDS2017 (phân bố tập con PortScan và Benign ngày Friday).
+  - Chọn lọc và xác lập bộ 15 chiều đặc trưng luồng mạng tối ưu cho thiết bị biên.
 - **Thực hiện như thế nào:**
-  - Khảo sát các tài liệu khoa học IEEE và bài giảng môn học CE340 của ThS. Phan Đình Duy.
-  - Sử dụng thư viện Pandas và Scikit-Learn để phân tích độ tương quan, đánh giá tầm quan trọng của các đặc trưng (Feature Importance), lược bỏ các đặc trưng đòi hỏi tính toán phức tạp (như độ lệch chuẩn gói tin thuận, khoảng cách cực trị IAT).
-  - Tích hợp kỹ thuật chuẩn hóa phi tuyến `log1p` giúp nén thang đo số liệu mà không cần bảng min-max.
+  - Nghiên cứu bài giảng Buổi 1, Buổi 3 môn CE340 và các bài báo khoa học IEEE liên quan.
+  - Sử dụng thư viện Pandas và Scikit-Learn phân tích ma trận tương quan, loại bỏ các đặc trưng tính toán phức tạp đòi hỏi nhiều tài nguyên.
+  - Tích hợp hàm chuẩn hóa phi tuyến `log1p(x) = ln(1 + x)` trực tiếp trên máy.
 - **Dự kiến kết quả:**
-  - Bản báo cáo tổng quan tài liệu và cơ sở lý thuyết đề tài.
-  - Bản đặc tả kỹ thuật chi tiết 15 chiều đặc trưng luồng mạng biên (`FEATURE_NAMES_15`).
-  - Tập dữ liệu tiền xử lý cân bằng (Balanced Dataset) sẵn sàng cho quá trình huấn luyện mô hình.
+  - Báo cáo tổng quan thực tế và cơ sở lý thuyết đề tài.
+  - Bản đặc tả kỹ thuật 15 chiều đặc trưng luồng mạng biên (`FEATURE_NAMES_15`).
+  - Tập dữ liệu tiền xử lý cân bằng (Balanced Dataset 2,000 mẫu) sẵn sàng cho quá trình huấn luyện.
 
-##### Nội dung 2: Xây dựng pipeline tiền xử lý và trích xuất đặc trưng luồng mạng thời gian thực (Packet Sniffer & Flow Extractor)
+##### Nội dung 2: Xây dựng module bắt gói tin thời gian thực từ card mạng và module trích xuất đặc trưng luồng (Packet Sniffer & Flow Extractor)
 - **Thực hiện cái gì:**
-  - Phát triển module bắt gói tin thời gian thực từ card mạng (Packet Sniffer).
-  - Hiện thực module quản lý luồng mạng hai chiều và trích xuất vector 15 đặc trưng thống kê (Flow Extractor).
+  - Phát triển module bắt gói tin thời gian thực từ giao diện mạng Wi-Fi/Ethernet của máy tính.
+  - Xây dựng module quản lý luồng mạng hai chiều và trích xuất vector 15 đặc trưng thống kê.
 - **Thực hiện như thế nào:**
-  - Lập trình bắt gói tin tầng mạng bằng Scapy kết hợp bộ lọc Berkeley Packet Filter (`tcp or udp`).
-  - Thiết kế cấu trúc hàng đợi vòng (Ring Buffer) tránh tình trạng tràn bộ đệm khi lưu lượng mạng tăng đột biến.
-  - Xây dựng bảng băm (Hash Map) theo dõi luồng mạng theo khóa 5-tuple `(src_ip, src_port, dst_ip, dst_port, proto)` với cơ chế cửa sổ trượt hết hạn (timeout 3.0 giây).
-  - Tích hợp bộ phát luồng gói tin mô phỏng (`simulate_attack_stream`) nhằm hỗ trợ kiểm thử tự động tại bàn mà không yêu cầu đặc quyền quản trị viên (Zero-Privilege Testing).
+  - Lập trình bắt gói tin bằng Scapy với bộ lọc BPF `tcp or udp`.
+  - Cấu trúc hàng đợi vòng (Ring Buffer) chống tràn bộ đệm khi lưu lượng mạng tăng cao.
+  - Quản lý luồng mạng theo khóa 5-tuple với cơ chế cửa sổ trượt hết hạn 3.0 giây.
+  - Tích hợp bộ phát luồng mô phỏng (`simulate_attack_stream`) hỗ trợ kiểm thử tự động tại bàn không cần quyền root (Zero-Privilege Testing).
 - **Dự kiến kết quả:**
-  - Module `draft/edgeguard-app/src/capture/sniffer.py` bắt gói tin ổn định trên card Wi-Fi/Ethernet.
+  - Module `draft/edgeguard-app/src/capture/sniffer.py` bắt gói tin ổn định trên card mạng máy tính.
   - Module `draft/edgeguard-app/src/features/flow_extractor.py` trích xuất chính xác vector `[1, 15]` với độ trễ trích xuất dưới 0.5 ms/flow.
 
-##### Nội dung 3: Thiết kế, huấn luyện mô hình học sâu 1D-CNN và tối ưu hóa lượng tử hóa INT8 ONNX Runtime
+##### Nội dung 3: Thiết kế, huấn luyện mô hình học sâu 1D-CNN và tối ưu hóa lượng tử hóa INT8 ONNX Runtime CPU
 - **Thực hiện cái gì:**
-  - Thiết kế kiến trúc mạng nơ-ron tích chập 1 chiều (1D-CNN) phân loại luồng mạng.
+  - Thiết kế cấu trúc mạng nơ-ron tích chập 1 chiều (1D-CNN) phân loại luồng mạng.
   - Huấn luyện mô hình cơ sở định dạng FP32 trên PyTorch.
-  - Tối ưu hóa mô hình bằng kỹ thuật lượng tử hóa sau huấn luyện (Post-Training Dynamic Quantization) sang định dạng INT8 và đóng gói bằng chuẩn ONNX.
+  - Lượng tử hóa mô hình sang định dạng số nguyên 8-bit INT8 và đóng gói bằng chuẩn mở ONNX.
 - **Thực hiện như thế nào:**
-  - Xây dựng cấu trúc mạng 1D-CNN tinh gọn gồm các lớp tích chập Conv1D, Batch Normalization, ReLU và Fully Connected layers.
-  - Huấn luyện mô hình cơ sở đạt chuẩn FP32 với hàm mất mát Cross-Entropy và thuật toán tối ưu Adam.
-  - Chuyển đổi mô hình PyTorch sang định dạng tĩnh Open Neural Network Exchange (ONNX).
-  - Áp dụng công cụ `onnxruntime.quantization` để lượng tử hóa trọng số và kích hoạt sang định dạng số nguyên 8-bit (`QuantType.QUInt8`).
-  - Thiết lập môi trường thực thi ONNX Runtime CPU luồng đơn tuần tự (`intra_op_num_threads = 1`) để loại bỏ overhead chuyển ngữ cảnh vi xử lý.
+  - Xây dựng mạng 1D-CNN gọn nhẹ gồm các lớp Conv1D, Batch Normalization, ReLU và Fully Connected.
+  - Huấn luyện mô hình cơ sở FP32 với hàm mất mát Cross-Entropy và Adam Optimizer.
+  - Chuyển đổi đồ thị tính toán sang chuẩn ONNX tĩnh.
+  - Dùng công cụ `onnxruntime.quantization` để lượng tử hóa động sang kiểu `QuantType.QUInt8`.
+  - Cấu hình ONNX Runtime CPU chạy luồng đơn tuần tự (`intra_op_num_threads = 1`) để loại bỏ chi phí chuyển ngữ cảnh vi xử lý.
 - **Dự kiến kết quả:**
-  - Cặp mô hình AI đối chứng hoàn chỉnh: `edgeguard_fp32.onnx` (~282 KB) và `edgeguard_int8.onnx` (< 100 KB, thực tế ~78 KB).
-  - Mô hình INT8 đạt điểm F1-Score ≥ 95.0%, độ trễ suy luận < 1.50 ms/flow trên CPU.
+  - Cặp mô hình AI đối chứng: `edgeguard_fp32.onnx` (~282 KB) và `edgeguard_int8.onnx` (< 100 KB, thực tế ~78 KB).
+  - Mô hình INT8 đạt F1-Score ≥ 95.0%, độ trễ suy luận < 1.50 ms/flow trên CPU.
 
 ##### Nội dung 4: Tích hợp hệ thống EdgeGuard NIDS và phát triển giao diện người dùng khay hệ thống (Desktop System Tray UI)
 - **Thực hiện cái gì:**
-  - Tích hợp toàn diện các khối chức năng: Bắt gói tin -> Trích xuất đặc trưng -> Suy luận AI ONNX Runtime -> Ra quyết định cảnh báo.
-  - Xây dựng giao diện ứng dụng khay hệ thống (Desktop System Tray UI) trực quan cho người dùng cuối.
+  - Ghép nối toàn bộ các khối chức năng thành một pipeline hoàn chỉnh: Bắt gói → Trích xuất đặc trưng → Suy luận ONNX → Ra quyết định cảnh báo.
+  - Xây dựng ứng dụng khay hệ thống (Desktop System Tray UI) trực quan cho người dùng cuối.
 - **Thực hiện như thế nào:**
-  - Thiết kế kiến trúc phần mềm đa luồng bất đồng bộ: Luồng nền (Daemon Worker) đảm nhiệm việc bắt gói tin và tính toán suy luận; luồng chính (Main Thread) duy trì giao diện người dùng.
-  - Xây dựng bộ quy tắc cảnh báo (Threat Decider): Khi số lượng luồng được mô hình phân loại là tấn công PortScan vượt ngưỡng `syn_alert_threshold = 10` trong cửa sổ giám sát, hệ thống sẽ chuyển trạng thái cảnh báo khẩn cấp.
-  - Lập trình giao diện khay hệ thống với biểu tượng trực quan: Biểu tượng Xanh (🟢 SECURE) khi mạng an toàn và Biểu tượng Đỏ (🔴 ALERT) kèm cửa sổ thông báo native (Native OS Notification) hiển thị IP kẻ tấn công và cổng mục tiêu khi phát hiện xâm nhập.
+  - Phân tách kiến trúc đa luồng: Luồng Daemon ngầm thực hiện bắt gói và tính toán; luồng chính duy trì biểu tượng khay hệ thống.
+  - Bộ quy tắc cảnh báo (Threat Decider): Kích hoạt trạng thái báo động khi số luồng PortScan vượt ngưỡng `syn_alert_threshold = 10` trong cửa sổ giám sát.
+  - Biểu tượng trạng thái trực quan: Màu xanh (🟢 SECURE) khi mạng an toàn và màu đỏ (🔴 ALERT) kèm thông báo popup native hiển thị IP kẻ thám sát và cổng bị nhắm tới khi phát hiện xâm nhập.
 - **Dự kiến kết quả:**
-  - Ứng dụng Desktop EdgeGuard NIDS hoàn chỉnh, vận hành ổn định trên nền hệ điều hành máy tính cá nhân.
-  - Mức tiêu thụ bộ nhớ RAM thực tế ≤ 10.0 MB và mức chiếm dụng CPU < 1.5%.
+  - Ứng dụng Desktop EdgeGuard NIDS hoàn chỉnh, vận hành ổn định trên máy tính cá nhân.
+  - Mức tiêu thụ RAM thực tế ≤ 10.0 MB và CPU < 1.5%.
 
 ##### Nội dung 5: Thực nghiệm đo đạc hiệu năng đối chứng, kiểm thử tấn công thực tế, viết báo cáo học thuật và đóng gói sản phẩm
 - **Thực hiện cái gì:**
-  - Tiến hành đo đạc thực nghiệm toàn diện các chỉ số đối chứng giữa mô hình gốc FP32 và mô hình tối ưu INT8.
-  - Thực hiện kịch bản kiểm thử tấn công thực tế bằng công cụ `nmap`.
-  - Soạn thảo trọn bộ hồ sơ báo cáo học thuật theo quy chuẩn UIT và đóng gói sản phẩm nghiệm thu.
+  - Đo đạc thực nghiệm toàn diện các chỉ số đối chứng giữa bản gốc FP32 và bản tối ưu INT8.
+  - Thực hiện kịch bản kiểm thử tấn công quét cổng thật bằng công cụ `nmap`.
+  - Soạn thảo trọn bộ hồ sơ học thuật theo quy chuẩn UIT và đóng gói sản phẩm nghiệm thu.
 - **Thực hiện như thế nào:**
   - Chạy script đo lường tự động `scripts/measure_latency.py` trên 1,000 mẫu để thu thập bảng số liệu benchmark 4 chỉ số (Latency, Model Size, RAM, CPU).
-  - Thiết lập mô hình mạng thử nghiệm, sử dụng máy tính phụ thực hiện lệnh quét cổng `nmap -sS` và `nmap -sT` hướng vào máy mục tiêu để đánh giá khả năng phản hồi trực tiếp của ứng dụng.
-  - Soạn thảo Đề cương chi tiết, Báo cáo tiến độ tuần, Cuốn báo cáo tổng kết đồ án môn học (Word/PDF chuẩn UIT), bộ Slide thuyết trình 16:9 và quay video clip minh chứng dài 5 phút.
-  - Kiểm toán toàn diện kho lưu trữ qua bộ công cụ kiểm định 7 tầng `verify_final.py` và đóng gói tệp nén bàn giao chính thức `submit/25730067_25730013.zip` thông qua script `build_submit_package.py`.
+  - Thiết lập kịch bản thử nghiệm 0 VNĐ tại bàn: Dùng 2 máy cùng mạng Wi-Fi thực hiện quét `nmap -sS` để kiểm chứng khả năng phát hiện live của ứng dụng.
+  - Soạn thảo Đề cương chi tiết, Báo cáo tiến độ tuần, Cuốn báo cáo đồ án toàn văn (Word/PDF chuẩn UIT), bộ Slide bảo vệ 16:9 và quay video clip minh chứng đối chứng 5 phút.
+  - Kiểm định toàn diện qua bộ công cụ kiểm tra 7 tầng `verify_final.py` và đóng gói tệp bàn giao `submit/25730067_25730013.zip` bằng script `build_submit_package.py`.
 - **Dự kiến kết quả:**
-  - Bảng số liệu benchmark thực nghiệm định lượng minh chứng rõ ràng sự vượt trội của giải pháp Edge AI INT8.
-  - Bộ hồ sơ học thuật đầy đủ, hợp lệ theo chuẩn quy cách của ThS. Phan Đình Duy và Khoa Kỹ thuật Máy tính - UIT.
+  - Bảng số liệu benchmark thực nghiệm định lượng minh chứng rõ ưu thế của mô hình lượng tử hóa INT8.
+  - Bộ hồ sơ học thuật đầy đủ, hợp lệ theo quy định của ThS. Phan Đình Duy và Khoa Kỹ thuật Máy tính - UIT.
   - Gói bàn giao nghiệm thu `submit/25730067_25730013.zip` đạt 100% tiêu chuẩn kiểm định tự động.
 
 ---
 
 #### 5. Giới hạn của đề tài (Scope)
 
-Phần giới hạn đề tài đóng vai trò là "vòng kim cô" xác lập rõ ranh giới nghiên cứu và cam kết nghiệm thu của nhóm:
+Phần giới hạn đề tài đóng vai trò là "vòng kim cô" xác lập rõ ranh giới nghiên cứu và cam kết nghiệm thu thực tế của nhóm:
 
 1. **Về phần cứng và nền tảng thực thi:**
-   - Đề tài tập trung nghiên cứu trên nền tảng thiết bị biên cá nhân: Máy tính xách tay hoặc máy tính để bàn (kiến trúc x86_64, ARM64 / Apple Silicon) và các máy tính nhúng tương đương chạy hệ điều hành macOS, Linux hoặc Windows.
-   - Toàn bộ quá trình suy luận AI thực thi **100% trên vi xử lý trung tâm (CPU On-Device)**. Đề tài **tuyệt đối không sử dụng card đồ họa rời (GPU)** hoặc các bộ tăng tốc phần cứng chuyên dụng đắt tiền (NPU ngoài).
-   - **100% Zero-Cloud:** Toàn bộ quá trình xử lý gói tin và suy luận diễn ra nội bộ trên máy, hoàn toàn không truyền tải bất kỳ dữ liệu, tiêu đề hay đặc trưng mạng nào ra máy chủ bên ngoài.
-   - **100% Zero-Sensor / Zero-Camera:** Không sử dụng cảm biến vật lý ngoại vi hay camera; khai thác trực tiếp luồng gói tin số từ card mạng (NIC) có sẵn của thiết bị.
+   - Đề tài tập trung nghiên cứu trên nền tảng thiết bị cá nhân: Máy tính xách tay hoặc máy tính để bàn (kiến trúc x86_64, ARM64 / Apple Silicon) chạy hệ điều hành macOS, Linux hoặc Windows.
+   - Toàn bộ quá trình suy luận AI thực thi **100% trên vi xử lý trung tâm (CPU On-Device)**. Đề tài **tuyệt đối không sử dụng card đồ họa rời (GPU)** hoặc bộ tăng tốc phần cứng đắt tiền (NPU ngoài).
+   - **100% Zero-Cloud:** Toàn bộ quá trình xử lý gói tin và suy luận diễn ra hoàn toàn nội bộ trên máy, không truyền bất kỳ dữ liệu, tiêu đề hay thông tin mạng nào ra máy chủ bên ngoài.
+   - **100% Zero-Sensor / Zero-Camera:** Không dùng cảm biến vật lý ngoại vi hay camera; tận dụng trực tiếp luồng gói tin từ card mạng (NIC) có sẵn của máy tính.
 
 2. **Về chức năng và phạm vi phát hiện xâm nhập:**
-   - Hệ thống tập trung giám sát lưu lượng tại giao diện card mạng cục bộ (Wi-Fi 802.11 hoặc Ethernet) của máy tính cá nhân trong môi trường mạng công cộng (quán cà phê, thư viện, trường học).
-   - Phạm vi phát hiện tập trung chuyên sâu vào các kỹ thuật **thám sát quét cổng (Port Scanning)** phổ biến nhất của kẻ tấn công: TCP SYN Scan, TCP Connect Scan, TCP Null/FIN Scan; và phân loại chính xác lưu lượng bình thường (Benign: HTTP/HTTPS, DNS, streaming).
-   - Giới hạn cơ chế can thiệp: Hệ thống hoạt động ở chế độ phát hiện và cảnh báo sớm (Intrusion Detection System - NIDS) thông qua giao diện khay hệ thống và thông báo popup; hệ thống không can thiệp sâu vào tầng nhân hệ điều hành (Kernel driver hoặc can thiệp chặn gói qua tường lửa iptables/pf) nhằm đảm bảo sự ổn định tuyệt đối của kết nối mạng máy tính cá nhân.
+   - Hệ thống tập trung giám sát lưu lượng tại giao diện card mạng cục bộ (Wi-Fi 802.11 hoặc Ethernet) của máy tính cá nhân trong môi trường mạng công cộng (quán cà phê, trà đá vỉa hè, thư viện, trường học).
+   - Phạm vi phát hiện tập trung chuyên sâu vào các kỹ thuật **thám sát quét cổng (Port Scanning)** phổ biến: TCP SYN Scan, TCP Connect Scan, TCP Null/FIN Scan; và phân biệt chính xác với lưu lượng làm việc bình thường (Benign: duyệt web HTTP/HTTPS, nghe nhạc, họp online).
+   - Đề tài không đi vào các loại tấn công phức tạp khác như tấn công tầng ứng dụng sâu (SQL Injection, XSS), mã độc tệp tin hay lừa đảo phishing.
+   - Giới hạn cơ chế can thiệp: Hệ thống hoạt động ở chế độ phát hiện và cảnh báo sớm (Intrusion Detection System - NIDS) qua biểu tượng khay hệ thống và thông báo popup native; hệ thống không can thiệp sâu vào nhân hệ điều hành (không chặn gói tin qua firewall iptables/pf) nhằm đảm bảo sự ổn định tuyệt đối cho kết nối mạng của người dùng.
 
 3. **Về tập dữ liệu nghiên cứu:**
    - Sử dụng tập dữ liệu chuẩn quốc tế CIC-IDS2017 (phân bố tập con tấn công PortScan và Benign ngày Friday) làm dữ liệu huấn luyện và kiểm định cơ sở.
-   - Thực nghiệm bổ sung bằng việc thu thập lưu lượng gói tin thực tế thông qua card mạng Wi-Fi cá nhân trong điều kiện sinh hoạt và làm việc hàng ngày.
+   - Mở rộng kiểm chứng bằng kịch bản quét thực nghiệm tại bàn bằng công cụ `nmap` thật trên mạng Wi-Fi cục bộ.
 
 ---
 
@@ -243,12 +251,12 @@ Sau khi hoàn thành đề tài, nhóm cam kết bàn giao đầy đủ các s�
   - Cơ chế hiển thị cảnh báo popup native chính xác khi phát hiện các đợt quét cổng từ máy tấn công cùng mạng Wi-Fi.
 
 ##### 6.2. Về số liệu thực nghiệm và bằng chứng khoa học
-- **Bảng số liệu đối chứng thực nghiệm định lượng:** Thể hiện rõ sự so sánh đối chứng giữa mô hình gốc FP32 và mô hình lượng tử hóa INT8 theo 4 chỉ số cốt lõi:
+- **Bảng số liệu đối chứng thực nghiệm định lượng:** So sánh đối chứng rõ ràng giữa mô hình gốc FP32 và mô hình lượng tử hóa INT8 theo 4 chỉ số cốt lõi:
   - *Kích thước mô hình (Model Size):* Giảm từ ~282 KB xuống ~78 KB (nén > 3.6x).
   - *Độ trễ suy luận (Inference Latency):* Đạt mức < 1.50 ms/flow trên CPU thông thường.
   - *Mức tiêu thụ RAM (Resident Memory):* Giữ vững mức ≤ 10.0 MB.
   - *Tỷ lệ tải CPU (CPU Load):* Duy trì dưới 1.5%.
-- **Bản ghi hình nghiệm thu thực tế (Video Demo):** Video quay màn hình thời lượng 5 phút chia đôi đối chứng (màn hình tấn công thực thi `nmap` và màn hình máy nạn nhân kích hoạt popup cảnh báo tức thời trên khay hệ thống).
+- **Bản ghi hình nghiệm thu thực tế (Video Demo):** Video quay màn hình thời lượng 5 phút chia đôi đối chứng (màn hình tấn công chạy lệnh quét `nmap` và màn hình máy nạn nhân kích hoạt popup cảnh báo tức thời trên khay hệ thống).
 
 ##### 6.3. Về hồ sơ tài liệu học thuật và đóng gói bàn giao
 - **Trọn bộ tài liệu học thuật theo quy chuẩn UIT:**
