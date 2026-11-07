@@ -2,49 +2,28 @@
 
 Loads master template docs/templates/1_mau_de_cuong_chi_tiet.docx, populates all
 sections while preserving OpenXML table borders, cell structures, and CBHD signature.
-Outputs to docs/CE340_De_cuong_chi_tiet.docx and docs/formal-artifacts/.
+Strict 13pt Times New Roman standardization matching the instructor's master template.
 """
 
-import os
-import shutil
+import sys
 from pathlib import Path
 import docx
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
 from docx_content_data import INFO_METADATA, SCHEDULE_DATA
-from docx_helpers import add_rich_paragraph, add_styled_paragraph, clone_table_row, format_paragraph, set_run_font
+from docx_helpers import add_styled_paragraph, clone_table_row, format_paragraph, set_run_font
 from docx_sections import build_literature_review, build_methodology, build_objectives
 from docx_sections_extra import build_expected_outcomes, build_main_contents, build_scope
 
 
 def update_header_and_titles(doc):
-    """Update National Header (Table 0) and main document titles."""
+    """Keep National Header (Table 0) and main titles clean and aligned with template."""
     t0 = doc.tables[0]
-    c0, c1 = t0.rows[0].cells[0], t0.rows[0].cells[1]
-
-    # Cell 0: UIT Header
-    for p in c0.paragraphs[3:]:
-        p._element.getparent().remove(p._element)
-    t0_c0_texts = ["ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH", "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN", "KHOA KỸ THUẬT MÁY TÍNH"]
-    while len(c0.paragraphs) < 3:
-        c0.add_paragraph()
-    for idx, text in enumerate(t0_c0_texts):
-        p = c0.paragraphs[idx]
-        p.text = ""
-        format_paragraph(p, align=WD_ALIGN_PARAGRAPH.CENTER, space_before=0, space_after=1, line_spacing=1.15)
-        r = p.add_run(text)
-        set_run_font(r, size_pt=12.0, bold=(idx > 0))
-
-    # Cell 1: National Motto
-    for p in c1.paragraphs[2:]:
-        p._element.getparent().remove(p._element)
-    t0_c1_texts = ["CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "Độc Lập - Tự Do - Hạnh Phúc"]
-    for idx, text in enumerate(t0_c1_texts):
-        p = c1.paragraphs[idx]
-        p.text = ""
-        format_paragraph(p, align=WD_ALIGN_PARAGRAPH.CENTER, space_before=0, space_after=1, line_spacing=1.15)
-        r = p.add_run(text)
-        set_run_font(r, size_pt=12.0, bold=True)
+    for row in t0.rows:
+        for cell in row.cells:
+            for p in cell.paragraphs:
+                for r in p.runs:
+                    set_run_font(r, font_name="Times New Roman", size_pt=13.0)
 
     # Document titles outside tables
     if len(doc.paragraphs) > 1:
@@ -57,7 +36,7 @@ def update_header_and_titles(doc):
         p2 = doc.paragraphs[2]
         p2.text = ""
         format_paragraph(p2, align=WD_ALIGN_PARAGRAPH.CENTER, space_before=2, space_after=8)
-        set_run_font(p2.add_run("ĐỒ ÁN MÔN HỌC CE340 - TRÍ TUỆ NHÂN TẠO CHO HỆ THỐNG NHÚNG"), size_pt=13.0, bold=True)
+        set_run_font(p2.add_run("ĐỒ ÁN MÔN HỌC CE340"), size_pt=13.0, bold=True)
 
 
 def update_info_rows(t1):
@@ -109,7 +88,7 @@ def update_content_row(t1):
         p._element.getparent().remove(p._element)
     p0 = c5.paragraphs[0]
     p0.text = ""
-    format_paragraph(p0, space_before=2, space_after=4)
+    format_paragraph(p0, space_before=2, space_after=3)
     set_run_font(p0.add_run("Nội dung đề tài: "), size_pt=13.0, bold=True)
     set_run_font(p0.add_run("(Mô tả chi tiết mục tiêu, phạm vi, đối tượng, phương pháp thực hiện, kết quả mong đợi của đề tài)"), size_pt=13.0, italic=True)
 
@@ -132,7 +111,7 @@ def update_schedule_and_signatures(t1):
 
     p1 = c6.paragraphs[1]
     p1.text = ""
-    format_paragraph(p1, space_before=2, space_after=4)
+    format_paragraph(p1, space_before=2, space_after=3)
     set_run_font(p1.add_run("Bảng tiến độ thực hiện dự kiến và phân công chi tiết (21/10/2026 - 08/12/2026):"), size_pt=13.0, bold=True)
 
     # Nested schedule table
@@ -147,49 +126,45 @@ def update_schedule_and_signatures(t1):
             cell.text = ""
             p = cell.paragraphs[0]
             align = WD_ALIGN_PARAGRAPH.CENTER if c_idx in (0, 3) else (WD_ALIGN_PARAGRAPH.LEFT if c_idx == 1 else WD_ALIGN_PARAGRAPH.JUSTIFY)
-            format_paragraph(p, align=align, space_before=1, space_after=1, line_spacing=1.1)
+            format_paragraph(p, align=align, space_before=1, space_after=1, line_spacing=1.15)
             is_bold = (c_idx in (0, 1))
-            size = 11.0 if c_idx in (0, 1) else 10.5
+            size = 11.5 if c_idx in (0, 1) else 11.0
             set_run_font(p.add_run(val), size_pt=size, bold=is_bold)
 
-    # Responsibilities text after table
-    p_resp = c6.paragraphs[-1]
-    p_resp.text = ""
-    format_paragraph(p_resp, space_before=6, space_after=2)
-    set_run_font(p_resp.add_run("Phân công trách nhiệm giữa các thành viên:"), size_pt=13.0, bold=True)
-
-    resp_thanh = (
-        "- Đặng Chí Thanh (MSSV: 25730067 - Trưởng nhóm - 50%): Phụ trách kiến trúc hệ thống tổng thể, Module bắt gói tin Scapy Sniffer, "
-        "Ring Buffer không chặn, Giao diện Desktop System Tray UI; phối hợp kịch bản kiểm thử nmap, đóng gói và biên dịch tài liệu học thuật."
-    )
-    add_styled_paragraph(c6, resp_thanh, size_pt=13.0, space_after=2)
-
-    resp_cam = (
-        "- Bùi Thị Mỷ Cẩm (MSSV: 25730013 - Thành viên chính - 50%): Phụ trách khảo sát và tiền xử lý dữ liệu CIC-IDS2017, chuẩn hóa log1p, "
-        "thiết kế và huấn luyện mô hình 1D-CNN FP32, lượng tử hóa INT8 trên ONNX Runtime; phối hợp đo benchmark, báo cáo đồ án và slide thuyết trình."
-    )
-    add_styled_paragraph(c6, resp_cam, size_pt=13.0, space_after=4)
+    # Clean up excess paragraph after nested table to prevent blank page spill
+    for p in c6.paragraphs[2:]:
+        p._element.getparent().remove(p._element)
 
     # Row 7: Signatures
     r7_c0, r7_c1 = t1.rows[7].cells[0], t1.rows[7].cells[1]
-    r7_c0.paragraphs[0].text = "XÁC NHẬN CỦA CBHD"
+    r7_c0.paragraphs[0].text = "Xác nhận của CBHD"
     set_run_font(r7_c0.paragraphs[0].runs[0], size_pt=13.0, bold=True)
     r7_c0.paragraphs[1].text = "(Ký tên và ghi rõ họ tên)"
-    set_run_font(r7_c0.paragraphs[1].runs[0], size_pt=11.0, italic=True)
-    r7_c0.paragraphs[5].text = "ThS. Phan Đình Duy"
-    set_run_font(r7_c0.paragraphs[5].runs[0], size_pt=13.0, bold=True)
+    set_run_font(r7_c0.paragraphs[1].runs[0], size_pt=13.0, italic=False)
+    r7_c0.paragraphs[5].text = "Phan Đình Duy"
+    set_run_font(r7_c0.paragraphs[5].runs[0], size_pt=13.0, bold=True, italic=True)
 
-    r7_c1.paragraphs[0].text = "TP. Hồ Chí Minh, ngày 04 tháng 11 năm 2026"
-    set_run_font(r7_c1.paragraphs[0].runs[0], size_pt=12.0, italic=True)
-    r7_c1.paragraphs[1].text = "ĐẠI DIỆN SINH VIÊN THỰC HIỆN"
+    r7_c1.paragraphs[0].text = "TP. HCM, ngày 04 tháng 11 năm 2026"
+    set_run_font(r7_c1.paragraphs[0].runs[0], size_pt=13.0, bold=True)
+    r7_c1.paragraphs[1].text = "Sinh viên"
     set_run_font(r7_c1.paragraphs[1].runs[0], size_pt=13.0, bold=True)
     r7_c1.paragraphs[2].text = "(Ký tên và ghi rõ họ tên)"
-    set_run_font(r7_c1.paragraphs[2].runs[0], size_pt=11.0, italic=True)
-    # Target bottom paragraph for student names
-    p_names = r7_c1.paragraphs[-1]
-    p_names.text = "Đặng Chí Thanh                    Bùi Thị Mỷ Cẩm"
-    format_paragraph(p_names, align=WD_ALIGN_PARAGRAPH.CENTER, space_before=20, space_after=2)
-    set_run_font(p_names.runs[0], size_pt=13.0, bold=True)
+    set_run_font(r7_c1.paragraphs[2].runs[0], size_pt=13.0, italic=False)
+
+    while len(r7_c1.paragraphs) < 8:
+        r7_c1.add_paragraph()
+    for idx in range(3, 6):
+        r7_c1.paragraphs[idx].text = ""
+
+    p_st1 = r7_c1.paragraphs[6]
+    p_st1.text = "Đặng Chí Thanh (25730067)"
+    format_paragraph(p_st1, align=WD_ALIGN_PARAGRAPH.CENTER, space_before=15, space_after=1)
+    set_run_font(p_st1.runs[0], size_pt=12.0, bold=True)
+
+    p_st2 = r7_c1.paragraphs[7]
+    p_st2.text = "Bùi Thị Mỷ Cẩm (25730013)"
+    format_paragraph(p_st2, align=WD_ALIGN_PARAGRAPH.CENTER, space_before=1, space_after=2)
+    set_run_font(p_st2.runs[0], size_pt=12.0, bold=True)
 
 
 def generate_proposal_docx(template_path: Path, output_path: Path) -> Path:
@@ -203,17 +178,12 @@ def generate_proposal_docx(template_path: Path, output_path: Path) -> Path:
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(output_path))
-    print(f"[SUCCESS] Generated document: {output_path} ({os.path.getsize(output_path):,} bytes)")
+    print(f"[SUCCESS] Generated document: {output_path} ({output_path.stat().st_size:,} bytes)")
     return output_path
 
 
 if __name__ == "__main__":
     base_dir = Path(__file__).resolve().parent.parent
     tmpl = base_dir / "docs" / "templates" / "1_mau_de_cuong_chi_tiet.docx"
-    target_primary = base_dir / "docs" / "CE340_De_cuong_chi_tiet.docx"
-    target_formal = base_dir / "docs" / "formal-artifacts" / "CE340_De_cuong_chi_tiet.docx"
-
-    generate_proposal_docx(tmpl, target_primary)
-    target_formal.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(target_primary, target_formal)
-    print(f"[SUCCESS] Synchronized formal artifact: {target_formal}")
+    dest = Path(sys.argv[1]) if len(sys.argv) > 1 else (base_dir / "docs" / "academic" / "1_de_cuong_chi_tiet.docx")
+    generate_proposal_docx(tmpl, dest)

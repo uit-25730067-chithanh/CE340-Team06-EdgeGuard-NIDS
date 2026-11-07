@@ -1,6 +1,7 @@
 """Section builders part 2 (Sections 4, 5, 6) for Table 1 Row 5.
 
 Implements the 5 Main Contents, Scope (Limits), and Expected Outcomes.
+All typography strictly standardized to 13pt Times New Roman matching master template.
 """
 
 from docx_helpers import add_rich_paragraph, add_styled_paragraph
@@ -8,7 +9,7 @@ from docx_helpers import add_rich_paragraph, add_styled_paragraph
 
 def build_main_contents(cell):
     """Render Section 4: 5 Main Contents."""
-    add_styled_paragraph(cell, "4. Các nội dung chính (5 nội dung)", bold=True, size_pt=13.0, space_before=6.0, space_after=3.0)
+    add_styled_paragraph(cell, "Các nội dung chính:", bold=True, size_pt=13.0, space_before=4.0, space_after=2.0)
 
     contents = [
         (
@@ -44,33 +45,33 @@ def build_main_contents(cell):
     ]
 
     for title, what, how, result in contents:
-        add_styled_paragraph(cell, title, bold=True, italic=True, size_pt=13.0, space_before=4.0, space_after=1.5)
-        add_rich_paragraph(cell, [("- Thực hiện cái gì: ", True, False, 13.0), (what, False, False, 13.0)], space_after=1.5)
-        add_rich_paragraph(cell, [("- Thực hiện như thế nào: ", True, False, 13.0), (how, False, False, 13.0)], space_after=1.5)
-        add_rich_paragraph(cell, [("- Dự kiến kết quả: ", True, False, 13.0), (result, False, False, 13.0)], space_after=2.5)
+        add_styled_paragraph(cell, title, bold=True, size_pt=13.0, space_before=3.0, space_after=1.0)
+        add_rich_paragraph(cell, [("- Thực hiện cái gì: ", True, False, 13.0), (what, False, False, 13.0)], space_after=1.0)
+        add_rich_paragraph(cell, [("- Thực hiện như thế nào: ", True, False, 13.0), (how, False, False, 13.0)], space_after=1.0)
+        add_rich_paragraph(cell, [("- Dự kiến kết quả: ", True, False, 13.0), (result, False, False, 13.0)], space_after=2.0)
 
 
 def build_scope(cell):
     """Render Section 5: Scope and Limits."""
-    add_styled_paragraph(cell, "5. Giới hạn của đề tài (Scope)", bold=True, size_pt=13.0, space_before=6.0, space_after=3.0)
+    add_styled_paragraph(cell, "Giới hạn của đề tài:", bold=True, size_pt=13.0, space_before=4.0, space_after=2.0)
     scopes = [
-        ("1. Về phần cứng và nền tảng thực thi: ", "Tập trung nghiên cứu trên máy tính cá nhân (laptop/desktop x86_64, ARM64 Apple Silicon); toàn bộ quá trình suy luận thực thi 100% trên CPU On-Device, tuyệt đối không dùng GPU hay NPU ngoài; 100% Zero-Cloud (không gửi dữ liệu ra máy chủ ngoài); 100% Zero-Sensor (không dùng cảm biến vật lý hay camera, chỉ dùng card mạng sẵn có)."),
-        ("2. Về chức năng và phạm vi phát hiện xâm nhập: ", "Tập trung giám sát lưu lượng tại card mạng Wi-Fi/Ethernet trong môi trường mạng công cộng; phát hiện chuyên sâu các hành vi quét cổng thám sát (TCP SYN Scan, Connect Scan, Null/FIN Scan) và phân biệt với lưu lượng bình thường (Benign: lướt web, nghe nhạc, họp online); hoạt động ở chế độ phát hiện và cảnh báo sớm qua khay hệ thống, không can thiệp sâu chặn gói firewall để đảm bảo ổn định mạng."),
-        ("3. Về tập dữ liệu nghiên cứu: ", "Sử dụng tập dữ liệu chuẩn quốc tế CIC-IDS2017 (phân bố PortScan và Benign ngày Friday) làm dữ liệu huấn luyện và kiểm định cơ sở; mở rộng kiểm chứng bằng kịch bản quét thực tế bằng nmap thật trên mạng Wi-Fi cục bộ."),
+        ("Về phần cứng và nền tảng thực thi: ", "Tập trung nghiên cứu trên máy tính cá nhân (laptop/desktop x86_64, ARM64 Apple Silicon); toàn bộ quá trình suy luận thực thi 100% trên CPU On-Device, tuyệt đối không dùng GPU hay NPU ngoài; 100% Zero-Cloud (không gửi dữ liệu ra máy chủ ngoài); 100% Zero-Sensor (không dùng cảm biến vật lý hay camera, chỉ dùng card mạng sẵn có)."),
+        ("Về chức năng và phạm vi phát hiện xâm nhập: ", "Tập trung giám sát lưu lượng tại card mạng Wi-Fi/Ethernet trong môi trường mạng công cộng; phát hiện chuyên sâu các hành vi quét cổng thám sát (TCP SYN Scan, Connect Scan, Null/FIN Scan) và phân biệt với lưu lượng bình thường (Benign: lướt web, nghe nhạc, họp online); hoạt động ở chế độ phát hiện và cảnh báo sớm qua khay hệ thống, không can thiệp sâu chặn gói firewall để đảm bảo ổn định mạng."),
+        ("Về tập dữ liệu nghiên cứu: ", "Sử dụng tập dữ liệu chuẩn quốc tế CIC-IDS2017 (phân bố PortScan và Benign ngày Friday) làm dữ liệu huấn luyện và kiểm định cơ sở; mở rộng kiểm chứng bằng kịch bản quét thực tế bằng nmap thật trên mạng Wi-Fi cục bộ."),
     ]
     for title, desc in scopes:
         runs = [(title, True, False, 13.0), (desc, False, False, 13.0)]
-        add_rich_paragraph(cell, runs, space_after=2.5)
+        add_rich_paragraph(cell, runs, space_after=2.0)
 
 
 def build_expected_outcomes(cell):
     """Render Section 6: Expected Deliverables and Outcomes."""
-    add_styled_paragraph(cell, "6. Kết quả mong đợi", bold=True, size_pt=13.0, space_before=6.0, space_after=3.0)
+    add_styled_paragraph(cell, "Kết quả mong đợi:", bold=True, size_pt=13.0, space_before=4.0, space_after=2.0)
     outcomes = [
-        ("6.1. Về sản phẩm phần mềm và mô hình AI: ", "Cặp mô hình AI nhúng chuẩn ONNX gồm edgeguard_fp32.onnx (~282 KB, F1 ≥ 98%) và edgeguard_int8.onnx (< 100 KB [thực tế ~78 KB], F1 ≥ 95.0%, độ trễ < 1.50 ms/flow trên CPU); ứng dụng Desktop System Tray NIDS chạy ngầm mượt mà, RAM ≤ 10.0 MB, CPU < 1.5%, kích hoạt popup cảnh báo native khi có đợt quét cổng."),
-        ("6.2. Về số liệu thực nghiệm và bằng chứng khoa học: ", "Bảng số liệu đối chứng thực nghiệm định lượng giữa FP32 và INT8 theo 4 chỉ số (Kích thước nén > 3.6x, Độ trễ < 1.50 ms, RAM ≤ 10 MB, CPU < 1.5%); video clip demo thực nghiệm 5 phút chia đôi màn hình đối chứng trực tiếp giữa máy tấn công nmap và máy nạn nhân cảnh báo."),
-        ("6.3. Về hồ sơ tài liệu học thuật và đóng gói bàn giao: ", "Trọn bộ hồ sơ học thuật UIT gồm Bản đề cương chi tiết (Word/Markdown), Kế hoạch thực hiện 10 tuần (Excel), Báo cáo tiến độ tuần định kỳ, Cuốn báo cáo đồ án toàn văn (30 - 70 trang, Times New Roman 13pt, dãn dòng 1.3), Bộ slide thuyết trình 16:9; toàn bộ mã nguồn đạt 100% 7 tầng kiểm định verify_final.py và gói bàn giao submit/25730067_25730013.zip sẵn sàng nộp nghiệm thu."),
+        ("Về sản phẩm phần mềm và mô hình AI: ", "Cặp mô hình AI nhúng chuẩn ONNX gồm edgeguard_fp32.onnx (~282 KB, F1 ≥ 98%) và edgeguard_int8.onnx (< 100 KB [thực tế ~78 KB], F1 ≥ 95.0%, độ trễ < 1.50 ms/flow trên CPU); ứng dụng Desktop System Tray NIDS chạy ngầm mượt mà, RAM ≤ 10.0 MB, CPU < 1.5%, kích hoạt popup cảnh báo native khi có đợt quét cổng."),
+        ("Về số liệu thực nghiệm và bằng chứng khoa học: ", "Bảng số liệu đối chứng thực nghiệm định lượng giữa FP32 và INT8 theo 4 chỉ số (Kích thước nén > 3.6x, Độ trễ < 1.50 ms, RAM ≤ 10 MB, CPU < 1.5%); video clip demo thực nghiệm 5 phút chia đôi màn hình đối chứng trực tiếp giữa máy tấn công nmap và máy nạn nhân cảnh báo."),
+        ("Về hồ sơ tài liệu học thuật và đóng gói bàn giao: ", "Trọn bộ hồ sơ học thuật UIT gồm Bản đề cương chi tiết (Word/Markdown), Kế hoạch thực hiện 10 tuần (Excel), Báo cáo tiến độ tuần định kỳ, Cuốn báo cáo đồ án toàn văn (30 - 70 trang, Times New Roman 13pt, dãn dòng 1.3), Bộ slide thuyết trình 16:9; toàn bộ mã nguồn đạt 100% 7 tầng kiểm định verify_final.py và gói bàn giao submit/25730067_25730013.zip sẵn sàng nộp nghiệm thu."),
     ]
     for title, desc in outcomes:
-        runs = [(title, True, True, 13.0), (desc, False, False, 13.0)]
-        add_rich_paragraph(cell, runs, space_after=2.5)
+        runs = [(title, True, False, 13.0), (desc, False, False, 13.0)]
+        add_rich_paragraph(cell, runs, space_after=2.0)

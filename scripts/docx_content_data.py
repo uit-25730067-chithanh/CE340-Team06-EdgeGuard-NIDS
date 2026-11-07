@@ -2,6 +2,7 @@
 
 Strictly aligned with docs/academic/1-de-cuong-chi-tiet.md SSOT.
 Zero em-dash, Zero raw LaTeX, 100% academic Vietnamese typography.
+Standardized 13pt typography matching ThS. Phan Đình Duy's master template.
 """
 
 INFO_METADATA = {
@@ -38,25 +39,13 @@ IEEE_REFS = [
     },
 ]
 
-ASCII_DIAGRAM = [
-    "+-----------------------------------------------------------------------------------+",
-    "|                        SƠ ĐỒ TỔNG QUAN HỆ THỐNG EDGEGUARD NIDS                    |",
-    "+-----------------------------------------------------------------------------------+",
-    "|  [Tầng 1: Card Mạng Cục Bộ]  Giao diện mạng Wi-Fi (en0/wlan0) hoặc Ethernet       |",
-    "|             │ (Thu nhận khung tin mạng thô từ môi trường Wi-Fi công cộng)         |",
-    "|             ▼                                                                     |",
-    "|  [Tầng 2: Thu Nhận Gói Tin]  Scapy Raw Socket Sniffer + Non-blocking Ring Buffer  |",
-    "|             │ (Lọc BPF tcp/udp, trích xuất Header: IP nguồn/đích, Port, TCP Flags)|",
-    "|             ▼                                                                     |",
-    "|  [Tầng 3: Trích Xuất Luồng]  Flow Extractor (Bảng băm 5-tuple + 15 Đặc trưng +    |",
-    "|             │                 Chuẩn hóa log1p On-Device, Vector [1, 15] float32)  |",
-    "|             ▼                                                                     |",
-    "|  [Tầng 4: Suy Luận AI Biên]  ONNX Runtime CPU Engine (1D-CNN INT8 Quantized,      |",
-    "|             │                 Model Weight < 100 KB, Phân loại BENIGN vs PORTSCAN)|",
-    "|             ▼                                                                     |",
-    "|  [Tầng 5: Cảnh Báo & UI]     Threat Decider & Desktop System Tray UI              |",
-    "|                              (🟢 Xanh: An toàn | 🔴 Đỏ: Popup cảnh báo tức thời)  |",
-    "+-----------------------------------------------------------------------------------+",
+SYSTEM_DIAGRAM_LAYERS = [
+    "Sơ đồ tổng quan 5 tầng giải pháp kiến trúc hệ thống EdgeGuard NIDS:",
+    "- Tầng 1 (Card Mạng Cục Bộ): Giao diện mạng Wi-Fi (en0/wlan0) hoặc Ethernet, thu nhận khung tin thô từ môi trường mạng Wi-Fi công cộng.",
+    "- Tầng 2 (Thu Nhận Gói Tin): Scapy Raw Socket Sniffer kết hợp hàng đợi vòng Ring Buffer không chặn, lọc BPF tcp/udp, trích xuất IP, Port, TCP Flags.",
+    "- Tầng 3 (Trích Xuất Luồng): Flow Extractor quản lý bảng băm 5-tuple, trích xuất 15 chiều đặc trưng luồng mạng 2 chiều và chuẩn hóa phi tuyến log1p on-device.",
+    "- Tầng 4 (Suy Luận AI Biên): ONNX Runtime CPU Engine thực thi mô hình 1D-CNN lượng tử hóa động INT8 (< 100 KB), phân loại BENIGN vs PORTSCAN.",
+    "- Tầng 5 (Cảnh Báo & Giao Diện): Threat Decider & Desktop System Tray UI, hiển thị biểu tượng khay hệ thống (Xanh / Đỏ) và kích hoạt popup native tức thời.",
 ]
 
 SCHEDULE_DATA = [
