@@ -47,7 +47,7 @@ dependencies: ["03"]
 ## 3. CÁC BƯỚC TRIỂN KHAI
 
 ### Bước 1: Biên soạn Bộ Slide PowerPoint Chuẩn UIT
-Sử dụng công cụ `uit:powerpoint-slides` hoặc script Python/Node.js để đổ dữ liệu từ Markdown vào tệp mẫu `docs/templates/5_mau_slide_bao_cao.pptx`, lưu ra `docs/formal-artifacts/Slide báo cáo đồ án - Nhóm 6.pptx`.
+Biên soạn kịch bản slide Markdown tại `docs/academic/5-slide-bao-cao.md`. Sử dụng công cụ `uit:powerpoint-slides` hoặc script Python/Node.js để đổ dữ liệu từ Markdown vào tệp mẫu `docs/templates/5_mau_slide_bao_cao.pptx`, lưu ra `docs/formal-artifacts/Slide báo cáo đồ án - Nhóm 6.pptx`.
 
 ### Bước 2: Quay và Biên Tập Video Demo 2 - 5 Phút
 - Ghi hình desktop với độ phân giải Full HD (1920x1080).

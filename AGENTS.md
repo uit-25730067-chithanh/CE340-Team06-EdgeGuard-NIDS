@@ -45,7 +45,9 @@
 
 ```
 ce340/assignments/final_exam/
-├── docs/                               # Bộ tứ tài liệu SSOT đồ án
+├── docs/                               # Tài liệu học vụ & kỹ thuật SSOT
+│   ├── academic/                       # Cấu trúc phẳng tài liệu học thuật (README.md SSOT)
+│   ├── templates/                      # 5 biểu mẫu Office gốc của ThS. Phan Đình Duy
 │   ├── cover.png                       # Ảnh bìa đề tài đồ án 16:9
 │   ├── topic-proposal.md               # Thuyết minh đề tài nộp Moodle Tuần 2-3
 │   ├── edge-nids-architecture.md       # Đặc tả kỹ thuật kiến trúc hệ thống

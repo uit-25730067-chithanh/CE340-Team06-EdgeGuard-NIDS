@@ -47,9 +47,9 @@ dependencies: []
 > **Lưu ý phân định Cấu trúc vs Thực thi:** Ở giai đoạn hiện tại (Sprint 1), nhóm mới chốt Cấu trúc kế hoạch (Planning). Khi Phase 01 chính thức bắt đầu thực thi, nhóm sẽ thực hiện tuần tự các bước sau:
 
 ### Bước 1: Khởi tạo bản thảo Markdown SSOT từ nháp
-- Lấy bản thảo nháp từ `tmp/draft_proposal/` chuyển vào `docs/proposal/`:
-  + `docs/proposal/proposal.md`
-  + `docs/proposal/plan-schedule.md`
+- Lấy bản thảo nháp từ `tmp/draft_proposal/` chuyển vào cấu trúc phẳng `docs/academic/`:
+  + `docs/academic/1-de-cuong-chi-tiet.md`
+  + `docs/academic/2-ke-hoach-thuc-hien.md`
 - Bổ sung đầy đủ 4 trích dẫn khoa học IEEE và sơ đồ khối kiến trúc giải pháp.
 
 ### Bước 2: Review Gate & Nghiệm thu nội dung Markdown
@@ -70,7 +70,7 @@ dependencies: []
 - [x] Tải và lưu trữ 5 file biểu mẫu gốc của ThS. Phan Đình Duy vào `docs/templates/`.
 - [x] Lập cấu trúc Kế hoạch Báo cáo song song và mở Pull Request phê duyệt kế hoạch.
 - [ ] Phê duyệt kế hoạch và kích hoạt Phase 01.
-- [ ] Soạn thảo và nghiệm thu bản thảo Markdown tại `docs/proposal/`.
+- [ ] Soạn thảo và nghiệm thu bản thảo Markdown tại `docs/academic/`.
 - [ ] Viết và chạy script `scripts/generate_proposal_docx.py`.
 - [ ] Viết và chạy script `scripts/update_schedule_xlsx.py`.
 - [ ] Xác minh 2 tệp Office trong `docs/formal-artifacts/` mở được bình thường, không vỡ bảng.

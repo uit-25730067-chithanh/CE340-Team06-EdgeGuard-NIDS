@@ -76,7 +76,7 @@ gantt
 
 ```
 CE340-Team06-EdgeGuard-NIDS/
-├── docs/                               # Bộ tứ tài liệu SSOT đồ án (Proposal, Arch, Log, Cover)
+├── docs/                               # Tài liệu học vụ & kỹ thuật SSOT (Academic, Templates, Proposal, Arch, Log)
 ├── plans/                              # Kế hoạch triển khai 12 phase (plan.md & phase-00..11)
 ├── draft/                              # Không gian phát triển mã nguồn (Sandbox)
 │   └── edgeguard-app/                  # [WORKFLOW CWD] Ứng dụng Desktop EdgeGuard NIDS
