@@ -68,24 +68,12 @@ def assemble_docs(docs_out: Path) -> None:
     ]
     for fname, fallback in doc_items:
         primary = ROOT_DIR / "docs" / fname
-        candidates = [
-            primary,
-            ROOT_DIR / "docs" / "academic" / "1_de_cuong_chi_tiet.docx",
-            ROOT_DIR / "docs" / "academic" / "1_mau_de_cuong_chi_tiet.docx",
-            ROOT_DIR / "docs" / "1_de_cuong_chi_tiet.docx",
-        ] if fname == "CE340_De_cuong_chi_tiet.docx" else [primary]
-
-        bundled = False
-        for cand in candidates:
-            if copy_if_exists(cand, docs_out / fname):
-                print(f"  [+] Bundled doc: {cand.relative_to(ROOT_DIR)} -> docs/{fname}")
-                bundled = True
-                break
-        if not bundled:
-            if fallback and copy_if_exists(fallback, docs_out / fname):
-                print(f"  [+] Bundled doc (template baseline): docs/{fname}")
-            else:
-                print(f"  [INFO] Skipping docs/{fname} (pending generation)")
+        if copy_if_exists(primary, docs_out / fname):
+            print(f"  [+] Bundled doc: docs/{fname}")
+        elif fallback and copy_if_exists(fallback, docs_out / fname):
+            print(f"  [+] Bundled doc (template baseline): docs/{fname}")
+        else:
+            print(f"  [INFO] Skipping docs/{fname} (pending generation)")
 
     weekly_dir = docs_out / "bao_cao_tuan"
     src_weekly = ROOT_DIR / "docs" / "bao_cao_tuan"
