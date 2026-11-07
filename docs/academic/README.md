@@ -62,39 +62,38 @@ Mọi tệp tài liệu trong thư mục này bắt buộc tuân thủ:
    - Tối thiểu 4 tài liệu tham khảo: trong đó có ít nhất 2 bài báo quốc tế IEEE/ACM công bố trong 3-5 năm gần đây và 2 công trình nghiên cứu/đồ án trong nước.
    - Trích dẫn dạng `[1]`, `[2]` trong nội dung văn bản.
 3. **Quy trình Review Pull Request:**
-   - Mọi chỉnh sửa nội dung tài liệu bắt buộc tạo nhánh tính năng và mở Pull Request qua skill `uu:git-split-push`.
-   - Thành viên còn lại thực hiện review chéo, xác minh tính nhất quán số liệu kỹ thuật trước khi merge vào `main`.
+   - Mọi chỉnh sửa nội dung tài liệu bắt buộc tạo nhánh tính năng và mở Pull Request chuẩn mực để thành viên còn lại review chéo, xác minh tính nhất quán số liệu kỹ thuật trước khi merge vào `main`.
 
 ---
 
-## 5. Căn Cứ Kỹ Năng & Quy Chuẩn Chuyển Đổi Office (Grounded Skills & Conversion Rules)
+## 5. Quy Chuẩn Học Thuật & Kỹ Thuật Định Dạng Office (Academic Standards & Office Formatting)
 
-Quy chuẩn định dạng tài liệu và cấu trúc SSOT tại thư mục này được xây dựng dựa trên sự đối chiếu và kế thừa trực tiếp từ các bộ kỹ năng chuyên môn trong hệ thống (UIT Kit và AgentKit):
+Quy chuẩn định dạng tài liệu và cấu trúc SSOT tại thư mục này được xây dựng dựa trên sự đối chiếu trực tiếp từ các quy định thể thức văn bản học thuật và tiêu chuẩn kỹ thuật số:
 
-### 5.1. Nền Tảng Kỹ Năng Tham Chiếu Trực Tiếp
+### 5.1. Căn Cứ Thể Thức & Quy Định Đồ Án
 
-1. **`uit:academic-report` (UIT Kit - `.agents/skills/academic-report/`):**
-   - **Hình học trang & Căn lề:** Khổ giấy A4 tiêu chuẩn, lề Trái 3.0cm (gáy sách binding margin theo Nghị định 30/2020/NĐ-CP), lề Trên 2.0cm, lề Dưới 2.0cm, lề Phải 2.0cm.
-   - **Thứ bậc Typography:** Font chữ Times New Roman, thân bài 13pt, dãn dòng 1.3, thụt đầu dòng 0.35 inch (1.27cm), căn đều hai bên (Justified), 100% màu chữ Đen Pitch Black (`#000000`).
-   - **Cấu trúc OpenXML học thuật:** Bìa khung viền đơn Navy `#0C2340`, bảng mục lục tự động Native Word TOC `{ TOC \o "1-2" \h \z \u }`, hệ thống chú thích cuối trang nhúng trong `word/footnotes.xml`.
-2. **`ak-document-skills` (AgentKit - `.gemini/config/skills/ak-document-skills/`):**
-   - **Bảo toàn Run & Schema OpenXML (`ak-docx`):** Giữ nguyên vẹn cấu trúc file mẫu Word, định dạng style, trường merge và bình luận có sẵn trong `docs/templates/1_mau_de_cuong_chi_tiet.docx`, `3_mau_bao_cao_tuan.docx`, `4_mau_bao_cao_do_an.docx`.
-   - **Bảo vệ bảng biểu chống vỡ trang:** Bắt buộc nhúng thuộc tính `<w:cantSplit/>` vào mọi dòng bảng (`<w:trPr>`) để chống hiện tượng ô bảng bị bẻ đôi sang trang kế tiếp; nhúng `<w:tblHeader/>` tại dòng đầu để tự động lặp lại tiêu đề khi bảng dài.
-   - **Bảo toàn công thức bảng tính (`ak-xlsx`):** Giữ nguyên các ô công thức tính toán, tỷ lệ phần trăm và cấu trúc sheet của `docs/templates/2_ke_hoach_thuc_hien.xlsx`.
-3. **`uit:powerpoint-slides` & `uit:project-audit`:**
-   - Slide báo cáo chuẩn tỷ lệ 16:9 widescreen, bảng màu Slate/Navy/Teal, cấu trúc 13 slide cô đọng cho 10 phút thuyết trình bảo vệ.
+1. **Nghị định 30/2020/NĐ-CP của Chính phủ & Quy định Trình bày Đồ án UIT:**
+   - **Hình học trang & Căn lề:** Khổ giấy A4 tiêu chuẩn, lề Trái 3.0cm (gáy sách binding margin để đóng bìa dập ghim theo Nghị định 30/2020/NĐ-CP), lề Trên 2.0cm, lề Dưới 2.0cm, lề Phải 2.0cm.
+   - **Thứ bậc Typography:** Font chữ Times New Roman, thân bài 13pt, dãn dòng 1.3, thụt đầu dòng đoạn văn 0.35 inch (1.27cm), căn đều hai bên (Justified), 100% màu chữ Đen Pitch Black (`#000000`) nhằm đảm bảo tính trang trọng khi in ấn.
+   - **Cấu trúc bìa & Mục lục:** Trang bìa viền khung đơn Navy `#0C2340`, bảng mục lục tự động Native Word TOC `{ TOC \o "1-2" \h \z \u }` có dot-leader, chú thích cuối trang đặt trong cấu trúc OpenXML chuẩn (`word/footnotes.xml`).
+2. **Quy chuẩn kỹ thuật cấu trúc OpenXML (ECMA-376 / ISO/IEC 29500):**
+   - **Bảo toàn Run & Layout biểu mẫu:** Giữ nguyên vẹn cấu trúc file mẫu Word, định dạng style, trường bảng và nội dung hướng dẫn có sẵn trong `docs/templates/1_mau_de_cuong_chi_tiet.docx`, `3_mau_bao_cao_tuan.docx`, `4_mau_bao_cao_do_an.docx`, chỉ cập nhật nội dung thực tế vào đúng vị trí.
+   - **Bảo vệ bảng biểu chống vỡ trang (Anti-Split Row Protection):** Bắt buộc nhúng thuộc tính `<w:cantSplit/>` vào mọi dòng bảng (`<w:trPr>`) để ngăn tình trạng ô bảng bị bẻ đôi sang trang kế tiếp; nhúng `<w:tblHeader/>` tại dòng đầu để tự động lặp lại tiêu đề khi bảng dài.
+   - **Bảo toàn công thức bảng tính:** Giữ nguyên các ô công thức tính toán, tỷ lệ phần trăm và cấu trúc sheet của `docs/templates/2_ke_hoach_thuc_hien.xlsx`.
+3. **Quy chuẩn Slide thuyết trình & Hồ sơ nghiệm thu:**
+   - Slide báo cáo chuẩn tỷ lệ 16:9 widescreen, cấu trúc 13 slide cô đọng cho 10 phút thuyết trình bảo vệ đề tài.
    - Kiểm toán tính toàn vẹn 5 thành phần gói nộp bài chuẩn UIT (`docs/`, `release/`, `code/`, `demo/`, `SUBMIT.md`) và tuyệt đối không sinh file giả mạo/dummy.
-4. **Quy chế vận hành học phần (`.agents/rules/work-rules.md`):**
-   - **Biên giới chuyển đổi PDF (Bắt buộc):** Việc xuất hoặc chuyển đổi sang file PDF là công việc và trách nhiệm độc quyền của **USER**. Agent tuyệt đối không tự ý chạy công cụ chuyển đổi sang PDF để tránh rủi ro vỡ layout OpenXML.
+4. **Quy định chuyển đổi định dạng PDF:**
+   - Việc xuất hoặc chuyển đổi sang file PDF là công việc và trách nhiệm độc quyền của sinh viên thực hiện trực tiếp trên ứng dụng Microsoft Word nhằm kiểm tra bố cục ngắt trang trước khi nộp. Không sử dụng các công cụ tự động chuyển đổi PDF không kiểm soát để tránh rủi ro vỡ layout OpenXML.
 
-### 5.2. Ma Trận Hướng Dẫn Kỹ Thuật Chuyển Đổi Markdown Sang Office Cho Đồ Án CE340
+### 5.2. Ma Trận Hướng Dẫn Kỹ Thuật Định Dạng Khi Xuất Bản Sang Office (.docx / .pptx)
 
-| Thành phần văn bản | Cú pháp Markdown nguồn | Quy chuẩn khi render sang Office (.docx / .pptx) | Tham chiếu kỹ năng |
+| Thành phần văn bản | Cú pháp Markdown nguồn | Quy chuẩn khi render sang Office (.docx / .pptx) | Căn cứ quy chuẩn |
 | :--- | :--- | :--- | :--- |
-| **Đoạn văn thân bài** | Đoạn văn thuần, xuống dòng kép | Times New Roman 13pt, dãn dòng 1.3, thụt đầu dòng 0.35 inch, canh đều Justified, màu `#000000`. | `uit:academic-report` |
-| **Bảng biểu kỹ thuật** | Bảng Markdown GFM tiêu chuẩn | Header Deep Navy `#1F3864` chữ trắng, thân bảng xen kẽ `#FFFFFF` và `#F4F8FC`, cột số liệu căn phải, nhúng `<w:cantSplit/>`. | `uit:academic-report` / `ak-docx` |
-| **Công thức & Chỉ số** | Ký tự Unicode (`≤`, `≥`, `≠`, `≈`, `×`, `→`) hoặc inline code | Giữ nguyên ký tự Unicode hoặc chuyển thành đối tượng công thức bản địa OMML. Tuyệt đối không dùng ký pháp raw LaTeX dollar (`$`). | `uit:academic-report` / `work-rules.md` |
-| **Trích dẫn tài liệu** | Ký hiệu số trong ngoặc vuông `[1]`, `[2]` | Nhúng vào trường trích dẫn Word hoặc danh mục tài liệu tham khảo chuẩn IEEE ở cuối tài liệu. | `uit:academic-report` / Buổi 3 Lecture SSOT |
-| **Báo cáo tuần** | Tệp **3.X-bao-cao-tuan-X.md** | Đổ dữ liệu vào biểu mẫu `docs/templates/3_mau_bao_cao_tuan.docx`, giữ nguyên cấu trúc bảng công việc của thầy. | `ak-docx` / `docs/templates/` |
-| **Kế hoạch 10 tuần** | Tệp **2-ke-hoach-thuc-hien.md** | Đổ dữ liệu vào file Excel `docs/templates/2_ke_hoach_thuc_hien.xlsx`, bảo toàn các cột công thức và đánh giá. | `ak-xlsx` / `docs/templates/` |
+| **Đoạn văn thân bài** | Đoạn văn thuần, xuống dòng kép | Times New Roman 13pt, dãn dòng 1.3, thụt đầu dòng 0.35 inch, canh đều Justified, màu `#000000`. | Nghị định 30/2020/NĐ-CP & Quy định UIT |
+| **Bảng biểu kỹ thuật** | Bảng Markdown GFM tiêu chuẩn | Header Deep Navy `#1F3864` chữ trắng, thân bảng xen kẽ `#FFFFFF` và `#F4F8FC`, cột số liệu căn phải, nhúng `<w:cantSplit/>`. | Chuẩn OpenXML ECMA-376 |
+| **Công thức & Chỉ số** | Ký tự Unicode (`≤`, `≥`, `≠`, `≈`, `×`, `→`) hoặc inline code | Giữ nguyên ký tự Unicode hoặc chuyển thành đối tượng công thức bản địa OMML. Tuyệt đối không dùng ký pháp raw LaTeX dollar (`$`). | Quy định văn phong UIT |
+| **Trích dẫn tài liệu** | Ký hiệu số trong ngoặc vuông `[1]`, `[2]` | Nhúng vào trường trích dẫn Word hoặc danh mục tài liệu tham khảo chuẩn IEEE ở cuối tài liệu. | Chuẩn IEEE & Bài giảng Buổi 3 |
+| **Báo cáo tuần** | Tệp **3.X-bao-cao-tuan-X.md** | Đổ dữ liệu vào biểu mẫu `docs/templates/3_mau_bao_cao_tuan.docx`, giữ nguyên cấu trúc bảng công việc của thầy. | Biểu mẫu ThS. Phan Đình Duy |
+| **Kế hoạch 10 tuần** | Tệp **2-ke-hoach-thuc-hien.md** | Đổ dữ liệu vào file Excel `docs/templates/2_ke_hoach_thuc_hien.xlsx`, bảo toàn các cột công thức và đánh giá. | Biểu mẫu ThS. Phan Đình Duy |
 
