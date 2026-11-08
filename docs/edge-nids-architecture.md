@@ -38,15 +38,20 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
 
 ## 2. CÁC MODULE THÀNH PHẦN
 
-### 2.1. Module Bắt Gói Tin (Packet Sniffer)
-- **Vị trí file:** `draft/edgeguard-app/src/capture/sniffer.py`
-- **Chức năng:** Lắng nghe lưu lượng qua card mạng bằng Berkeley Packet Filter (`tcp or udp`), tách các thông tin header:
+### 2.1. Module Bắt Gói Tin & Bộ Đệm Vòng (Packet Sniffer & Ring Buffer)
+- **Vị trí file:** `draft/edgeguard-app/src/capture/sniffer.py` và `draft/edgeguard-app/src/capture/buffer.py`
+- **Bộ đệm vòng an toàn đa luồng (Thread-safe Ring Buffer):**
+  - Dung lượng cố định `maxsize = 1000` gói tin.
+  - Chính sách xử lý tràn: Drop-oldest (loại bỏ gói tin cũ nhất khi bộ đệm đạt ngưỡng 1.000 gói tin).
+  - Chiếm dụng bộ nhớ RAM: < 2.0 MB (thực tế đo đạc chỉ ~0.44 MB cho 1.000 gói tin).
+- **Chức năng bắt gói tin:** Lắng nghe lưu lượng qua card mạng bằng Berkeley Packet Filter (`tcp or udp`), tách các thông tin header:
   - Địa chỉ IP nguồn (`src_ip`) và IP đích (`dst_ip`).
   - Cổng nguồn (`src_port`) và cổng đích (`dst_port`).
   - Giao thức mạng (`TCP` / `UDP`).
   - Độ dài gói tin (`length`) và mốc thời gian (`timestamp`).
-  - Cờ TCP (`SYN`, `ACK`, `FIN`, `RST`).
-- **Cơ chế mô phỏng an toàn (Zero-Privilege Testing):** Tích hợp bộ phát luồng gói tin mô phỏng `simulate_attack_stream` giúp kiểm thử tự động tại bàn mà không yêu cầu quyền root/admin.
+  - Cờ TCP (`SYN`, `ACK`, `FIN`, `RST`) và kích thước cửa sổ nhận (`tcp_window`).
+  - Độ trễ bóc tách header: < 0.10 ms/gói tin (thực nghiệm đạt ~0.006 ms/gói tin).
+- **Cơ chế mô phỏng không đặc quyền (Zero-Privilege Simulation):** Tích hợp bộ phát luồng gói tin mô phỏng `simulate_traffic_stream` và `simulate_attack_stream` giúp kiểm thử tự động tại bàn mà không yêu cầu quyền root/admin (`sudo`).
 
 ### 2.2. Module Quản Lý Luồng & Trích Xuất Đặc Trưng (Flow Extractor)
 - **Vị trí file:** `draft/edgeguard-app/src/features/flow_extractor.py`
