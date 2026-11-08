@@ -91,12 +91,12 @@ print('[SUCCESS] Trích xuất vector 15 chiều thành công!')
 
 ## 5. DANH MỤC KIỂM TRA (CHECKLIST)
 
-- [ ] Lập trình module `FlowExtractor` quản lý luồng 5-tuple thời gian thực.
-- [ ] Tích hợp hàm chuẩn hóa toán học phi tuyến `np.log1p` xử lý ngoại lai tức thời.
+- [x] Lập trình module `FlowExtractor` quản lý luồng 5-tuple thời gian thực.
+- [x] Tích hợp hàm chuẩn hóa toán học phi tuyến `np.log1p` xử lý ngoại lai tức thời.
 - [ ] Chạy script khảo nghiệm triệt tiêu đặc trưng `run_feature_ablation.py`.
 - [ ] Xuất biểu đồ phân tích tầm quan trọng đặc trưng `reports/figures/feature_importance_top15.png`.
-- [ ] Xác minh thời gian trích xuất vector 15 chiều đạt < 1.0 ms trên CPU.
-- [ ] Viết unit tests kiểm thử các trường hợp biên của gói tin và luồng hết hạn (Timeout).
+- [x] Xác minh thời gian trích xuất vector 15 chiều đạt < 1.0 ms trên CPU (Thực nghiệm đạt ~0.01 ms/flow).
+- [x] Viết unit tests kiểm thử các trường hợp biên của gói tin và luồng hết hạn (Timeout) (16/16 tests passed).
 
 ---
 
