@@ -9,6 +9,8 @@ import threading
 import time
 import numpy as np
 import pytest
+
+scapy = pytest.importorskip("scapy", reason="Scapy library required for packet sniffing tests")
 from scapy.layers.inet import IP, TCP, UDP
 
 from src.capture.sniffer import PacketBuffer, PacketSniffer
