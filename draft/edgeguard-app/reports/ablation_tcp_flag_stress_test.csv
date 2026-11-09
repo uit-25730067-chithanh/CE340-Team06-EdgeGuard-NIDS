@@ -1,0 +1,19 @@
+config,model,scenario,n_test,accuracy,precision,recall,f1
+Edge-15D,RandomForest,"CIC gốc (PortScan SYN=0, ACK=0)",400,0.9975,1.0000,0.9950,0.9975
+Edge-15D,RandomForest,PortScan SYN=1,400,0.9975,1.0000,0.9950,0.9975
+Edge-15D,RandomForest,"PortScan SYN=1, ACK=1",400,0.9300,1.0000,0.8600,0.9247
+Edge-15D,MLP-32-16,"CIC gốc (PortScan SYN=0, ACK=0)",400,0.9875,0.9851,0.9900,0.9875
+Edge-15D,MLP-32-16,PortScan SYN=1,400,0.9600,0.9842,0.9350,0.9590
+Edge-15D,MLP-32-16,"PortScan SYN=1, ACK=1",400,0.8825,0.9811,0.7800,0.8691
+Edge-14D-noSYN,RandomForest,"CIC gốc (PortScan SYN=0, ACK=0)",400,0.9975,1.0000,0.9950,0.9975
+Edge-14D-noSYN,RandomForest,PortScan SYN=1,400,0.9975,1.0000,0.9950,0.9975
+Edge-14D-noSYN,RandomForest,"PortScan SYN=1, ACK=1",400,0.9375,1.0000,0.8750,0.9333
+Edge-14D-noSYN,MLP-32-16,"CIC gốc (PortScan SYN=0, ACK=0)",400,0.9900,0.9900,0.9900,0.9900
+Edge-14D-noSYN,MLP-32-16,PortScan SYN=1,400,0.9900,0.9900,0.9900,0.9900
+Edge-14D-noSYN,MLP-32-16,"PortScan SYN=1, ACK=1",400,0.9050,0.9880,0.8200,0.8962
+Edge-13D-noFlags,RandomForest,"CIC gốc (PortScan SYN=0, ACK=0)",400,0.9875,0.9851,0.9900,0.9875
+Edge-13D-noFlags,RandomForest,PortScan SYN=1,400,0.9875,0.9851,0.9900,0.9875
+Edge-13D-noFlags,RandomForest,"PortScan SYN=1, ACK=1",400,0.9875,0.9851,0.9900,0.9875
+Edge-13D-noFlags,MLP-32-16,"CIC gốc (PortScan SYN=0, ACK=0)",400,0.9725,0.9797,0.9650,0.9723
+Edge-13D-noFlags,MLP-32-16,PortScan SYN=1,400,0.9725,0.9797,0.9650,0.9723
+Edge-13D-noFlags,MLP-32-16,"PortScan SYN=1, ACK=1",400,0.9725,0.9797,0.9650,0.9723

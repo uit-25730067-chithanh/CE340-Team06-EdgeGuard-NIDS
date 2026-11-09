@@ -1,0 +1,11 @@
+config,model,n_features,accuracy_mean,accuracy_std,precision_mean,precision_std,recall_mean,recall_std,f1_mean,f1_std,notes
+Full-78D,RandomForest,78,0.9955,0.0051,0.9970,0.0028,0.9940,0.0082,0.9955,0.0052,
+Full-78D,MLP-32-16,78,0.9945,0.0041,0.9950,0.0060,0.9940,0.0082,0.9945,0.0041,
+Edge-15D,RandomForest,15,0.9955,0.0041,0.9980,0.0027,0.9930,0.0076,0.9955,0.0041,
+Edge-15D,MLP-32-16,15,0.9885,0.0060,0.9851,0.0050,0.9920,0.0076,0.9885,0.0060,
+Edge-14D-noSYN,RandomForest,14,0.9950,0.0040,0.9970,0.0027,0.9930,0.0076,0.9950,0.0040,
+Edge-14D-noSYN,MLP-32-16,14,0.9925,0.0031,0.9920,0.0044,0.9930,0.0076,0.9925,0.0031,
+Edge-13D-noFlags,RandomForest,13,0.9940,0.0042,0.9950,0.0035,0.9930,0.0076,0.9940,0.0042,
+Edge-13D-noFlags,MLP-32-16,13,0.9785,0.0113,0.9838,0.0097,0.9730,0.0164,0.9783,0.0114,
+Minimal-4D,RandomForest,4,0.9620,0.0069,0.9311,0.0120,0.9980,0.0045,0.9634,0.0065,"fold0: fwd_pkt_len_mean, totlen_fwd_pkts, bwd_pkt_len_mean, totlen_bwd_pkts; fold1: fwd_pkt_len_mean, totlen_fwd_pkts, bwd_pkt_len_mean, totlen_bwd_pkts; fold2: fwd_pkt_len_mean, totlen_fwd_pkts, bwd_pkt_len_mean, totlen_bwd_pkts; fold3: fwd_pkt_len_mean, totlen_fwd_pkts, bwd_pkt_len_mean, totlen_bwd_pkts; fold4: fwd_pkt_len_mean, totlen_fwd_pkts, bwd_pkt_len_mean, totlen_bwd_pkts"
+Minimal-4D,MLP-32-16,4,0.9565,0.0086,0.9264,0.0148,0.9920,0.0076,0.9580,0.0080,"fold0: fwd_pkt_len_mean, totlen_fwd_pkts, bwd_pkt_len_mean, totlen_bwd_pkts; fold1: fwd_pkt_len_mean, totlen_fwd_pkts, bwd_pkt_len_mean, totlen_bwd_pkts; fold2: fwd_pkt_len_mean, totlen_fwd_pkts, bwd_pkt_len_mean, totlen_bwd_pkts; fold3: fwd_pkt_len_mean, totlen_fwd_pkts, bwd_pkt_len_mean, totlen_bwd_pkts; fold4: fwd_pkt_len_mean, totlen_fwd_pkts, bwd_pkt_len_mean, totlen_bwd_pkts"
