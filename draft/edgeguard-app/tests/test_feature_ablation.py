@@ -12,7 +12,14 @@ APP_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP_DIR))
 sys.path.insert(0, str(APP_DIR / "scripts"))
 
-from run_feature_ablation import COLUMN_MAP, edge_log1p, feature_sets  # noqa: E402
+from run_feature_ablation import (  # noqa: E402
+    COLUMN_MAP,
+    edge_log1p,
+    feature_sets,
+    holdout_analysis,
+    make_mock_data,
+    run_cv,
+)
 from src.config import FEATURE_NAMES_15  # noqa: E402
 
 REPORTS = APP_DIR / "reports"
@@ -58,3 +65,21 @@ def test_ablation_outputs_schema():
     assert stress["scenario"].nunique() == 3
     importance = pd.read_csv(REPORTS / "feature_importance_full78.csv")
     assert len(importance) == 78 and importance["importance"].sum() == pytest.approx(1.0, abs=1e-3)
+
+
+def test_run_cv_and_holdout_on_synthetic_data(tmp_path):
+    """Kiểm thử thực thi độc lập (integration test) của pipeline mà không cần CSV 77MB."""
+    data = make_mock_data(n_samples=20)
+    all_cols = [c for c in data.columns if c != "label"]
+    sets = feature_sets(all_cols)
+    summary = run_cv(data, sets)
+    assert len(summary) == 10  # 5 configs x 2 models
+    assert set(summary["config"]) == {"Full-78D", "Edge-15D", "Edge-14D-noSYN", "Edge-13D-noFlags", "Minimal-4D"}
+    assert summary["f1_mean"].between(0, 1).all()
+
+    fig_path = tmp_path / "top15.png"
+    importance, stress, n_tr, n_te = holdout_analysis(data, sets, fig_path)
+    assert fig_path.exists() and fig_path.stat().st_size > 0
+    assert len(importance) == len(all_cols)
+    assert len(stress) == 18  # 3 configs x 2 models x 3 scenarios
+    assert stress["recall"].between(0, 1).all()

@@ -17,10 +17,6 @@ onnx>=1.14.0                    # Open Neural Network Exchange graph manipulatio
 numpy>=1.22.0                   # Array computations, flow statistics & on-device log1p normalization
 pandas>=2.0.0                   # Tabular network flow dataset inspection & preprocessing
 
-# Offline Feature Ablation & Figures (Phase 02, chạy ngoài ứng dụng biên)
-scikit-learn>=1.3.0             # Random Forest importance, MLP proxy, stratified k-fold
-matplotlib>=3.7.0               # 300 DPI report figures (reports/figures/)
-
 # System Diagnostics & Resource Monitoring (Phase 06, Phase 07)
 psutil>=5.9.0                   # CPU load, resident memory (RAM MB) & network interface auditing
 

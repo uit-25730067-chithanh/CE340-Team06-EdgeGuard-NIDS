@@ -243,16 +243,35 @@ def plot_top15(top: pd.DataFrame, fig_path: Path) -> None:
     plt.close(fig)
 
 
+def make_mock_data(n_samples: int = 40) -> pd.DataFrame:
+    """Tạo dữ liệu synthetic giả lập đủ các cột COLUMN_MAP để test pipeline mà không cần CSV gốc."""
+    cols = list(COLUMN_MAP) + ["Extra A", "Extra B"]
+    rng = np.random.default_rng(RANDOM_STATE)
+    values = rng.uniform(0, 100, size=(n_samples, len(cols)))
+    df = pd.DataFrame(values, columns=cols)
+    df["label"] = np.array([0] * (n_samples // 2) + [1] * (n_samples // 2), dtype="int64")
+    return df
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
-    ap.add_argument("--src", required=True, help="CSV Friday-WorkingHours-Afternoon-PortScan")
+    ap.add_argument("--src", help="CSV Friday-WorkingHours-Afternoon-PortScan")
+    ap.add_argument("--mock", action="store_true", help="Chạy chế độ mock nhanh với dữ liệu synthetic (không cần CSV gốc)")
     ap.add_argument("--processed", default=str(APP_DIR / "data" / "processed" / "features_15_dim.csv"))
     ap.add_argument("--reports", default=str(APP_DIR / "reports"))
     args = ap.parse_args()
     reports = Path(args.reports)
+    reports.mkdir(parents=True, exist_ok=True)
 
-    data = load_phase01_rows(Path(args.src))
-    check_matches_phase01(data, Path(args.processed))
+    if args.mock:
+        print("[0] Chế độ mock: sinh 40 mẫu synthetic giả lập để kiểm thử pipeline...")
+        data = make_mock_data(40)
+    else:
+        if not args.src:
+            ap.error("Cần truyền --src <đường dẫn file CSV> hoặc sử dụng cờ --mock để kiểm thử nhanh")
+        data = load_phase01_rows(Path(args.src))
+        check_matches_phase01(data, Path(args.processed))
+
     all_cols = [c for c in data.columns if c != "label"]
     nonfinite = int((~np.isfinite(data[all_cols].to_numpy(float))).sum())
     print(f"[1] Tái tạo {len(data):,} dòng Phase 01, khớp features_15_dim.csv | {len(all_cols)} cột số")
@@ -280,7 +299,11 @@ def main() -> int:
     for _, r in stress.iterrows():
         print(f"    {r['config']:<18} {r['model']:<12} {r['scenario']:<32} "
               f"recall {r['recall']:.4f} | F1 {r['f1']:.4f}")
-    print(f"[5] Đã ghi {fig_path.relative_to(APP_DIR)} và 3 file CSV trong reports/")
+    try:
+        display_path = fig_path.relative_to(APP_DIR)
+    except ValueError:
+        display_path = fig_path
+    print(f"[5] Đã ghi {display_path} và 3 file CSV trong {reports}")
     return 0
 
 
