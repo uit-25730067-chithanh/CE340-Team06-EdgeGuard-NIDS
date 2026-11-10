@@ -46,7 +46,7 @@ Mọi đặc tả kỹ thuật, kế hoạch và giao kèo thiết kế được
 Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 📋 **Bản đồ lộ trình tổng thể:** [`plans/plan.md`](./plans/plan.md)
 * 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
-* 📅 **Tiến độ hiện tại:** Phase 00, 01, 02, 05 (`passed` ✅) | Phase 03, 04 (`ready to train` 🚀) | Phase 06-11 (`pending` 🔲)
+* 📅 **Tiến độ hiện tại:** Phase 00, 01, 02, 05 (`passed` ✅) | Phase 03 (`in-progress` 🟡) | Phase 04 (`pending` 🔲) | Phase 06-11 (`pending` 🔲)
 
 ```mermaid
 gantt
