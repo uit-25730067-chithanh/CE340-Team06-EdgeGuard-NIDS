@@ -17,6 +17,7 @@ docs/academic/
 ├── 2-ke-hoach-thuc-hien.xlsx      # Bảng kế hoạch thực hiện 7 tuần biểu mẫu Excel
 ├── 3.1-bao-cao-tuan-1.md          # Báo cáo tiến độ Tuần 1 (Hoàn thành nghiệm thu)
 ├── 3.2-bao-cao-tuan-2.md          # Báo cáo tiến độ Tuần 2 (Hoàn thành nghiệm thu)
+├── 3.3-bao-cao-tuan-3.md          # Báo cáo tiến độ Tuần 3
 ├── 4-bao-cao-do-an.md             # Khung báo cáo đồ án (dự kiến Phase 03 học thuật)
 └── 5-slide-bao-cao.md             # Khung slide thuyết trình (dự kiến Phase 04 học thuật)
 ```
