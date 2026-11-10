@@ -49,7 +49,7 @@
 ### 📌 Tuần 5 (12/11 - 18/11/2026): Module Bắt Gói Tin Scapy & Ứng Dụng Khay Hệ Thống (Sprint 3 - Phần 1)
 * **Mục tiêu:** Xây dựng module bắt gói tin thời gian thực Scapy (Phase 05) và ứng dụng Desktop khay hệ thống (Phase 06).
 * **Kế hoạch triển khai dự kiến:**
-  - [ ] Xây dựng `src/capture/sniffer.py` hỗ trợ bắt gói tin thời gian thực và mô phỏng luồng an toàn.
+  - [x] Xây dựng `src/capture/sniffer.py` hỗ trợ bắt gói tin thời gian thực và mô phỏng luồng an toàn.
   - [ ] Hoàn thiện `src/features/flow_extractor.py` quản lý luồng 5-tuple và trích xuất vector 15 chiều (15-D).
   - [ ] Hoàn thiện `src/ui/tray_app.py` hiển thị trạng thái Xanh (Secure) và Đỏ (Alert).
 * **Phân công:** Thanh (Code Sniffer & Desktop UI) | Cẩm (Kiểm thử chức năng phân loại).

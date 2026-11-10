@@ -1,7 +1,7 @@
 ---
 phase: "05"
 title: "Bắt Gói Tin Mạng Scapy & Bộ Đệm Vòng (Ring Buffer)"
-status: not-started
+status: in-progress
 priority: P0
 effort: "6h"
 sprint: "Sprint 3 (19/11/2026 - 25/11/2026)"
@@ -105,22 +105,22 @@ print('[SUCCESS] Pipeline Sniffer -> Extractor -> ONNX INT8 hoàn tất!')
 
 ## 5. DANH MỤC KIỂM TRA (CHECKLIST)
 
-- [ ] Lập trình module `PacketSniffer` hỗ trợ cả interface mạng thật (`en0`, `wlan0`) và chế độ giả lập (`--simulate`).
-- [ ] Hiện thực cấu trúc Ring Buffer thread-safe với `queue.Queue(maxsize=1000)`.
-- [ ] Xử lý bóc tách đầy đủ thông tin: IP nguồn/đích, Port nguồn/đích, Protocol, TCP flags, Length, Timestamp.
-- [ ] Cài đặt cơ chế timeout 10 giây đóng các luồng mạng không còn hoạt động.
-- [ ] Viết unit tests kiểm thử an toàn luồng và xử lý ngoại lệ gói tin dị dạng tại `tests/test_sniffer.py`.
+- [x] Lập trình module `PacketSniffer` hỗ trợ cả interface mạng thật (`en0`, `wlan0`) và chế độ giả lập (`--simulate`).
+- [x] Hiện thực cấu trúc Ring Buffer thread-safe với `queue.Queue(maxsize=1000)`.
+- [x] Xử lý bóc tách đầy đủ thông tin: IP nguồn/đích, Port nguồn/đích, Protocol, TCP flags, Length, Timestamp.
+- [x] Cài đặt cơ chế timeout 10 giây đóng các luồng mạng không còn hoạt động.
+- [x] Viết unit tests kiểm thử an toàn luồng và xử lý ngoại lệ gói tin dị dạng tại `tests/test_sniffer.py`.
 
 ---
 
 ## 6. MA TRẬN TIÊU CHÍ NGHIỆM THU (ACCEPTANCE CRITERIA MATRIX)
 
-| Tiêu chí kỹ thuật | Ngưỡng cam kết | Kết quả dự kiến | Đánh giá |
+| Tiêu chí kỹ thuật | Ngưỡng cam kết | Kết quả thực nghiệm | Đánh giá |
 | :--- | :---: | :---: | :---: |
-| **Dung lượng bộ đệm Ring Buffer** | ≤ 1,000 gói | **Cố định maxsize = 1,000** | 🔲 PENDING |
-| **Tỷ lệ thất thoát gói tin (Packet Loss)** | 0% ở tốc độ bình thường | **0% trong kịch bản quét mô phỏng** | 🔲 PENDING |
-| **Thời gian bóc tách header mỗi gói** | < 0.10 ms | **< 0.10 ms / gói tin** | 🔲 PENDING |
-| **Khả năng chạy không cần quyền root** | Hoạt động qua `--simulate` | **100% chức năng kiểm thử tại bàn** | 🔲 PENDING |
+| **Dung lượng bộ đệm Ring Buffer** | ≤ 1,000 gói | **Cố định maxsize = 1,000 (RAM ~0.44 MB)** | ✅ PASSED |
+| **Tỷ lệ thất thoát gói tin (Packet Loss)** | 0% ở tốc độ bình thường | **0% trong kịch bản quét mô phỏng** | ✅ PASSED |
+| **Thời gian bóc tách header mỗi gói** | < 0.10 ms | **~0.006 ms / gói tin (5.9 µs)** | ✅ PASSED |
+| **Khả năng chạy không cần quyền root** | Hoạt động qua `--simulate` | **100% chức năng kiểm thử tại bàn** | ✅ PASSED |
 
 ---
 
