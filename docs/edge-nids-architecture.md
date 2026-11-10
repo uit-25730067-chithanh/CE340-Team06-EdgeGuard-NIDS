@@ -24,7 +24,7 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
 |  [ Packet Sniffer Module ]   (Scapy Socket Sniffer - Non-blocking Ring Buffer)     |
 |             │                                                                     |
 |             ▼                                                                     |
-|  [ Flow Extractor Module ]   (20 CIC-IDS2017 Statistical Features + Log1p Norm)   |
+|  [ Flow Extractor Module ]   (15 CIC-IDS2017 Statistical Features + Log1p Norm)   |
 |             │                                                                     |
 |             ▼                                                                     |
 |  [ ONNX Runtime CPU Engine ] (1D-CNN INT8 Quantized - 6 KB Model Weight)          |

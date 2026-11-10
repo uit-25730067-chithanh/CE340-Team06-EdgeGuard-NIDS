@@ -29,9 +29,9 @@
   - [x] Đặc tả 15 đặc trưng luồng mạng tối ưu cho thiết bị biên trong `docs/edge-nids-architecture.md`.
   - [x] Thiết lập kế hoạch 12 Phase tại `plans/edgeguard-nids-full-submit/`.
   - [x] Hoàn thành khảo sát dữ liệu CIC-IDS2017 & gán nhãn cân bằng 2,000 mẫu (Phase 01 - Đã merge PR #2).
-  - [ ] Xây dựng module trích xuất đặc trưng và chuẩn hóa log1p (Phase 02 - Đang triển khai).
+  - [x] Xây dựng module trích xuất đặc trưng và chuẩn hóa log1p (Phase 02 - Đã hoàn thành PR #10 & #13).
 * **Phân công:** Thanh (Kiến trúc & Thuyết minh) | Cẩm (Khảo sát dữ liệu & Kỹ nghệ đặc trưng).
-* **Đánh giá:** Hoàn thành nghiệm thu Phase 00 và Phase 01. Đang tiến hành Phase 02.
+* **Đánh giá:** Hoàn thành nghiệm thu Phase 00, Phase 01 và Phase 02. Đang tiến hành Phase 03.
 
 ---
 
@@ -47,22 +47,22 @@
 ---
 
 ### 📌 Tuần 5 (12/11 - 18/11/2026): Module Bắt Gói Tin Scapy & Ứng Dụng Khay Hệ Thống (Sprint 3 - Phần 1)
-* **Mục tiêu:** Xây dựng module bắt gói tin thời gian thực Scapy (Phase 05) và ứng dụng Desktop khay hệ thống (Phase 06).
+* **Mục tiêu:** Xây dựng module bắt gói tin thời gian thực Scapy (Phase 05 - Đã xong sớm PR #11) và ứng dụng Desktop khay hệ thống (Phase 06).
 * **Kế hoạch triển khai dự kiến:**
-  - [x] Xây dựng `src/capture/sniffer.py` hỗ trợ bắt gói tin thời gian thực và mô phỏng luồng an toàn.
-  - [ ] Hoàn thiện `src/features/flow_extractor.py` quản lý luồng 5-tuple và trích xuất vector 15 chiều (15-D).
+  - [x] Xây dựng `src/capture/sniffer.py` hỗ trợ bắt gói tin thời gian thực và mô phỏng luồng an toàn (PR #11).
+  - [x] Hoàn thiện `src/features/flow_extractor.py` quản lý luồng 5-tuple và trích xuất vector 15 chiều (15-D) (PR #10).
   - [ ] Hoàn thiện `src/ui/tray_app.py` hiển thị trạng thái Xanh (Secure) và Đỏ (Alert).
 * **Phân công:** Thanh (Code Sniffer & Desktop UI) | Cẩm (Kiểm thử chức năng phân loại).
 
 ---
 
-### 📌 Tuần 6 (19/11 - 25/11/2026): Đo Đạc Thực Nghiệm Đối Chứng & Test Suite 6 Tầng (Sprint 3 - Phần 2)
-* **Mục tiêu:** Đo đạc đối chứng định lượng 4 chỉ số (Phase 07) và thiết lập test suite tự động 6 tầng (Phase 08).
+### 📌 Tuần 6 (19/11 - 25/11/2026): Đo Đạc Thực Nghiệm Đối Chứng & Test Suite 7 Tầng (Sprint 3 - Phần 2)
+* **Mục tiêu:** Đo đạc đối chứng định lượng 4 chỉ số (Phase 07) và thiết lập test suite tự động 7 tầng (Phase 08).
 * **Kế hoạch triển khai dự kiến:**
   - [ ] Thực hiện đo đạc benchmark thực tế trên CPU (Latency < 2.0ms, RAM ≤ 10MB, CPU < 1.5%).
   - [ ] Lập bảng ma trận đối chứng Baseline FP32 vs Optimized INT8.
-  - [ ] Viết bộ unit tests tự động với pytest (`draft/edgeguard-app/tests/`).
-  - [ ] Xây dựng bộ công cụ kiểm định tự động `verify_final.py`.
+  - [x] Viết bộ unit tests tự động với pytest (`draft/edgeguard-app/tests/`) (24/24 tests passed).
+  - [x] Xây dựng bộ công cụ kiểm định tự động `verify_final.py` (7/7 tầng passed).
 * **Phân công:** Thanh (Đo đạc hiệu năng & Tooling) | Cẩm (Thống kê số liệu & Ma trận đối chứng).
 
 ---

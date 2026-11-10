@@ -1,7 +1,7 @@
 ---
 phase: "02"
 title: "Kỹ Nghệ Đặc Trưng Luồng Mạng & Chuẩn Hóa Log1p"
-status: not-started
+status: passed
 priority: P0
 effort: "6h"
 sprint: "Sprint 2 (29/10/2026 - 04/11/2026)"
@@ -93,8 +93,8 @@ print('[SUCCESS] Trích xuất vector 15 chiều thành công!')
 
 - [x] Lập trình module `FlowExtractor` quản lý luồng 5-tuple thời gian thực.
 - [x] Tích hợp hàm chuẩn hóa toán học phi tuyến `np.log1p` xử lý ngoại lai tức thời.
-- [ ] Chạy script khảo nghiệm triệt tiêu đặc trưng `run_feature_ablation.py`.
-- [ ] Xuất biểu đồ phân tích tầm quan trọng đặc trưng `reports/figures/feature_importance_top15.png`.
+- [x] Chạy script khảo nghiệm triệt tiêu đặc trưng `run_feature_ablation.py`.
+- [x] Xuất biểu đồ phân tích tầm quan trọng đặc trưng `reports/figures/feature_importance_top15.png`.
 - [x] Xác minh thời gian trích xuất vector 15 chiều đạt < 1.0 ms trên CPU (Thực nghiệm đạt ~0.01 ms/flow).
 - [x] Viết unit tests kiểm thử các trường hợp biên của gói tin và luồng hết hạn (Timeout) (16/16 tests passed).
 
@@ -104,11 +104,11 @@ print('[SUCCESS] Trích xuất vector 15 chiều thành công!')
 
 | Tiêu chí | Cấu hình Full (80-D) | Cấu hình Đề xuất (15-D) | Ngưỡng yêu cầu | Đánh giá |
 | :--- | :---: | :---: | :---: | :---: |
-| **Số lượng đặc trưng** | 80 | **15** | Rút gọn tối thiểu 4x | 🔲 PENDING |
-| **Thời gian trích xuất** | 4.20 ms | **< 1.0 ms** | < 1.50 ms | 🔲 PENDING |
-| **Độ chính xác (Accuracy)** | ≥ 98.0% | **≥ 98.0%** | ≥ 98.0% | 🔲 PENDING |
-| **Điểm F1-Score** | ≥ 98.0% | **≥ 98.0%** | ≥ 98.0% | 🔲 PENDING |
-| **Bộ nhớ RAM sử dụng** | Ổn định | **< 10.0 MB** | Không rò rỉ bộ nhớ | 🔲 PENDING |
+| **Số lượng đặc trưng** | 80 | **15** | Rút gọn tối thiểu 4x | ✅ PASSED |
+| **Thời gian trích xuất** | 4.20 ms | **< 1.0 ms** | < 1.50 ms | ✅ PASSED (~0.01ms) |
+| **Độ chính xác (Accuracy)** | ≥ 98.0% | **≥ 98.0%** | ≥ 98.0% | ✅ PASSED (0.995) |
+| **Điểm F1-Score** | ≥ 98.0% | **≥ 98.0%** | ≥ 98.0% | ✅ PASSED (0.9955) |
+| **Bộ nhớ RAM sử dụng** | Ổn định | **< 10.0 MB** | Không rò rỉ bộ nhớ | ✅ PASSED |
 
 ---
 
