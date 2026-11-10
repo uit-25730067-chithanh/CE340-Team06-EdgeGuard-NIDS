@@ -11,16 +11,19 @@ Thư mục lưu trữ toàn bộ tài liệu học thuật dạng Markdown đón
 ```text
 docs/academic/
 ├── README.md                      # Chỉ dẫn trung tâm, quy ước đặt tên & ma trận phân vai
-├── 1-de-cuong-chi-tiet.md         # Ánh xạ từ docs/templates/1_mau_de_cuong_chi_tiet.docx
-├── 2-ke-hoach-thuc-hien.md        # Ánh xạ từ docs/templates/2_ke_hoach_thuc_hien.xlsx
-├── 3-mau-bao-cao-tuan.md          # Biểu mẫu gốc Báo cáo tuần (docs/templates/3_mau_bao_cao_tuan.docx)
-├── 4-bao-cao-do-an.md             # Ánh xạ từ docs/templates/4_mau_bao_cao_do_an.docx (30 - 70 trang)
-└── 5-slide-bao-cao.md             # Ánh xạ từ docs/templates/5_mau_slide_bao_cao.pptx (16:9 bảo vệ 10 phút)
+├── 1-de-cuong-chi-tiet.md         # Đề cương chi tiết hoàn chỉnh (SSOT Markdown)
+├── 1_de_cuong_chi_tiet.docx       # Đề cương chi tiết bản Word chính thức (982 KB)
+├── 2-ke-hoach-thuc-hien.md        # Kế hoạch thực hiện 7 tuần chuẩn bị (SSOT Markdown)
+├── 2-ke-hoach-thuc-hien.xlsx      # Bảng kế hoạch thực hiện 7 tuần biểu mẫu Excel
+├── 3.1-bao-cao-tuan-1.md          # Báo cáo tiến độ Tuần 1 (Hoàn thành nghiệm thu)
+├── 3.2-bao-cao-tuan-2.md          # Báo cáo tiến độ Tuần 2 (Hoàn thành nghiệm thu)
+├── 4-bao-cao-do-an.md             # Khung báo cáo đồ án (dự kiến Phase 03 học thuật)
+└── 5-slide-bao-cao.md             # Khung slide thuyết trình (dự kiến Phase 04 học thuật)
 ```
 
 > [!NOTE]
-> **Nguyên tắc Khởi tạo Cấu trúc (Structure Scaffolding Policy):**  
-> Ở giai đoạn này, PR chỉ khởi tạo duy nhất tệp `README.md` để chốt quy ước kiến trúc phẳng và ma trận phân vai SSOT. Nhóm kiên quyết **không khởi tạo tệp rỗng (empty stub) hay tệp giả mạo**. Các tệp Markdown nội dung sẽ được tạo kèm dữ liệu thật trong từng Phase thực thi tương ứng bám sát lộ trình tại `plans/edgeguard-nids-academic-reporting-and-drive-sync/`.
+> **Hiện Trạng Thực Thi (Execution Status):**  
+> Đã hoàn thành nghiệm thu Đề cương chi tiết (`1-de-cuong-chi-tiet.md` & `1_de_cuong_chi_tiet.docx`), Kế hoạch thực hiện (`2-ke-hoach-thuc-hien.md` & `2-ke-hoach-thuc-hien.xlsx`), cùng các Báo cáo tiến độ Tuần 1 và Tuần 2 theo đúng quy chuẩn phẳng. Các tệp báo cáo đồ án và slide sẽ tiếp tục được hoàn thiện theo tiến độ các phase tiếp theo.
 
 ---
 

@@ -54,7 +54,7 @@ Quy trình chuẩn hóa gồm 4 bước:
 
 | Tuần | Nội dung báo cáo trọng tâm | Tệp Markdown SSOT | Tệp Office nộp Drive | Hạn nộp |
 | :---: | :--- | :--- | :--- | :---: |
-| **04** | Kỹ nghệ đặc trưng luồng mạng (20 đặc trưng -> 15 chiều) | `docs/academic/3.04-bao-cao-tuan-04.md` | `Báo cáo tuần 4 - Nhóm 6.docx` | 15/11/2026 |
+| **04** | Huấn luyện mô hình 1D-CNN Baseline FP32 & Lượng tử hóa INT8 | `docs/academic/3.04-bao-cao-tuan-04.md` | `Báo cáo tuần 4 - Nhóm 6.docx` | 15/11/2026 |
 | **05** | Huấn luyện 1D-CNN Baseline FP32 & Lượng tử hóa INT8 | `docs/academic/3.05-bao-cao-tuan-05.md` | `Báo cáo tuần 5 - Nhóm 6.docx` | 22/11/2026 |
 | **06** | Hiện thực Scapy Sniffer, Ring Buffer và Desktop Tray UI | `docs/academic/3.06-bao-cao-tuan-06.md` | `Báo cáo tuần 6 - Nhóm 6.docx` | 29/11/2026 |
 | **07** | Đo đạc thực nghiệm đối chứng định lượng & Bộ test suite | `docs/academic/3.07-bao-cao-tuan-07.md` | `Báo cáo tuần 7 - Nhóm 6.docx` | 06/12/2026 |

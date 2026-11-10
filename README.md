@@ -35,7 +35,7 @@
 Mọi đặc tả kỹ thuật, kế hoạch và giao kèo thiết kế được quản lý tập trung theo nguyên tắc Nguồn chân lý duy nhất (Single Source of Truth - "Point, do not paraphrase"):
 
 * 📄 **Bản đề xuất đề tài:** [`docs/topic-proposal.md`](./docs/topic-proposal.md) - Thuyết minh chi tiết nộp Moodle Tuần 2-3 (ThS. Phan Đình Duy duyệt).
-* 🏗️ **Kiến trúc hệ thống & Benchmark SSOT:** [`docs/edge-nids-architecture.md`](./docs/edge-nids-architecture.md) - Chi tiết kỹ thuật Scapy Sniffer, 20 đặc trưng mạng chuẩn hóa log1p, lượng tử hóa INT8 ONNX và [Ma trận đối chứng thực nghiệm (Empirical Benchmark Matrix)](./docs/edge-nids-architecture.md#3-tiêu-chuẩn-đối-chứng-thực-nghiệm).
+* 🏗️ **Kiến trúc hệ thống & Benchmark SSOT:** [`docs/edge-nids-architecture.md`](./docs/edge-nids-architecture.md) - Chi tiết kỹ thuật Scapy Sniffer, 15 đặc trưng mạng chuẩn hóa log1p, lượng tử hóa INT8 ONNX và [Ma trận đối chứng thực nghiệm (Empirical Benchmark Matrix)](./docs/edge-nids-architecture.md#3-tiêu-chuẩn-đối-chứng-thực-nghiệm).
 * 🤝 **Giao kèo đầu ra & Ràng buộc thiết kế:** [`BRAINSTORM.md`](./BRAINSTORM.md) - Ràng buộc 100% On-Device CPU, Zero-Cloud, kịch bản thực nghiệm 0 VNĐ.
 * 📅 **Nhật ký tiến độ nhóm:** [`docs/progress-log.md`](./docs/progress-log.md) - Biên bản họp hàng tuần và tiến trình thực thi 4 Sprint.
 
@@ -46,7 +46,7 @@ Mọi đặc tả kỹ thuật, kế hoạch và giao kèo thiết kế được
 Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 📋 **Bản đồ lộ trình tổng thể:** [`plans/plan.md`](./plans/plan.md)
 * 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
-* 📅 **Tiến độ hiện tại:** Phase 00-01 (`passed` ✅) | Phase 02 (`in-progress` 🟡) | Phase 03-11 (`pending` 🔲)
+* 📅 **Tiến độ hiện tại:** Phase 00, 01, 02, 05 (`passed` ✅) | Phase 03, 04 (`ready to train` 🚀) | Phase 06-11 (`pending` 🔲)
 
 ```mermaid
 gantt
@@ -56,14 +56,14 @@ gantt
     Phase 00 - Environment & Baseline Setup               :done, p0, 2026-10-22, 2026-10-28
     Phase 01 - Dataset Acquisition & Profiling            :done, p1, 2026-10-22, 2026-10-28
     section Sprint 2: Feature & Models
-    Phase 02 - Feature Engineering & Pipeline             :active, p2, 2026-10-29, 2026-11-04
-    Phase 03 - Baseline Model Training (FP32)             :p3, 2026-11-05, 2026-11-08
+    Phase 02 - Feature Engineering & Pipeline             :done, p2, 2026-10-29, 2026-11-04
+    Phase 03 - Baseline Model Training (FP32)             :active, p3, 2026-11-05, 2026-11-08
     Phase 04 - INT8 Quantization & ONNX Export            :p4, 2026-11-08, 2026-11-11
     section Sprint 3: Sniffer & Telemetry
-    Phase 05 - Scapy Sniffer & Engine                     :p5, 2026-11-12, 2026-11-18
+    Phase 05 - Scapy Sniffer & Engine                     :done, p5, 2026-11-08, 2026-11-10
     Phase 06 - Desktop System Tray App                    :p6, 2026-11-15, 2026-11-20
     Phase 07 - Empirical Benchmarking & Ablation          :p7, 2026-11-21, 2026-11-23
-    Phase 08 - Test Suite & 6-Layer Verification          :p8, 2026-11-23, 2026-11-25
+    Phase 08 - Test Suite & 7-Layer Verification          :p8, 2026-11-23, 2026-11-25
     section Sprint 4: Report & Submit
     Phase 09 - Academic Report (Word UIT)                 :p9, 2026-11-26, 2026-12-07
     Phase 10 - Presentation Slides & Demo Video           :p10, 2026-12-08, 2026-12-12
@@ -80,7 +80,7 @@ CE340-Team06-EdgeGuard-NIDS/
 ├── plans/                              # Kế hoạch triển khai 12 phase (plan.md & phase-00..11)
 ├── draft/                              # Không gian phát triển mã nguồn (Sandbox)
 │   └── edgeguard-app/                  # [WORKFLOW CWD] Ứng dụng Desktop EdgeGuard NIDS
-│       ├── src/                        # Capture (Scapy), Features (20 dims), Engine (ONNX), UI
+│       ├── src/                        # Capture (Scapy), Features (15 dims), Engine (ONNX), UI
 │       ├── models/                     # Trọng số ONNX (FP32 & INT8) và script nén
 │       ├── tests/                      # Automated test suite (pytest)
 │       ├── main.py                     # Entry point khởi chạy ứng dụng
@@ -88,7 +88,7 @@ CE340-Team06-EdgeGuard-NIDS/
 ├── scripts/                            # Scripts kiểm định và đo đạc thực nghiệm đối chứng
 │   └── measure_latency.py              # Benchmark 4 chỉ số (FPS, Latency, RAM, CPU)
 ├── submit/                             # Gói nghiệm thu cuối kỳ (.zip) và hướng dẫn nộp
-├── verify_final.py                     # Script kiểm định tự động 6 tầng của repo
+├── verify_final.py                     # Script kiểm định tự động 7 tầng của repo
 ├── build_submit_package.py             # Script đóng gói tự động chuẩn UIT
 ├── pytest.ini                          # Cấu hình test suite tự động
 ├── requirements.txt                    # Root dependencies manifest

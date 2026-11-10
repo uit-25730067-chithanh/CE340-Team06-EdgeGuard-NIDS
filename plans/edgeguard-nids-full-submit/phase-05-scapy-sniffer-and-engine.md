@@ -1,7 +1,7 @@
 ---
 phase: "05"
 title: "Bắt Gói Tin Mạng Scapy & Bộ Đệm Vòng (Ring Buffer)"
-status: in-progress
+status: passed
 priority: P0
 effort: "6h"
 sprint: "Sprint 3 (19/11/2026 - 25/11/2026)"
@@ -140,6 +140,6 @@ TIÊU CHUẨN KIỂM ĐỊNH BẮT GÓI TIN SCAPY & INFERENCE ENGINE:
 
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
-> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 3 - 19/11/2026 - 25/11/2026):**
-> 1. **Mục tiêu phase:** Xây dựng module bắt gói tin Scapy bất đồng bộ kết hợp bộ đệm vòng Ring Buffer và cơ chế timeout 10s, kết nối luồng dữ liệu sang engine suy luận ONNX INT8.
-> 2. **Chỉ dẫn cho Agent tiếp theo:** Kích hoạt Phase 05 sau khi Phase 04 hoàn tất lượng tử hóa INT8; kiểm tra pipeline bắt gói và suy luận trước khi chuyển giao sang Phase 06 (Desktop Tray UI).
+> ✅ **NGHIỆM THU HOÀN THÀNH (PR #11 - 10/11/2026):**
+> 1. **Kết quả:** Đã hiện thực hóa trọn vẹn `PacketSniffer` (Scapy + Zero-Privilege simulate) và `PacketBuffer` (Drop-Oldest, RAM ~0.44 MB) tại `src/capture/`.
+> 2. **Chỉ dẫn cho Agent tiếp theo:** Module bắt gói tin đã sẵn sàng để tích hợp trực tiếp vào Desktop Tray UI (Phase 06) và kết nối với mô hình sau khi Phase 03/04 hoàn tất.

@@ -13,7 +13,7 @@ dependencies: ["06"]
 
 > **Thuộc kế hoạch tổng thể:** [plan.md](./plan.md)  
 > **Phase trước:** [Phase 06: Xây Dựng Ứng Dụng Khay Hệ Thống (Desktop Tray Guard)](./phase-06-desktop-tray-ui-application.md)  
-> **Phase tiếp theo:** [Phase 08: Kiểm Thử Tự Động & Bộ Kiểm Định 6 Tầng Repo](./phase-08-automated-testing-and-verification.md)  
+> **Phase tiếp theo:** [Phase 08: Kiểm Thử Tự Động & Bộ Kiểm Định 7 Tầng Repo](./phase-08-automated-testing-and-verification.md)  
 > **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - UIT ĐHQG-HCM  
 > **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  
 > **Nhóm sinh viên thực hiện (50% - 50%):**  

@@ -25,7 +25,7 @@ dependencies: []
 
 | Thành viên | Vai trò | Trách nhiệm chính trong Phase 00 | Tỷ trọng đóng góp |
 | :--- | :--- | :--- | :---: |
-| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Khởi tạo Git Submodule `assignments/final_exam` liên kết với remote UIT qua SSH host alias `Host github.com-uit`.<br>- Thiết lập cấu trúc phân tầng cách ly giữa tài liệu học vụ và sandbox phát triển `draft/edgeguard-app/`.<br>- Xây dựng công cụ kiểm định 6 tầng `verify_final.py` và script đóng gói `build_submit_package.py`.<br>- Cấu hình `.gitignore` chặn rò rỉ secret, trọng số nặng >50MB và file `.zip`. | 50% |
+| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Khởi tạo Git Submodule `assignments/final_exam` liên kết với remote UIT qua SSH host alias `Host github.com-uit`.<br>- Thiết lập cấu trúc phân tầng cách ly giữa tài liệu học vụ và sandbox phát triển `draft/edgeguard-app/`.<br>- Xây dựng công cụ kiểm định 7 tầng `verify_final.py` và script đóng gói `build_submit_package.py`.<br>- Cấu hình `.gitignore` chặn rò rỉ secret, trọng số nặng >50MB và file `.zip`. | 50% |
 | **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Khởi tạo môi trường ảo Python 3.10+, cấu hình các phụ thuộc cơ sở: `onnxruntime`, `numpy`, `scapy`, `psutil`, `pytest`.<br>- Thiết lập tệp cấu hình kiểm thử `pytest.ini` và proxy `requirements.txt` tại root.<br>- Soạn thảo giao kèo đầu ra đồ án tại `BRAINSTORM.md` và cẩm nang học thuật `AGENTS.md`.<br>- Đồng bộ 5 kỹ năng học thuật UIT (`academic-report`, `powerpoint-slides`, `data-preprocessing`, `dataset-crawler`, `project-audit`). | 50% |
 
 ---
@@ -40,7 +40,7 @@ dependencies: []
 
 ### 2.2. Mục tiêu kỹ thuật
 - Chuẩn hóa môi trường Python và xác minh khả năng thực thi của **ONNX Runtime CPU**.
-- Thiết lập hệ thống kiểm định tự động 6 tầng (`verify_final.py`) giám sát cấu trúc, file bắt buộc, định danh nhóm, liên kết Markdown và gói nộp bài.
+- Thiết lập hệ thống kiểm định tự động 7 tầng (`verify_final.py`) giám sát cấu trúc, file bắt buộc, định danh nhóm, liên kết Markdown, pytest, gói nộp bài và milestone SSOT.
 - Đảm bảo 100% tuân thủ quy chế Git: không commit file nhị phân nặng, không rò rỉ credential cá nhân.
 
 ---
@@ -57,7 +57,7 @@ ce340/assignments/final_exam/
 ├── pytest.ini                          # Cấu hình testsuite tự động trỏ vào draft/edgeguard-app/tests
 ├── requirements.txt                    # Proxy dependencies tại root
 ├── build_submit_package.py             # Script đóng gói tự động chuẩn UIT
-├── verify_final.py                     # Script kiểm định tự động 6 tầng của repo
+├── verify_final.py                     # Script kiểm định tự động 7 tầng của repo
 ├── docs/                               # Bộ tứ tài liệu SSOT đồ án
 │   ├── cover.png                       # Ảnh bìa đồ án 16:9
 │   ├── topic-proposal.md               # Thuyết minh đề tài nộp Moodle Tuần 2-3
@@ -129,7 +129,7 @@ python3 verify_final.py
 Output thực tế khi chạy lệnh kiểm định hạ tầng:
 ```text
 =================================================================
-  CE340 FINAL PROJECT REPOSITORY VERIFIER (6 LAYERS)
+  CE340 FINAL PROJECT REPOSITORY VERIFIER (7 LAYERS)
 =================================================================
 =================================================================
   LAYER 1: Directory Structure Integrity
@@ -170,6 +170,6 @@ Output thực tế khi chạy lệnh kiểm định hạ tầng:
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
 > ✅ **NGHIỆM THU HOÀN THÀNH (28/10/2026):**
-> 1. **Kết quả đạt được:** Hoàn tất toàn bộ việc khởi tạo hạ tầng kỹ thuật, liên kết Git Submodule học thuật, cách ly mã nguồn sandbox tại `draft/edgeguard-app/`, cấu hình bộ kiểm thử tự động `pytest.ini` và script kiểm định 6 tầng `verify_final.py`.
+> 1. **Kết quả đạt được:** Hoàn tất toàn bộ việc khởi tạo hạ tầng kỹ thuật, liên kết Git Submodule học thuật, cách ly mã nguồn sandbox tại `draft/edgeguard-app/`, cấu hình bộ kiểm thử tự động `pytest.ini` và script kiểm định `verify_final.py` (đã nâng cấp lên 7 tầng kiểm định).
 > 2. **Trạng thái bàn giao trên đĩa:** Toàn bộ khung dự án và các tệp cấu hình cốt lõi đã sẵn sàng. Không có file zip dư thừa trong kho lưu trữ.
 > 3. **Chỉ dẫn cho Agent tiếp theo:** Bước sang **Phase 01: Khảo Sát & Phân Bố Nhãn Tập Dữ Liệu CIC-IDS2017**, tập trung vào phân tích phân bố nhãn `PortScan` và `Benign` từ tập dữ liệu quốc tế để thiết lập baseline dữ liệu sạch.

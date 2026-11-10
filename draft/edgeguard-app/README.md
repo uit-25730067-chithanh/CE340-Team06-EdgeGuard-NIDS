@@ -52,7 +52,7 @@ pytest
 draft/edgeguard-app/
 ├── src/
 │   ├── capture/          # Socket sniffer & packet listener (Scapy)
-│   ├── features/         # 20 CIC-IDS2017 network flow feature extractor
+│   ├── features/         # 15 CIC-IDS2017 network flow feature extractor
 │   ├── engine/           # ONNX Runtime CPU execution wrapper (FP32 vs INT8)
 │   └── ui/               # System tray status indicator & visual alert dashboard
 ├── models/               # Model weights & ONNX quantization scripts

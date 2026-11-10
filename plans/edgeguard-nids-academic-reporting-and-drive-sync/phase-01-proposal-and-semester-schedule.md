@@ -1,7 +1,7 @@
 ---
 phase: "01"
 title: "Đề Cương Chi Tiết & Bảng Kế Hoạch 10 Tuần Đồ Án (Tuần 3)"
-status: not-started
+status: passed
 priority: P0
 effort: "6h"
 sprint: "Sprint 1 (21/10/2026 - 10/11/2026)"
@@ -69,10 +69,10 @@ dependencies: []
 
 - [x] Tải và lưu trữ 5 file biểu mẫu gốc của ThS. Phan Đình Duy vào `docs/templates/`.
 - [x] Lập cấu trúc Kế hoạch Báo cáo song song và mở Pull Request phê duyệt kế hoạch.
-- [ ] Phê duyệt kế hoạch và kích hoạt Phase 01.
-- [ ] Soạn thảo và nghiệm thu bản thảo Markdown tại `docs/academic/`.
-- [ ] Viết và chạy script `scripts/generate_proposal_docx.py`.
-- [ ] Viết và chạy script `scripts/update_schedule_xlsx.py`.
-- [ ] Xác minh 2 tệp Office trong `docs/formal-artifacts/` mở được bình thường, không vỡ bảng.
-- [ ] Tải 2 file lên thư mục Google Drive Nhóm 6 và kiểm tra tính toàn vẹn.
+- [x] Phê duyệt kế hoạch và kích hoạt Phase 01.
+- [x] Soạn thảo và nghiệm thu bản thảo Markdown tại `docs/academic/`.
+- [x] Đồng bộ tệp Đề cương chi tiết `1_de_cuong_chi_tiet.docx` chuẩn layout Google Drive.
+- [x] Đồng bộ bảng kế hoạch thực hiện `2_ke_hoach_thuc_hien.xlsx`.
+- [x] Xác minh 2 tệp Office trong `docs/academic/` mở được bình thường, không vỡ bảng.
+- [x] Tải 2 file lên thư mục Google Drive Nhóm 6 và kiểm tra tính toàn vẹn.
 
