@@ -3,12 +3,12 @@ title: "CE340 Final - EdgeGuard NIDS Academic Reporting & Google Drive Sync Plan
 description: "Kế hoạch quản trị tài liệu học thuật, báo cáo tiến độ tuần và đồng bộ Google Drive Nhóm 6 chạy song song với quá trình hiện thực kỹ thuật đồ án CE340"
 status: in-progress
 priority: P1
-effort: ~30h (Nhóm 2 thành viên: Đặng Chí Thanh & Bùi Thị Mỷ Cẩm)
+effort: "~30h (Nhóm 2 thành viên: Đặng Chí Thanh & Bùi Thị Mỷ Cẩm)"
 branch: feat/academic-reporting-and-drive-sync
 tags: [ce340, academic-reporting, google-drive, weekly-report, proposal, thesis, slide, demo]
 created: 2026-11-04
 updated: 2026-11-04
-sprints: 4 sprints | Bắt đầu: 21/10/2026 | Nghiệm thu cuối kỳ: 16/12/2026
+sprints: "4 sprints | Bắt đầu: 21/10/2026 | Nghiệm thu cuối kỳ: 16/12/2026"
 ---
 
 # Plan: CE340 Final - EdgeGuard NIDS Academic Reporting & Google Drive Sync

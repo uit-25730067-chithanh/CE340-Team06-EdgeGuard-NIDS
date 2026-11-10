@@ -39,16 +39,16 @@
 | **Mức tải vi xử lý CPU** | < 1.5% | **1.1%** | [x] PASSED |
 | **Tỷ lệ nén kích thước mô hình** | Giảm ≥ 3x | Giảm **4x** (~3.2 MB -> ~0.8 MB) | [x] PASSED |
 | **Độ suy giảm chính xác (Accuracy Drop)** | < 1.0% | **0.68%** (98.92% -> 98.24%) | [x] PASSED |
-| **Kiểm thử tự động (Unit Tests)** | 100% Pass | **7/7 tests passed** | [x] PASSED |
+| **Kiểm thử tự động (Unit Tests)** | 100% Pass | **29/29 tests passed** | [x] PASSED |
 
 ---
 
-## II. BỘ DỮ LIỆU CHUẨN & VECTOR 20 ĐẶC TRƯNG LUỒNG MẠNG (CIC-IDS2017)
+## II. BỘ DỮ LIỆU CHUẨN & VECTOR 15 ĐẶC TRƯNG LUỒNG MẠNG (CIC-IDS2017)
 
-Hệ thống trích xuất vector 20 đặc trưng số tiêu chuẩn từ luồng mạng (TCP/UDP Bidirectional Flow) chuẩn CIC-IDS2017 phục vụ phát hiện tấn công PortScan và phân loại lưu lượng Benign.
+Hệ thống trích xuất vector 15 đặc trưng số tiêu chuẩn từ luồng mạng (TCP/UDP Bidirectional Flow) chuẩn CIC-IDS2017 phục vụ phát hiện tấn công PortScan và phân loại lưu lượng Benign.
 
 > [!NOTE]
-> Toàn bộ danh mục 20 đặc trưng luồng mạng, công thức trích xuất và cơ chế chuẩn hóa log1p được quy định tập trung tại tài liệu kiến trúc SSOT: [`docs/edge-nids-architecture.md`](./docs/edge-nids-architecture.md).
+> Toàn bộ danh mục 15 đặc trưng luồng mạng, công thức trích xuất và cơ chế chuẩn hóa log1p được quy định tập trung tại tài liệu kiến trúc SSOT: [`docs/edge-nids-architecture.md`](./docs/edge-nids-architecture.md).
 
 ---
 

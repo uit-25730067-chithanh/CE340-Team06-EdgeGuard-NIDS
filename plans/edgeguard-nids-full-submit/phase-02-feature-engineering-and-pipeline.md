@@ -50,7 +50,7 @@ draft/edgeguard-app/
 ├── src/
 │   └── features/
 │       ├── __init__.py
-│       └── flow_extractor.py           # Module trích xuất 15-D/20-D & log1p
+│       └── flow_extractor.py           # Module trích xuất 15-D & log1p
 ├── scripts/
 │   └── run_feature_ablation.py         # Script chạy đối chứng triệt tiêu đặc trưng
 ├── reports/

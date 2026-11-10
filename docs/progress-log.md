@@ -61,7 +61,7 @@
 * **Kế hoạch triển khai dự kiến:**
   - [ ] Thực hiện đo đạc benchmark thực tế trên CPU (Latency < 2.0ms, RAM ≤ 10MB, CPU < 1.5%).
   - [ ] Lập bảng ma trận đối chứng Baseline FP32 vs Optimized INT8.
-  - [x] Viết bộ unit tests tự động với pytest (`draft/edgeguard-app/tests/`) (24/24 tests passed).
+  - [x] Viết bộ unit tests tự động với pytest (`draft/edgeguard-app/tests/`) (29/29 tests passed).
   - [x] Xây dựng bộ công cụ kiểm định tự động `verify_final.py` (7/7 tầng passed).
 * **Phân công:** Thanh (Đo đạc hiệu năng & Tooling) | Cẩm (Thống kê số liệu & Ma trận đối chứng).
 

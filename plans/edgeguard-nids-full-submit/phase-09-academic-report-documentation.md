@@ -12,7 +12,7 @@ dependencies: ["08"]
 # Phase 09: Biên Soạn Báo Cáo Học Thuật Chuẩn Word UIT
 
 > **Thuộc kế hoạch tổng thể:** [plan.md](./plan.md)  
-> **Phase trước:** [Phase 08: Kiểm Thử Tự Động (Pytest) & Bộ Kiểm Định 6 Tầng Repo](./phase-08-automated-testing-and-verification.md)  
+> **Phase trước:** [Phase 08: Kiểm Thử Tự Động (Pytest) & Bộ Kiểm Định 7 Tầng Repo](./phase-08-automated-testing-and-verification.md)  
 > **Phase tiếp theo:** [Phase 10: Thiết Kế Slide Thuyết Trình & Video Demo 5 Phút](./phase-10-presentation-slides-and-demo.md)  
 > **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - UIT ĐHQG-HCM  
 > **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  

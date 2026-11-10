@@ -14,6 +14,7 @@ docs/academic/
 ├── 1-de-cuong-chi-tiet.md         # Đề cương chi tiết hoàn chỉnh (SSOT Markdown)
 ├── 1_de_cuong_chi_tiet.docx       # Đề cương chi tiết bản Word chính thức (982 KB)
 ├── 2-ke-hoach-thuc-hien.md        # Kế hoạch thực hiện 7 tuần chuẩn bị (SSOT Markdown)
+├── 2-ke-hoach-thuc-hien.xlsx      # Bảng kế hoạch thực hiện 7 tuần biểu mẫu Excel
 ├── 3.1-bao-cao-tuan-1.md          # Báo cáo tiến độ Tuần 1 (Hoàn thành nghiệm thu)
 ├── 3.2-bao-cao-tuan-2.md          # Báo cáo tiến độ Tuần 2 (Hoàn thành nghiệm thu)
 ├── 4-bao-cao-do-an.md             # Khung báo cáo đồ án (dự kiến Phase 03 học thuật)
@@ -22,7 +23,7 @@ docs/academic/
 
 > [!NOTE]
 > **Hiện Trạng Thực Thi (Execution Status):**  
-> Đã hoàn thành nghiệm thu Đề cương chi tiết (`1-de-cuong-chi-tiet.md` & `1_de_cuong_chi_tiet.docx`), Kế hoạch thực hiện (`2-ke-hoach-thuc-hien.md`), cùng các Báo cáo tiến độ Tuần 1 và Tuần 2 theo đúng quy chuẩn phẳng. Các tệp báo cáo đồ án và slide sẽ tiếp tục được hoàn thiện theo tiến độ các phase tiếp theo.
+> Đã hoàn thành nghiệm thu Đề cương chi tiết (`1-de-cuong-chi-tiet.md` & `1_de_cuong_chi_tiet.docx`), Kế hoạch thực hiện (`2-ke-hoach-thuc-hien.md` & `2-ke-hoach-thuc-hien.xlsx`), cùng các Báo cáo tiến độ Tuần 1 và Tuần 2 theo đúng quy chuẩn phẳng. Các tệp báo cáo đồ án và slide sẽ tiếp tục được hoàn thiện theo tiến độ các phase tiếp theo.
 
 ---
 

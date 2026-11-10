@@ -12,7 +12,7 @@
 
 > **Tên đề tài:** EdgeGuard NIDS - Hệ Thống AI Biên Phát Hiện Xâm Nhập Mạng Cục Bộ Tại Card Mạng.  
 > **Tóm tắt (100 từ):**  
-> Khi kết nối mạng Wi-Fi công cộng (quán cà phê, trường học), thiết bị cá nhân dễ bị do thám bằng các kỹ thuật quét cổng (Port Scan) và từ chối dịch vụ (DoS). Đồ án xây dựng EdgeGuard NIDS - hệ thống phát hiện xâm nhập mạng chạy trực tiếp tại biên (On-Device Edge AI) trên vi xử lý máy tính. Mô hình 1D-CNN được lượng tử hóa số nguyên INT8 (ONNX Runtime CPU) xử lý vector 20 đặc trưng luồng mạng (CIC-IDS2017), đạt độ trễ suy luận dưới 2ms, tiêu thụ dưới 10MB RAM và 1.5% CPU. Hệ thống hoạt động 100% ngoại tuyến (Zero-Cloud), không dùng camera hay cảm biến ngoài, bảo vệ toàn vẹn dữ liệu riêng tư.
+> Khi kết nối mạng Wi-Fi công cộng (quán cà phê, trường học), thiết bị cá nhân dễ bị do thám bằng các kỹ thuật quét cổng (Port Scan) và từ chối dịch vụ (DoS). Đồ án xây dựng EdgeGuard NIDS - hệ thống phát hiện xâm nhập mạng chạy trực tiếp tại biên (On-Device Edge AI) trên vi xử lý máy tính. Mô hình 1D-CNN được lượng tử hóa số nguyên INT8 (ONNX Runtime CPU) xử lý vector 15 đặc trưng luồng mạng (CIC-IDS2017), đạt độ trễ suy luận dưới 2ms, tiêu thụ dưới 10MB RAM và 1.5% CPU. Hệ thống hoạt động 100% ngoại tuyến (Zero-Cloud), không dùng camera hay cảm biến ngoài, bảo vệ toàn vẹn dữ liệu riêng tư.
 
 ---
 
@@ -52,7 +52,7 @@ Hệ thống NIDS truyền thống thường phụ thuộc vào việc chuyển 
 ### 3. MỤC TIÊU VÀ SẢN PHẨM DỰ KIẾN
 
 #### 3.1. Mục tiêu kỹ thuật
-1. **Dữ liệu chuẩn hóa:** Trích xuất 20 đặc trưng số tiêu chuẩn từ tập dữ liệu quốc tế `CIC-IDS2017` (Flow Duration, Fwd/Bwd Packet Count, Packet Length Mean/Std, Flow IAT, SYN/ACK Flags).
+1. **Dữ liệu chuẩn hóa:** Trích xuất 15 đặc trưng số tiêu chuẩn từ tập dữ liệu quốc tế `CIC-IDS2017` (Flow Duration, Fwd/Bwd Packet Count, Packet Length Mean, Flow IAT, SYN/ACK Flags, Init Bwd Win Bytes...).
 2. **Mô hình cơ sở (Baseline FP32):** Huấn luyện mạng nơ-ron 1D-CNN / MLP 3 lớp đạt Accuracy ≥ 98% trên tập kiểm thử phân loại tấn công quét cổng.
 3. **Tối ưu hóa mô hình biên (Quantization INT8):**
    - Áp dụng kỹ thuật lượng tử hóa động sau huấn luyện (Post-Training Dynamic Quantization INT8) trên định dạng mở ONNX.
@@ -83,8 +83,8 @@ Hệ thống NIDS truyền thống thường phụ thuộc vào việc chuyển 
 [ Module Bắt Gói Tin: Scapy Socket Sniffer ]
                    │ (TCP/UDP Headers)
                    ▼
-[ Bộ Trích Xuất Đặc Trưng Luồng: FlowExtractor (20 CIC-IDS Features) ]
-                   │ (Tensor Shape [1, 20] float32)
+[ Bộ Trích Xuất Đặc Trưng Luồng: FlowExtractor (15 CIC-IDS Features) ]
+                   │ (Tensor Shape [1, 15] float32)
                    ▼
 [ Bộ Suy Luận Biên: ONNX Runtime CPU Engine (1D-CNN INT8 Quantized) ]
                    │ (Probabilities: Benign vs PortScan)
@@ -105,7 +105,7 @@ Hệ thống NIDS truyền thống thường phụ thuộc vào việc chuyển 
 | Tuần | Mốc thời gian | Nội dung công việc cụ thể | Phase tương ứng | Người phụ trách | Kết quả đầu ra |
 | :---: | :---: | :--- | :---: | :--- | :--- |
 | **Tuần 2** | 28/10/2026 | Khảo sát bài toán, thống nhất nhóm 2 thành viên, nộp tóm tắt 100 từ lên Moodle | Phase 00, 01 | Thanh & Cẩm | Đăng ký đề tài hoàn tất |
-| **Tuần 3** | 04/11/2026 | Hoàn thiện bản thuyết minh chi tiết, đặc tả 20 đặc trưng luồng CIC-IDS2017 | Phase 02 | Thanh & Cẩm | Bản thuyết minh được duyệt |
+| **Tuần 3** | 04/11/2026 | Hoàn thiện bản thuyết minh chi tiết, đặc tả 15 đặc trưng luồng CIC-IDS2017 | Phase 02 | Thanh & Cẩm | Bản thuyết minh được duyệt |
 | **Tuần 4** | 11/11/2026 | Xây dựng pipeline tiền xử lý, huấn luyện mô hình cơ sở 1D-CNN Baseline (FP32) | Phase 03 | Cẩm | Model `edgeguard_fp32.onnx` |
 | **Tuần 5** | 18/11/2026 | Thực hiện lượng tử hóa INT8 (Post-Training Quantization), đo suy giảm Accuracy | Phase 04 | Cẩm & Thanh | Model `edgeguard_int8.onnx` |
 | **Tuần 6** | 25/11/2026 | Tích hợp module bắt gói tin Scapy, hoàn thiện ứng dụng khay hệ thống Desktop Tray | Phase 05, 06 | Thanh | Ứng dụng chạy thời gian thực |

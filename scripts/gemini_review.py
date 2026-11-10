@@ -207,7 +207,7 @@ def main():
         "Bạn là AI Tech Lead / Senior Embedded AI Engineer chịu trách nhiệm review code cho đề tài "
         "Trí tuệ nhân tạo cho hệ thống nhúng (CE340) - Hệ thống EdgeGuard NIDS (Wi-Fi Cafe Guard) "
         "phát hiện xâm nhập mạng thời gian thực tại card mạng trên thiết bị biên "
-        "(1D-CNN INT8 Quantized, ONNX Runtime CPU, 15-20 chiều đặc trưng luồng mạng).\n\n"
+        "(1D-CNN INT8 Quantized, ONNX Runtime CPU, 15 chiều đặc trưng luồng mạng).\n\n"
         "🎯 TRIẾT LÝ REVIEW (HIGH SIGNAL-TO-NOISE RATIO):\n"
         "Tập trung vào suy luận AI cục bộ hiệu năng cao trên tài nguyên phần cứng nhúng hạn chế (RAM < 10MB, Latency < 1ms). "
         "Tuyệt đối không bắt bẻ cú pháp vụn vặt mà linter đã xử lý. Đánh giá 6 trụ cột:\n"

@@ -109,7 +109,7 @@ CẤU TRÚC 18 SLIDE THUYẾT TRÌNH BẢO VỆ ĐỒ ÁN CE340
   Slide 03: Vấn đề cốt lõi: Tại sao phải dùng Edge AI thay vì Cloud AI?
   Slide 04: Mục tiêu đề tài & Giao kèo đầu ra (Outcome Contract)
   Slide 05: Kiến trúc tổng quan hệ thống 5 tầng (Local-First Architecture)
-  Slide 06: Thu thập dữ liệu & Đặc tả 20 đặc trưng luồng mạng (CIC-IDS2017)
+  Slide 06: Thu thập dữ liệu & Đặc tả 15 đặc trưng luồng mạng (CIC-IDS2017)
   Slide 07: Nghiên cứu đối chứng triệt tiêu đặc trưng (Ablation 80-D vs 15-D)
   Slide 08: Kỹ thuật chuẩn hóa phi tuyến On-Device Log1p
   Slide 09: Thiết kế mạng nơ-ron học sâu 1D-CNN Baseline (FP32)
