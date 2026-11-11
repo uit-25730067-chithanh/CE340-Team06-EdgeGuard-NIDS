@@ -1,0 +1,161 @@
+"""Unit tests for EdgeGuard NIDS FP32 ONNX Model Inference on CPU.
+
+Course: Trí tuệ nhân tạo cho hệ thống nhúng (CE340) - ThS. Phan Đình Duy
+Author: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
+Phase: Phase 03 (Baseline Model Training FP32 & Inference Verification)
+"""
+
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+onnx = pytest.importorskip("onnx")
+ort = pytest.importorskip("onnxruntime")
+
+APP_DIR = Path(__file__).resolve().parents[1]
+if str(APP_DIR) not in sys.path:
+    sys.path.insert(0, str(APP_DIR))
+
+from src.config import CLASS_LABELS, FEATURE_NAMES_15, TARGET_METRICS  # noqa: E402
+from src.features.flow_extractor import FlowExtractor  # noqa: E402
+
+MODEL_PATH = APP_DIR / "models" / "edgeguard_fp32.onnx"
+DATA_PATH = APP_DIR / "data" / "processed" / "features_15_dim.csv"
+N_FEATURES = len(FEATURE_NAMES_15)
+
+
+@pytest.fixture(scope="module")
+def onnx_session():
+    """Initializes and yields a CPU-based ONNX Runtime inference session."""
+    assert MODEL_PATH.is_file(), f"Mô hình {MODEL_PATH} không tồn tại trên đĩa!"
+    session = ort.InferenceSession(
+        str(MODEL_PATH), providers=["CPUExecutionProvider"]
+    )
+    return session
+
+
+def test_fp32_model_file_exists_and_size():
+    """Verifies that the FP32 ONNX model file exists and is strictly under 100 KB."""
+    assert MODEL_PATH.is_file(), f"Tệp mô hình {MODEL_PATH} không tồn tại!"
+    size_kb = MODEL_PATH.stat().st_size / 1024.0
+    assert 10.0 <= size_kb <= 100.0, (
+        f"Kích thước file {size_kb:.2f} KB vượt ngưỡng cho phép (10 - 100 KB)!"
+    )
+
+
+def test_onnx_model_graph_structure_and_validity():
+    """Validates computation graph structure, opset version, and tensor schemas."""
+    model = onnx.load(str(MODEL_PATH))
+    onnx.checker.check_model(model)
+
+    assert len(model.graph.input) == 1
+    input_tensor = model.graph.input[0]
+    assert input_tensor.name == "flow_features"
+    input_dims = [d.dim_value or d.dim_param for d in input_tensor.type.tensor_type.shape.dim]
+    assert input_dims == ["batch", N_FEATURES]
+
+    assert len(model.graph.output) == 1
+    output_tensor = model.graph.output[0]
+    assert output_tensor.name == "probabilities"
+    output_dims = [d.dim_value or d.dim_param for d in output_tensor.type.tensor_type.shape.dim]
+    assert output_dims == ["batch", len(CLASS_LABELS)]
+
+
+def test_inference_session_cpu_execution_provider(onnx_session):
+    """Verifies that inference runs exclusively on CPUExecutionProvider (Zero-Cloud Edge AI)."""
+    providers = onnx_session.get_providers()
+    assert "CPUExecutionProvider" in providers
+    active_provider = onnx_session.get_providers()[0]
+    assert "CPU" in active_provider
+
+
+def test_single_sample_inference_and_softmax_properties(onnx_session):
+    """Checks single-flow inference shape, bounds [0, 1], and row-sum equality to 1.0."""
+    dummy_input = np.random.randn(1, N_FEATURES).astype(np.float32)
+    output = onnx_session.run(None, {"flow_features": dummy_input})[0]
+
+    assert output.shape == (1, len(CLASS_LABELS))
+    assert np.all(output >= 0.0) and np.all(output <= 1.0)
+    np.testing.assert_allclose(np.sum(output, axis=1), 1.0, rtol=1e-5)
+
+
+def test_dynamic_batching_shapes_and_consistency(onnx_session):
+    """Verifies dynamic batch inference across batch sizes 1, 4, 16, 64."""
+    for batch_size in (1, 4, 16, 64):
+        batch_input = np.random.randn(batch_size, N_FEATURES).astype(np.float32)
+        output = onnx_session.run(None, {"flow_features": batch_input})[0]
+        assert output.shape == (batch_size, len(CLASS_LABELS))
+        np.testing.assert_allclose(np.sum(output, axis=1), 1.0, rtol=1e-5)
+
+
+def test_inference_with_flow_extractor_normalization(onnx_session):
+    """Verifies end-to-end integration between FlowExtractor normalization and model inference."""
+    raw_vector = np.array([[1200000.0, 10.0, 8.0, 1500.0, 2400.0, 150.0, 300.0,
+                            3250.0, 15.0, 70000.0, 25000.0, 1.0, 1.0, 0.8, 8192.0]], dtype=np.float64)
+    normalized = FlowExtractor.normalize_vector(raw_vector).astype(np.float32)
+    assert normalized.shape == (1, N_FEATURES)
+
+    output = onnx_session.run(None, {"flow_features": normalized})[0]
+    prediction = int(np.argmax(output, axis=1)[0])
+    assert prediction in CLASS_LABELS
+
+
+def test_inference_accuracy_on_cicids2017_groundtruth(onnx_session):
+    """Verifies baseline FP32 model achieves Accuracy >= 98.0% on ground-truth dataset."""
+    pd = pytest.importorskip("pandas")
+    if not DATA_PATH.is_file():
+        pytest.skip(f"Dataset {DATA_PATH} không có trên đĩa")
+
+    df = pd.read_csv(DATA_PATH)
+    raw_features = df[FEATURE_NAMES_15].to_numpy(dtype=np.float64)
+    labels = df["label"].to_numpy(dtype=np.int64)
+
+    normalized = FlowExtractor.normalize_vector(raw_features).astype(np.float32)
+    probabilities = onnx_session.run(None, {"flow_features": normalized})[0]
+    predictions = np.argmax(probabilities, axis=1)
+
+    accuracy = float((predictions == labels).mean())
+    assert accuracy >= 0.98, f"Accuracy {accuracy:.4f} thấp hơn ngưỡng cam kết 98.0%!"
+
+    portscan_mask = (labels == 1)
+    portscan_recall = float((predictions[portscan_mask] == 1).mean())
+    assert portscan_recall >= 0.95, f"PortScan Recall {portscan_recall:.4f} < 0.95!"
+
+
+def test_inference_latency_benchmark_under_budget(onnx_session):
+    """Verifies on-device CPU inference latency strictly respects the 1.5ms budget."""
+    single_flow = np.zeros((1, N_FEATURES), dtype=np.float32)
+
+    for _ in range(30):
+        onnx_session.run(None, {"flow_features": single_flow})
+
+    iterations = 200
+    start_time = time.perf_counter()
+    for _ in range(iterations):
+        onnx_session.run(None, {"flow_features": single_flow})
+    elapsed_time = time.perf_counter() - start_time
+
+    latency_ms = (elapsed_time / iterations) * 1000.0
+    budget_ms = TARGET_METRICS["MAX_INFERENCE_LATENCY_MS"]
+    assert latency_ms < budget_ms, (
+        f"Độ trễ suy luận {latency_ms:.4f} ms vượt trần cho phép {budget_ms} ms!"
+    )
+
+
+def test_inference_edge_cases_and_dimension_validation(onnx_session):
+    """Verifies stability on edge inputs (zeros, negative values) and rejection of invalid shapes."""
+    zeros = np.zeros((1, N_FEATURES), dtype=np.float32)
+    out_zeros = onnx_session.run(None, {"flow_features": zeros})[0]
+    assert out_zeros.shape == (1, len(CLASS_LABELS))
+    np.testing.assert_allclose(np.sum(out_zeros, axis=1), 1.0, rtol=1e-5)
+
+    negatives = np.full((1, N_FEATURES), -1.0, dtype=np.float32)
+    out_neg = onnx_session.run(None, {"flow_features": negatives})[0]
+    assert out_neg.shape == (1, len(CLASS_LABELS))
+
+    invalid_dim = np.zeros((1, N_FEATURES + 1), dtype=np.float32)
+    with pytest.raises(Exception):
+        onnx_session.run(None, {"flow_features": invalid_dim})
