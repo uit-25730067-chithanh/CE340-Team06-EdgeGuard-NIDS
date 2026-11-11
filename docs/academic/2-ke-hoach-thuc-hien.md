@@ -93,7 +93,7 @@ Nhóm áp dụng nguyên tắc phối hợp cặp linh hoạt (Flexible Cross-Fu
 | :--- | :---: | :--- | :---: |
 | **M1: Đăng ký đề tài & Khảo sát** | 28/10/2026 | - Hoàn tất tóm tắt 100 từ trên Moodle.<br>- Repository Git Submodule sẵn sàng, 9/9 test cases passed. | **ĐÃ ĐẠT** ✅ |
 | **M2: Tiền xử lý & Dataset 2,000 mẫu** | 04/11/2026 | - 2,000 mẫu cân bằng PortScan/Benign (1,000/1,000).<br>- Tệp dữ liệu `features_15_dim.csv` không chứa NaN/Inf. | **ĐÃ ĐẠT** ✅ |
-| **M3: Đề cương chi tiết & Kế hoạch tuần** | 07/11/2026 | - Đề cương chi tiết 7 mục chuẩn UIT đầy đủ tài liệu tham khảo.<br>- Kế hoạch 7 tuần chi tiết đồng bộ với template Excel. | **ĐANG TIẾN HÀNH** 🔄 |
+| **M3: Đề cương chi tiết & Kế hoạch tuần** | 07/11/2026 | - Đề cương chi tiết 7 mục chuẩn UIT đầy đủ tài liệu tham khảo.<br>- Kế hoạch 7 tuần chi tiết đồng bộ với template Excel. | **ĐÃ ĐẠT** ✅ |
 | **M4: Mô hình cơ sở Baseline FP32** | 17/11/2026 | - Mô hình 1D-CNN đạt Accuracy ≥ 98.0% trên tập test.<br>- Xuất file ONNX FP32 hợp lệ, kiểm thử nạp thành công. | Chờ thực hiện |
 | **M5: Lượng tử hóa tối ưu INT8 ONNX** | 24/11/2026 | - Nén mô hình xuống dưới 1.0 MB (giảm > 3x dung lượng).<br>- Suy giảm F1-score kiểm soát dưới 1.0% so với FP32. | Chờ thực hiện |
 | **M6: Bắt gói tin & Khay hệ thống Desktop** | 01/12/2026 | - Module Scapy bắt gói ổn định, Ring Buffer gom luồng liên tục.<br>- Ứng dụng Desktop hiển thị icon cảnh báo tức thời khi có gói quét. | Chờ thực hiện |

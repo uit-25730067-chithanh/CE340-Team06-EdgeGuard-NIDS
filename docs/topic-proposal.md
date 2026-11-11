@@ -104,7 +104,8 @@ Hệ thống NIDS truyền thống thường phụ thuộc vào việc chuyển 
 
 | Tuần | Mốc thời gian | Nội dung công việc cụ thể | Phase tương ứng | Người phụ trách | Kết quả đầu ra |
 | :---: | :---: | :--- | :---: | :--- | :--- |
-| **Tuần 2** | 28/10/2026 | Khảo sát bài toán, thống nhất nhóm 2 thành viên, nộp tóm tắt 100 từ lên Moodle | Phase 00, 01 | Thanh & Cẩm | Đăng ký đề tài hoàn tất |
+| **Tuần 1** | 21/10/2026 | Khảo sát bài toán Edge AI, lựa chọn đề tài và thành lập nhóm 2 thành viên | Phase 00 | Thanh & Cẩm | Đề tài được đăng ký thành công |
+| **Tuần 2** | 28/10/2026 | Khảo sát tập dữ liệu CIC-IDS2017, nộp tóm tắt 100 từ lên Moodle | Phase 01 | Thanh & Cẩm | Đăng ký đề tài hoàn tất |
 | **Tuần 3** | 04/11/2026 | Hoàn thiện bản thuyết minh chi tiết, đặc tả 15 đặc trưng luồng CIC-IDS2017 | Phase 02 | Thanh & Cẩm | Bản thuyết minh được duyệt |
 | **Tuần 4** | 11/11/2026 | Xây dựng pipeline tiền xử lý, huấn luyện mô hình cơ sở 1D-CNN Baseline (FP32) | Phase 03 | Cẩm | Model `edgeguard_fp32.onnx` |
 | **Tuần 5** | 18/11/2026 | Thực hiện lượng tử hóa INT8 (Post-Training Quantization), đo suy giảm Accuracy | Phase 04 | Cẩm & Thanh | Model `edgeguard_int8.onnx` |

@@ -4,7 +4,7 @@ title: "Đề Cương Chi Tiết & Bảng Kế Hoạch 7 Tuần Đồ Án (Tuầ
 status: passed
 priority: P0
 effort: "6h"
-sprint: "Sprint 1 (21/10/2026 - 10/11/2026)"
+sprint: "Sprint 1 & Sprint 2 (21/10/2026 - 10/11/2026 | Tuần 1 - 3)"
 owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
 dependencies: []
 ---

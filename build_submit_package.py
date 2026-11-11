@@ -58,18 +58,22 @@ def assemble_docs(docs_out: Path) -> None:
     """Bundle CITD forms and weekly reports if real source files exist."""
     docs_out.mkdir(parents=True, exist_ok=True)
     templates = ROOT_DIR / "docs" / "templates"
+    academic = ROOT_DIR / "docs" / "academic"
     doc_items = [
-        ("CE340_Bao_cao_do_an.docx", templates / "4_mau_bao_cao_do_an.docx"),
-        ("CE340_Bao_cao_do_an.pdf", None),
-        ("CE340_Slide_bao_cao.pptx", templates / "5_mau_slide_bao_cao.pptx"),
-        ("CE340_Slide_bao_cao.pdf", None),
-        ("CE340_De_cuong_chi_tiet.docx", templates / "1_mau_de_cuong_chi_tiet.docx"),
-        ("CE340_Ke_hoach_thuc_hien.xlsx", templates / "2_ke_hoach_thuc_hien.xlsx"),
+        ("CE340_Bao_cao_do_an.docx", None, templates / "4_mau_bao_cao_do_an.docx"),
+        ("CE340_Bao_cao_do_an.pdf", None, None),
+        ("CE340_Slide_bao_cao.pptx", None, templates / "5_mau_slide_bao_cao.pptx"),
+        ("CE340_Slide_bao_cao.pdf", None, None),
+        ("CE340_De_cuong_chi_tiet.docx", academic / "1_de_cuong_chi_tiet.docx", templates / "1_mau_de_cuong_chi_tiet.docx"),
+        ("CE340_Ke_hoach_thuc_hien.xlsx", academic / "2-ke-hoach-thuc-hien.xlsx", templates / "2_ke_hoach_thuc_hien.xlsx"),
     ]
-    for fname, fallback in doc_items:
+    for fname, real_alt, fallback in doc_items:
         primary = ROOT_DIR / "docs" / fname
         if copy_if_exists(primary, docs_out / fname):
             print(f"  [+] Bundled doc: docs/{fname}")
+        elif real_alt and copy_if_exists(real_alt, docs_out / fname):
+            rel_path = real_alt.relative_to(ROOT_DIR)
+            print(f"  [+] Bundled doc (genuine source): {rel_path} -> docs/{fname}")
         elif fallback and copy_if_exists(fallback, docs_out / fname):
             print(f"  [+] Bundled doc (template baseline): docs/{fname}")
         else:
