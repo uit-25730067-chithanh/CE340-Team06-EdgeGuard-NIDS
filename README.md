@@ -46,7 +46,7 @@ Mọi đặc tả kỹ thuật, kế hoạch và giao kèo thiết kế được
 Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 📋 **Bản đồ lộ trình tổng thể:** [`plans/plan.md`](./plans/plan.md)
 * 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
-* 📅 **Tiến độ hiện tại:** Phase 00, 01, 02, 05 (`passed` ✅) | Phase 03 (`in-progress` 🟡) | Phase 04 (`ready` 🚀) | Phase 06-11 (`pending` 🔲)
+* 📅 **Tiến độ hiện tại:** Phase 00, 01, 02, 03, 05 (`passed` ✅) | Phase 04 (`ready` 🚀) | Phase 06-11 (`pending` 🔲)
 
 ```mermaid
 gantt
@@ -57,7 +57,7 @@ gantt
     Phase 01 - Dataset Acquisition & Profiling            :done, p1, 2026-10-29, 2026-11-04
     section Sprint 2: Feature & Baseline Model
     Phase 02 - Feature Engineering & Pipeline             :done, p2, 2026-11-05, 2026-11-11
-    Phase 03 - Baseline Model Training (FP32)             :active, p3, 2026-11-12, 2026-11-18
+    Phase 03 - Baseline Model Training (FP32)             :done, p3, 2026-11-12, 2026-11-18
     section Sprint 3: INT8 & Live Capture
     Phase 04 - INT8 Quantization & ONNX Export            :p4, 2026-11-19, 2026-11-25
     Phase 05 - Scapy Sniffer & Engine (Hoàn thành sớm)    :done, p5, 2026-11-08, 2026-11-10
