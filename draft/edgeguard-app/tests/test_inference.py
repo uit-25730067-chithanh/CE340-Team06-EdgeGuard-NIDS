@@ -159,3 +159,18 @@ def test_inference_edge_cases_and_dimension_validation(onnx_session):
     invalid_dim = np.zeros((1, N_FEATURES + 1), dtype=np.float32)
     with pytest.raises(Exception):
         onnx_session.run(None, {"flow_features": invalid_dim})
+
+
+def test_inference_handles_nan_and_inf_inputs(onnx_session):
+    """Verifies that FlowExtractor sanitizes NaN/Inf from noisy traffic before inference."""
+    raw_corrupted = np.array(
+        [[np.nan, np.inf, -np.inf, 100.0] + [0.0] * (N_FEATURES - 4)],
+        dtype=np.float32,
+    )
+    normalized = FlowExtractor.normalize_vector(raw_corrupted).astype(np.float32)
+    assert np.all(np.isfinite(normalized)), "Vector chuẩn hóa chứa NaN hoặc Inf!"
+
+    output = onnx_session.run(None, {"flow_features": normalized})[0]
+    assert output.shape == (1, len(CLASS_LABELS))
+    assert np.all(np.isfinite(output)), "Đầu ra suy luận chứa giá trị không hợp lệ!"
+    np.testing.assert_allclose(np.sum(output, axis=1), 1.0, rtol=1e-5)

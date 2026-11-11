@@ -58,7 +58,7 @@
   - [x] Huấn luyện mạng nơ-ron tích chập 1 chiều (1D-CNN) Baseline FP32: Accuracy đạt **98.75%**, F1-score đạt **0.9876** (vượt chỉ tiêu ≥ 98.0%); xuất mô hình ONNX `edgeguard_fp32.onnx` kích thước **35.66 KB** (nhỏ hơn chỉ tiêu < 100 KB), độ trễ suy luận **0.034 ms/luồng** trên CPU (PR #17 - Hoàn thành 11/11/2026, hoàn thành sớm trước hạn M4 6 ngày).
   - [x] Biên soạn Báo cáo tiến độ Tuần 3 tại PR #16 (nhánh docs/cam-weekly-report-week-03, tệp 3.3-bao-cao-tuan-3.md, hoàn thành 11/11/2026).
   - [x] Điều chỉnh tiến trình 4 Sprint đồng bộ với kế hoạch học thuật 7 tuần (PR #18 - Hoàn thành 11/11/2026).
-  - [x] Hoàn thiện bộ kiểm thử suy luận On-Device `tests/test_inference.py` (9/9 tests passed, độ trễ 0.0065 ms/flow, accuracy 99.35% trên dataset CIC-IDS2017) và nghiệm thu đóng Phase 03 đạt PASSED (PR #19 - Thanh & Cẩm).
+  - [x] Hoàn thiện bộ kiểm thử suy luận On-Device `tests/test_inference.py` (10/10 tests passed, độ trễ 0.0065 ms/flow, accuracy 99.35% trên dataset CIC-IDS2017) và nghiệm thu đóng Phase 03 đạt PASSED (PR #19 - Thanh & Cẩm).
 * **Phân công:** Thanh (Lead Đề cương, Kế hoạch, Flow Extractor, Scapy Sniffer, CI Drift Sync & Test Suy luận ONNX) | Cẩm (Lead Ablation Study, DOI References, Huấn luyện 1D-CNN Baseline FP32 & Báo cáo Tuần 3).
 * **Đánh giá:** Hoàn thành xuất sắc 100% mục tiêu Tuần 3 (Milestone M3 đạt đúng hạn; Phase 00, 01, 02, 03, 05 passed; sẵn sàng kích hoạt Phase 04 lượng tử hóa INT8).
 
