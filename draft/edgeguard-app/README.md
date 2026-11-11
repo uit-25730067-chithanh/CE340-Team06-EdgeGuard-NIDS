@@ -13,13 +13,13 @@ cd draft/edgeguard-app
 pip install -r requirements.txt
 ```
 
-### 2. Generate / Re-quantize Models
+### 2. Train Baseline FP32 / Quantize INT8 Models
 ```bash
 python3 scripts/train_baseline_fp32.py
 ```
-This generates:
-- `models/edgeguard_fp32.onnx` (Baseline FP32 model)
-- `models/edgeguard_int8.onnx` (Dynamic Quantized INT8 model)
+Artifacts:
+- `models/edgeguard_fp32.onnx` (Baseline FP32 1D-CNN model, 35.66 KB, verified in Phase 03)
+- `models/edgeguard_int8.onnx` (Dynamic Quantized INT8 model, planned for Phase 04)
 
 ### 3. Run Application
 
@@ -45,6 +45,7 @@ sudo python3 main.py --mode int8
 ```bash
 pytest
 ```
+Runs the full verification suite (45 tests total through Phase 03, including 10 single-thread CPU ONNX inference tests in `tests/test_inference.py` and 6 training tests in `tests/test_train_baseline.py`).
 
 ---
 

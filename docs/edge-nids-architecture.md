@@ -85,7 +85,8 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
   - Định dạng mở: Open Neural Network Exchange (ONNX).
   - Lượng tử hóa động (Post-Training Dynamic Quantization - `QuantType.QUInt8`).
   - Cắt giảm dung lượng trọng số từ mức FP32 (35.66 KB) xuống định dạng INT8 mục tiêu ~9 - 12 KB (dưới 100 KB, đạt chuẩn On-Device Embedded AI).
-  - Cấu hình thực thi luồng đơn tuần tự (`ORT_SEQUENTIAL`, `intra_op_num_threads = 1`) triệt tiêu hoàn toàn chi phí chuyển ngữ cảnh luồng (thread context switch overhead).
+  - Cấu hình thực thi luồng đơn tuần tự (`ORT_SEQUENTIAL`, `intra_op_num_threads = 1`, `inter_op_num_threads = 1`) triệt tiêu hoàn toàn chi phí chuyển ngữ cảnh luồng (thread context switch overhead) trên phần cứng biên giới hạn lõi.
+  - **Kiểm soát dữ liệu nhiễu streaming:** Đã kiểm chứng chuẩn hóa an toàn qua `FlowExtractor.normalize_vector` trước khi suy luận nhằm lọc triệt để `NaN`, `±Inf` và giá trị ngoại lai cực lớn (kiểm thử trong `tests/test_inference.py`).
   - **Quản lý vòng đời phiên suy luận (Lifecycle Management):** Khởi tạo `onnxruntime.InferenceSession` một lần duy nhất tại hàm khởi tạo dịch vụ hoặc luồng Consumer để tránh cấp phát lại bộ nhớ, duy trì dung lượng RAM thường trực < 10.0 MB.
 
 ### 2.4. Giao Diện Khay Hệ Thống (Desktop Tray Guard UI)
@@ -103,8 +104,8 @@ Bảng tiêu chuẩn đối chứng giữa Baseline FP32 (đã nghiệm thu Phas
 | Chỉ số kỹ thuật | Baseline (FP32 - Phase 03) | Mục tiêu Tối ưu (INT8) | Tiêu chuẩn Đồ án CE340 | Trạng thái Nghiệm thu |
 | :--- | :---: | :---: | :---: | :---: |
 | **Kích thước mô hình** | **35.66 KB** (8,626 tham số) | Mục tiêu **~9 - 12 KB** | < 100 KB (Giảm tối thiểu 3x) | ✅ FP32 Đạt / Chờ INT8 (Phase 04) |
-| **Độ trễ suy luận (Latency)** | **0.0065 - 0.034 ms/flow** (FP32 CPU) | Mục tiêu < 1.50 ms | **< 2.0 ms** | ✅ FP32 Đạt / Nghiệm thu Phase 07 |
-| **Chất lượng phân loại (Accuracy / F1)** | **98.75% (Test) / 99.35% (Full)**, **F1 = 0.9876** | Mục tiêu Accuracy ≥ 98.0%, F1 ≥ 95.0% | **≥ 98.0% / Độ sụt giảm < 1.0%** | ✅ FP32 Đạt (Phase 03 Passed) |
+| **Độ trễ suy luận (Latency)** | **0.0073 ms/flow** (luồng đơn CPU; dải đo 0.0065 - 0.034 ms) | Mục tiêu < 1.50 ms | **< 2.0 ms** | ✅ FP32 Đạt / Nghiệm thu Phase 07 |
+| **Chất lượng phân loại (Accuracy / F1)** | **98.75% (Test) / 99.35% (Full)**, **Recall PortScan 99.60%**, **F1 = 0.9876** | Mục tiêu Accuracy ≥ 98.0%, F1 ≥ 95.0% | **≥ 98.0% / Độ sụt giảm < 1.0%** | ✅ FP32 Đạt (Phase 03 Passed) |
 | **Thông lượng (Throughput)** | Dự kiến > 200 flows/s | Mục tiêu > 800 flows/s | Đáp ứng tốc độ card mạng | [TBD - Phase 07] |
 | **Mức tiêu thụ bộ nhớ RAM** | Dự kiến ≤ 30.0 MB | Mục tiêu ≤ 10.0 MB | **≤ 10.0 MB** | [TBD - Phase 07] |
 | **Mức tải CPU (CPU Load)** | Dự kiến < 5.0% | Mục tiêu < 1.5% | **< 1.5%** | [TBD - Phase 07] |
