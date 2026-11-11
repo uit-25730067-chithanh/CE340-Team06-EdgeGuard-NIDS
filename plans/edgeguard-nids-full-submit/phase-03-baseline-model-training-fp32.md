@@ -26,8 +26,8 @@ dependencies: ["02"]
 
 | Thành viên | Vai trò | Trách nhiệm chính trong Phase 03 | Tỷ trọng đóng góp |
 | :--- | :--- | :--- | :---: |
-| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Thiết kế kiến trúc mạng nơ-ron tích chập 1 chiều (1D-CNN) tinh gọn dành cho thiết bị biên: `Conv1D(1, 16) -> ReLU -> MaxPool -> Conv1D(16, 32) -> Flatten -> Dense(32) -> Dense(2)`.<br>- Huấn luyện mô hình trên tập dữ liệu đã chuẩn hóa log1p với hàm mất mát `CrossEntropyLoss` và bộ tối ưu hóa `Adam`.<br>- Đánh giá hiệu năng phân loại trên tập kiểm thử độc lập (Test Set 20%): Accuracy, Precision, Recall, Confusion Matrix. | 50% |
-| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Xuất mô hình đã hội tụ từ định dạng framework sang chuẩn mở `ONNX` (Open Neural Network Exchange) với tên tệp `models/edgeguard_fp32.onnx`.<br>- Kiểm tra cấu trúc đồ thị tính toán (Computation Graph) và cố định kích thước tensor đầu vào `[1, 15]`.<br>- Tích hợp mô hình FP32 vào engine suy luận cơ sở để làm mốc đối chứng (Baseline) cho giai đoạn nén lượng tử hóa INT8. | 50% |
+| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Thiết kế kiến trúc mạng nơ-ron tích chập 1 chiều (1D-CNN) tinh gọn `EdgeCNN` dành cho thiết bị biên: `Conv1d(1, 16, kernel_size=3, padding=1) -> ReLU -> Conv1d(16, 16, kernel_size=3, padding=1) -> ReLU -> Flatten -> Linear(240, 32) -> ReLU -> Linear(32, 2)` (không dùng `MaxPool`, 8,626 tham số).<br>- Huấn luyện mô hình trên tập dữ liệu đã chuẩn hóa log1p với hàm mất mát `CrossEntropyLoss` và bộ tối ưu hóa `Adam`.<br>- Đánh giá hiệu năng phân loại trên tập kiểm thử độc lập (Holdout Test Set 20%, 400 mẫu): Accuracy, Precision, Recall, F1-score. | 50% |
+| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Kiểm định mô hình ONNX `models/edgeguard_fp32.onnx` (được đóng gói bởi `ProbabilityModel` xuất xác suất Softmax 2 lớp).<br>- Kiểm tra cấu trúc đồ thị tính toán (Computation Graph) và trục tensor động `flow_features: ['batch', 15]` / `probabilities: ['batch', 2]`.<br>- Xây dựng bộ kiểm thử suy luận đơn luồng CPU ONNX Runtime làm mốc đối chứng (Baseline) cho giai đoạn nén lượng tử hóa INT8. | 50% |
 
 ---
 
@@ -51,15 +51,16 @@ Thay vì sử dụng các mạng nơ-ron dày đặc (MLP thuần) dễ bị bù
 ```text
 draft/edgeguard-app/
 ├── models/
-│   ├── edgeguard_fp32.onnx             # Trọng số mô hình cơ sở định dạng FP32
-│   └── README.md                       # Đặc tả kiến trúc các lớp mạng
-├── notebooks/
-│   └── 03_model_training_1dcnn.ipynb   # Quá trình huấn luyện & biểu đồ loss/acc
+│   ├── edgeguard_fp32.onnx             # Trọng số mô hình cơ sở định dạng FP32 (35.66 KB)
+│   └── README.md                       # Đặc tả kiến trúc các lớp mạng EdgeCNN & ProbabilityModel
 ├── reports/
-│   └── figures/
-│       └── confusion_matrix_15_features.png # Ma trận nhầm lẫn phân loại
+│   └── phase03_baseline_fp32_metrics.json # Số liệu CV, test holdout 400 mẫu & TCP flag stress test
+├── scripts/
+│   └── train_baseline_fp32.py          # Huấn luyện EdgeCNN FP32, kiểm định & xuất ONNX
 └── tests/
-    └── test_inference.py               # Unit test nạp và suy luận mô hình
+    ├── inference_helpers.py            # Helper tách holdout 400 mẫu, Softmax & đo RSS ORT native
+    ├── test_inference.py               # Unit test nạp, suy luận đơn luồng CPU & RSS/latency
+    └── test_train_baseline.py          # Unit test quy trình huấn luyện & export PyTorch -> ONNX
 ```
 
 ---
@@ -67,7 +68,7 @@ draft/edgeguard-app/
 ## 4. CÁC BƯỚC TRIỂN KHAI & COMMAND LINE (IMPLEMENTATION STEPS)
 
 ### Bước 1: Huấn Luyện & Xuất Mô Hình ONNX FP32
-Quá trình huấn luyện được thực thi thông qua Jupyter Notebook hoặc script Python:
+Quá trình huấn luyện và xuất ONNX được thực thi thông qua `scripts/train_baseline_fp32.py` (không dùng notebook trung gian):
 ```bash
 cd draft/edgeguard-app
 python3 -c "
@@ -79,7 +80,7 @@ print('[SUCCESS] Mô hình FP32 hợp lệ theo chuẩn ONNX!')
 "
 ```
 
-### Bước 2: Thử Nghiệm Suy Luận Đầu Vào Tensor `[1, 15]`
+### Bước 2: Thử Nghiệm Suy Luận Đầu Vào Tensor Động `['batch', 15]` (Minh họa Batch=1)
 ```bash
 python3 -c "
 import onnxruntime as ort, numpy as np
@@ -102,8 +103,8 @@ print('[SUCCESS] Suy luận FP32 trên CPU hoàn tất!')
 - [x] Đạt độ chính xác kiểm thử trên tập test độc lập ≥ 98.0% (thực nghiệm đạt Accuracy 98.75% / 0.9875 trên 400 mẫu test, F1 0.9876).
 - [x] Xuất mô hình sang định dạng ONNX `models/edgeguard_fp32.onnx` (script `scripts/train_baseline_fp32.py`, dung lượng thực đo: 35.66 KB, 8,626 tham số).
 - [x] Kiểm tra tính hợp lệ của đồ thị ONNX qua `onnx.checker.check_model`.
-- [x] Xác minh mô hình thực thi trơn tru trên `CPUExecutionProvider` (lệch tối đa so với PyTorch 4.8e-7, độ trễ 0.034 ms/flow, accuracy ONNX Runtime 0.9875).
-- [x] Viết unit tests kiểm thử suy luận FP32 tại `tests/test_inference.py` (10/10 tests passed: ONNX checker, single-thread `CPUExecutionProvider` với `intra_op=1, inter_op=1, ORT_SEQUENTIAL`, Softmax sum=1.0, Dynamic batching, FlowExtractor pipeline, Accuracy 99.35% / Recall 99.60% trên CIC-IDS2017, Độ trễ 0.0073 ms/flow < 1.5ms, Edge cases & NaN/Inf/outlier sanitization).
+- [x] Xác minh mô hình thực thi trơn tru trên `CPUExecutionProvider` (lệch tối đa so với PyTorch 4.8e-7, độ trễ mặc định đa luồng 0.0335 ms/flow trong `reports/phase03_baseline_fp32_metrics.json`, accuracy ONNX Runtime 0.9875 trên 400 mẫu holdout).
+- [x] Viết unit tests kiểm thử suy luận FP32 tại `tests/test_inference.py` (10/10 tests passed: ONNX checker với input `['batch', 15]` / output `['batch', 2]`, single-thread `CPUExecutionProvider` `intra_op=1, inter_op=1, ORT_SEQUENTIAL`, Softmax sum=1.0, Dynamic batching kèm đo Python heap `< 1.0 MB` và native ORT RSS delta `~6.33 MB < 10.0 MB`, Accuracy 98.75% / Recall 99.50% / F1 0.9876 trên 400 mẫu holdout CIC-IDS2017, Độ trễ đơn luồng 0.0073 ms/flow < 1.5ms, NaN/Inf sanitization).
 
 ---
 
@@ -111,12 +112,12 @@ print('[SUCCESS] Suy luận FP32 trên CPU hoàn tất!')
 
 | Tiêu chí | Mục tiêu cam kết | Kết quả thực nghiệm | Đánh giá |
 | :--- | :---: | :---: | :---: |
-| **Độ chính xác (Accuracy)** | ≥ 98.0% | **98.75% trên tập test (CV 5 fold trên train: 0.9900 ± 0.0046)** | 🟢 Đạt |
-| **F1-Score** | ≥ 0.98 | **0.9876 trên tập test** | 🟢 Đạt |
+| **Độ chính xác (Accuracy)** | ≥ 98.0% | **98.75% trên 400 mẫu holdout (CV 5 fold trên train: 0.9900 ± 0.0046)** | 🟢 Đạt |
+| **F1-Score** | ≥ 0.98 | **0.9876 trên 400 mẫu holdout (Recall PortScan: 99.50%)** | 🟢 Đạt |
 | **Kích thước file mô hình** | < 1.0 MB | **35.66 KB (8,626 tham số)** | 🟢 Đạt |
-| **Cấu trúc tensor đầu vào** | Shape `[1, 15]` | **`flow_features: float32[batch, 15]`, batch động** | 🟢 Đạt |
-| **Cấu trúc tensor đầu ra** | Shape `[1, 2]` | **`probabilities: float32[batch, 2]`, softmax 2 lớp (Benign vs PortScan)** | 🟢 Đạt |
-| **Độ trễ suy luận FP32** | < 5.0 ms | **0.0073 ms/luồng (luồng đơn CPU; 0.0065 - 0.034 ms/luồng)** | 🟢 Đạt |
+| **Cấu trúc tensor đầu vào** | `['batch', 15]` | **`flow_features: float32['batch', 15]`, batch động** | 🟢 Đạt |
+| **Cấu trúc tensor đầu ra** | `['batch', 2]` | **`probabilities: float32['batch', 2]`, softmax 2 lớp (Benign vs PortScan)** | 🟢 Đạt |
+| **Độ trễ suy luận FP32** | < 5.0 ms | **0.0073 ms/luồng** (luồng đơn `ORT_SEQUENTIAL`, `intra_op=1`, `inter_op=1`); **0.0335 ms/luồng** (mặc định đa luồng ORT) | 🟢 Đạt |
 
 Toàn bộ số liệu được ghi tự động vào `draft/edgeguard-app/reports/phase03_baseline_fp32_metrics.json`. Chạy lại script với cùng seed cho kết quả giống hệt.
 
@@ -128,10 +129,10 @@ Kịch bản & Tiêu chuẩn kiểm chứng thực nghiệm khi kích hoạt Pha
 ```text
 TIÊU CHUẨN KIỂM ĐỊNH MÔ HÌNH 1D-CNN BASELINE (FP32):
   1. Đồ thị tính toán ONNX hợp lệ qua onnx.checker.check_model().
-  2. Input tensor có cấu trúc [1, 15] tương ứng 15 đặc trưng luồng mạng.
-  3. Output tensor có cấu trúc [1, 2] xuất xác suất softmax 2 lớp (Benign / PortScan).
-  4. Đạt độ chính xác phân loại test accuracy >= 98.0%.
-  5. Đạt suy luận ổn định trên onnxruntime CPUExecutionProvider.
+  2. Input tensor có cấu trúc động ['batch', 15] tương ứng 15 đặc trưng luồng mạng.
+  3. Output tensor có cấu trúc động ['batch', 2] xuất xác suất softmax 2 lớp (Benign / PortScan).
+  4. Đạt độ chính xác phân loại holdout test accuracy >= 98.0%, F1 >= 0.95.
+  5. Đạt suy luận ổn định trên onnxruntime CPUExecutionProvider (native RSS delta < 10.0 MB).
 ```
 
 ---
@@ -139,7 +140,7 @@ TIÊU CHUẨN KIỂM ĐỊNH MÔ HÌNH 1D-CNN BASELINE (FP32):
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
 > 🟢 **ĐÃ HOÀN THÀNH & NGHIỆM THU (PASSED) (Sprint 2 - 12/11/2026 - 18/11/2026 | Tuần 4 | cập nhật 11/11/2026):**
-> 1. **Phần việc Bùi Thị Mỷ Cẩm:** `scripts/train_baseline_fp32.py` huấn luyện `EdgeCNN` (2 lớp Conv1d 16 kênh, Linear 32, Linear 2, tổng 8,626 tham số) trên 2,000 mẫu Phase 01, tách train/test 80/20 phân tầng, chuẩn hóa bằng `FlowExtractor.normalize_vector`, xuất `models/edgeguard_fp32.onnx` (35.66 KB, test accuracy 0.9875, F1 0.9876, CV 5-fold 0.9900 ± 0.0046). Unit tests huấn luyện tại `tests/test_train_baseline.py` (6 tests passed).
+> 1. **Phần việc Bùi Thị Mỷ Cẩm:** `scripts/train_baseline_fp32.py` huấn luyện `EdgeCNN` (2 lớp `Conv1d` 16 kênh không `MaxPool`, `Linear(240, 32)`, `Linear(32, 2)`, tổng 8,626 tham số) trên 2,000 mẫu Phase 01, tách train/test 80/20 phân tầng (`seed=42`), chuẩn hóa bằng `FlowExtractor.normalize_vector`, bọc `ProbabilityModel` xuất `models/edgeguard_fp32.onnx` (35.66 KB, test accuracy 0.9875, F1 0.9876, Recall 0.9950 trên 400 mẫu holdout, CV 5-fold 0.9900 ± 0.0046). Unit tests huấn luyện tại `tests/test_train_baseline.py` (6 tests passed).
 > 2. **Ghi nhận cờ TCP & kiến trúc (từ Phase 02):** Recall PortScan 0.995 trên dữ liệu CIC gốc, 0.990 khi gán SYN = 1, giảm còn 0.940 khi gán SYN = 1 và ACK = 1 (so với 0.770 ở biến thể 8 kênh 4,170 tham số). Chọn bản 16 kênh vì CV ổn định hơn và vẫn đạt giới hạn kích thước < 1.0 MB.
-> 3. **Phần việc Đặng Chí Thanh:** Xây dựng hoàn chỉnh bộ unit test suy luận On-Device `tests/test_inference.py` (10/10 tests passed; toàn suite 45/45 passed), kiểm định độc lập `models/edgeguard_fp32.onnx` trên `CPUExecutionProvider` luồng đơn (`intra_op=1, inter_op=1, ORT_SEQUENTIAL`), xác thực dynamic batching (1, 4, 16, 64), tổng xác suất Softmax, NaN/Inf/outlier streaming sanitization, độ trễ suy luận 0.0073 ms/flow (dải đo 0.0065 - 0.034 ms/flow < 1.5 ms), Accuracy 99.35% và PortScan Recall 99.60% trên tập CIC-IDS2017.
+> 3. **Phần việc Đặng Chí Thanh:** Xây dựng hoàn chỉnh bộ unit test suy luận On-Device `tests/test_inference.py` kèm `tests/inference_helpers.py` (10/10 tests passed trên cả local lẫn CI), kiểm định độc lập `models/edgeguard_fp32.onnx` trên `CPUExecutionProvider` luồng đơn (`intra_op=1, inter_op=1, ORT_SEQUENTIAL`), xác thực dynamic batching (1, 4, 16, 64), native ORT RSS delta `~6.33 MB < 10.0 MB` (Python heap `tracemalloc < 1.0 MB`), NaN/Inf/outlier streaming sanitization, độ trễ suy luận đơn luồng 0.0073 ms/flow (so với mặc định đa luồng 0.0335 ms/flow trong `reports/phase03_baseline_fp32_metrics.json`), Accuracy 98.75%, PortScan Recall 99.50% và F1 0.9876 trên 400 mẫu holdout độc lập CIC-IDS2017.
 > 4. **Chuyển giao Phase 04:** Toàn bộ tiêu chí nghiệm thu Phase 03 đã đạt PASSED 100%, sẵn sàng chuyển giao `models/edgeguard_fp32.onnx` sang Phase 04 để lượng tử hóa INT8. Nếu nhóm đổi tập đặc trưng theo đề xuất Phase 02, tạo lại `features_15_dim.csv` và chạy lại script.

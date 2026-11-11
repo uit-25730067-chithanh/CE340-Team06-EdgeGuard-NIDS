@@ -13,7 +13,7 @@ Mô hình phân loại luồng mạng độc hại sử dụng kiến trúc mạ
   - Tầng 1: `Conv1d(in_channels=1, out_channels=16, kernel_size=3, padding=1)` + `ReLU`.
   - Tầng 2: `Conv1d(in_channels=16, out_channels=16, kernel_size=3, padding=1)` + `ReLU` + `Flatten`.
   - Tầng 3: `Linear(240, 32)` + `ReLU`.
-  - Tầng 4 (Output Head): `Linear(32, 2)` + Softmax (`EdgeCNNONNX`) xuất phân bố xác suất 2 lớp.
+  - Tầng 4 (Output Head): `Linear(32, 2)` + Softmax (`ProbabilityModel` tại `scripts/train_baseline_fp32.py`) xuất phân bố xác suất 2 lớp.
 * **Đầu ra (Output Tensor):** `probabilities` shape `[batch, 2]`, kiểu `float32`, thể hiện xác suất của 2 lớp:
   - Lớp 0: `BENIGN` (Lưu lượng thông thường)
   - Lớp 1: `ATTACK_PORTSCAN` (Hành vi do thám quét cổng độc hại)
@@ -26,13 +26,13 @@ Nhằm tối ưu hóa tốc độ thực thi trên CPU máy trạm không có ca
 * **Phương pháp nén:** Áp dụng dynamic quantization (lượng tử hóa động các trọng số tuyến tính sang định dạng `QUInt8`).
 * **Định dạng triển khai:** Chuẩn mở ONNX (Open Neural Network Exchange), tương thích hoàn toàn với runtime CPU `onnxruntime`.
 * **Chỉ tiêu kỹ thuật & kết quả thực nghiệm:**
-  - Dung lượng mô hình FP32 cơ sở (`edgeguard_fp32.onnx`): **35.66 KB** (8,626 tham số, Accuracy test 98.75% / full 99.35%, F1 0.9876, PortScan recall 99.60%).
+  - Dung lượng mô hình FP32 cơ sở (`edgeguard_fp32.onnx`): **35.66 KB** (8,626 tham số, trên 400 mẫu holdout độc lập đạt Accuracy **98.75%**, PortScan Recall **99.50%**, F1 **0.9876**).
   - Dung lượng mô hình INT8 tối ưu (`edgeguard_int8.onnx`): mục tiêu **~9 - 12 KB** (nén ~3-4 lần, triển khai ở Phase 04).
-  - Độ trễ suy luận thực tế FP32 trên CPU: **0.0073 ms/luồng** (cấu hình luồng đơn `intra_op=1, inter_op=1, ORT_SEQUENTIAL`; dải đo 0.0065 - 0.034 ms/luồng < 2.0 ms mục tiêu).
+  - Độ trễ suy luận thực tế FP32 trên CPU: **0.0073 ms/luồng** (cấu hình luồng đơn `intra_op=1, inter_op=1, ORT_SEQUENTIAL` tại `tests/test_inference.py`); **0.0335 ms/luồng** (mặc định đa luồng ORT trong `reports/phase03_baseline_fp32_metrics.json`), đều đạt ngưỡng `< 2.0 ms`.
 
 ---
 
 ## 3. Quản Trị Tệp Trọng Số (Model Artifacts Governance)
 
-* Tệp mô hình cơ sở `edgeguard_fp32.onnx` đã được huấn luyện và nghiệm thu qua `tests/test_inference.py` (10/10 tests passed) ở **Phase 03**; tệp lượng tử hóa `edgeguard_int8.onnx` sẽ được xuất vào thư mục này trong **Phase 04**.
+* Tệp mô hình cơ sở `edgeguard_fp32.onnx` đã được huấn luyện và nghiệm thu qua `tests/test_inference.py` (10/10 tests passed trên 400 mẫu holdout, kiểm chứng native ORT RSS delta ~6.33 MB < 10.0 MB) ở **Phase 03**; tệp lượng tử hóa `edgeguard_int8.onnx` sẽ được xuất vào thư mục này trong **Phase 04**.
 * Theo quy chế repo học phần CE340, các tệp mô hình nhị phân kích thước > 50MB bị nghiêm cấm commit lên Git. Mô hình tinh gọn của đồ án EdgeGuard NIDS (< 100 KB) hoàn toàn đáp ứng ngưỡng lưu trữ an toàn.

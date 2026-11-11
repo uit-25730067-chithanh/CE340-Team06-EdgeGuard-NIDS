@@ -125,7 +125,7 @@ print('Argmax match:', np.argmax(out_fp32) == np.argmax(out_int8))
 | Tiêu chí kỹ thuật | Baseline (FP32) | Optimized (INT8) | Ngưỡng cam kết CE340 | Đánh giá |
 | :--- | :---: | :---: | :---: | :---: |
 | **Kích thước file mô hình** | **35.66 KB** (8,626 tham số) | **~9 - 12 KB** | Giảm ≥ 3.0x | 🔲 PENDING |
-| **Độ chính xác (Accuracy)** | **98.75% (Test) / 99.35% (Full)** | **≥ 97.5%** | Suy giảm < 1.0% | 🔲 PENDING |
+| **Độ chính xác (Accuracy)** | **98.75% (400 mẫu holdout, Recall 99.50%)** | **≥ 97.5%** | Suy giảm < 1.0% | 🔲 PENDING |
 | **F1-Score phân loại** | **0.9876 (Test)** | **≥ 0.975** | Suy giảm < 1.0% | 🔲 PENDING |
 | **Độ trễ suy luận (Latency)** | **0.0073 ms/flow** (luồng đơn CPU) | **< 1.50 ms** | < 2.0 ms | 🔲 PENDING |
 | **Tính nhất quán phân lớp** | 100% | **> 98.0%** | Tương đồng quyết định nhãn | 🔲 PENDING |
@@ -149,5 +149,5 @@ TIÊU CHUẨN KIỂM ĐỊNH LƯỢNG TỬ HÓA INT8 (ONNX RUNTIME CPU):
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
 > 🚀 **SẴN SÀNG KÍCH HOẠT (READY) (Sprint 3 - 19/11/2026 - 25/11/2026 | Tuần 5):**
-> 1. **Đầu vào đã sẵn sàng từ Phase 03 (`passed` ✅):** `models/edgeguard_fp32.onnx` (35.66 KB, Test Acc 98.75%, F1 0.9876, Full Acc 99.35%, Latency luồng đơn 0.0073 ms/flow, 10/10 tests passed tại `tests/test_inference.py`).
+> 1. **Đầu vào đã sẵn sàng từ Phase 03 (`passed` ✅):** `models/edgeguard_fp32.onnx` (35.66 KB, Holdout 400 Test Acc 98.75%, Recall 99.50%, F1 0.9876, Latency luồng đơn 0.0073 ms/flow, 10/10 tests passed tại `tests/test_inference.py`).
 > 2. **Chỉ dẫn cho Agent tiếp theo (từ Gemini Review PR #19):** Cấu hình tường minh `SessionOptions` luồng đơn (`intra_op_num_threads = 1`, `inter_op_num_threads = 1`, `execution_mode = ORT_SEQUENTIAL`) khi khởi tạo `InferenceSession`, kiểm thử biên `NaN`/`Inf` trước suy luận, và thực hiện A/B benchmark FP32 vs INT8 cập nhật thẳng vào `docs/edge-nids-architecture.md`.

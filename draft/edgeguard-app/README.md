@@ -56,9 +56,10 @@ draft/edgeguard-app/
 ├── src/
 │   ├── capture/          # Socket sniffer & packet listener (Scapy)
 │   ├── features/         # 15 CIC-IDS2017 network flow feature extractor
-│   ├── engine/           # ONNX Runtime CPU execution wrapper (FP32 vs INT8)
-│   └── ui/               # System tray status indicator & visual alert dashboard
-├── models/               # Model weights & ONNX quantization scripts
+│   ├── engine/           # ONNX Runtime CPU execution wrapper (Planned - Phase 05)
+│   └── ui/               # System tray status indicator & alert UI (Planned - Phase 06)
+├── models/               # ONNX model weights (edgeguard_fp32.onnx) & architecture specs
+├── scripts/              # Training (train_baseline_fp32.py), ablation & validation scripts
 ├── tests/                # Automated pytest unit verification suite
 ├── main.py               # Application entry point (To be finalized in Phase 06)
 ├── requirements.txt      # Dependency specification
