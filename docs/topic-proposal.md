@@ -56,7 +56,7 @@ Hệ thống NIDS truyền thống thường phụ thuộc vào việc chuyển 
 2. **Mô hình cơ sở (Baseline FP32):** Huấn luyện mạng nơ-ron 1D-CNN / MLP 3 lớp đạt Accuracy ≥ 98% trên tập kiểm thử phân loại tấn công quét cổng.
 3. **Tối ưu hóa mô hình biên (Quantization INT8):**
    - Áp dụng kỹ thuật lượng tử hóa động sau huấn luyện (Post-Training Dynamic Quantization INT8) trên định dạng mở ONNX.
-   - Giảm dung lượng trọng số mô hình từ ~3.2 MB (FP32) xuống dưới 1.0 MB (INT8) (nén > 3x).
+   - Giảm dung lượng trọng số mô hình từ 35.66 KB (FP32, 8.626 tham số) xuống ~9 - 12 KB (INT8) (nén ~3-4x).
    - Suy giảm độ chính xác kiểm chứng (Accuracy Degradation) kiểm soát dưới 1.0%.
 4. **Hiệu năng thực thi biên (Edge Performance Targets):**
    - Độ trễ suy luận trung bình (Mean Latency): < 2.0 ms trên CPU thông thường.
@@ -104,7 +104,8 @@ Hệ thống NIDS truyền thống thường phụ thuộc vào việc chuyển 
 
 | Tuần | Mốc thời gian | Nội dung công việc cụ thể | Phase tương ứng | Người phụ trách | Kết quả đầu ra |
 | :---: | :---: | :--- | :---: | :--- | :--- |
-| **Tuần 2** | 28/10/2026 | Khảo sát bài toán, thống nhất nhóm 2 thành viên, nộp tóm tắt 100 từ lên Moodle | Phase 00, 01 | Thanh & Cẩm | Đăng ký đề tài hoàn tất |
+| **Tuần 1** | 21/10/2026 | Khảo sát bài toán Edge AI, lựa chọn đề tài và thành lập nhóm 2 thành viên | Phase 00 | Thanh & Cẩm | Đề tài được đăng ký thành công |
+| **Tuần 2** | 28/10/2026 | Khảo sát tập dữ liệu CIC-IDS2017, nộp tóm tắt 100 từ lên Moodle | Phase 01 | Thanh & Cẩm | Đăng ký đề tài hoàn tất |
 | **Tuần 3** | 04/11/2026 | Hoàn thiện bản thuyết minh chi tiết, đặc tả 15 đặc trưng luồng CIC-IDS2017 | Phase 02 | Thanh & Cẩm | Bản thuyết minh được duyệt |
 | **Tuần 4** | 11/11/2026 | Xây dựng pipeline tiền xử lý, huấn luyện mô hình cơ sở 1D-CNN Baseline (FP32) | Phase 03 | Cẩm | Model `edgeguard_fp32.onnx` |
 | **Tuần 5** | 18/11/2026 | Thực hiện lượng tử hóa INT8 (Post-Training Quantization), đo suy giảm Accuracy | Phase 04 | Cẩm & Thanh | Model `edgeguard_int8.onnx` |

@@ -15,13 +15,15 @@ pip install -r requirements.txt
 
 ### 2. Generate / Re-quantize Models
 ```bash
-python3 models/generate_models.py
+python3 scripts/train_baseline_fp32.py
 ```
 This generates:
 - `models/edgeguard_fp32.onnx` (Baseline FP32 model)
 - `models/edgeguard_int8.onnx` (Dynamic Quantized INT8 model)
 
 ### 3. Run Application
+
+*(Desktop Tray UI mode will be finalized in Phase 06)*
 
 #### Simulation Mode (0 VNĐ Test at desk without root)
 ```bash
@@ -57,7 +59,7 @@ draft/edgeguard-app/
 │   └── ui/               # System tray status indicator & visual alert dashboard
 ├── models/               # Model weights & ONNX quantization scripts
 ├── tests/                # Automated pytest unit verification suite
-├── main.py               # Application entry point
+├── main.py               # Application entry point (To be finalized in Phase 06)
 ├── requirements.txt      # Dependency specification
 └── README.md             # This guide
 ```

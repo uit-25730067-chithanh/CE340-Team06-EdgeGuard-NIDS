@@ -4,7 +4,7 @@ title: "Lượng Tử Hóa Sau Huấn Luyện (Quantization INT8)"
 status: not-started
 priority: P0
 effort: "6h"
-sprint: "Sprint 2 (12/11/2026 - 18/11/2026)"
+sprint: "Sprint 3 (19/11/2026 - 25/11/2026 | Tuần 5)"
 owner: "Bùi Thị Mỷ Cẩm (lead) & Đặng Chí Thanh"
 dependencies: ["03"]
 ---
@@ -51,8 +51,8 @@ Trong hệ thống nhúng và Edge AI, việc đưa mô hình AI xuống thiết
 ```text
 draft/edgeguard-app/
 ├── models/
-│   ├── edgeguard_fp32.onnx             # Model cơ sở (282 KB)
-│   ├── edgeguard_int8.onnx             # Model nén INT8 (78 KB - Giảm 3.6x)
+│   ├── edgeguard_fp32.onnx             # Model cơ sở (35.66 KB - 8.626 tham số)
+│   ├── edgeguard_int8.onnx             # Model nén INT8 (~9 - 12 KB - Nén ~3-4x)
 │   └── README.md                       # So sánh kích thước và checksum
 ├── notebooks/
 │   └── 04_post_training_quantization_int8.ipynb # Phân tích lượng tử hóa
@@ -124,7 +124,7 @@ print('Argmax match:', np.argmax(out_fp32) == np.argmax(out_int8))
 
 | Tiêu chí kỹ thuật | Baseline (FP32) | Optimized (INT8) | Ngưỡng cam kết CE340 | Đánh giá |
 | :--- | :---: | :---: | :---: | :---: |
-| **Kích thước file mô hình** | ~280 KB | **< 100 KB** | Giảm ≥ 3.0x | 🔲 PENDING |
+| **Kích thước file mô hình** | **35.66 KB** (8.626 tham số) | **~9 - 12 KB** | Giảm ≥ 3.0x | 🔲 PENDING |
 | **Độ chính xác (Accuracy)** | ≥ 98.0% | **≥ 97.5%** | Suy giảm < 1.0% | 🔲 PENDING |
 | **F1-Score phân loại** | ≥ 98.0% | **≥ 97.5%** | Suy giảm < 1.0% | 🔲 PENDING |
 | **Độ trễ suy luận (Latency)** | < 2.0 ms | **< 2.0 ms** | < 2.0 ms | 🔲 PENDING |
@@ -148,6 +148,6 @@ TIÊU CHUẨN KIỂM ĐỊNH LƯỢNG TỬ HÓA INT8 (ONNX RUNTIME CPU):
 
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
-> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 2 - 12/11/2026 - 18/11/2026):**
+> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 3 - 19/11/2026 - 25/11/2026 | Tuần 5):**
 > 1. **Mục tiêu phase:** Lượng tử hóa mô hình 1D-CNN sang INT8 qua ONNX Dynamic Quantization, đạt tỷ lệ nén ≥ 3x và kiểm soát suy giảm độ chính xác < 1.0%.
 > 2. **Chỉ dẫn cho Agent tiếp theo:** Kích hoạt Phase 04 sau khi hoàn thành Phase 03; chạy kiểm thử suy luận cặp đối chứng FP32 vs INT8 trước khi chuyển giao sang Phase 05.

@@ -4,7 +4,7 @@ title: "Xây Dựng Ứng Dụng Khay Hệ Thống (Desktop Tray Guard)"
 status: not-started
 priority: P0
 effort: "5h"
-sprint: "Sprint 3 (19/11/2026 - 25/11/2026)"
+sprint: "Sprint 3 (26/11/2026 - 02/12/2026 | Tuần 6)"
 owner: "Đặng Chí Thanh (lead) & Bùi Thị Mỷ Cẩm"
 dependencies: ["05"]
 ---
