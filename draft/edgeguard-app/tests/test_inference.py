@@ -7,6 +7,7 @@ Phase: Phase 03 (Baseline Model Training FP32 & Inference Verification)
 
 import sys
 import time
+import tracemalloc
 from pathlib import Path
 
 import numpy as np
@@ -89,12 +90,22 @@ def test_single_sample_inference_and_softmax_properties(onnx_session):
 
 
 def test_dynamic_batching_shapes_and_consistency(onnx_session):
-    """Verifies dynamic batch inference across batch sizes 1, 4, 16, 64."""
-    for batch_size in (1, 4, 16, 64):
-        batch_input = np.random.randn(batch_size, N_FEATURES).astype(np.float32)
-        output = onnx_session.run(None, {"flow_features": batch_input})[0]
-        assert output.shape == (batch_size, len(CLASS_LABELS))
-        np.testing.assert_allclose(np.sum(output, axis=1), 1.0, rtol=1e-5)
+    """Verifies dynamic batch inference (1, 4, 16, 64) and bounded Python heap allocation."""
+    started = not tracemalloc.is_tracing()
+    if started:
+        tracemalloc.start()
+    try:
+        for batch_size in (1, 4, 16, 64):
+            batch_input = np.random.randn(batch_size, N_FEATURES).astype(np.float32)
+            output = onnx_session.run(None, {"flow_features": batch_input})[0]
+            assert output.shape == (batch_size, len(CLASS_LABELS))
+            np.testing.assert_allclose(np.sum(output, axis=1), 1.0, rtol=1e-5)
+        _, peak_bytes = tracemalloc.get_traced_memory()
+    finally:
+        if started:
+            tracemalloc.stop()
+    peak_mb = peak_bytes / (1024 * 1024)
+    assert peak_mb < TARGET_METRICS["MAX_RAM_USAGE_MB"], f"Peak heap {peak_mb:.2f} MB >= budget!"
 
 
 def test_inference_with_flow_extractor_normalization(onnx_session):
