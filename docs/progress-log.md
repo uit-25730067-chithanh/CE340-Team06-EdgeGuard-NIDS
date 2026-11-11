@@ -11,37 +11,46 @@
 
 ## 📅 BẢNG THEO DÕI TIẾN ĐỘ HÀNG TUẦN (WEEKS 2 - 9)
 
-### 📌 Tuần 2 (22/10 - 28/10/2026): Khảo Sát & Đăng Ký Đề Tài
-* **Mục tiêu:** Khảo sát ngân hàng 10 đề tài, chốt đề tài chính thức EdgeGuard NIDS, lập nhóm 2 thành viên và nộp tóm tắt 100 từ lên Moodle.
+### 📌 Tuần 2 (22/10 - 28/10/2026): Khảo Sát, Đăng Ký Đề Tài & Thiết Lập Khung Dự Án
+* **Mục tiêu:** Khảo sát ngân hàng 10 đề tài, chốt đề tài chính thức EdgeGuard NIDS, lập nhóm 2 thành viên, nộp tóm tắt 100 từ lên Moodle và thiết lập hạ tầng kiểm soát chất lượng CI/CD.
 * **Công việc đã hoàn thành:**
   - [x] Khảo sát 10 đề tài Edge AI On-Device không camera, không cảm biến rời tại `tmp/01_danh_gia_va_de_xuat_de_tai_ce340.md`.
   - [x] Thống nhất đề tài chính thức: **EdgeGuard NIDS - Hệ Thống AI Biên Phát Hiện Xâm Nhập Mạng Cục Bộ Tại Card Mạng**.
   - [x] Soạn thảo bản tóm tắt 100 từ nộp Moodle Tuần 2 tại `docs/topic-proposal.md`.
-  - [x] Thiết lập khung kiến trúc dự án và repo chuẩn hóa.
+  - [x] Thiết lập khung kiến trúc dự án 12 Phase và repo chuẩn hóa (PR #1).
+  - [x] Khảo sát dữ liệu CIC-IDS2017 & gán nhãn cân bằng 2,000 mẫu nhị phân PortScan vs Benign (PR #2).
+  - [x] Khắc phục cú pháp Mermaid Gantt Chart và chuẩn hóa cổng kiểm định Milestone CI Gate (PR #3).
+  - [x] Thiết lập kế hoạch báo cáo học thuật và tích hợp quy chuẩn đồng bộ Google Drive môn học (PR #4).
+  - [x] Chuẩn hóa liên kết repository, header nhận diện và cấu trúc SSOT của CE340 (PR #5, #6).
 * **Đánh giá:** Hoàn thành xuất sắc 100% mục tiêu Tuần 2.
 
 ---
 
 ### 📌 Tuần 3 (29/10 - 04/11/2026): Thuyết Minh Đề Tài Chi Tiết & Chuẩn Hóa Đặc Trưng (Sprint 2 - Phần 1)
-* **Mục tiêu:** Nộp bản Thuyết minh đề tài chi tiết theo mẫu của ThS. Phan Đình Duy, hoàn thiện khảo sát dữ liệu (Phase 01) và bắt đầu pipeline trích xuất 15 đặc trưng luồng mạng tối ưu cho thiết bị biên (Phase 02).
+* **Mục tiêu:** Nộp bản Thuyết minh đề tài chi tiết theo mẫu của ThS. Phan Đình Duy, hoàn thiện khảo sát dữ liệu (Phase 01) và pipeline trích xuất 15 đặc trưng luồng mạng tối ưu cho thiết bị biên (Phase 02).
 * **Công việc triển khai:**
-  - [x] Hoàn thiện bản Thuyết minh đề tài chi tiết tại `docs/topic-proposal.md`.
-  - [x] Đặc tả 15 đặc trưng luồng mạng tối ưu cho thiết bị biên trong `docs/edge-nids-architecture.md`.
-  - [x] Thiết lập kế hoạch 12 Phase tại `plans/edgeguard-nids-full-submit/`.
-  - [x] Hoàn thành khảo sát dữ liệu CIC-IDS2017 & gán nhãn cân bằng 2,000 mẫu (Phase 01 - Đã merge PR #2).
-  - [x] Xây dựng module trích xuất đặc trưng và chuẩn hóa log1p (Phase 02 - Đã hoàn thành PR #10 & #13).
-* **Phân công:** Thanh (Kiến trúc & Thuyết minh) | Cẩm (Khảo sát dữ liệu & Kỹ nghệ đặc trưng).
+  - [x] Hoàn thiện bản Thuyết minh đề tài chi tiết (Detailed Proposal) chuẩn học thuật tại `docs/topic-proposal.md` (PR #7).
+  - [x] Lập Kế hoạch thực hiện 7 tuần chi tiết và biểu đồ phân rã công việc trong bảng tính Excel `2-ke-hoach-thuc-hien.xlsx` (PR #8).
+  - [x] Biên soạn và tích hợp Báo cáo tiến độ Tuần 1 và Tuần 2 vào hệ thống tài liệu đồ án (PR #9).
+  - [x] Xây dựng module trích xuất 15 đặc trưng luồng mạng On-Device và chuẩn hóa log1p trong `src/features/flow_extractor.py` (PR #10).
+  - [x] Xây dựng module bắt gói tin Scapy Raw Socket thời gian thực kèm Ring Buffer an toàn tại `src/capture/sniffer.py` (PR #11 - Hoàn thành sớm Phase 05).
+  - [x] Rà soát và thay thế toàn bộ tài liệu tham khảo bằng các nguồn có mã định danh số DOI chuẩn IEEE/ScitePress (PR #12).
+  - [x] Thực hiện nghiên cứu đối chứng triệt tiêu đặc trưng (Ablation Study 78-D vs 15-D, F1 đạt 0.9955) và kiểm thử độ bền vững cờ TCP (PR #13).
+* **Phân công:** Thanh (Kiến trúc, Sniffer & Thuyết minh) | Cẩm (Khảo sát dữ liệu, Kỹ nghệ đặc trưng & Ablation Study).
 * **Đánh giá:** Hoàn thành nghiệm thu Phase 00, Phase 01 và Phase 02. Đang tiến hành Phase 03.
 
 ---
 
-### 📌 Tuần 4 (05/11 - 11/11/2026): Huấn Luyện Mạng Nơ-ron Cơ Sở 1D-CNN (FP32) (Sprint 2 - Phần 2)
-* **Mục tiêu:** Huấn luyện mô hình 1D-CNN Baseline FP32 (Phase 03) và xuất mô hình ONNX Runtime CPU.
-* **Kế hoạch triển khai dự kiến:**
+### 📌 Tuần 4 (05/11 - 11/11/2026): Định Dạng Word Chuẩn UIT, Đồng Bộ Code-to-Doc & Huấn Luyện Mạng 1D-CNN (Sprint 2 - Phần 2)
+* **Mục tiêu:** Đồng bộ tài liệu Word đồ án chuẩn nộp Google Drive, xử lý triệt để Code-to-Doc Drift, huấn luyện mô hình 1D-CNN Baseline FP32 (Phase 03) và xuất mô hình ONNX Runtime CPU.
+* **Công việc triển khai:**
+  - [x] Định dạng và đồng bộ toàn diện tệp Word Đề cương chi tiết `1_de_cuong_chi_tiet.docx` theo layout Google Drive (PR #14).
+  - [x] Đối soát toàn diện Code-to-Doc Drift trên 45 tệp, chuẩn hóa 100% không gian 15 đặc trưng luồng mạng và bộ kiểm định 7 tầng `verify_final.py` (PR #15).
+  - [x] Đồng bộ hóa tiến trình 4 Sprint với Kế hoạch học thuật 7 tuần của lớp CE340 (PR #18).
   - [x] Huấn luyện mô hình cơ sở 1D-CNN đạt Accuracy ≥ 98% trên nhãn PortScan/Benign (PR #17: Accuracy 98.75%, F1 0.9876).
   - [x] Xuất mô hình sang chuẩn ONNX `models/edgeguard_fp32.onnx` (dung lượng 35.66 KB, độ trễ 0.034 ms/luồng).
   - [ ] Hoàn thiện bộ unit test suy luận ONNX tại `tests/test_inference.py`.
-* **Phân công:** Cẩm (Huấn luyện & Xuất ONNX) | Thanh (Kiểm thử nạp mô hình & Đánh giá suy luận).
+* **Phân công:** Cẩm (Huấn luyện & Xuất ONNX) | Thanh (Kiểm thử nạp mô hình, Đánh giá suy luận & Đồng bộ tài liệu).
 
 ---
 
