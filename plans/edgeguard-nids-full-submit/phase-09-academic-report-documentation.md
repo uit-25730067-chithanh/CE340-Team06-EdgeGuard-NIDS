@@ -4,7 +4,7 @@ title: "Biên Soạn Báo Cáo Học Thuật Chuẩn Word UIT"
 status: not-started
 priority: P1
 effort: "10h"
-sprint: "Sprint 4 (03/12/2026 - 10/12/2026)"
+sprint: "Sprint 4 (02/12/2026 - 08/12/2026 | Tuần 7)"
 owner: "Đặng Chí Thanh (lead) & Bùi Thị Mỷ Cẩm"
 dependencies: ["08"]
 ---

@@ -4,7 +4,7 @@ title: "Đo Đạc Thực Nghiệm Đối Chứng & Ma Trận Benchmark"
 status: not-started
 priority: P0
 effort: "6h"
-sprint: "Sprint 3 (26/11/2026 - 02/12/2026)"
+sprint: "Sprint 4 (02/12/2026 - 08/12/2026 | Tuần 7)"
 owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
 dependencies: ["06"]
 ---

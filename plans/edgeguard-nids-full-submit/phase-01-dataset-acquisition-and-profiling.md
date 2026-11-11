@@ -4,7 +4,7 @@ title: "Khảo Sát & Phân Bố Nhãn Tập Dữ Liệu CIC-IDS2017"
 status: passed
 priority: P0
 effort: "4h"
-sprint: "Sprint 1 (22/10/2026 - 28/10/2026)"
+sprint: "Sprint 1 (28/10/2026 - 03/11/2026 | Tuần 2)"
 owner: "Bùi Thị Mỷ Cẩm (lead) & Đặng Chí Thanh"
 dependencies: ["00"]
 ---

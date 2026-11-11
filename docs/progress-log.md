@@ -35,21 +35,30 @@
 
 ---
 
-### 📌 Tuần 4 (05/11 - 11/11/2026): Huấn Luyện FP32 & Lượng Tử Hóa INT8 ONNX (Sprint 2 - Phần 2)
-* **Mục tiêu:** Huấn luyện mô hình 1D-CNN Baseline FP32 (Phase 03) và lượng tử hóa sang INT8 ONNX Runtime CPU (Phase 04).
+### 📌 Tuần 4 (05/11 - 11/11/2026): Huấn Luyện Mạng Nơ-ron Cơ Sở 1D-CNN (FP32) (Sprint 2 - Phần 2)
+* **Mục tiêu:** Huấn luyện mô hình 1D-CNN Baseline FP32 (Phase 03) và xuất mô hình ONNX Runtime CPU.
 * **Kế hoạch triển khai dự kiến:**
-  - [ ] Huấn luyện mô hình cơ sở 1D-CNN đạt Accuracy ≥ 98% trên nhãn PortScan/Benign.
-  - [ ] Xuất mô hình sang chuẩn ONNX `models/edgeguard_fp32.onnx`.
-  - [ ] Áp dụng `quantize_dynamic` với kiểu dữ liệu `QUInt8`, kiểm soát suy giảm Accuracy < 1.0%.
-  - [ ] Xuất file mô hình tối ưu `models/edgeguard_int8.onnx`.
-* **Phân công:** Cẩm (Huấn luyện, Lượng tử hóa & Đánh giá Accuracy) | Thanh (Kiểm thử nạp mô hình & Đo kích thước tệp).
+  - [x] Huấn luyện mô hình cơ sở 1D-CNN đạt Accuracy ≥ 98% trên nhãn PortScan/Benign (PR #17: Accuracy 98.75%, F1 0.9876).
+  - [x] Xuất mô hình sang chuẩn ONNX `models/edgeguard_fp32.onnx` (dung lượng 35.66 KB, độ trễ 0.034 ms/luồng).
+  - [ ] Hoàn thiện bộ unit test suy luận ONNX tại `tests/test_inference.py`.
+* **Phân công:** Cẩm (Huấn luyện & Xuất ONNX) | Thanh (Kiểm thử nạp mô hình & Đánh giá suy luận).
 
 ---
 
-### 📌 Tuần 5 (12/11 - 18/11/2026): Module Bắt Gói Tin Scapy & Ứng Dụng Khay Hệ Thống (Sprint 3 - Phần 1)
-* **Mục tiêu:** Xây dựng module bắt gói tin thời gian thực Scapy (Phase 05 - Đã xong sớm PR #11) và ứng dụng Desktop khay hệ thống (Phase 06).
+### 📌 Tuần 5 (12/11 - 18/11/2026): Lượng Tử Hóa INT8 ONNX Runtime CPU (Sprint 3 - Phần 1)
+* **Mục tiêu:** Áp dụng kỹ thuật lượng tử hóa động sau huấn luyện (PTQ) nén mô hình sang INT8 ONNX (Phase 04).
 * **Kế hoạch triển khai dự kiến:**
-  - [x] Xây dựng `src/capture/sniffer.py` hỗ trợ bắt gói tin thời gian thực và mô phỏng luồng an toàn (PR #11).
+  - [ ] Áp dụng `quantize_dynamic` với kiểu dữ liệu `QUInt8`, kiểm soát suy giảm Accuracy < 1.0%.
+  - [ ] Xuất file mô hình tối ưu `models/edgeguard_int8.onnx` (mục tiêu dung lượng < 100 KB).
+  - [ ] Kiểm thử suy luận đối chứng FP32 vs INT8 tại `tests/test_quantization.py`.
+* **Phân công:** Cẩm (Lượng tử hóa INT8) | Thanh (Kiểm thử suy luận đối chứng).
+
+---
+
+### 📌 Tuần 6 (19/11 - 25/11/2026): Module Bắt Gói Tin Scapy & Ứng Dụng Khay Hệ Thống (Sprint 3 - Phần 2)
+* **Mục tiêu:** Module bắt gói tin thời gian thực Scapy (Phase 05 - Đã xong sớm PR #11) và ứng dụng Desktop khay hệ thống (Phase 06).
+* **Kế hoạch triển khai dự kiến:**
+  - [x] Xây dựng `src/capture/sniffer.py` hỗ trợ bắt gói tin thời gian thực và mô phỏng luồng an toàn (PR #11 - Hoàn thành sớm).
   - [x] Hoàn thiện `src/features/flow_extractor.py` quản lý luồng 5-tuple và trích xuất vector 15 chiều (15-D) (PR #10).
   - [ ] Hoàn thiện `src/ui/tray_app.py` hiển thị trạng thái Xanh (Secure) và Đỏ (Alert).
 * **Phân công:** Thanh (Code Sniffer & Desktop UI) | Cẩm (Kiểm thử chức năng phân loại).

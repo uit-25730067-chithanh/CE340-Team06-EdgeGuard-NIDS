@@ -4,7 +4,7 @@ title: "Kiểm Thử Tự Động (Pytest) & Bộ Kiểm Định 7 Tầng Repo"
 status: not-started
 priority: P0
 effort: "5h"
-sprint: "Sprint 3 (26/11/2026 - 02/12/2026)"
+sprint: "Sprint 4 (02/12/2026 - 08/12/2026 | Tuần 7)"
 owner: "Đặng Chí Thanh (lead) & Bùi Thị Mỷ Cẩm"
 dependencies: ["07"]
 ---
