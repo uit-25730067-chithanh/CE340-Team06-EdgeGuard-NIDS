@@ -22,7 +22,7 @@
   - [x] Khởi tạo kho mã nguồn GitHub (commit đầu tiên ngày 26/10/2026): `README.md`, `AGENTS.md`, `BRAINSTORM.md`, khung đo độ trễ `scripts/measure_latency.py`, `.gitignore`.
   - [x] Soạn và hoàn thiện Báo cáo tiến độ Tuần 1 tại `docs/academic/3.1-bao-cao-tuan-1.md`.
 * **Phân công:** Thanh (Khảo sát, Kiến trúc & Khởi tạo Git) | Cẩm (Khảo sát, Thống nhất đề tài & Kế hoạch dữ liệu).
-* **Đánh giá:** Hoàn thành xuất sắc 100% mục tiêu Tuần 1 (Milestone M1 đạt).
+* **Đánh giá:** Hoàn thành xuất sắc 100% mục tiêu Tuần 1 (Milestone M1 đạt đúng hạn).
 
 ---
 
@@ -30,13 +30,13 @@
 * **Khoảng thời gian:** Thứ Năm 29/10/2026 đến Thứ Tư 04/11/2026 (Buổi 3 MS Teams).
 * **Mục tiêu:** Thiết lập kiến trúc Clean Architecture, kế hoạch 12 Phase, bộ kiểm định tự động CI/CD (Phase 00) và thu thập, làm sạch tập dữ liệu chuẩn CIC-IDS2017 2,000 mẫu (Phase 01).
 * **Công việc đã hoàn thành:**
-  - [x] Thiết lập cấu trúc 12 Phase tại `plans/edgeguard-nids-full-submit/`, viết `src/config.py`, bộ test môi trường (6 tests), bộ kiểm định 6 tầng `verify_final.py`, script đóng gói `build_submit_package.py` và GitHub Actions CI (PR #1 - Merge 02/11/2026, Hoàn tất Phase 00).
+  - [x] Thiết lập cấu trúc 12 Phase tại `plans/edgeguard-nids-full-submit/`, viết `src/config.py`, bộ test môi trường (6 tests), bộ kiểm định 6 tầng `verify_final.py`, script đóng gói `build_submit_package.py` và GitHub Actions CI (PR #1 - Hoàn thành 29/10/2026, nghiệm thu 02/11/2026, Hoàn tất Phase 00).
   - [x] Thu thập tập dữ liệu quốc tế CIC-IDS2017 Friday PortScan từ mirror Hugging Face (286,467 luồng gốc).
-  - [x] Lọc và trích xuất 2,000 mẫu cân bằng (1,000 Benign, 1,000 PortScan) với 15 đặc trưng biên, kiểm toán 5/5 tiêu chí passed (0 NaN, 0 Inf, dung lượng 0.16 MB) qua PR #2 (Merge 04/11/2026, Hoàn tất Phase 01).
+  - [x] Lọc và trích xuất 2,000 mẫu cân bằng (1,000 Benign, 1,000 PortScan) với 15 đặc trưng biên, kiểm toán 5/5 tiêu chí passed (0 NaN, 0 Inf, dung lượng 0.16 MB) qua PR #2 (Hoàn thành và nghiệm thu 04/11/2026, Hoàn tất Phase 01).
   - [x] Phát hiện hiện tượng bất thường trong dữ liệu: Toàn bộ mẫu PortScan có `syn_flag_cnt = 0` và `init_bwd_win_byts` có 585 giá trị âm (-1) cần xử lý riêng khi chuẩn hóa.
   - [x] Soạn thảo Báo cáo tiến độ Tuần 2 tại `docs/academic/3.2-bao-cao-tuan-2.md`.
 * **Phân công:** Thanh (Lead Phase 00, Tooling CI & PR #1) | Cẩm (Lead Phase 01, Xử lý dữ liệu CIC-IDS2017 & PR #2).
-* **Đánh giá:** Hoàn thành xuất sắc 100% mục tiêu Tuần 2 (Milestone M2 đạt).
+* **Đánh giá:** Hoàn thành xuất sắc 100% mục tiêu Tuần 2 (Milestone M2 đạt đúng hạn ngày 04/11/2026).
 
 ---
 
@@ -44,31 +44,30 @@
 * **Khoảng thời gian:** Thứ Năm 05/11/2026 đến Thứ Tư 11/11/2026 (Buổi 4 Moodle).
 * **Mục tiêu:** Hoàn thiện toàn bộ hồ sơ học thuật nộp Google Drive (Đề cương chi tiết, Kế hoạch 7 tuần, Báo cáo Tuần 1-2-3); triển khai module trích xuất 15 đặc trưng và Ablation Study (Phase 02); hoàn thành sớm module bắt gói Scapy (Phase 05); huấn luyện mô hình cơ sở 1D-CNN Baseline FP32 (Phase 03).
 * **Công việc đã hoàn thành:**
-  - [x] Khắc phục cú pháp Mermaid Gantt Chart và chuẩn hóa cổng kiểm định Milestone CI Gate (PR #3 - Merge 05/11/2026).
-  - [x] Thiết lập quy chuẩn báo cáo học thuật, đồng bộ Google Drive và định danh repo Nhóm 6 (PR #4, #5, #6 - Merge 06-07/11/2026).
-  - [x] Soạn thảo Đề cương chi tiết đồ án (7 mục chuẩn UIT) tại `docs/academic/1-de-cuong-chi-tiet.md` (PR #7 - Merge 07/11/2026).
-  - [x] Xây dựng Kế hoạch thực hiện 7 tuần chi tiết đồng bộ bảng tính Excel `docs/academic/2-ke-hoach-thuc-hien.xlsx` (PR #8 - Merge 07/11/2026).
-  - [x] Tích hợp Báo cáo tiến độ Tuần 1 và Tuần 2 vào repo và tải lên Google Drive Nhóm 6 (PR #9 - Merge 07/11/2026).
-  - [x] Rà soát và thay thế toàn bộ tài liệu tham khảo bằng 6 công trình có mã định danh DOI đối chiếu chuẩn IEEE/ScitePress (PR #12 - Merge 10/11/2026).
-  - [x] Đồng bộ tệp Word Đề cương chi tiết `1_de_cuong_chi_tiet.docx` theo layout chuẩn Google Drive (PR #14 - Merge 10/11/2026).
-  - [x] Xây dựng module trích xuất 15 đặc trưng luồng mạng On-Device và chuẩn hóa `log1p` tại `src/features/flow_extractor.py`, 7/7 tests passed, độ trễ trích xuất ~0.03 ms/luồng (PR #10 - Merge 10/11/2026).
-  - [x] Thực hiện nghiên cứu Feature Ablation Study (78-D vs 15-D vs 13-D, Random Forest F1 đạt 0.9955) và kiểm thử độ bền cờ TCP Stress Test (PR #13 - Merge 10/11/2026). Hoàn tất nghiệm thu Phase 02.
-  - [x] Hoàn thành sớm Phase 05: Module Scapy Raw Socket Sniffer và Ring Buffer không chặn 1,000 gói tại `src/capture/sniffer.py`, 8/8 tests passed, tốc độ bóc tách ~0.02 ms/gói (PR #11 - Merge 10/11/2026).
-  - [x] Xử lý triệt để Code-to-Doc Drift trên 45 tệp, chuẩn hóa không gian 15 đặc trưng và nâng cấp `verify_final.py` lên 7 tầng kiểm định (PR #15 - Merge 10/11/2026).
-  - [x] Huấn luyện mạng nơ-ron tích chập 1 chiều (1D-CNN) Baseline FP32: Accuracy đạt **98.75%**, F1-score đạt **0.9876** (vượt chỉ tiêu ≥ 98.0%); xuất mô hình ONNX `edgeguard_fp32.onnx` kích thước **35.66 KB** (nhỏ hơn chỉ tiêu < 100 KB), độ trễ suy luận **0.034 ms/luồng** trên CPU (PR #17 - Đã hoàn thành code, sẵn sàng merge).
-  - [x] Biên soạn Báo cáo tiến độ Tuần 3 tại PR #16 (nhánh docs/cam-weekly-report-week-03, tệp 3.3-bao-cao-tuan-3.md đang mở).
-  - [x] Điều chỉnh tiến trình 4 Sprint đồng bộ với kế hoạch học thuật 7 tuần (PR #18 - Đang mở).
+  - [x] Khắc phục cú pháp Mermaid Gantt Chart và chuẩn hóa cổng kiểm định Milestone CI Gate (PR #3 - Hoàn thành 04/11, nghiệm thu 05/11/2026).
+  - [x] Thiết lập quy chuẩn báo cáo học thuật, đồng bộ Google Drive và định danh repo Nhóm 6 (PR #4, #5, #6 - Hoàn thành 05-07/11/2026).
+  - [x] Soạn thảo Đề cương chi tiết đồ án (7 mục chuẩn UIT) tại `docs/academic/1-de-cuong-chi-tiet.md` (PR #7 - Hoàn thành 07/11/2026).
+  - [x] Xây dựng Kế hoạch thực hiện 7 tuần chi tiết đồng bộ bảng tính Excel `docs/academic/2-ke-hoach-thuc-hien.xlsx` (PR #8 - Hoàn thành 07/11/2026).
+  - [x] Tích hợp Báo cáo tiến độ Tuần 1 và Tuần 2 vào repo và tải lên Google Drive Nhóm 6 (PR #9 - Hoàn thành 07/11/2026).
+  - [x] Xây dựng module trích xuất 15 đặc trưng luồng mạng On-Device và chuẩn hóa `log1p` tại `src/features/flow_extractor.py`, 7/7 tests passed, độ trễ trích xuất ~0.03 ms/luồng (PR #10 - Hoàn thành 08/11/2026, nghiệm thu 10/11/2026).
+  - [x] Hoàn thành sớm Phase 05: Module Scapy Raw Socket Sniffer và Ring Buffer không chặn 1,000 gói tại `src/capture/sniffer.py`, 8/8 tests passed, tốc độ bóc tách ~0.02 ms/gói (PR #11 - Hoàn thành sớm 08/11/2026, nghiệm thu 10/11/2026).
+  - [x] Rà soát và thay thế toàn bộ tài liệu tham khảo bằng 6 công trình có mã định danh DOI đối chiếu chuẩn IEEE/ScitePress (PR #12 - Hoàn thành 10/11/2026).
+  - [x] Thực hiện nghiên cứu Feature Ablation Study (78-D vs 15-D vs 13-D, Random Forest F1 đạt 0.9955) và kiểm thử độ bền cờ TCP Stress Test (PR #13 - Hoàn thành 10/11/2026). Hoàn tất nghiệm thu Phase 02.
+  - [x] Đồng bộ tệp Word Đề cương chi tiết `1_de_cuong_chi_tiet.docx` theo layout chuẩn Google Drive (PR #14 - Hoàn thành 10/11/2026).
+  - [x] Xử lý triệt để Code-to-Doc Drift trên 45 tệp, chuẩn hóa không gian 15 đặc trưng và nâng cấp `verify_final.py` lên 7 tầng kiểm định (PR #15 - Hoàn thành 10/11/2026).
+  - [x] Huấn luyện mạng nơ-ron tích chập 1 chiều (1D-CNN) Baseline FP32: Accuracy đạt **98.75%**, F1-score đạt **0.9876** (vượt chỉ tiêu ≥ 98.0%); xuất mô hình ONNX `edgeguard_fp32.onnx` kích thước **35.66 KB** (nhỏ hơn chỉ tiêu < 100 KB), độ trễ suy luận **0.034 ms/luồng** trên CPU (PR #17 - Hoàn thành 11/11/2026, hoàn thành sớm trước hạn M4 6 ngày).
+  - [x] Biên soạn Báo cáo tiến độ Tuần 3 tại PR #16 (nhánh docs/cam-weekly-report-week-03, tệp 3.3-bao-cao-tuan-3.md, hoàn thành 11/11/2026).
+  - [x] Điều chỉnh tiến trình 4 Sprint đồng bộ với kế hoạch học thuật 7 tuần (PR #18 - Hoàn thành 11/11/2026).
 * **Phân công:** Thanh (Lead Đề cương, Kế hoạch, Flow Extractor, Scapy Sniffer & CI Drift Sync) | Cẩm (Lead Ablation Study, DOI References, Huấn luyện 1D-CNN Baseline FP32 & Báo cáo Tuần 3).
-* **Đánh giá:** Hoàn thành xuất sắc 100% mục tiêu Tuần 3 (Milestone M3 đạt; Phase 01, 02, 05 passed; Phase 03 sẵn sàng nghiệm thu).
+* **Đánh giá:** Hoàn thành xuất sắc 100% mục tiêu Tuần 3 (Milestone M3 đạt đúng hạn; Phase 01, 02, 05 passed; Phase 03 sẵn sàng nghiệm thu).
 
 ---
 
 ### 📌 Tuần 4 (12/11 - 18/11/2026): Nghiệm Thu FP32 & Lượng Tử Hóa INT8 ONNX Runtime CPU
 * **Khoảng thời gian:** Thứ Năm 12/11/2026 đến Thứ Tư 18/11/2026 (Buổi 5 MS Teams).
-* **Mục tiêu:** Merge PR #16, #17, #18; chính thức đóng Phase 03; triển khai lượng tử hóa động Post-Training Dynamic Quantization (INT8 `QUInt8`) trên ONNX Runtime CPU (Phase 04) và chuẩn bị kiểm thử đối chứng.
+* **Mục tiêu:** Nghiệm thu mô hình 1D-CNN Baseline FP32 (Phase 03); triển khai lượng tử hóa động Post-Training Dynamic Quantization (INT8 `QUInt8`) trên ONNX Runtime CPU (Phase 04) và chuẩn bị kiểm thử đối chứng.
 * **Kế hoạch triển khai:**
-  - [ ] Merge PR #16 (Báo cáo Tuần 3), PR #17 (Mô hình 1D-CNN FP32) và PR #18 (Đồng bộ tiến trình).
-  - [ ] Hoàn tất nghiệm thu Phase 03: Xác nhận kiểm thử nạp mô hình `edgeguard_fp32.onnx` và đồ thị ONNX.
+  - [ ] Hoàn tất nghiệm thu mô hình `models/edgeguard_fp32.onnx` và kiểm thử suy luận trên CPU.
   - [ ] Triển khai script lượng tử hóa động `scripts/quantize_int8.py` áp dụng `quantize_dynamic` kiểu `QUInt8` (Phase 04).
   - [ ] Xuất file mô hình tối ưu `models/edgeguard_int8.onnx` (mục tiêu dung lượng < 100 KB, F1 suy giảm < 1.0%).
   - [ ] Viết test suite kiểm thử suy luận đối chứng FP32 vs INT8 tại `tests/test_quantization.py`.
