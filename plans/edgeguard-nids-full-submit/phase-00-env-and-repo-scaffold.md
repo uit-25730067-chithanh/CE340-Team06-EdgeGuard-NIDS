@@ -4,7 +4,7 @@ title: "Scaffold Môi Trường, Công Cụ & Thiết Lập Kho Lưu Trữ Cơ S
 status: passed
 priority: P0
 effort: "3h"
-sprint: "Sprint 1 (22/10/2026 - 28/10/2026)"
+sprint: "Sprint 1 (21/10/2026 - 28/10/2026 | Tuần 1)"
 owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
 dependencies: []
 ---

@@ -8,7 +8,7 @@ Thư mục quản trị kiến trúc mạng nơ-ron học sâu (Deep Neural Netw
 
 Mô hình phân loại luồng mạng độc hại sử dụng kiến trúc mạng nơ-ron tích chập 1 chiều (1D-CNN) kết hợp các lớp tuyến tính (MLP) tinh gọn:
 
-* **Đầu vào (Input Tensor):** `[batch_size, 15]` (hoặc `[batch_size, 20]`), kiểu `float32`, chứa các đặc trưng luồng mạng đã được chuẩn hóa phi tuyến On-Device bằng hàm `log1p(x)`.
+* **Đầu vào (Input Tensor):** `[batch_size, 15]`, kiểu `float32`, chứa 15 đặc trưng luồng mạng đã được chuẩn hóa phi tuyến On-Device bằng hàm `log1p(x)`.
 * **Cấu trúc tầng ẩn:**
   - Tầng 1: Tuyến tính / Conv1D (Hidden Dim: 64) kèm hàm kích hoạt ReLU.
   - Tầng 2: Tuyến tính (Hidden Dim: 32) kèm hàm kích hoạt ReLU.
@@ -24,10 +24,10 @@ Mô hình phân loại luồng mạng độc hại sử dụng kiến trúc mạ
 Nhằm tối ưu hóa tốc độ thực thi trên CPU máy trạm không có card đồ họa chuyên dụng:
 * **Phương pháp nén:** Áp dụng dynamic quantization (lượng tử hóa động các trọng số tuyến tính sang định dạng `QUInt8`).
 * **Định dạng triển khai:** Chuẩn mở ONNX (Open Neural Network Exchange), tương thích hoàn toàn với runtime CPU `onnxruntime`.
-* **Chỉ tiêu kỹ thuật mục tiêu:**
-  - Dung lượng mô hình FP32 cơ sở: < 300 KB.
-  - Dung lượng mô hình INT8 tối ưu: < 100 KB (giảm 3-4 lần).
-  - Độ trễ suy luận mục tiêu trên CPU: < 1.0 ms / luồng.
+* **Chỉ tiêu kỹ thuật & kết quả thực nghiệm:**
+  - Dung lượng mô hình FP32 cơ sở: **35.66 KB** (8.626 tham số, Accuracy 98.75%, F1 0.9876).
+  - Dung lượng mô hình INT8 tối ưu: **~9 - 12 KB** (mục tiêu nén ~3-4 lần).
+  - Độ trễ suy luận thực tế trên CPU: **0.034 ms / luồng** (< 2.0 ms mục tiêu).
 
 ---
 

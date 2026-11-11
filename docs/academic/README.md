@@ -34,7 +34,7 @@ Nhóm hoạt động theo cơ chế phối hợp chéo linh hoạt (50% - 50% Fl
 | STT | Biểu mẫu gốc (`docs/templates/`) | Tệp Markdown SSOT dự kiến | Phụ trách chính | Phối hợp / Review | Mục tiêu & Sản phẩm đầu ra |
 | :---: | :--- | :--- | :--- | :--- | :--- |
 | **1** | `1_mau_de_cuong_chi_tiet.docx` | **1-de-cuong-chi-tiet.md** | **Đặng Chí Thanh** | Bùi Thị Mỷ Cẩm | Đề cương chi tiết 7 mục chuẩn UIT: Scope đề tài, tối thiểu 4 tài liệu tham khảo IEEE, mục tiêu 2 cấp độ và sơ đồ kiến trúc. |
-| **2** | `2_ke_hoach_thuc_hien.xlsx` | **2-ke-hoach-thuc-hien.md** | **Đặng Chí Thanh** | Bùi Thị Mỷ Cẩm | Kế hoạch thực hiện 10 tuần, phân bổ công việc theo tuần và đồng bộ trạng thái nghiệm thu. |
+| **2** | `2_ke_hoach_thuc_hien.xlsx` | **2-ke-hoach-thuc-hien.md** | **Đặng Chí Thanh** | Bùi Thị Mỷ Cẩm | Kế hoạch thực hiện 7 tuần, phân bổ công việc theo tuần và đồng bộ trạng thái nghiệm thu. |
 | **3** | `3_mau_bao_cao_tuan.docx` | **3-mau-bao-cao-tuan.md** | **Bùi Thị Mỷ Cẩm** | Đặng Chí Thanh | Báo cáo tiến độ tuần định kỳ nộp thứ Bảy hàng tuần lên Google Drive Nhóm 6, kèm log thực nghiệm. |
 | **4** | `4_mau_bao_cao_do_an.docx` | **4-bao-cao-do-an.md** | **Đặng Chí Thanh** (Lead) | Bùi Thị Mỷ Cẩm (Co-lead) | Cuốn báo cáo đồ án 5 chương chuẩn UIT (độ dài 30 - 70 trang), 100% Black typography, số liệu khớp Phase 07. |
 | **5** | `5_mau_slide_bao_cao.pptx` | **5-slide-bao-cao.md** | **Bùi Thị Mỷ Cẩm** (Lead) | Đặng Chí Thanh (Co-lead) | Kịch bản Slide 16:9 thuyết trình 10 phút bảo vệ, cấu trúc 5 phần cô đọng, công thức và hình vẽ minh họa. |
@@ -43,14 +43,14 @@ Nhóm hoạt động theo cơ chế phối hợp chéo linh hoạt (50% - 50% Fl
 
 ## 3. Quy Ước Đặt Tên Đặc Biệt Cho Mục 3 (Báo Cáo Tuần)
 
-Do môn học kéo dài **10 tuần**, tệp số 3 được quản lý linh hoạt như sau:
+Do kế hoạch đồ án môn học kéo dài **7 tuần** (kèm đợt nghiệm thu Tuần 8-9), tệp số 3 được quản lý linh hoạt như sau:
 * Khi bước vào Phase 02, tệp biểu mẫu **3-mau-bao-cao-tuan.md** sẽ được khởi tạo chứa cấu trúc báo cáo tuần theo quy định của ThS. Phan Đình Duy.
 * Khi thực hiện báo cáo từng tuần, thành viên phụ trách (bạn Cẩm) nhân bản tệp mẫu thành các tệp cụ thể theo quy ước số thứ tự:
   - `3.1-bao-cao-tuan-1`: Báo cáo tiến độ Tuần 1
   - `3.2-bao-cao-tuan-2`: Báo cáo tiến độ Tuần 2
   - `3.3-bao-cao-tuan-3`: Báo cáo tiến độ Tuần 3
   - ...
-  - `3.10-bao-cao-tuan-10`: Báo cáo tiến độ Tuần 10
+  - `3.7-bao-cao-tuan-7`: Báo cáo tiến độ Tuần 7
 * Quy ước này vừa giữ nguyên cấu trúc phẳng trong thư mục `docs/academic/`, vừa giúp tra cứu tiến độ từng tuần mạch lạc và dễ dàng rà soát lịch sử Git commit.
 
 ---
@@ -98,5 +98,5 @@ Quy chuẩn định dạng tài liệu và cấu trúc SSOT tại thư mục nà
 | **Công thức & Chỉ số** | Ký tự Unicode (`≤`, `≥`, `≠`, `≈`, `×`, `→`) hoặc inline code | Giữ nguyên ký tự Unicode hoặc chuyển thành đối tượng công thức bản địa OMML. Tuyệt đối không dùng ký pháp raw LaTeX dollar (`$`). | Quy định văn phong UIT |
 | **Trích dẫn tài liệu** | Ký hiệu số trong ngoặc vuông `[1]`, `[2]` | Nhúng vào trường trích dẫn Word hoặc danh mục tài liệu tham khảo chuẩn IEEE ở cuối tài liệu. | Chuẩn IEEE & Bài giảng Buổi 3 |
 | **Báo cáo tuần** | Tệp **3.X-bao-cao-tuan-X.md** | Đổ dữ liệu vào biểu mẫu `docs/templates/3_mau_bao_cao_tuan.docx`, giữ nguyên cấu trúc bảng công việc của thầy. | Biểu mẫu ThS. Phan Đình Duy |
-| **Kế hoạch 10 tuần** | Tệp **2-ke-hoach-thuc-hien.md** | Đổ dữ liệu vào file Excel `docs/templates/2_ke_hoach_thuc_hien.xlsx`, bảo toàn các cột công thức và đánh giá. | Biểu mẫu ThS. Phan Đình Duy |
+| **Kế hoạch 7 tuần** | Tệp **2-ke-hoach-thuc-hien.md** | Đổ dữ liệu vào file Excel `docs/templates/2_ke_hoach_thuc_hien.xlsx`, bảo toàn các cột công thức và đánh giá. | Biểu mẫu ThS. Phan Đình Duy |
 

@@ -39,7 +39,7 @@ Quy trình chuẩn hóa gồm 4 bước:
 1. **Tổng hợp dữ liệu kỹ thuật từ Track 1:** Lấy log đo đạc thực tế, hình ảnh minh họa từ sprint tương ứng.
 2. **Soạn thảo Markdown tại `docs/academic/` (Cấu trúc phẳng):** Tuân thủ 4 mục bắt buộc trong biểu mẫu của thầy:
    - Tệp mẫu: `docs/academic/3-mau-bao-cao-tuan.md`
-   - Nhân bản theo tuần: `docs/academic/3.04-bao-cao-tuan-04.md`, `docs/academic/3.05-bao-cao-tuan-05.md`...
+   - Nhân bản theo tuần quy ước chuẩn: `3.1-bao-cao-tuan-1.md` đến `3.7-bao-cao-tuan-7.md` (ví dụ: `docs/academic/3.4-bao-cao-tuan-4.md`, `docs/academic/3.5-bao-cao-tuan-5.md`...)
    - Mục 1: Nội dung công việc trong tuần.
    - Mục 2: Phân công thực hiện (Ai làm gì, tỷ lệ đóng góp).
    - Mục 3: Báo cáo quá trình thực hiện (kèm ảnh chụp màn hình terminal/giao diện, bảng số liệu thực nghiệm).
@@ -54,10 +54,10 @@ Quy trình chuẩn hóa gồm 4 bước:
 
 | Tuần | Nội dung báo cáo trọng tâm | Tệp Markdown SSOT | Tệp Office nộp Drive | Hạn nộp |
 | :---: | :--- | :--- | :--- | :---: |
-| **04** | Huấn luyện mô hình 1D-CNN Baseline FP32 & Lượng tử hóa INT8 | `docs/academic/3.04-bao-cao-tuan-04.md` | `Báo cáo tuần 4 - Nhóm 6.docx` | 15/11/2026 |
-| **05** | Huấn luyện 1D-CNN Baseline FP32 & Lượng tử hóa INT8 | `docs/academic/3.05-bao-cao-tuan-05.md` | `Báo cáo tuần 5 - Nhóm 6.docx` | 22/11/2026 |
-| **06** | Hiện thực Scapy Sniffer, Ring Buffer và Desktop Tray UI | `docs/academic/3.06-bao-cao-tuan-06.md` | `Báo cáo tuần 6 - Nhóm 6.docx` | 29/11/2026 |
-| **07** | Đo đạc thực nghiệm đối chứng định lượng & Bộ test suite | `docs/academic/3.07-bao-cao-tuan-07.md` | `Báo cáo tuần 7 - Nhóm 6.docx` | 06/12/2026 |
+| **04** | Huấn luyện mô hình 1D-CNN Baseline FP32 & Lượng tử hóa INT8 | `docs/academic/3.4-bao-cao-tuan-4.md` | `Báo cáo tuần 4 - Nhóm 6.docx` | 15/11/2026 |
+| **05** | Huấn luyện 1D-CNN Baseline FP32 & Lượng tử hóa INT8 | `docs/academic/3.5-bao-cao-tuan-5.md` | `Báo cáo tuần 5 - Nhóm 6.docx` | 22/11/2026 |
+| **06** | Hiện thực Scapy Sniffer, Ring Buffer và Desktop Tray UI | `docs/academic/3.6-bao-cao-tuan-6.md` | `Báo cáo tuần 6 - Nhóm 6.docx` | 29/11/2026 |
+| **07** | Đo đạc thực nghiệm đối chứng định lượng & Bộ test suite | `docs/academic/3.7-bao-cao-tuan-7.md` | `Báo cáo tuần 7 - Nhóm 6.docx` | 06/12/2026 |
 
 ---
 

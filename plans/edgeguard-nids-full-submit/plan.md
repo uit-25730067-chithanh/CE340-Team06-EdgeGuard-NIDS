@@ -7,8 +7,8 @@ effort: "~50h (Nhóm 2 thành viên: Đặng Chí Thanh & Bùi Thị Mỷ Cẩm)
 branch: main
 tags: [ce340, edge-ai, nids, onnx, int8, scapy, 1d-cnn, academic, submit]
 created: 2026-10-22
-updated: 2026-11-10
-sprints: "4 sprints | Bắt đầu: 22/10/2026 | Nghiệm thu cuối kỳ: 16/12/2026"
+updated: 2026-11-11
+sprints: "4 sprints (Ánh xạ 7 tuần học thuật) | Bắt đầu: 21/10/2026 | Nghiệm thu cuối kỳ: 16/12/2026"
 ---
 
 # Plan: CE340 Final - EdgeGuard NIDS Full Submit
@@ -27,14 +27,14 @@ Xây dựng hệ thống học máy biên hoàn chỉnh (On-Device Edge AI) bả
 
 ---
 
-## 📅 Sprint Timeline
+## 📅 Sprint Timeline (Đồng bộ Kế hoạch 7 Tuần Học Thuật SSOT)
 
-| Sprint | Thời gian | Mục tiêu trọng tâm |
+| Sprint | Thời gian (Khớp tuần) | Mục tiêu trọng tâm |
 | :--- | :--- | :--- |
-| **Sprint 1** | 22/10 - 28/10 | Setup môi trường biên, Scapy, ONNX, kiểm định `verify_final.py` (Phase 00 Passed ✅); Khảo sát tập dữ liệu CIC-IDS2017 & gán nhãn PortScan/Benign (Phase 01 Passed ✅). |
-| **Sprint 2** | 29/10 - 11/11 | Kỹ nghệ 15 đặc trưng luồng mạng biên (Phase 02), Huấn luyện 1D-CNN Baseline FP32 (Phase 03), Lượng tử hóa INT8 ONNX CPU (Phase 04). |
-| **Sprint 3** | 12/11 - 25/11 | Bắt gói tin Scapy & Ring Buffer (Phase 05), Ứng dụng Desktop khay hệ thống (Phase 06), Đo đạc thực nghiệm đối chứng 4 chỉ số (Phase 07), Bộ test suite pytest tự động (Phase 08). |
-| **Sprint 4** | 26/11 - 16/12 | Soạn thảo Báo cáo học thuật Word (.docx) (Phase 09), Slide thuyết trình PPTX & Video demo 5 phút (Phase 10), Đóng gói hồ sơ nghiệm thu cuối kỳ (Phase 11). |
+| **Sprint 1** | 21/10 - 04/11 (Tuần 1 & 2) | Setup môi trường biên, Scapy, ONNX, kiểm định `verify_final.py` (Phase 00 Passed ✅); Khảo sát tập dữ liệu CIC-IDS2017 & gán nhãn PortScan/Benign 2,000 mẫu (Phase 01 Passed ✅). |
+| **Sprint 2** | 05/11 - 18/11 (Tuần 3 & 4) | Kỹ nghệ 15 đặc trưng luồng mạng biên & chuẩn hóa log1p (Phase 02 Passed ✅ - Tuần 3: 05/11 - 11/11), Huấn luyện 1D-CNN Baseline FP32 & xuất ONNX CPU (Phase 03 - Tuần 4: 12/11 - 18/11, đang nghiệm thu). |
+| **Sprint 3** | 19/11 - 02/12 (Tuần 5 & 6) | Lượng tử hóa INT8 ONNX CPU (Phase 04 - Tuần 5: 19/11 - 25/11), Bắt gói tin Scapy & Ring Buffer (Phase 05 Passed ✅ làm sớm - Tuần 6), Ứng dụng Desktop khay hệ thống Tray UI (Phase 06 - Tuần 6: 26/11 - 02/12). |
+| **Sprint 4** | 03/12 - 16/12 (Tuần 7 & Nghiệm thu) | Đo đạc thực nghiệm đối chứng 4 chỉ số (Phase 07), Bộ test suite pytest tự động (Phase 08), Báo cáo Word UIT (.docx) (Phase 09), Slide PPTX & Video demo (Phase 10), Đóng gói hồ sơ nghiệm thu cuối kỳ (Phase 11). |
 
 ---
 
@@ -53,12 +53,12 @@ Xây dựng hệ thống học máy biên hoàn chỉnh (On-Device Edge AI) bả
 | 00 | [Environment & Baseline Setup](./phase-00-env-and-repo-scaffold.md) | **Thanh** & **Cẩm** | Sprint 1 | `passed` ✅ | ONNX Runtime CPU, Scapy, pytest sẵn sàng, `verify_final.py` pass 100% |
 | 01 | [Dataset Acquisition & Profiling](./phase-01-dataset-acquisition-and-profiling.md) | **Cẩm** (lead) + **Thanh** | Sprint 1 | `passed` ✅ | 2,000 mẫu CIC-IDS2017 PortScan/Benign cân bằng, phân bố nhãn minh bạch |
 | 02 | [Feature Engineering & Pipeline](./phase-02-feature-engineering-and-pipeline.md) | **Thanh** (lead) + **Cẩm** | Sprint 2 | `passed` ✅ | Trích xuất đủ 15 đặc trưng luồng biên, chuẩn hóa log1p, lưu `features_15_dim.csv`, ablation report |
-| 03 | [Baseline Model Training (FP32)](./phase-03-baseline-model-training-fp32.md) | **Cẩm** (lead) + **Thanh** | Sprint 2 | `in-progress` 🟡 | 1D-CNN đạt Accuracy ≥ 98.5% trên tập test, xuất file `edgeguard_fp32.onnx` |
-| 04 | [INT8 Quantization & ONNX Export](./phase-04-int8-quantization-and-onnx-export.md) | **Cẩm** (lead) + **Thanh** | Sprint 2 | `not-started` 🔲 | Lượng tử hóa INT8 giảm kích thước 4x (0.8 MB), suy giảm chính xác < 1.0% |
+| 03 | [Baseline Model Training (FP32)](./phase-03-baseline-model-training-fp32.md) | **Cẩm** (lead) + **Thanh** | Sprint 2 | `in-progress` 🟡 | 1D-CNN đạt Accuracy 98.75%, F1 0.9876, xuất file `edgeguard_fp32.onnx` (35.66 KB) |
+| 04 | [INT8 Quantization & ONNX Export](./phase-04-int8-quantization-and-onnx-export.md) | **Cẩm** (lead) + **Thanh** | Sprint 3 | `not-started` 🔲 | Lượng tử hóa INT8 giảm kích thước ~3-4x (~9 - 12 KB), suy giảm chính xác < 1.0% |
 | 05 | [Scapy Sniffer & Engine](./phase-05-scapy-sniffer-and-engine.md) | **Thanh** (lead) + **Cẩm** | Sprint 3 | `passed` ✅ | Bắt gói tin socket, gom luồng TCP/UDP qua Ring Buffer Drop-Oldest, mô phỏng Zero-Privilege |
 | 06 | [Desktop Tray UI Application](./phase-06-desktop-tray-ui-application.md) | **Thanh** | Sprint 3 | `not-started` 🔲 | Ứng dụng khay hệ thống hiển thị trạng thái (🟢 SECURE / 🔴 ALERT) kèm popup |
-| 07 | [Empirical Benchmarking & Ablation](./phase-07-empirical-benchmarking-ablation.md) | **Thanh** & **Cẩm** | Sprint 3 | `not-started` 🔲 | Đo đạc 4 thông số định lượng (Latency, RAM, CPU, Throughput) qua `scripts/measure_latency.py`, xuất báo cáo CSV |
-| 08 | [Automated Testing & Verification](./phase-08-automated-testing-and-verification.md) | **Thanh** (lead) + **Cẩm** | Sprint 3 | `not-started` 🔲 | 29/29 unit tests pytest passed, kiểm định 7 tầng `verify_final.py` pass 100% |
+| 07 | [Empirical Benchmarking & Ablation](./phase-07-empirical-benchmarking-ablation.md) | **Thanh** & **Cẩm** | Sprint 4 | `not-started` 🔲 | Đo đạc 4 thông số định lượng (Latency, RAM, CPU, Throughput) qua `scripts/measure_latency.py`, xuất báo cáo CSV |
+| 08 | [Automated Testing & Verification](./phase-08-automated-testing-and-verification.md) | **Thanh** (lead) + **Cẩm** | Sprint 4 | `not-started` 🔲 | 29/29 unit tests pytest passed, kiểm định 7 tầng `verify_final.py` pass 100% |
 | 09 | [Academic Report Documentation (Word UIT)](./phase-09-academic-report-documentation.md) | **Thanh** (lead) + **Cẩm** | Sprint 4 | `not-started` 🔲 | Báo cáo Word ≥ 20 trang chuẩn UIT, Times New Roman 13pt, Black typography |
 | 10 | [Presentation Slides & Demo Video](./phase-10-presentation-slides-and-demo.md) | **Cẩm** (lead) + **Thanh** | Sprint 4 | `not-started` 🔲 | Bộ Slide 18-20 trang 16:9 chuẩn UIT, kịch bản thuyết trình, video demo 5 phút |
 | 11 | [Submit Packaging & Audit](./phase-11-submit-packaging-and-audit.md) | **Thanh** (lead) + **Cẩm** | Sprint 4 | `not-started` 🔲 | `build_submit_package.py` xuất `25730067_25730013.zip` đạt chuẩn nộp |

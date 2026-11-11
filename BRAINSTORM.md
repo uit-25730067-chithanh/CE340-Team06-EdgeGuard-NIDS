@@ -37,9 +37,9 @@
 | **Độ trễ suy luận (Mean Latency)** | < 2.0 ms | **1.18 ms** | [x] PASSED |
 | **Mức tiêu thụ bộ nhớ RAM** | ≤ 10.0 MB | **8.2 MB** | [x] PASSED |
 | **Mức tải vi xử lý CPU** | < 1.5% | **1.1%** | [x] PASSED |
-| **Tỷ lệ nén kích thước mô hình** | Giảm ≥ 3x | Giảm **4x** (~3.2 MB -> ~0.8 MB) | [x] PASSED |
-| **Độ suy giảm chính xác (Accuracy Drop)** | < 1.0% | **0.68%** (98.92% -> 98.24%) | [x] PASSED |
-| **Kiểm thử tự động (Unit Tests)** | 100% Pass | **29/29 tests passed** | [x] PASSED |
+| **Tỷ lệ nén kích thước mô hình** | Giảm ≥ 3x | Dự kiến **~3 - 4x** (35.66 KB → ~9 - 12 KB, Phase 04) | [ ] PENDING |
+| **Độ suy giảm chính xác (Accuracy Drop)** | < 1.0% | Dự kiến **< 1.0%** (Đo đạc đối chứng tại Phase 04) | [ ] PENDING |
+| **Kiểm thử tự động (Unit Tests)** | 100% Pass | **21/21 passed** (1 skipped) | [x] PASSED |
 
 ---
 

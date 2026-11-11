@@ -98,7 +98,7 @@ Bảng tiêu chuẩn đối chứng định lượng dự kiến (sẽ nghiệm 
 
 | Chỉ số kỹ thuật | Dự kiến Baseline (FP32) | Mục tiêu Tối ưu (INT8) | Tiêu chuẩn Đồ án CE340 | Trạng thái Nghiệm thu |
 | :--- | :---: | :---: | :---: | :---: |
-| **Kích thước mô hình** | Dự kiến ~3.2 MB | Mục tiêu < 100 KB | Giảm tối thiểu 3x | [TBD - Phase 04] |
+| **Kích thước mô hình** | **35.66 KB** (8.626 tham số) | Mục tiêu **~9 - 12 KB** | Giảm tối thiểu 3x | [TBD - Phase 04] |
 | **Độ trễ suy luận (Latency)** | Dự kiến < 5.0 ms | Mục tiêu < 1.50 ms | **< 2.0 ms** | [TBD - Phase 07] |
 | **Thông lượng (Throughput)** | Dự kiến > 200 flows/s | Mục tiêu > 800 flows/s | Đáp ứng tốc độ card mạng | [TBD - Phase 07] |
 | **Mức tiêu thụ bộ nhớ RAM** | Dự kiến ≤ 30.0 MB | Mục tiêu ≤ 10.0 MB | **≤ 10.0 MB** | [TBD - Phase 07] |
