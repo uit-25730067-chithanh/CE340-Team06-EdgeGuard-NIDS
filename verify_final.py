@@ -182,9 +182,9 @@ def check_layer_5_pytest():
     res = subprocess.run(cmd, cwd=BASE_DIR, capture_output=True, text=True)
     if res.returncode == 0:
         print("  [PASSED] pytest draft/edgeguard-app/tests succeeded!")
-        lines = [line for line in res.stdout.splitlines() if "passed in" in line]
+        lines = [line for line in res.stdout.splitlines() if "passed" in line and " in " in line]
         if lines:
-            print(f"  [DETAILS] {lines[-1]}")
+            print(f"  [DETAILS] {lines[-1].strip()}")
         return True
     else:
         print(f"  [FAILED] pytest failed with return code {res.returncode}")
