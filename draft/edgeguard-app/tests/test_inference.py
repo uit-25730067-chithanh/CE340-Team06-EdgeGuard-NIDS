@@ -29,12 +29,15 @@ N_FEATURES = len(FEATURE_NAMES_15)
 
 @pytest.fixture(scope="module")
 def onnx_session():
-    """Initializes and yields a CPU-based ONNX Runtime inference session."""
+    """Initializes and yields a single-thread sequential CPU ONNX Runtime session."""
     assert MODEL_PATH.is_file(), f"Mô hình {MODEL_PATH} không tồn tại trên đĩa!"
-    session = ort.InferenceSession(
-        str(MODEL_PATH), providers=["CPUExecutionProvider"]
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = 1
+    opts.inter_op_num_threads = 1
+    opts.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+    return ort.InferenceSession(
+        str(MODEL_PATH), sess_options=opts, providers=["CPUExecutionProvider"]
     )
-    return session
 
 
 def test_fp32_model_file_exists_and_size():
@@ -65,11 +68,14 @@ def test_onnx_model_graph_structure_and_validity():
 
 
 def test_inference_session_cpu_execution_provider(onnx_session):
-    """Verifies that inference runs exclusively on CPUExecutionProvider (Zero-Cloud Edge AI)."""
+    """Verifies single-thread sequential CPUExecutionProvider edge configuration."""
     providers = onnx_session.get_providers()
     assert "CPUExecutionProvider" in providers
-    active_provider = onnx_session.get_providers()[0]
-    assert "CPU" in active_provider
+    assert "CPU" in providers[0]
+    opts = onnx_session.get_session_options()
+    assert opts.intra_op_num_threads == 1
+    assert opts.inter_op_num_threads == 1
+    assert opts.execution_mode == ort.ExecutionMode.ORT_SEQUENTIAL
 
 
 def test_single_sample_inference_and_softmax_properties(onnx_session):
@@ -162,15 +168,20 @@ def test_inference_edge_cases_and_dimension_validation(onnx_session):
 
 
 def test_inference_handles_nan_and_inf_inputs(onnx_session):
-    """Verifies that FlowExtractor sanitizes NaN/Inf from noisy traffic before inference."""
+    """Verifies FlowExtractor sanitizes NaN/Inf/outliers from streaming flows before inference."""
     raw_corrupted = np.array(
-        [[np.nan, np.inf, -np.inf, 100.0] + [0.0] * (N_FEATURES - 4)],
-        dtype=np.float32,
+        [
+            [np.nan, np.inf, -np.inf, 100.0] + [0.0] * (N_FEATURES - 4),
+            [1e12, -500.0, np.nan, np.inf] + [1.0] * (N_FEATURES - 4),
+        ],
+        dtype=np.float64,
     )
     normalized = FlowExtractor.normalize_vector(raw_corrupted).astype(np.float32)
     assert np.all(np.isfinite(normalized)), "Vector chuẩn hóa chứa NaN hoặc Inf!"
 
     output = onnx_session.run(None, {"flow_features": normalized})[0]
-    assert output.shape == (1, len(CLASS_LABELS))
+    assert output.shape == (2, len(CLASS_LABELS))
     assert np.all(np.isfinite(output)), "Đầu ra suy luận chứa giá trị không hợp lệ!"
+    assert np.all((output >= 0.0) & (output <= 1.0))
+    assert all(int(p) in CLASS_LABELS for p in np.argmax(output, axis=1))
     np.testing.assert_allclose(np.sum(output, axis=1), 1.0, rtol=1e-5)
