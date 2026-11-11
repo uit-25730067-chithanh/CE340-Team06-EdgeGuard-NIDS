@@ -4,7 +4,7 @@ title: "Lượng Tử Hóa Sau Huấn Luyện (Quantization INT8)"
 status: not-started
 priority: P0
 effort: "6h"
-sprint: "Sprint 3 (18/11/2026 - 24/11/2026 | Tuần 5)"
+sprint: "Sprint 3 (19/11/2026 - 25/11/2026 | Tuần 5)"
 owner: "Bùi Thị Mỷ Cẩm (lead) & Đặng Chí Thanh"
 dependencies: ["03"]
 ---
@@ -148,6 +148,6 @@ TIÊU CHUẨN KIỂM ĐỊNH LƯỢNG TỬ HÓA INT8 (ONNX RUNTIME CPU):
 
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
-> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 3 - 18/11/2026 - 24/11/2026 | Tuần 5):**
+> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 3 - 19/11/2026 - 25/11/2026 | Tuần 5):**
 > 1. **Mục tiêu phase:** Lượng tử hóa mô hình 1D-CNN sang INT8 qua ONNX Dynamic Quantization, đạt tỷ lệ nén ≥ 3x và kiểm soát suy giảm độ chính xác < 1.0%.
 > 2. **Chỉ dẫn cho Agent tiếp theo:** Kích hoạt Phase 04 sau khi hoàn thành Phase 03; chạy kiểm thử suy luận cặp đối chứng FP32 vs INT8 trước khi chuyển giao sang Phase 05.

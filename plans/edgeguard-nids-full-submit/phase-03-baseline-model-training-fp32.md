@@ -4,7 +4,7 @@ title: "Huấn Luyện Mạng Nơ-ron Cơ Sở 1D-CNN (FP32)"
 status: not-started
 priority: P0
 effort: "5h"
-sprint: "Sprint 2 (11/11/2026 - 17/11/2026 | Tuần 4)"
+sprint: "Sprint 2 (12/11/2026 - 18/11/2026 | Tuần 4)"
 owner: "Bùi Thị Mỷ Cẩm (lead) & Đặng Chí Thanh"
 dependencies: ["02"]
 ---
@@ -135,6 +135,6 @@ TIÊU CHUẨN KIỂM ĐỊNH MÔ HÌNH 1D-CNN BASELINE (FP32):
 
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
-> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 2 - 11/11/2026 - 17/11/2026 | Tuần 4):**
+> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 2 - 12/11/2026 - 18/11/2026 | Tuần 4):**
 > 1. **Mục tiêu phase:** Thiết kế và huấn luyện mạng 1D-CNN Baseline FP32 trên dữ liệu 15 chiều, đạt Accuracy ≥ 98.0% và xuất file ONNX chuẩn hóa.
 > 2. **Chỉ dẫn cho Agent tiếp theo:** Kích hoạt Phase 03 sau khi Phase 02 nghiệm thu dữ liệu và vector 15 chiều; kiểm tra đồ thị ONNX trước khi chuyển giao sang Phase 04 để lượng tử hóa INT8.

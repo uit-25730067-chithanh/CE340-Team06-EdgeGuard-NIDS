@@ -4,7 +4,7 @@ title: "Kỹ Nghệ Đặc Trưng Luồng Mạng & Chuẩn Hóa Log1p"
 status: passed
 priority: P0
 effort: "6h"
-sprint: "Sprint 2 (04/11/2026 - 10/11/2026 | Tuần 3)"
+sprint: "Sprint 2 (05/11/2026 - 11/11/2026 | Tuần 3)"
 owner: "Đặng Chí Thanh (lead) & Bùi Thị Mỷ Cẩm"
 dependencies: ["01"]
 ---
@@ -128,6 +128,6 @@ TIÊU CHUẨN KIỂM ĐỊNH ABLATION STUDY (15 ĐẶC TRƯNG):
 
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
-> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 2 - 04/11/2026 - 10/11/2026 | Tuần 3):**
+> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 2 - 05/11/2026 - 11/11/2026 | Tuần 3):**
 > 1. **Mục tiêu phase:** Xây dựng module `FlowExtractor` quản lý luồng 5-tuple thời gian thực, thực hiện ablation study 80-D vs 15-D và chuẩn hóa toán học phi tuyến `np.log1p`.
 > 2. **Chỉ dẫn cho Agent tiếp theo:** Kích hoạt Phase 02 khi bước sang Sprint 2, triển khai kiểm thử trích xuất vector 15 chiều và xác thực thời gian trích xuất < 1.0 ms trước khi chuyển sang Phase 03.

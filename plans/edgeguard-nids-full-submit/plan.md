@@ -31,10 +31,10 @@ Xây dựng hệ thống học máy biên hoàn chỉnh (On-Device Edge AI) bả
 
 | Sprint | Thời gian (Khớp tuần) | Mục tiêu trọng tâm |
 | :--- | :--- | :--- |
-| **Sprint 1** | 21/10 - 03/11 (Tuần 1 & 2) | Setup môi trường biên, Scapy, ONNX, kiểm định `verify_final.py` (Phase 00 Passed ✅); Khảo sát tập dữ liệu CIC-IDS2017 & gán nhãn PortScan/Benign 2,000 mẫu (Phase 01 Passed ✅). |
-| **Sprint 2** | 04/11 - 17/11 (Tuần 3 & 4) | Kỹ nghệ 15 đặc trưng luồng mạng biên & chuẩn hóa log1p (Phase 02 Passed ✅ - Tuần 3), Huấn luyện 1D-CNN Baseline FP32 & xuất ONNX CPU (Phase 03 - Tuần 4, đang nghiệm thu). |
-| **Sprint 3** | 18/11 - 01/12 (Tuần 5 & 6) | Lượng tử hóa INT8 ONNX CPU (Phase 04 - Tuần 5), Bắt gói tin Scapy & Ring Buffer (Phase 05 Passed ✅ làm sớm - Tuần 6), Ứng dụng Desktop khay hệ thống Tray UI (Phase 06 - Tuần 6). |
-| **Sprint 4** | 02/12 - 16/12 (Tuần 7 & Nghiệm thu) | Đo đạc thực nghiệm đối chứng 4 chỉ số (Phase 07), Bộ test suite pytest tự động (Phase 08), Báo cáo Word UIT (.docx) (Phase 09), Slide PPTX & Video demo (Phase 10), Đóng gói hồ sơ nghiệm thu cuối kỳ (Phase 11). |
+| **Sprint 1** | 21/10 - 04/11 (Tuần 1 & 2) | Setup môi trường biên, Scapy, ONNX, kiểm định `verify_final.py` (Phase 00 Passed ✅); Khảo sát tập dữ liệu CIC-IDS2017 & gán nhãn PortScan/Benign 2,000 mẫu (Phase 01 Passed ✅). |
+| **Sprint 2** | 05/11 - 18/11 (Tuần 3 & 4) | Kỹ nghệ 15 đặc trưng luồng mạng biên & chuẩn hóa log1p (Phase 02 Passed ✅ - Tuần 3: 05/11 - 11/11), Huấn luyện 1D-CNN Baseline FP32 & xuất ONNX CPU (Phase 03 - Tuần 4: 12/11 - 18/11, đang nghiệm thu). |
+| **Sprint 3** | 19/11 - 02/12 (Tuần 5 & 6) | Lượng tử hóa INT8 ONNX CPU (Phase 04 - Tuần 5: 19/11 - 25/11), Bắt gói tin Scapy & Ring Buffer (Phase 05 Passed ✅ làm sớm - Tuần 6), Ứng dụng Desktop khay hệ thống Tray UI (Phase 06 - Tuần 6: 26/11 - 02/12). |
+| **Sprint 4** | 03/12 - 16/12 (Tuần 7 & Nghiệm thu) | Đo đạc thực nghiệm đối chứng 4 chỉ số (Phase 07), Bộ test suite pytest tự động (Phase 08), Báo cáo Word UIT (.docx) (Phase 09), Slide PPTX & Video demo (Phase 10), Đóng gói hồ sơ nghiệm thu cuối kỳ (Phase 11). |
 
 ---
 
