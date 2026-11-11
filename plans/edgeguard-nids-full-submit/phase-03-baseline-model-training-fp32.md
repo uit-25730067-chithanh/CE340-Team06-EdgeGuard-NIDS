@@ -98,11 +98,11 @@ print('[SUCCESS] Suy luận FP32 trên CPU hoàn tất!')
 
 ## 5. DANH MỤC KIỂM TRA (CHECKLIST)
 
-- [x] Huấn luyện mạng nơ-ron 1D-CNN đạt hội tụ (Convergence) với hàm loss giảm dần và ổn định.
-- [x] Đạt độ chính xác kiểm thử trên tập test độc lập ≥ 98.0% (thực nghiệm đạt Accuracy 98.75%, F1 0.9876).
-- [x] Xuất mô hình sang định dạng ONNX `models/edgeguard_fp32.onnx` (dung lượng thực đo: 35.66 KB, 8.626 tham số).
+- [x] Huấn luyện mạng nơ-ron 1D-CNN đạt hội tụ (Convergence) với hàm loss giảm dần và ổn định (loss train 0.4977 ở epoch 1, 0.0180 ở epoch 150).
+- [x] Đạt độ chính xác kiểm thử trên tập test độc lập ≥ 98.0% (thực nghiệm đạt Accuracy 98.75% / 0.9875 trên 400 mẫu test, F1 0.9876).
+- [x] Xuất mô hình sang định dạng ONNX `models/edgeguard_fp32.onnx` (script `scripts/train_baseline_fp32.py`, dung lượng thực đo: 35.66 KB, 8,626 tham số).
 - [x] Kiểm tra tính hợp lệ của đồ thị ONNX qua `onnx.checker.check_model`.
-- [x] Xác minh mô hình thực thi trơn tru trên `CPUExecutionProvider` (độ trễ 0.034 ms/flow).
+- [x] Xác minh mô hình thực thi trơn tru trên `CPUExecutionProvider` (lệch tối đa so với PyTorch 4.8e-7, độ trễ 0.034 ms/flow).
 - [ ] Viết unit tests kiểm thử suy luận FP32 tại `tests/test_inference.py`.
 
 ---
@@ -111,12 +111,14 @@ print('[SUCCESS] Suy luận FP32 trên CPU hoàn tất!')
 
 | Tiêu chí | Mục tiêu cam kết | Kết quả thực nghiệm | Đánh giá |
 | :--- | :---: | :---: | :---: |
-| **Độ chính xác (Accuracy)** | ≥ 98.0% | **98.75% trên tập test** | 🟢 Đạt |
+| **Độ chính xác (Accuracy)** | ≥ 98.0% | **98.75% trên tập test (CV 5 fold trên train: 0.9900 ± 0.0046)** | 🟢 Đạt |
 | **F1-Score** | ≥ 0.98 | **0.9876 trên tập test** | 🟢 Đạt |
-| **Kích thước file mô hình** | < 1.0 MB | **35.66 KB (8.626 params)** | 🟢 Đạt |
-| **Cấu trúc tensor đầu vào** | Shape `[1, 15]` | **Chính xác `float32[1, 15]`** | 🟢 Đạt |
-| **Cấu trúc tensor đầu ra** | Shape `[1, 2]` | **Chính xác `float32[1, 2]` (Benign vs PortScan)** | 🟢 Đạt |
-| **Độ trễ suy luận FP32** | < 5.0 ms | **0.034 ms/flow trên CPU** | 🟢 Đạt |
+| **Kích thước file mô hình** | < 1.0 MB | **35.66 KB (8,626 tham số)** | 🟢 Đạt |
+| **Cấu trúc tensor đầu vào** | Shape `[1, 15]` | **`flow_features: float32[batch, 15]`, batch động** | 🟢 Đạt |
+| **Cấu trúc tensor đầu ra** | Shape `[1, 2]` | **`probabilities: float32[batch, 2]`, softmax 2 lớp (Benign vs PortScan)** | 🟢 Đạt |
+| **Độ trễ suy luận FP32** | < 5.0 ms | **0.034 ms/luồng (batch 1, ONNX Runtime CPU)** | 🟢 Đạt |
+
+Toàn bộ số liệu được ghi tự động vào `draft/edgeguard-app/reports/phase03_baseline_fp32_metrics.json`. Chạy lại script với cùng seed cho kết quả giống hệt.
 
 ---
 
@@ -136,6 +138,8 @@ TIÊU CHUẨN KIỂM ĐỊNH MÔ HÌNH 1D-CNN BASELINE (FP32):
 
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
-> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 2 - 12/11/2026 - 18/11/2026 | Tuần 4):**
-> 1. **Mục tiêu phase:** Thiết kế và huấn luyện mạng 1D-CNN Baseline FP32 trên dữ liệu 15 chiều, đạt Accuracy ≥ 98.0% và xuất file ONNX chuẩn hóa.
-> 2. **Chỉ dẫn cho Agent tiếp theo:** Kích hoạt Phase 03 sau khi Phase 02 nghiệm thu dữ liệu và vector 15 chiều; kiểm tra đồ thị ONNX trước khi chuyển giao sang Phase 04 để lượng tử hóa INT8.
+> 🟡 **ĐANG THỰC HIỆN (Sprint 2 - 12/11/2026 - 18/11/2026 | Tuần 4 | cập nhật 11/11/2026):**
+> 1. **Đã có:** `scripts/train_baseline_fp32.py` huấn luyện `EdgeCNN` (2 lớp Conv1d 16 kênh, Linear 32, Linear 2) trên 2,000 mẫu Phase 01, tách train/test 80/20 phân tầng trước mọi bước học, chuẩn hóa bằng chính `FlowExtractor.normalize_vector`, xuất `models/edgeguard_fp32.onnx`. Unit test tại `tests/test_train_baseline.py` (6 test).
+> 2. **Kiểm tra cờ TCP với 1D-CNN (chuyển giao từ Phase 02):** recall PortScan 0.995 trên dữ liệu CIC gốc, 0.990 khi gán SYN = 1, giảm còn 0.940 khi gán SYN = 1 và ACK = 1. Mức giảm nhỏ hơn MLP ở Phase 02 (0.780) nhưng không ổn định: cùng quy trình với 8 kênh Conv1d (4,170 tham số, đạt mục tiêu < 5,000 ở mục 2) cho test accuracy 0.9900 nhưng recall khi SYN = 1 và ACK = 1 chỉ còn 0.770. Độ bền với cờ TCP phụ thuộc cấu hình mạng, nên cần xử lý ở tầng đặc trưng thay vì trông vào mô hình.
+> 3. **Chưa thống nhất:** bản hiện tại dùng 16 kênh (8,626 tham số) vì CV ổn định hơn (độ lệch chuẩn 0.0046 so với 0.0078), vượt mục tiêu < 5,000 tham số ở mục 2 nhưng vẫn trong giới hạn kích thước file < 1.0 MB.
+> 4. **Còn lại:** `tests/test_inference.py` (Thanh). Nếu nhóm đổi tập đặc trưng theo đề xuất của Phase 02, cần tạo lại `features_15_dim.csv` rồi chạy lại script; script đọc danh sách đặc trưng từ `src/config.py` nên không phải sửa code huấn luyện.

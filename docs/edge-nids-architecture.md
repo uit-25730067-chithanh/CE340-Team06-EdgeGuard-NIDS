@@ -27,7 +27,7 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
 |  [ Flow Extractor Module ]   (15 CIC-IDS2017 Statistical Features + Log1p Norm)   |
 |             │                                                                     |
 |             ▼                                                                     |
-|  [ ONNX Runtime CPU Engine ] (1D-CNN INT8 Quantized - 6 KB Model Weight)          |
+|  [ ONNX Runtime CPU Engine ] (1D-CNN FP32 35.66 KB / Target INT8 ~10 KB)          |
 |             │                                                                     |
 |             ▼                                                                     |
 |  [ Threat Decider & UI ]     (System Tray Indicator: Green 🟢 / Red Alert 🚨)     |
@@ -77,11 +77,12 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
 
 ### 2.3. Bộ Suy Luận ONNX Runtime CPU (Inference Engine)
 - **Vị trí file:** `draft/edgeguard-app/src/engine/inference_engine.py`
-- **Mô hình AI cơ sở:** Mạng nơ-ron 1 chiều (1D-CNN / MLP) nhận vector đầu vào `[1, 15]` và xuất xác suất phân loại 2 lớp `[1, 2]` (`BENIGN` vs `ATTACK_PORTSCAN`).
-- **Kỹ thuật nén mô hình:**
+- **Mô hình AI cơ sở:** Mạng nơ-ron tích chập 1 chiều (`EdgeCNN`: 2 lớp `Conv1d` 16 kênh + `Linear(240, 32)` + `Linear(32, 2)`, tổng 8,626 tham số) nhận vector đầu vào `[1, 15]` (sau chuẩn hóa `FlowExtractor.normalize_vector`) và xuất xác suất phân loại 2 lớp `[1, 2]` (`BENIGN` vs `ATTACK_PORTSCAN`) qua tệp trọng số Baseline FP32 `draft/edgeguard-app/models/edgeguard_fp32.onnx` (35.66 KB, ONNX opset 17).
+- **Trạng thái Phase 03 (`in-progress`):** Đã hoàn tất huấn luyện và xuất mô hình ONNX FP32 baseline (`edgeguard_fp32.onnx`, Test Accuracy 98.75%, Test F1 0.9876, Latency 0.034 ms/flow); đang chờ hoàn thiện suite unit test suy luận `tests/test_inference.py` trước khi chuyển giao Phase 04 lượng tử hóa INT8.
+- **Kỹ thuật nén mô hình (Phase 04):**
   - Định dạng mở: Open Neural Network Exchange (ONNX).
   - Lượng tử hóa động (Post-Training Dynamic Quantization - `QuantType.QUInt8`).
-  - Cắt giảm dung lượng trọng số từ mức FP32 xuống định dạng INT8 dưới 100 KB (đạt chuẩn On-Device Embedded AI).
+  - Cắt giảm dung lượng trọng số từ mức FP32 (35.66 KB) xuống định dạng INT8 mục tiêu ~9 - 12 KB (dưới 100 KB, đạt chuẩn On-Device Embedded AI).
   - Cấu hình thực thi luồng đơn tuần tự (`ORT_SEQUENTIAL`, `intra_op_num_threads = 1`) triệt tiêu hoàn toàn chi phí chuyển ngữ cảnh luồng (thread context switch overhead).
 
 ### 2.4. Giao Diện Khay Hệ Thống (Desktop Tray Guard UI)
@@ -92,18 +93,18 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
 
 ---
 
-## 3. MỤC TIÊU KỸ THUẬT & TIÊU CHUẨN ĐỐI CHỨNG DỰ KIẾN (TARGET CONSTRAINTS)
+## 3. MỤC TIÊU KỸ THUẬT & TIÊU CHUẨN ĐỐI CHỨNG THỰC NGHIỆM (TARGET CONSTRAINTS)
 
-Bảng tiêu chuẩn đối chứng định lượng dự kiến (sẽ nghiệm thu thực nghiệm bằng script `scripts/measure_latency.py` và `scripts/run_feature_ablation.py` tại Phase 07):
+Bảng tiêu chuẩn đối chứng giữa Baseline FP32 (đã huấn luyện ở Phase 03) và mục tiêu INT8 (sẽ lượng tử hóa tại Phase 04 và nghiệm thu bằng script `scripts/measure_latency.py` tại Phase 07):
 
-| Chỉ số kỹ thuật | Dự kiến Baseline (FP32) | Mục tiêu Tối ưu (INT8) | Tiêu chuẩn Đồ án CE340 | Trạng thái Nghiệm thu |
+| Chỉ số kỹ thuật | Baseline (FP32 - Phase 03) | Mục tiêu Tối ưu (INT8) | Tiêu chuẩn Đồ án CE340 | Trạng thái Nghiệm thu |
 | :--- | :---: | :---: | :---: | :---: |
-| **Kích thước mô hình** | **35.66 KB** (8.626 tham số) | Mục tiêu **~9 - 12 KB** | Giảm tối thiểu 3x | [TBD - Phase 04] |
-| **Độ trễ suy luận (Latency)** | Dự kiến < 5.0 ms | Mục tiêu < 1.50 ms | **< 2.0 ms** | [TBD - Phase 07] |
+| **Kích thước mô hình** | **35.66 KB** (8,626 tham số) | Mục tiêu **~9 - 12 KB** | Giảm tối thiểu 3x | FP32 đã xuất (Phase 03); chờ INT8 (Phase 04) |
+| **Độ trễ suy luận (Latency)** | **0.034 ms/flow** (FP32 ONNX CPU) | Mục tiêu < 1.50 ms | **< 2.0 ms** | Đã đo FP32 (Phase 03); nghiệm thu Phase 07 |
 | **Thông lượng (Throughput)** | Dự kiến > 200 flows/s | Mục tiêu > 800 flows/s | Đáp ứng tốc độ card mạng | [TBD - Phase 07] |
 | **Mức tiêu thụ bộ nhớ RAM** | Dự kiến ≤ 30.0 MB | Mục tiêu ≤ 10.0 MB | **≤ 10.0 MB** | [TBD - Phase 07] |
 | **Mức tải CPU (CPU Load)** | Dự kiến < 5.0% | Mục tiêu < 1.5% | **< 1.5%** | [TBD - Phase 07] |
-| **Độ suy giảm chính xác (Accuracy Drop)** | Dự kiến F1 ≥ 96.0% | Mục tiêu F1 ≥ 95.0% | **Độ sụt giảm < 1.0%** | [TBD - Phase 04/07] |
+| **Chất lượng phân loại (Accuracy / F1)** | **Acc 98.75% / F1 0.9876** (FP32) | Mục tiêu F1 ≥ 95.0% | **Độ sụt giảm < 1.0%** | Đã đo FP32 (Phase 03); chờ đối chứng Phase 04/07 |
 
 > [!NOTE]
-> Toàn bộ số liệu thực nghiệm chính xác sẽ được đo đạc và ghi nhận tự động bằng script `scripts/measure_latency.py` và `scripts/run_feature_ablation.py` trong Phase 07 sau khi hoàn thành huấn luyện mô hình (Phase 03) và lượng tử hóa INT8 ONNX (Phase 04). Tuyệt đối tuân thủ chính sách Zero-Synthetic Benchmark của môn học CE340.
+> Các thông số Baseline FP32 ở Phase 03 được ghi nhận từ `reports/phase03_baseline_fp32_metrics.json`. Toàn bộ phép đo đối chứng tài nguyên và độ trễ hệ thống hoàn chỉnh sẽ được thực thi tự động bằng script `scripts/measure_latency.py` và `scripts/run_feature_ablation.py` trong Phase 07 sau khi hoàn tất lượng tử hóa INT8 ONNX (Phase 04). Tuyệt đối tuân thủ chính sách Zero-Synthetic Benchmark của môn học CE340.
