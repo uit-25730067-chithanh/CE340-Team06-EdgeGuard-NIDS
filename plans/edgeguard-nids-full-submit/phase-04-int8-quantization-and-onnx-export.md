@@ -51,8 +51,8 @@ Trong hệ thống nhúng và Edge AI, việc đưa mô hình AI xuống thiết
 ```text
 draft/edgeguard-app/
 ├── models/
-│   ├── edgeguard_fp32.onnx             # Model cơ sở (282 KB)
-│   ├── edgeguard_int8.onnx             # Model nén INT8 (78 KB - Giảm 3.6x)
+│   ├── edgeguard_fp32.onnx             # Model cơ sở (35.66 KB - 8.626 tham số)
+│   ├── edgeguard_int8.onnx             # Model nén INT8 (~9 - 12 KB - Nén ~3-4x)
 │   └── README.md                       # So sánh kích thước và checksum
 ├── notebooks/
 │   └── 04_post_training_quantization_int8.ipynb # Phân tích lượng tử hóa
@@ -124,7 +124,7 @@ print('Argmax match:', np.argmax(out_fp32) == np.argmax(out_int8))
 
 | Tiêu chí kỹ thuật | Baseline (FP32) | Optimized (INT8) | Ngưỡng cam kết CE340 | Đánh giá |
 | :--- | :---: | :---: | :---: | :---: |
-| **Kích thước file mô hình** | ~280 KB | **< 100 KB** | Giảm ≥ 3.0x | 🔲 PENDING |
+| **Kích thước file mô hình** | **35.66 KB** (8.626 tham số) | **~9 - 12 KB** | Giảm ≥ 3.0x | 🔲 PENDING |
 | **Độ chính xác (Accuracy)** | ≥ 98.0% | **≥ 97.5%** | Suy giảm < 1.0% | 🔲 PENDING |
 | **F1-Score phân loại** | ≥ 98.0% | **≥ 97.5%** | Suy giảm < 1.0% | 🔲 PENDING |
 | **Độ trễ suy luận (Latency)** | < 2.0 ms | **< 2.0 ms** | < 2.0 ms | 🔲 PENDING |

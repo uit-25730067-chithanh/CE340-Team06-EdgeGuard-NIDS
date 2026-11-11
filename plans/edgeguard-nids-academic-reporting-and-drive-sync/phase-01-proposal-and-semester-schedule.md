@@ -58,7 +58,7 @@ dependencies: []
 
 ### Bước 3: Hiện thực Script Python đổ dữ liệu vào file Office gốc
 - Tận dụng `python-docx` để đọc mẫu `docs/templates/1_mau_de_cuong_chi_tiet.docx`, thay thế các trường thông tin và lưu ra `docs/formal-artifacts/Đề cương chi tiết CITD CE340 - Nhóm 6.docx`.
-- Tận dụng `openpyxl` để đọc mẫu `docs/templates/2_ke_hoach_thuc_hien.xlsx`, cập nhật thông tin nhóm, 10 dòng tuần và lưu ra `docs/formal-artifacts/Kế hoạch thực hiện đồ án, chuyên đề - Nhóm 6.xlsx`.
+- Tận dụng `openpyxl` để đọc mẫu `docs/templates/2_ke_hoach_thuc_hien.xlsx`, cập nhật thông tin nhóm, 7 dòng tuần và lưu ra `docs/formal-artifacts/Kế hoạch thực hiện đồ án, chuyên đề - Nhóm 6.xlsx`.
 
 ### Bước 4: Đồng bộ lên Google Drive Nhóm 6
 - Tải 2 tệp hoàn chỉnh từ `docs/formal-artifacts/` lên thư mục [Nhóm 6 trên Google Drive](https://drive.google.com/drive/folders/1pSPRGyh3sj83dzIwuuS2zbn-Qzt_rgPz).

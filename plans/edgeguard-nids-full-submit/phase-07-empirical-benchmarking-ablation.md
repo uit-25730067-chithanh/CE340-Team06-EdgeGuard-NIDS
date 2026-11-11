@@ -99,7 +99,7 @@ assert acc_agreement >= 98.0, 'Agreement between models is below acceptable thre
 
 | Chỉ số đánh giá | Baseline (FP32) | Optimized (INT8) | Ngưỡng cam kết CE340 | Đánh giá |
 | :--- | :---: | :---: | :---: | :---: |
-| **Kích thước tệp mô hình** | ~280 KB | **< 100 KB** | Giảm ≥ 3.0x | 🔲 PENDING |
+| **Kích thước tệp mô hình** | **35.66 KB** (8.626 tham số) | **~9 - 12 KB** | Giảm ≥ 3.0x | 🔲 PENDING |
 | **Độ trễ suy luận trung bình** | < 2.0 ms | **< 2.0 ms** | **< 2.0 ms** | 🔲 PENDING |
 | **Độ trễ phân vị P95** | < 3.0 ms | **< 3.0 ms** | **< 3.0 ms** | 🔲 PENDING |
 | **Thông lượng xử lý (FPS)** | > 1,000 fps | **> 1,000 fps** | > 1,000 fps | 🔲 PENDING |
