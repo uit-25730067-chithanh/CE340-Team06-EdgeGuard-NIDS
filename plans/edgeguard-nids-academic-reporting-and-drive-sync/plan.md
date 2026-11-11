@@ -84,7 +84,7 @@ Kế hoạch này được xây dựng bám sát 100% các chỉ đạo và quy 
   5. `5_mau_slide_bao_cao.pptx` (1.4 MB)
 * **Phân định rõ Cấu trúc (Plan) và Thực thi (Execution):**
   - Giai đoạn hiện tại: Chốt cấu trúc phẳng tại `docs/academic/README.md` và mở Pull Request phê duyệt cấu trúc.
-  - Bản thảo nháp nội dung Đề cương chi tiết và Kế hoạch 10 tuần được lưu tạm tại `tmp/draft_proposal/` để tham khảo khi bước vào Phase 01.
+  - Bản thảo nháp nội dung Đề cương chi tiết và Kế hoạch 7 tuần được lưu tạm tại `tmp/draft_proposal/` để tham khảo khi bước vào Phase 01.
   - Khi bắt đầu thực thi từng Phase: Soạn thảo Markdown chính thức tại cấu trúc phẳng `docs/academic/`, chạy review nghiệm thu rồi mới sinh file Office để tải lên Google Drive. Tuyệt đối không khởi tạo tệp rỗng hay stub giả mạo.
 
 ---

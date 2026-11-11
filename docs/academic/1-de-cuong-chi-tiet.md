@@ -269,7 +269,7 @@ Sau khi hoàn thành đề tài, nhóm cam kết bàn giao đầy đủ các s�
 ##### 6.3. Về hồ sơ tài liệu học thuật và đóng gói bàn giao
 - **Trọn bộ tài liệu học thuật theo quy chuẩn UIT:**
   - Bản Đề cương chi tiết đồ án môn học (Word & Markdown).
-  - Bảng Kế hoạch thực hiện đồ án 10 tuần (Excel & Markdown).
+  - Bảng Kế hoạch thực hiện đồ án 7 tuần (Excel & Markdown).
   - Các bản Báo cáo tiến độ tuần định kỳ (nộp thứ Bảy hàng tuần lên Google Drive Nhóm 6).
   - Cuốn Báo cáo tổng kết đồ án môn học hoàn chỉnh (độ dài 30 - 70 trang, tuân thủ 100% quy chuẩn phông Times New Roman 13pt, dãn dòng 1.3, lề 2-2-3-2 cm).
   - Bộ Slide thuyết trình bảo vệ đồ án chuẩn tỷ lệ 16:9 (10 phút bảo vệ).
@@ -287,7 +287,7 @@ Sau khi hoàn thành đề tài, nhóm cam kết bàn giao đầy đủ các s�
 | :---: | :---: | :--- | :--- | :---: |
 | **Tuần 1** | 21/10 - 27/10/2026 | Khảo sát bài toán Edge AI trong an toàn mạng, lựa chọn đề tài và thành lập nhóm 2 thành viên. | Đề tài được đăng ký thành công trên hệ thống. | Thanh & Cẩm |
 | **Tuần 2** | 28/10 - 03/11/2026 | Khảo sát tập dữ liệu CIC-IDS2017, nộp bản tóm tắt đề tài sơ lược (100 từ) lên Moodle. | Hoàn thành nộp Moodle Tuần 2, tệp dữ liệu mẫu. | Thanh & Cẩm |
-| **Tuần 3** | 04/11 - 10/11/2026 | Soạn thảo Đề cương chi tiết đồ án (7 mục), thiết lập bảng Kế hoạch thực hiện 10 tuần, đặc tả 15 đặc trưng luồng mạng. | Đề cương chi tiết và File Kế hoạch Excel nộp Drive Nhóm 6. | Thanh & Cẩm |
+| **Tuần 3** | 04/11 - 10/11/2026 | Soạn thảo Đề cương chi tiết đồ án (7 mục), thiết lập bảng Kế hoạch thực hiện 7 tuần, đặc tả 15 đặc trưng luồng mạng. | Đề cương chi tiết và File Kế hoạch Excel nộp Drive Nhóm 6. | Thanh & Cẩm |
 | **Tuần 4** | 11/11 - 17/11/2026 | Xây dựng pipeline tiền xử lý dữ liệu với hàm log1p; thiết kế và huấn luyện mô hình cơ sở 1D-CNN (FP32). | File mô hình `edgeguard_fp32.onnx`, Báo cáo tiến độ Tuần 4. | Cẩm |
 | **Tuần 5** | 18/11 - 24/11/2026 | Thực hiện lượng tử hóa động INT8 (Post-Training Quantization) trên ONNX Runtime; đo đạc độ suy giảm F1-Score. | File mô hình `edgeguard_int8.onnx`, Báo cáo tiến độ Tuần 5. | Cẩm & Thanh |
 | **Tuần 6** | 25/11 - 01/12/2026 | Xây dựng module bắt gói tin Scapy Sniffer và hoàn thiện ứng dụng khay hệ thống Desktop System Tray Guard. | Ứng dụng Desktop chạy thời gian thực, Báo cáo tiến độ Tuần 6. | Thanh |

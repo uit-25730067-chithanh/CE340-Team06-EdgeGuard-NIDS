@@ -27,7 +27,7 @@ dependencies: []
 
 | Thành viên | Vai trò | Trách nhiệm chính trong Phase 01 | Tỷ trọng đóng góp |
 | :--- | :--- | :--- | :---: |
-| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Soạn thảo cấu trúc Đề cương chi tiết và Kế hoạch 10 tuần.<br>- Xây dựng sơ đồ khối kiến trúc hệ thống 5 tầng (Traffic -> Scapy -> 15 đặc trưng -> ONNX INT8 -> Tray UI).<br>- Viết script Python `scripts/generate_proposal_docx.py` và `scripts/update_schedule_xlsx.py` để tự động hóa đổ dữ liệu sang Office. | 50% |
+| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Soạn thảo cấu trúc Đề cương chi tiết và Kế hoạch 7 tuần.<br>- Xây dựng sơ đồ khối kiến trúc hệ thống 5 tầng (Traffic -> Scapy -> 15 đặc trưng -> ONNX INT8 -> Tray UI).<br>- Viết script Python `scripts/generate_proposal_docx.py` và `scripts/update_schedule_xlsx.py` để tự động hóa đổ dữ liệu sang Office. | 50% |
 | **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Tổng hợp và trích dẫn tối thiểu 4 tài liệu tham khảo: 2 bài báo quốc tế (CIC-IDS2017, TinyML NIDS công bố trong 3-5 năm gần đây) và 2 nghiên cứu trong nước.<br>- Chuẩn hóa mục tiêu 2 cấp độ: Mục tiêu chung (4-5 dòng) và mục tiêu cụ thể định lượng (F1 ≥ 95.0%, latency < 1.5ms/flow, RAM ≤ 10MB) bám sát các ngưỡng kỹ thuật trong `src/config.py` và `architecture.md`.<br>- Xác lập "vòng kim cô" Giới hạn đề tài (Scope): Card mạng Wi-Fi, CPU máy tính không GPU, phát hiện PortScan/SYN Scan. | 50% |
 
 ---
@@ -36,7 +36,7 @@ dependencies: []
 
 1. **Hai tài liệu khởi đầu bắt buộc:**
    - `1. Mẫu Đề cương chi tiết CITD CE340.docx`: Trình bày tổng quan, 4 tài liệu tham khảo, tính cấp thiết, mục tiêu 2 cấp độ, phương pháp, 5 nội dung chính, Scope giới hạn, kết quả mong đợi và bảng tiến độ thực hiện.
-   - `2. Kế hoạch thực hiện đồ án, chuyên đề.xlsx`: Bảng phân bổ 10 tuần, có cột SV tự đánh giá và GV đánh giá để theo dõi tiến độ hằng tuần, chống dồn việc chạy deadline tuần cuối.
+   - `2. Kế hoạch thực hiện đồ án, chuyên đề.xlsx`: Bảng phân bổ 7 tuần, có cột SV tự đánh giá và GV đánh giá để theo dõi tiến độ hằng tuần, chống dồn việc chạy deadline tuần cuối.
 2. **Quy chuẩn trích dẫn khoa học (Insert Citation):** Sử dụng tính năng trích dẫn Insert Citation của MS Word hoặc Zotero/EndNote với đủ thông tin Tác giả, Tiêu đề, Tạp chí, Năm, Tập/Trang; hiển thị dạng `[1]`, `[2]` trong văn bản và xuất danh mục tài liệu tham khảo tự động ở cuối.
 3. **Ý nghĩa của Scope (Giới hạn đề tài):** Thầy nhấn mạnh Scope là "vòng kim cô" bảo vệ nhóm khi bảo vệ đồ án; hội đồng phản biện chỉ chấm điểm dựa trên những gì đã cam kết trong Scope.
 

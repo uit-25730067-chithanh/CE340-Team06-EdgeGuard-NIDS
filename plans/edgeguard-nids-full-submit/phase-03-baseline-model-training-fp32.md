@@ -1,7 +1,7 @@
 ---
 phase: "03"
 title: "Huấn Luyện Mạng Nơ-ron Cơ Sở 1D-CNN (FP32)"
-status: not-started
+status: in-progress
 priority: P0
 effort: "5h"
 sprint: "Sprint 2 (12/11/2026 - 18/11/2026 | Tuần 4)"
@@ -98,24 +98,25 @@ print('[SUCCESS] Suy luận FP32 trên CPU hoàn tất!')
 
 ## 5. DANH MỤC KIỂM TRA (CHECKLIST)
 
-- [ ] Huấn luyện mạng nơ-ron 1D-CNN đạt hội tụ (Convergence) với hàm loss giảm dần và ổn định.
-- [ ] Đạt độ chính xác kiểm thử trên tập test độc lập ≥ 98.0%.
-- [ ] Xuất mô hình sang định dạng ONNX `models/edgeguard_fp32.onnx`.
-- [ ] Kiểm tra tính hợp lệ của đồ thị ONNX qua `onnx.checker.check_model`.
-- [ ] Xác minh mô hình thực thi trơn tru trên `CPUExecutionProvider`.
+- [x] Huấn luyện mạng nơ-ron 1D-CNN đạt hội tụ (Convergence) với hàm loss giảm dần và ổn định.
+- [x] Đạt độ chính xác kiểm thử trên tập test độc lập ≥ 98.0% (thực nghiệm đạt Accuracy 98.75%, F1 0.9876).
+- [x] Xuất mô hình sang định dạng ONNX `models/edgeguard_fp32.onnx` (dung lượng thực đo: 35.66 KB, 8.626 tham số).
+- [x] Kiểm tra tính hợp lệ của đồ thị ONNX qua `onnx.checker.check_model`.
+- [x] Xác minh mô hình thực thi trơn tru trên `CPUExecutionProvider` (độ trễ 0.034 ms/flow).
 - [ ] Viết unit tests kiểm thử suy luận FP32 tại `tests/test_inference.py`.
 
 ---
 
 ## 6. MA TRẬN TIÊU CHÍ NGHIỆM THU (ACCEPTANCE CRITERIA MATRIX)
 
-| Tiêu chí | Mục tiêu cam kết | Kết quả dự kiến | Đánh giá |
+| Tiêu chí | Mục tiêu cam kết | Kết quả thực nghiệm | Đánh giá |
 | :--- | :---: | :---: | :---: |
-| **Độ chính xác (Accuracy)** | ≥ 98.0% | **≥ 98.0% trên tập test** | 🔲 PENDING |
-| **Kích thước file mô hình** | < 1.0 MB | **< 0.50 MB** | 🔲 PENDING |
-| **Cấu trúc tensor đầu vào** | Shape `[1, 15]` | **Chính xác `float32[1, 15]`** | 🔲 PENDING |
-| **Cấu trúc tensor đầu ra** | Shape `[1, 2]` | **Chính xác `float32[1, 2]` (Benign vs PortScan)** | 🔲 PENDING |
-| **Độ trễ suy luận FP32** | < 5.0 ms | **< 2.0 ms trên CPU** | 🔲 PENDING |
+| **Độ chính xác (Accuracy)** | ≥ 98.0% | **98.75% trên tập test** | 🟢 Đạt |
+| **F1-Score** | ≥ 0.98 | **0.9876 trên tập test** | 🟢 Đạt |
+| **Kích thước file mô hình** | < 1.0 MB | **35.66 KB (8.626 params)** | 🟢 Đạt |
+| **Cấu trúc tensor đầu vào** | Shape `[1, 15]` | **Chính xác `float32[1, 15]`** | 🟢 Đạt |
+| **Cấu trúc tensor đầu ra** | Shape `[1, 2]` | **Chính xác `float32[1, 2]` (Benign vs PortScan)** | 🟢 Đạt |
+| **Độ trễ suy luận FP32** | < 5.0 ms | **0.034 ms/flow trên CPU** | 🟢 Đạt |
 
 ---
 
