@@ -1,6 +1,6 @@
 ---
 phase: "01"
-title: "Đề Cương Chi Tiết & Bảng Kế Hoạch 10 Tuần Đồ Án (Tuần 3)"
+title: "Đề Cương Chi Tiết & Bảng Kế Hoạch 7 Tuần Đồ Án (Tuần 3)"
 status: passed
 priority: P0
 effort: "6h"
@@ -9,7 +9,7 @@ owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
 dependencies: []
 ---
 
-# Phase 01: Đề Cương Chi Tiết & Bảng Kế Hoạch 10 Tuần Đồ Án (Tuần 3)
+# Phase 01: Đề Cương Chi Tiết & Bảng Kế Hoạch 7 Tuần Đồ Án (Tuần 3)
 
 > **Thuộc kế hoạch:** [plan.md](./plan.md)  
 > **Kế hoạch kỹ thuật song song:** [Phase 00 & Phase 01 của Technical Plan](../edgeguard-nids-full-submit/plan.md)  
