@@ -4,7 +4,7 @@ title: "Đóng Gói Hồ Sơ Nghiệm Thu & Kiểm Toán Nộp Bài"
 status: not-started
 priority: P0
 effort: "4h"
-sprint: "Sprint 4 (14/12/2026 - 16/12/2026)"
+sprint: "Sprint 4 (14/12/2026 - 16/12/2026 | Nghiệm thu)"
 owner: "Đặng Chí Thanh (lead) & Bùi Thị Mỷ Cẩm"
 dependencies: ["10"]
 ---

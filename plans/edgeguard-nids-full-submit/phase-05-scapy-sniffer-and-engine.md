@@ -4,7 +4,7 @@ title: "Bắt Gói Tin Mạng Scapy & Bộ Đệm Vòng (Ring Buffer)"
 status: passed
 priority: P0
 effort: "6h"
-sprint: "Sprint 3 (19/11/2026 - 25/11/2026)"
+sprint: "Sprint 3 (26/11/2026 - 02/12/2026 | Tuần 6 - Hoàn thành sớm)"
 owner: "Đặng Chí Thanh (lead) & Bùi Thị Mỷ Cẩm"
 dependencies: ["04"]
 ---

@@ -13,15 +13,17 @@ cd draft/edgeguard-app
 pip install -r requirements.txt
 ```
 
-### 2. Generate / Re-quantize Models
+### 2. Train Baseline FP32 / Quantize INT8 Models
 ```bash
-python3 models/generate_models.py
+python3 scripts/train_baseline_fp32.py
 ```
-This generates:
-- `models/edgeguard_fp32.onnx` (Baseline FP32 model)
-- `models/edgeguard_int8.onnx` (Dynamic Quantized INT8 model)
+Artifacts:
+- `models/edgeguard_fp32.onnx` (Baseline FP32 1D-CNN model, 35.66 KB, verified in Phase 03)
+- `models/edgeguard_int8.onnx` (Dynamic Quantized INT8 model, planned for Phase 04)
 
 ### 3. Run Application
+
+*(Desktop Tray UI mode will be finalized in Phase 06)*
 
 #### Simulation Mode (0 VNĐ Test at desk without root)
 ```bash
@@ -43,6 +45,7 @@ sudo python3 main.py --mode int8
 ```bash
 pytest
 ```
+Runs the full verification suite (45 tests total through Phase 03, including 10 single-thread CPU ONNX inference tests in `tests/test_inference.py` and 6 training tests in `tests/test_train_baseline.py`).
 
 ---
 
@@ -53,11 +56,12 @@ draft/edgeguard-app/
 ├── src/
 │   ├── capture/          # Socket sniffer & packet listener (Scapy)
 │   ├── features/         # 15 CIC-IDS2017 network flow feature extractor
-│   ├── engine/           # ONNX Runtime CPU execution wrapper (FP32 vs INT8)
-│   └── ui/               # System tray status indicator & visual alert dashboard
-├── models/               # Model weights & ONNX quantization scripts
+│   ├── engine/           # ONNX Runtime CPU execution wrapper (Planned - Phase 05)
+│   └── ui/               # System tray status indicator & alert UI (Planned - Phase 06)
+├── models/               # ONNX model weights (edgeguard_fp32.onnx) & architecture specs
+├── scripts/              # Training (train_baseline_fp32.py), ablation & validation scripts
 ├── tests/                # Automated pytest unit verification suite
-├── main.py               # Application entry point
+├── main.py               # Application entry point (To be finalized in Phase 06)
 ├── requirements.txt      # Dependency specification
 └── README.md             # This guide
 ```

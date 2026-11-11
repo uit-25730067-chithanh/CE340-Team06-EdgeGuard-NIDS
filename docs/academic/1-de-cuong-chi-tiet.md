@@ -116,7 +116,7 @@ Bám sát các chỉ số kỹ thuật quy định trong hệ thống (`src/conf
    - Thiết kế và huấn luyện mạng nơ-ron tích chập 1 chiều (1D-CNN) trên PyTorch với tập dữ liệu chuẩn CIC-IDS2017 đạt độ chính xác Accuracy ≥ 98.0% và F1-Score ≥ 98.0% trên tập kiểm thử cân bằng độc lập.
 3. **Về nén và tối ưu hóa mô hình biên (Quantization INT8):**
    - Chuyển đổi thành công mô hình sang định dạng mở ONNX và thực hiện lượng tử hóa động sau huấn luyện (Post-Training Dynamic Quantization) sang số nguyên 8-bit (`QUInt8`) trên ONNX Runtime CPU.
-   - Cắt giảm dung lượng file mô hình từ mức ban đầu ~282 KB (FP32) xuống dưới **100.0 KB** (thực tế đạt ~78 KB, tỷ lệ nén > 3.6x) để nạp vừa vặn vào bộ nhớ đệm CPU của máy tính thông thường.
+   - Cắt giảm dung lượng file mô hình từ mức ban đầu **35.66 KB** (FP32, 8.626 tham số) xuống **~9 - 12 KB** (INT8, nén ~3-4x) để nạp vừa vặn vào bộ nhớ đệm CPU của máy tính thông thường.
    - Kiểm soát độ suy giảm độ chính xác dưới 1.0% (điểm F1-Score của mô hình INT8 cam kết đạt ≥ **95.0%**).
 4. **Về hiệu năng suy luận trên CPU biên:**
    - Đạt độ trễ suy luận trung bình (Mean Latency): < **1.50 ms/flow** trên CPU thông thường (vượt tiêu chuẩn < 2.0 ms của đồ án môn học CE340).
@@ -191,7 +191,7 @@ Bám sát các chỉ số kỹ thuật quy định trong hệ thống (`src/conf
   - Dùng công cụ `onnxruntime.quantization` để lượng tử hóa động sang kiểu `QuantType.QUInt8`.
   - Cấu hình ONNX Runtime CPU chạy luồng đơn tuần tự (`intra_op_num_threads = 1`) để loại bỏ chi phí chuyển ngữ cảnh vi xử lý.
 - **Dự kiến kết quả:**
-  - Cặp mô hình AI đối chứng: `edgeguard_fp32.onnx` (~282 KB) và `edgeguard_int8.onnx` (< 100 KB, thực tế ~78 KB).
+  - Cặp mô hình AI đối chứng: `edgeguard_fp32.onnx` (35.66 KB, 8.626 tham số) và `edgeguard_int8.onnx` (~9 - 12 KB, nén ~3-4x).
   - Mô hình INT8 đạt F1-Score ≥ 95.0%, độ trễ suy luận < 1.50 ms/flow trên CPU.
 
 ##### Nội dung 4: Tích hợp hệ thống EdgeGuard NIDS và phát triển giao diện người dùng khay hệ thống (Desktop System Tray UI)
@@ -251,8 +251,8 @@ Sau khi hoàn thành đề tài, nhóm cam kết bàn giao đầy đủ các s�
 
 ##### 6.1. Về sản phẩm phần mềm và mô hình AI
 - **Cặp mô hình AI nhúng chuẩn ONNX:**
-  - Mô hình cơ sở: `edgeguard_fp32.onnx` (định dạng FP32, dung lượng ~282 KB, F1-Score ≥ 98.0%).
-  - Mô hình tối ưu hóa biên: `edgeguard_int8.onnx` (định dạng INT8 Quantized, dung lượng < **100.0 KB** [thực tế ~78 KB], F1-Score ≥ **95.0%**, độ trễ suy luận trung bình < **1.50 ms/flow** trên CPU).
+  - Mô hình cơ sở: `edgeguard_fp32.onnx` (định dạng FP32, dung lượng **35.66 KB**, 8.626 tham số, Accuracy 98.75%, F1-Score 0.9876).
+  - Mô hình tối ưu hóa biên: `edgeguard_int8.onnx` (định dạng INT8 Quantized, dung lượng **~9 - 12 KB** [nén ~3-4x], F1-Score ≥ **95.0%**, độ trễ suy luận trung bình < **1.50 ms/flow** trên CPU).
 - **Ứng dụng giám sát an ninh mạng khay hệ thống (Desktop System Tray NIDS):**
   - Chạy ngầm mượt mà trên hệ điều hành máy tính cá nhân, tự động lắng nghe card mạng và cập nhật trạng thái an ninh thời gian thực.
   - Mức tiêu thụ bộ nhớ RAM cư trú ≤ **10.0 MB** và mức tải CPU < **1.5%**.
@@ -260,7 +260,7 @@ Sau khi hoàn thành đề tài, nhóm cam kết bàn giao đầy đủ các s�
 
 ##### 6.2. Về số liệu thực nghiệm và bằng chứng khoa học
 - **Bảng số liệu đối chứng thực nghiệm định lượng:** So sánh đối chứng rõ ràng giữa mô hình gốc FP32 và mô hình lượng tử hóa INT8 theo 4 chỉ số cốt lõi:
-  - *Kích thước mô hình (Model Size):* Giảm từ ~282 KB xuống ~78 KB (nén > 3.6x).
+  - *Kích thước mô hình (Model Size):* Giảm từ **35.66 KB** xuống **~9 - 12 KB** (nén ~3-4x).
   - *Độ trễ suy luận (Inference Latency):* Đạt mức < 1.50 ms/flow trên CPU thông thường.
   - *Mức tiêu thụ RAM (Resident Memory):* Giữ vững mức ≤ 10.0 MB.
   - *Tỷ lệ tải CPU (CPU Load):* Duy trì dưới 1.5%.
@@ -269,7 +269,7 @@ Sau khi hoàn thành đề tài, nhóm cam kết bàn giao đầy đủ các s�
 ##### 6.3. Về hồ sơ tài liệu học thuật và đóng gói bàn giao
 - **Trọn bộ tài liệu học thuật theo quy chuẩn UIT:**
   - Bản Đề cương chi tiết đồ án môn học (Word & Markdown).
-  - Bảng Kế hoạch thực hiện đồ án 10 tuần (Excel & Markdown).
+  - Bảng Kế hoạch thực hiện đồ án 7 tuần (Excel & Markdown).
   - Các bản Báo cáo tiến độ tuần định kỳ (nộp thứ Bảy hàng tuần lên Google Drive Nhóm 6).
   - Cuốn Báo cáo tổng kết đồ án môn học hoàn chỉnh (độ dài 30 - 70 trang, tuân thủ 100% quy chuẩn phông Times New Roman 13pt, dãn dòng 1.3, lề 2-2-3-2 cm).
   - Bộ Slide thuyết trình bảo vệ đồ án chuẩn tỷ lệ 16:9 (10 phút bảo vệ).
@@ -287,7 +287,7 @@ Sau khi hoàn thành đề tài, nhóm cam kết bàn giao đầy đủ các s�
 | :---: | :---: | :--- | :--- | :---: |
 | **Tuần 1** | 21/10 - 27/10/2026 | Khảo sát bài toán Edge AI trong an toàn mạng, lựa chọn đề tài và thành lập nhóm 2 thành viên. | Đề tài được đăng ký thành công trên hệ thống. | Thanh & Cẩm |
 | **Tuần 2** | 28/10 - 03/11/2026 | Khảo sát tập dữ liệu CIC-IDS2017, nộp bản tóm tắt đề tài sơ lược (100 từ) lên Moodle. | Hoàn thành nộp Moodle Tuần 2, tệp dữ liệu mẫu. | Thanh & Cẩm |
-| **Tuần 3** | 04/11 - 10/11/2026 | Soạn thảo Đề cương chi tiết đồ án (7 mục), thiết lập bảng Kế hoạch thực hiện 10 tuần, đặc tả 15 đặc trưng luồng mạng. | Đề cương chi tiết và File Kế hoạch Excel nộp Drive Nhóm 6. | Thanh & Cẩm |
+| **Tuần 3** | 04/11 - 10/11/2026 | Soạn thảo Đề cương chi tiết đồ án (7 mục), thiết lập bảng Kế hoạch thực hiện 7 tuần, đặc tả 15 đặc trưng luồng mạng. | Đề cương chi tiết và File Kế hoạch Excel nộp Drive Nhóm 6. | Thanh & Cẩm |
 | **Tuần 4** | 11/11 - 17/11/2026 | Xây dựng pipeline tiền xử lý dữ liệu với hàm log1p; thiết kế và huấn luyện mô hình cơ sở 1D-CNN (FP32). | File mô hình `edgeguard_fp32.onnx`, Báo cáo tiến độ Tuần 4. | Cẩm |
 | **Tuần 5** | 18/11 - 24/11/2026 | Thực hiện lượng tử hóa động INT8 (Post-Training Quantization) trên ONNX Runtime; đo đạc độ suy giảm F1-Score. | File mô hình `edgeguard_int8.onnx`, Báo cáo tiến độ Tuần 5. | Cẩm & Thanh |
 | **Tuần 6** | 25/11 - 01/12/2026 | Xây dựng module bắt gói tin Scapy Sniffer và hoàn thiện ứng dụng khay hệ thống Desktop System Tray Guard. | Ứng dụng Desktop chạy thời gian thực, Báo cáo tiến độ Tuần 6. | Thanh |

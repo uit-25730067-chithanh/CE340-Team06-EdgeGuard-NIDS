@@ -46,28 +46,28 @@ Mọi đặc tả kỹ thuật, kế hoạch và giao kèo thiết kế được
 Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 📋 **Bản đồ lộ trình tổng thể:** [`plans/plan.md`](./plans/plan.md)
 * 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
-* 📅 **Tiến độ hiện tại:** Phase 00, 01, 02, 05 (`passed` ✅) | Phase 03, 04 (`ready to train` 🚀) | Phase 06-11 (`pending` 🔲)
+* 📅 **Tiến độ hiện tại:** Phase 00, 01, 02, 03, 05 (`passed` ✅) | Phase 04 (`ready` 🚀) | Phase 06-11 (`pending` 🔲)
 
 ```mermaid
 gantt
     title LỘ TRÌNH 12 PHASE ĐỒ ÁN CE340 (EDGEGUARD NIDS)
     dateFormat  YYYY-MM-DD
     section Sprint 1: Setup & Data
-    Phase 00 - Environment & Baseline Setup               :done, p0, 2026-10-22, 2026-10-28
-    Phase 01 - Dataset Acquisition & Profiling            :done, p1, 2026-10-22, 2026-10-28
-    section Sprint 2: Feature & Models
-    Phase 02 - Feature Engineering & Pipeline             :done, p2, 2026-10-29, 2026-11-04
-    Phase 03 - Baseline Model Training (FP32)             :active, p3, 2026-11-05, 2026-11-08
-    Phase 04 - INT8 Quantization & ONNX Export            :p4, 2026-11-08, 2026-11-11
-    section Sprint 3: Sniffer & Telemetry
-    Phase 05 - Scapy Sniffer & Engine                     :done, p5, 2026-11-08, 2026-11-10
-    Phase 06 - Desktop System Tray App                    :p6, 2026-11-15, 2026-11-20
-    Phase 07 - Empirical Benchmarking & Ablation          :p7, 2026-11-21, 2026-11-23
-    Phase 08 - Test Suite & 7-Layer Verification          :p8, 2026-11-23, 2026-11-25
-    section Sprint 4: Report & Submit
-    Phase 09 - Academic Report (Word UIT)                 :p9, 2026-11-26, 2026-12-07
-    Phase 10 - Presentation Slides & Demo Video           :p10, 2026-12-08, 2026-12-12
-    Phase 11 - Final Packaging & Submission Audit         :p11, 2026-12-13, 2026-12-16
+    Phase 00 - Environment & Baseline Setup               :done, p0, 2026-10-21, 2026-10-28
+    Phase 01 - Dataset Acquisition & Profiling            :done, p1, 2026-10-29, 2026-11-04
+    section Sprint 2: Feature & Baseline Model
+    Phase 02 - Feature Engineering & Pipeline             :done, p2, 2026-11-05, 2026-11-11
+    Phase 03 - Baseline Model Training (FP32)             :done, p3, 2026-11-12, 2026-11-18
+    section Sprint 3: INT8 & Live Capture
+    Phase 04 - INT8 Quantization & ONNX Export            :p4, 2026-11-19, 2026-11-25
+    Phase 05 - Scapy Sniffer & Engine (Hoàn thành sớm)    :done, p5, 2026-11-08, 2026-11-10
+    Phase 06 - Desktop System Tray App                    :p6, 2026-11-26, 2026-12-02
+    section Sprint 4: Verification & Report
+    Phase 07 - Empirical Benchmarking & Ablation          :p7, 2026-12-03, 2026-12-06
+    Phase 08 - Test Suite & 7-Layer Verification          :p8, 2026-12-07, 2026-12-09
+    Phase 09 - Academic Report (Word UIT)                 :p9, 2026-12-03, 2026-12-09
+    Phase 10 - Presentation Slides & Demo Video           :p10, 2026-12-10, 2026-12-14
+    Phase 11 - Final Packaging & Submission Audit         :p11, 2026-12-14, 2026-12-16
 ```
 
 ---
@@ -81,7 +81,8 @@ CE340-Team06-EdgeGuard-NIDS/
 ├── draft/                              # Không gian phát triển mã nguồn (Sandbox)
 │   └── edgeguard-app/                  # [WORKFLOW CWD] Ứng dụng Desktop EdgeGuard NIDS
 │       ├── src/                        # Capture (Scapy), Features (15 dims), Engine (ONNX), UI
-│       ├── models/                     # Trọng số ONNX (FP32 & INT8) và script nén
+│       ├── models/                     # Trọng số ONNX: edgeguard_fp32.onnx (35.66 KB, Phase 03) & INT8 (Phase 04)
+│       ├── scripts/                    # Script huấn luyện 1D-CNN FP32 (train_baseline_fp32.py) & Ablation Study
 │       ├── tests/                      # Automated test suite (pytest)
 │       ├── main.py                     # Entry point khởi chạy ứng dụng
 │       └── requirements.txt            # Thư viện phụ thuộc

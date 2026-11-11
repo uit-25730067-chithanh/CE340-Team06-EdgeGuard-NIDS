@@ -4,7 +4,7 @@ title: "Đo Đạc Thực Nghiệm Đối Chứng & Ma Trận Benchmark"
 status: not-started
 priority: P0
 effort: "6h"
-sprint: "Sprint 3 (26/11/2026 - 02/12/2026)"
+sprint: "Sprint 4 (03/12/2026 - 09/12/2026 | Tuần 7)"
 owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
 dependencies: ["06"]
 ---
@@ -99,7 +99,7 @@ assert acc_agreement >= 98.0, 'Agreement between models is below acceptable thre
 
 | Chỉ số đánh giá | Baseline (FP32) | Optimized (INT8) | Ngưỡng cam kết CE340 | Đánh giá |
 | :--- | :---: | :---: | :---: | :---: |
-| **Kích thước tệp mô hình** | ~280 KB | **< 100 KB** | Giảm ≥ 3.0x | 🔲 PENDING |
+| **Kích thước tệp mô hình** | **35.66 KB** (8.626 tham số) | **~9 - 12 KB** | Giảm ≥ 3.0x | 🔲 PENDING |
 | **Độ trễ suy luận trung bình** | < 2.0 ms | **< 2.0 ms** | **< 2.0 ms** | 🔲 PENDING |
 | **Độ trễ phân vị P95** | < 3.0 ms | **< 3.0 ms** | **< 3.0 ms** | 🔲 PENDING |
 | **Thông lượng xử lý (FPS)** | > 1,000 fps | **> 1,000 fps** | > 1,000 fps | 🔲 PENDING |

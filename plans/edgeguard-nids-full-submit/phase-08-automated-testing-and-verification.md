@@ -4,7 +4,7 @@ title: "Kiểm Thử Tự Động (Pytest) & Bộ Kiểm Định 7 Tầng Repo"
 status: not-started
 priority: P0
 effort: "5h"
-sprint: "Sprint 3 (26/11/2026 - 02/12/2026)"
+sprint: "Sprint 4 (03/12/2026 - 09/12/2026 | Tuần 7)"
 owner: "Đặng Chí Thanh (lead) & Bùi Thị Mỷ Cẩm"
 dependencies: ["07"]
 ---
@@ -45,7 +45,7 @@ Nhằm loại bỏ hoàn toàn các lỗi ngớ ngẩn (như quên đặt MSSV, 
 
 ### 2.2. Mục tiêu kỹ thuật
 - Tỷ lệ vượt qua của toàn bộ 7 tầng: **100% Passed**.
-- Tỷ lệ vượt qua của bộ test suite: **29/29 unit tests passed**.
+- Tỷ lệ vượt qua của bộ test suite: **≥ 45 unit tests passed** (đã đạt 45/45 tính đến Phase 03, 0 warnings).
 
 ---
 
@@ -87,7 +87,7 @@ python3 verify_final.py
 - [ ] Lập trình unit tests kiểm tra toàn diện mọi module thành phần.
 - [ ] Hoàn thiện kịch bản kiểm tra liên kết Markdown trong `verify_final.py`.
 - [ ] Cấu hình bỏ qua thư mục rác `tmp/`, `.venv`, `.pytest_cache` khi quét link.
-- [ ] Chạy `pytest` đạt 29/29 tests passed trong thời gian < 15 giây.
+- [ ] Chạy `pytest` đạt toàn bộ ≥ 45 tests passed (0 warnings) trong thời gian < 15 giây.
 - [ ] Chạy `verify_final.py` đạt 100% Passed ở toàn bộ 7 tầng kiểm định.
 
 ---
@@ -100,7 +100,7 @@ python3 verify_final.py
 | **Layer 2: Required Files** | 36 tệp tài liệu, code, model | 100% tồn tại | 🔲 PENDING |
 | **Layer 3: Student IDs & Team** | MSSV 25730067, 25730013, GV Duy | Xuất hiện trên 6 tệp chính | 🔲 PENDING |
 | **Layer 4: Markdown Links** | Liên kết nội bộ tương đối | 0 broken link (404) | 🔲 PENDING |
-| **Layer 5: Test Suite (Pytest)** | Unit tests tự động | 29/29 passed, exit code 0 | 🔲 PENDING |
+| **Layer 5: Test Suite (Pytest)** | Unit tests tự động | ≥ 45 passed (0 warnings), exit code 0 | 🔲 PENDING |
 | **Layer 6: Package Integrity** | Đóng gói zip root `25730067_25730013/` | File sạch, dọn sau test | 🔲 PENDING |
 | **Layer 7: Milestone SSOT** | Đối soát tiến độ và cú pháp Mermaid Gantt | Khớp 100% đĩa thực tế | 🔲 PENDING |
 
@@ -115,7 +115,7 @@ TIÊU CHUẨN KIỂM ĐỊNH TOÀN DIỆN 7 TẦNG (VERIFY_FINAL.PY):
   Layer 2: Required Files Presence            : Đầy đủ tài liệu SSOT, source code, models.
   Layer 3: Student IDs & Team Metadata        : Nhất quán MSSV 25730067 & 25730013.
   Layer 4: Markdown Link Integrity Audit      : 100% relative links hợp lệ (zero 404).
-  Layer 5: Test Suite Execution               : pytest đạt 29/29 tests passed.
+  Layer 5: Test Suite Execution               : pytest đạt >= 45 tests passed (0 warnings).
   Layer 6: Package Integrity & Zip Clean-up   : Đóng gói giả định và dọn sạch sau test.
   Layer 7: Milestone SSOT & Artifact Grounding: Đối soát milestone hoàn tất và cú pháp Gantt.
 ```

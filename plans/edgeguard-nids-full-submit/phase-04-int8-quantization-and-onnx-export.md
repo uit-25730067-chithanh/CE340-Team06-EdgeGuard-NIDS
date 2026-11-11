@@ -1,10 +1,10 @@
 ---
 phase: "04"
 title: "Lượng Tử Hóa Sau Huấn Luyện (Quantization INT8)"
-status: not-started
+status: ready
 priority: P0
 effort: "6h"
-sprint: "Sprint 2 (12/11/2026 - 18/11/2026)"
+sprint: "Sprint 3 (19/11/2026 - 25/11/2026 | Tuần 5)"
 owner: "Bùi Thị Mỷ Cẩm (lead) & Đặng Chí Thanh"
 dependencies: ["03"]
 ---
@@ -27,7 +27,7 @@ dependencies: ["03"]
 | Thành viên | Vai trò | Trách nhiệm chính trong Phase 04 | Tỷ trọng đóng góp |
 | :--- | :--- | :--- | :---: |
 | **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Nghiên cứu và hiện thực kỹ thuật lượng tử hóa động sau huấn luyện (Post-Training Dynamic Quantization - PTQ) với thư viện `onnxruntime.quantization`.<br>- Chuyển đổi các toán tử số thực dấu phẩy động FP32 sang số nguyên không dấu 8-bit (`QuantType.QUInt8`).<br>- Đo đạc định lượng mức độ suy giảm độ chính xác (Accuracy Degradation) và F1-Score trên tập kiểm thử độc lập. | 50% |
-| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Xuất file mô hình nén chính thức `models/edgeguard_int8.onnx`.<br>- Tối ưu hóa cấu hình thực thi CPU luồng đơn (`intra_op_num_threads = 1`, `execution_mode = ORT_SEQUENTIAL`) để triệt tiêu chi phí thread context switch.<br>- Đo đạc kích thước tệp mô hình trên đĩa và so sánh đối chứng tỷ lệ nén so với Baseline FP32. | 50% |
+| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Xuất file mô hình nén chính thức `models/edgeguard_int8.onnx`.<br>- Tối ưu hóa cấu hình `SessionOptions` CPU luồng đơn tuần tự (`intra_op_num_threads = 1`, `inter_op_num_threads = 1`, `execution_mode = ORT_SEQUENTIAL`) để triệt tiêu chi phí thread context switch.<br>- Đo đạc A/B kích thước tệp, RAM, và độ trễ so sánh đối chứng trực tiếp giữa FP32 và INT8. | 50% |
 
 ---
 
@@ -51,8 +51,8 @@ Trong hệ thống nhúng và Edge AI, việc đưa mô hình AI xuống thiết
 ```text
 draft/edgeguard-app/
 ├── models/
-│   ├── edgeguard_fp32.onnx             # Model cơ sở (282 KB)
-│   ├── edgeguard_int8.onnx             # Model nén INT8 (78 KB - Giảm 3.6x)
+│   ├── edgeguard_fp32.onnx             # Model cơ sở (35.66 KB - 8.626 tham số)
+│   ├── edgeguard_int8.onnx             # Model nén INT8 (~9 - 12 KB - Nén ~3-4x)
 │   └── README.md                       # So sánh kích thước và checksum
 ├── notebooks/
 │   └── 04_post_training_quantization_int8.ipynb # Phân tích lượng tử hóa
@@ -124,10 +124,10 @@ print('Argmax match:', np.argmax(out_fp32) == np.argmax(out_int8))
 
 | Tiêu chí kỹ thuật | Baseline (FP32) | Optimized (INT8) | Ngưỡng cam kết CE340 | Đánh giá |
 | :--- | :---: | :---: | :---: | :---: |
-| **Kích thước file mô hình** | ~280 KB | **< 100 KB** | Giảm ≥ 3.0x | 🔲 PENDING |
-| **Độ chính xác (Accuracy)** | ≥ 98.0% | **≥ 97.5%** | Suy giảm < 1.0% | 🔲 PENDING |
-| **F1-Score phân loại** | ≥ 98.0% | **≥ 97.5%** | Suy giảm < 1.0% | 🔲 PENDING |
-| **Độ trễ suy luận (Latency)** | < 2.0 ms | **< 2.0 ms** | < 2.0 ms | 🔲 PENDING |
+| **Kích thước file mô hình** | **35.66 KB** (8,626 tham số) | **~9 - 12 KB** | Giảm ≥ 3.0x | 🔲 PENDING |
+| **Độ chính xác (Accuracy)** | **98.75% (400 mẫu holdout, Recall 99.50%)** | **≥ 97.5%** | Suy giảm < 1.0% | 🔲 PENDING |
+| **F1-Score phân loại** | **0.9876 (Test)** | **≥ 0.975** | Suy giảm < 1.0% | 🔲 PENDING |
+| **Độ trễ suy luận (Latency)** | **0.0073 ms/flow** (luồng đơn CPU) | **< 1.50 ms** | < 2.0 ms | 🔲 PENDING |
 | **Tính nhất quán phân lớp** | 100% | **> 98.0%** | Tương đồng quyết định nhãn | 🔲 PENDING |
 
 ---
@@ -148,6 +148,6 @@ TIÊU CHUẨN KIỂM ĐỊNH LƯỢNG TỬ HÓA INT8 (ONNX RUNTIME CPU):
 
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
-> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 2 - 12/11/2026 - 18/11/2026):**
-> 1. **Mục tiêu phase:** Lượng tử hóa mô hình 1D-CNN sang INT8 qua ONNX Dynamic Quantization, đạt tỷ lệ nén ≥ 3x và kiểm soát suy giảm độ chính xác < 1.0%.
-> 2. **Chỉ dẫn cho Agent tiếp theo:** Kích hoạt Phase 04 sau khi hoàn thành Phase 03; chạy kiểm thử suy luận cặp đối chứng FP32 vs INT8 trước khi chuyển giao sang Phase 05.
+> 🚀 **SẴN SÀNG KÍCH HOẠT (READY) (Sprint 3 - 19/11/2026 - 25/11/2026 | Tuần 5):**
+> 1. **Đầu vào đã sẵn sàng từ Phase 03 (`passed` ✅):** `models/edgeguard_fp32.onnx` (35.66 KB, Holdout 400 Test Acc 98.75%, Recall 99.50%, F1 0.9876, Latency luồng đơn 0.0073 ms/flow, 10/10 tests passed tại `tests/test_inference.py`).
+> 2. **Chỉ dẫn cho Agent tiếp theo (từ Gemini Review PR #19):** Cấu hình tường minh `SessionOptions` luồng đơn (`intra_op_num_threads = 1`, `inter_op_num_threads = 1`, `execution_mode = ORT_SEQUENTIAL`) khi khởi tạo `InferenceSession`, kiểm thử biên `NaN`/`Inf` trước suy luận, và thực hiện A/B benchmark FP32 vs INT8 cập nhật thẳng vào `docs/edge-nids-architecture.md`.

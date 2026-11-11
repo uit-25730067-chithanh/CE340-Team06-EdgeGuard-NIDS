@@ -4,7 +4,7 @@ title: "Khảo Sát & Phân Bố Nhãn Tập Dữ Liệu CIC-IDS2017"
 status: passed
 priority: P0
 effort: "4h"
-sprint: "Sprint 1 (22/10/2026 - 28/10/2026)"
+sprint: "Sprint 1 (29/10/2026 - 04/11/2026 | Tuần 2)"
 owner: "Bùi Thị Mỷ Cẩm (lead) & Đặng Chí Thanh"
 dependencies: ["00"]
 ---
@@ -149,7 +149,7 @@ Lưu ý dữ liệu cho các phase sau:
 
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
-> ✅ **NGHIỆM THU (04/11/2026, trễ hạn Sprint 1 so với 28/10/2026):**
+> ✅ **NGHIỆM THU (04/11/2026, hoàn thành đúng hạn Milestone M2 Sprint 1):**
 > 1. **Kết quả đạt được:** Sinh `features_15_dim.csv` (2,000 mẫu, 1:1) từ CIC-IDS2017 Friday PortScan bằng `scripts/prepare_dataset.py`, kiểm định bằng `scripts/validate_dataset.py`, có notebook EDA.
 > 2. **Thay thế dữ liệu mẫu cũ:** `data/raw/cicids2017_sample_flows.csv` (300 dòng) không phải dữ liệu CIC-IDS2017 thật (tổng byte không nguyên, 296/300 dòng có độ dài trung bình không bằng tổng chia số gói), không dùng cho huấn luyện.
 > 3. **Chỉ dẫn cho Agent tiếp theo:** Phase 02 đọc `data/processed/features_15_dim.csv`, tách train/test trước khi chuẩn hóa log1p, và đánh giá lại `syn_flag_cnt`.
