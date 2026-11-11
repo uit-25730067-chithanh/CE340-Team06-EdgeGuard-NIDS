@@ -35,13 +35,13 @@ dependencies: ["02"]
 
 ### 2.1. Tại sao lựa chọn 1D-CNN cho phát hiện xâm nhập mạng biên?
 Thay vì sử dụng các mạng nơ-ron dày đặc (MLP thuần) dễ bị bùng nổ tham số khi tăng chiều dữ liệu, kiến trúc **1D-CNN** khai thác hiệu quả tính tương quan cục bộ giữa các trường đặc trưng luồng mạng (ví dụ: tương quan giữa cờ TCP và kích thước gói tin), đồng thời chia sẻ trọng số (Weight Sharing) giúp:
-- Giảm số lượng tham số học được xuống mức tối thiểu (< 5,000 tham số).
+- Giảm số lượng tham số học được xuống mức tối ưu cho thiết bị biên (8.626 tham số, dung lượng tệp 35.66 KB < 1.0 MB).
 - Tiết kiệm chu kỳ tính toán của vi xử lý CPU máy tính.
 - Tạo nền tảng hoàn hảo cho bước lượng tử hóa INT8 tiếp theo.
 
 ### 2.2. Mục tiêu kỹ thuật
 - Độ chính xác kiểm thử trên tập test: **Accuracy ≥ 98.0%**.
-- Kích thước tệp mô hình FP32 cơ sở: **< 500 KB**.
+- Kích thước tệp mô hình FP32 cơ sở: **< 500 KB** (thực tế đạt **35.66 KB**, 8.626 tham số).
 - Xuất thành công đồ thị ONNX chuẩn, tương thích hoàn toàn với runtime CPU `onnxruntime`.
 
 ---
