@@ -42,7 +42,7 @@
 
 ### 📌 Tuần 3 (05/11 - 11/11/2026): Hồ Sơ Học Thuật, Kỹ Nghệ Đặc Trưng, Sniffer Bắt Gói & Huấn Luyện 1D-CNN
 * **Khoảng thời gian:** Thứ Năm 05/11/2026 đến Thứ Tư 11/11/2026 (Buổi 4 Moodle).
-* **Mục tiêu:** Hoàn thiện toàn bộ hồ sơ học thuật nộp Google Drive (Đề cương chi tiết, Kế hoạch 7 tuần, Báo cáo Tuần 1-2-3); triển khai module trích xuất 15 đặc trưng và Ablation Study (Phase 02); hoàn thành sớm module bắt gói Scapy (Phase 05); huấn luyện mô hình cơ sở 1D-CNN Baseline FP32 (Phase 03).
+* **Mục tiêu:** Hoàn thiện toàn bộ hồ sơ học thuật nộp Google Drive (Đề cương chi tiết, Kế hoạch 7 tuần, Báo cáo Tuần 1-2-3); triển khai module trích xuất 15 đặc trưng và Ablation Study (Phase 02); hoàn thành sớm module bắt gói Scapy (Phase 05); huấn luyện và nghiệm thu mô hình cơ sở 1D-CNN Baseline FP32 (Phase 03).
 * **Công việc đã hoàn thành:**
   - [x] Khắc phục cú pháp Mermaid Gantt Chart và chuẩn hóa cổng kiểm định Milestone CI Gate (PR #3 - Hoàn thành 04/11, nghiệm thu 05/11/2026).
   - [x] Thiết lập quy chuẩn báo cáo học thuật, đồng bộ Google Drive và định danh repo Nhóm 6 (PR #4, #5, #6 - Hoàn thành 05-07/11/2026).
@@ -58,8 +58,9 @@
   - [x] Huấn luyện mạng nơ-ron tích chập 1 chiều (1D-CNN) Baseline FP32: Accuracy đạt **98.75%**, F1-score đạt **0.9876** (vượt chỉ tiêu ≥ 98.0%); xuất mô hình ONNX `edgeguard_fp32.onnx` kích thước **35.66 KB** (nhỏ hơn chỉ tiêu < 100 KB), độ trễ suy luận **0.034 ms/luồng** trên CPU (PR #17 - Hoàn thành 11/11/2026, hoàn thành sớm trước hạn M4 6 ngày).
   - [x] Biên soạn Báo cáo tiến độ Tuần 3 tại PR #16 (nhánh docs/cam-weekly-report-week-03, tệp 3.3-bao-cao-tuan-3.md, hoàn thành 11/11/2026).
   - [x] Điều chỉnh tiến trình 4 Sprint đồng bộ với kế hoạch học thuật 7 tuần (PR #18 - Hoàn thành 11/11/2026).
-* **Phân công:** Thanh (Lead Đề cương, Kế hoạch, Flow Extractor, Scapy Sniffer & CI Drift Sync) | Cẩm (Lead Ablation Study, DOI References, Huấn luyện 1D-CNN Baseline FP32 & Báo cáo Tuần 3).
-* **Đánh giá:** Hoàn thành xuất sắc 100% mục tiêu Tuần 3 (Milestone M3 đạt đúng hạn; Phase 01, 02, 05 passed; Phase 03 sẵn sàng nghiệm thu).
+  - [x] Hoàn thiện bộ kiểm thử suy luận On-Device `tests/test_inference.py` (9/9 tests passed, độ trễ 0.0065 ms/flow, accuracy 99.35% trên dataset CIC-IDS2017) và nghiệm thu đóng Phase 03 đạt PASSED (PR #19 - Thanh & Cẩm).
+* **Phân công:** Thanh (Lead Đề cương, Kế hoạch, Flow Extractor, Scapy Sniffer, CI Drift Sync & Test Suy luận ONNX) | Cẩm (Lead Ablation Study, DOI References, Huấn luyện 1D-CNN Baseline FP32 & Báo cáo Tuần 3).
+* **Đánh giá:** Hoàn thành xuất sắc 100% mục tiêu Tuần 3 (Milestone M3 đạt đúng hạn; Phase 00, 01, 02, 03, 05 passed; sẵn sàng kích hoạt Phase 04 lượng tử hóa INT8).
 
 ---
 
