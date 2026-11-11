@@ -128,6 +128,6 @@ TIÊU CHUẨN KIỂM ĐỊNH ABLATION STUDY (15 ĐẶC TRƯNG):
 
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
-> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 2 - 05/11/2026 - 11/11/2026 | Tuần 3):**
-> 1. **Mục tiêu phase:** Xây dựng module `FlowExtractor` quản lý luồng 5-tuple thời gian thực, thực hiện ablation study 80-D vs 15-D và chuẩn hóa toán học phi tuyến `np.log1p`.
-> 2. **Chỉ dẫn cho Agent tiếp theo:** Kích hoạt Phase 02 khi bước sang Sprint 2, triển khai kiểm thử trích xuất vector 15 chiều và xác thực thời gian trích xuất < 1.0 ms trước khi chuyển sang Phase 03.
+> ✅ **NGHIỆM THU HOÀN THÀNH (PR #10 & PR #13 - 10/11/2026, hoàn thành sớm trước hạn Tuần 3):**
+> 1. **Kết quả đạt được:** Hoàn thành module `FlowExtractor` quản lý luồng 5-tuple On-Device, trích xuất vector 15 chiều chuẩn hóa `log1p(x)` đạt độ trễ ~0.01 ms/luồng, hoàn tất Feature Ablation Study (15-D vs 80-D, F1 đạt 0.9955) và 16/16 test cases passed.
+> 2. **Chỉ dẫn cho Agent tiếp theo:** Không gian vector 15 chiều đã được khóa cứng tại `src/features/flow_extractor.py`, chuyển giao sang Phase 03 để huấn luyện mô hình 1D-CNN Baseline FP32.

@@ -23,7 +23,7 @@ This generates:
 
 ### 3. Run Application
 
-*(Chế độ ứng dụng Desktop Tray UI sẽ hoàn thiện tại Phase 06)*
+*(Desktop Tray UI mode will be finalized in Phase 06)*
 
 #### Simulation Mode (0 VNĐ Test at desk without root)
 ```bash
@@ -59,7 +59,7 @@ draft/edgeguard-app/
 │   └── ui/               # System tray status indicator & visual alert dashboard
 ├── models/               # Model weights & ONNX quantization scripts
 ├── tests/                # Automated pytest unit verification suite
-├── main.py               # Application entry point (Hoàn thiện tại Phase 06)
+├── main.py               # Application entry point (To be finalized in Phase 06)
 ├── requirements.txt      # Dependency specification
 └── README.md             # This guide
 ```

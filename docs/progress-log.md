@@ -57,7 +57,7 @@
   - [x] Xử lý triệt để Code-to-Doc Drift trên 45 tệp, chuẩn hóa không gian 15 đặc trưng và nâng cấp `verify_final.py` lên 7 tầng kiểm định (PR #15 - Hoàn thành 10/11/2026).
   - [x] Huấn luyện mạng nơ-ron tích chập 1 chiều (1D-CNN) Baseline FP32: Accuracy đạt **98.75%**, F1-score đạt **0.9876** (vượt chỉ tiêu ≥ 98.0%); xuất mô hình ONNX `edgeguard_fp32.onnx` kích thước **35.66 KB** (nhỏ hơn chỉ tiêu < 100 KB), độ trễ suy luận **0.034 ms/luồng** trên CPU (PR #17 - Hoàn thành 11/11/2026, hoàn thành sớm trước hạn M4 6 ngày).
   - [x] Biên soạn Báo cáo tiến độ Tuần 3 tại PR #16 (nhánh docs/cam-weekly-report-week-03, tệp 3.3-bao-cao-tuan-3.md, hoàn thành 11/11/2026).
-  - [x] Điều chỉnh tiến trình 4 Sprint đồng bộ với kế hoạch học thuật 7 tuần (PR #18 - Hoàn thành 11/11/2026).
+  - [ ] Điều chỉnh tiến trình 4 Sprint đồng bộ với kế hoạch học thuật 7 tuần (PR #18 - Đang review 11/11/2026).
 * **Phân công:** Thanh (Lead Đề cương, Kế hoạch, Flow Extractor, Scapy Sniffer & CI Drift Sync) | Cẩm (Lead Ablation Study, DOI References, Huấn luyện 1D-CNN Baseline FP32 & Báo cáo Tuần 3).
 * **Đánh giá:** Hoàn thành xuất sắc 100% mục tiêu Tuần 3 (Milestone M3 đạt đúng hạn; Phase 01, 02, 05 passed; Phase 03 sẵn sàng nghiệm thu).
 

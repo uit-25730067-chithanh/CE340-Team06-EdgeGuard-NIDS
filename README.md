@@ -60,7 +60,7 @@ gantt
     Phase 03 - Baseline Model Training (FP32)             :active, p3, 2026-11-12, 2026-11-18
     section Sprint 3: INT8 & Live Capture
     Phase 04 - INT8 Quantization & ONNX Export            :p4, 2026-11-19, 2026-11-25
-    Phase 05 - Scapy Sniffer & Engine                     :done, p5, 2026-11-08, 2026-11-10
+    Phase 05 - Scapy Sniffer & Engine (Hoàn thành sớm)    :done, p5, 2026-11-08, 2026-11-10
     Phase 06 - Desktop System Tray App                    :p6, 2026-11-26, 2026-12-02
     section Sprint 4: Verification & Report
     Phase 07 - Empirical Benchmarking & Ablation          :p7, 2026-12-03, 2026-12-06

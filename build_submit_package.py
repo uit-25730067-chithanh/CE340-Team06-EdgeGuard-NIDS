@@ -72,7 +72,10 @@ def assemble_docs(docs_out: Path) -> None:
         if copy_if_exists(primary, docs_out / fname):
             print(f"  [+] Bundled doc: docs/{fname}")
         elif real_alt and copy_if_exists(real_alt, docs_out / fname):
-            rel_path = real_alt.relative_to(ROOT_DIR)
+            try:
+                rel_path = real_alt.relative_to(ROOT_DIR)
+            except ValueError:
+                rel_path = real_alt.name
             print(f"  [+] Bundled doc (genuine source): {rel_path} -> docs/{fname}")
         elif fallback and copy_if_exists(fallback, docs_out / fname):
             print(f"  [+] Bundled doc (template baseline): docs/{fname}")
