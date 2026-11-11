@@ -81,7 +81,8 @@ CE340-Team06-EdgeGuard-NIDS/
 ├── draft/                              # Không gian phát triển mã nguồn (Sandbox)
 │   └── edgeguard-app/                  # [WORKFLOW CWD] Ứng dụng Desktop EdgeGuard NIDS
 │       ├── src/                        # Capture (Scapy), Features (15 dims), Engine (ONNX), UI
-│       ├── models/                     # Trọng số ONNX (FP32 & INT8) và script nén
+│       ├── models/                     # Trọng số ONNX: edgeguard_fp32.onnx (35.66 KB, Phase 03) & INT8 (Phase 04)
+│       ├── scripts/                    # Script huấn luyện 1D-CNN FP32 (train_baseline_fp32.py) & Ablation Study
 │       ├── tests/                      # Automated test suite (pytest)
 │       ├── main.py                     # Entry point khởi chạy ứng dụng
 │       └── requirements.txt            # Thư viện phụ thuộc
