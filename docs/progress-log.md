@@ -69,6 +69,7 @@
 * **Mục tiêu:** Hoàn tất nghiệm thu mô hình 1D-CNN Baseline FP32 (Phase 03 - đã hoàn thành sớm 11/11/2026); triển khai lượng tử hóa động Post-Training Dynamic Quantization (INT8 `QUInt8`) trên ONNX Runtime CPU (Phase 04) và chuẩn bị kiểm thử đối chứng FP32 vs INT8.
 * **Kế hoạch triển khai:**
   - [x] Hoàn tất nghiệm thu mô hình `models/edgeguard_fp32.onnx` và kiểm thử suy luận đơn luồng trên CPU (hoàn thành sớm 11/11/2026 - PR #17 & PR #19, Phase 03 PASSED ✅).
+  - [x] Cập nhật ngày 13/11/2026: Hợp nhất PR #16, #17, #18, #19; nâng bộ kiểm thử tự động lên 45/45 tests passed 100%; đồng bộ toàn diện cổng thông tin README.md và kích hoạt quy chế Mandatory README Progress Sync Gate trong AGENTS.md.
   - [ ] Triển khai script lượng tử hóa động `scripts/quantize_int8.py` áp dụng `quantize_dynamic` kiểu `QUInt8` (Phase 04).
   - [ ] Xuất file mô hình tối ưu `models/edgeguard_int8.onnx` (mục tiêu dung lượng < 100 KB, F1 suy giảm < 1.0%).
   - [ ] Viết test suite kiểm thử suy luận đối chứng FP32 vs INT8 tại `tests/test_quantization.py`.
