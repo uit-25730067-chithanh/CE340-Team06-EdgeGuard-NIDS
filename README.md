@@ -11,6 +11,8 @@
   <img src="https://img.shields.io/badge/Instructor-ThS.%20Phan%20%C4%90%C3%ACnh%20Duy-orange.svg" alt="Instructor" />
   <img src="https://img.shields.io/badge/Team-Thanh%20%26%20C%E1%BA%A9m-purple.svg" alt="Team" />
   <img src="https://img.shields.io/badge/Edge%20AI-ONNX%20INT8-success.svg" alt="Edge AI" />
+  <img src="https://img.shields.io/badge/Tests-45%2F45%20passed-brightgreen.svg" alt="Tests" />
+  <img src="https://img.shields.io/badge/Phases-5%2F12%20Passed-blue.svg" alt="Phases" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-lightgrey.svg" alt="License" /></a>
 </p>
 
@@ -46,7 +48,8 @@ Mọi đặc tả kỹ thuật, kế hoạch và giao kèo thiết kế được
 Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 📋 **Bản đồ lộ trình tổng thể:** [`plans/plan.md`](./plans/plan.md)
 * 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
-* 📅 **Tiến độ hiện tại:** Phase 00, 01, 02, 03, 05 (`passed` ✅) | Phase 04 (`ready` 🚀) | Phase 06-11 (`pending` 🔲)
+* 📅 **Tiến độ hiện tại (Ngày 13/11/2026):** Phase 00, 01, 02, 03, 05 (`passed` ✅) | Phase 04 (`active` ⚡ / `ready` 🚀) | Phase 06-11 (`pending` 🔲)
+* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 5/12 phase (Phase 00, 01, 02, 03, 05). Bộ kiểm thử tự động đạt **45/45 unit tests passed 100%** (10/10 test inference ONNX CPU, 8/8 test sniffer & ring buffer, 7/7 test flow extractor 15 chiều, 5/5 test feature ablation, 6/6 test environment, 3/3 test dataset integrity). Công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
 
 ```mermaid
 gantt
@@ -57,9 +60,9 @@ gantt
     Phase 01 - Dataset Acquisition & Profiling            :done, p1, 2026-10-29, 2026-11-04
     section Sprint 2: Feature & Baseline Model
     Phase 02 - Feature Engineering & Pipeline             :done, p2, 2026-11-05, 2026-11-11
-    Phase 03 - Baseline Model Training (FP32)             :done, p3, 2026-11-12, 2026-11-18
+    Phase 03 - Baseline Model Training (FP32)             :done, p3, 2026-11-08, 2026-11-11
     section Sprint 3: INT8 & Live Capture
-    Phase 04 - INT8 Quantization & ONNX Export            :p4, 2026-11-19, 2026-11-25
+    Phase 04 - INT8 Quantization & ONNX Export            :active, p4, 2026-11-12, 2026-11-25
     Phase 05 - Scapy Sniffer & Engine (Hoàn thành sớm)    :done, p5, 2026-11-08, 2026-11-10
     Phase 06 - Desktop System Tray App                    :p6, 2026-11-26, 2026-12-02
     section Sprint 4: Verification & Report
@@ -69,6 +72,24 @@ gantt
     Phase 10 - Presentation Slides & Demo Video           :p10, 2026-12-10, 2026-12-14
     Phase 11 - Final Packaging & Submission Audit         :p11, 2026-12-14, 2026-12-16
 ```
+
+### 📌 Tóm Tắt Các Mốc Pull Request Đã Hợp Nhất (Recent Merged PRs)
+
+| PR | Tiêu đề & Nội dung trọng tâm | Trạng thái | Đóng góp kỹ thuật chính |
+| :---: | :--- | :---: | :--- |
+| **#19** | Implement ONNX CPU Inference Test Suite and Close Phase 03 Baseline Model Training | `Merged` ✅ | Bộ kiểm thử suy luận CPU `test_inference.py` (10/10 tests), đạt 45/45 unit tests passed, nghiệm thu đóng Phase 03 FP32 Baseline. |
+| **#18** | Reconcile 7-Week Academic Schedule, Align Phase 03 Empirical Model Metrics and Audit Documentation Integrity | `Merged` ✅ | Đồng bộ lịch học thuật 7 tuần, chuẩn hóa thông số mô hình 1D-CNN (35.66 KB, F1 0.9876, Latency 0.0073 ms đơn luồng) trên toàn bộ tài liệu SSOT. |
+| **#17** | Train 1D-CNN Baseline FP32 and Export ONNX Model for Phase 03 | `Merged` ✅ | Huấn luyện mô hình 1D-CNN cơ sở trên 2,000 mẫu CIC-IDS2017, xuất file `edgeguard_fp32.onnx` kích thước 35.66 KB, F1 đạt 0.9876. |
+| **#16** | Add Week 3 Progress Report | `Merged` ✅ | Báo cáo tiến độ Tuần 3 (`3.3-bao-cao-tuan-3.md`), tổng kết Phase 01, 02, 05 và đề cương chi tiết nộp Google Drive. |
+| **#15** | Reconcile Progress Drift and Synchronize 15-Dim Feature Specs Across Plans and Readme | `Merged` ✅ | Xử lý Code-to-Doc Drift, chuẩn hóa không gian 15 đặc trưng và nâng cấp `verify_final.py` lên 7 tầng kiểm định. |
+| **#14** | Synchronize Detailed Proposal Word Document with Formatted Drive Layout | `Merged` ✅ | Đồng bộ tệp Word Đề cương chi tiết theo layout chuẩn Google Drive CITD. |
+| **#13** | Add Feature Ablation Study and TCP Flag Robustness Check for Phase 02 | `Merged` ✅ | Nghiên cứu thực nghiệm Feature Ablation (Random Forest F1 = 0.9955) và kiểm thử độ bền cờ TCP Stress Test, nghiệm thu Phase 02. |
+| **#11** | Implement Scapy Packet Sniffer and Thread-Safe Ring Buffer for EdgeGuard NIDS | `Merged` ✅ | Module bắt gói tin Scapy Raw Socket Sniffer và Ring Buffer Drop-Oldest 1,000 gói tin, hoàn thành sớm Phase 05. |
+| **#10** | Implement 15-Dim On-Device Flow Extractor and Log1p Normalization Pipeline | `Merged` ✅ | Trích xuất 15 đặc trưng luồng mạng on-device và chuẩn hóa `log1p` (`flow_extractor.py`), 7/7 tests passed. |
+| **#8** | Implement 7-Week Academic Implementation Schedule and Synchronize Official Excel Workbook | `Merged` ✅ | Kế hoạch thực hiện 7 tuần chi tiết đồng bộ bảng tính Excel CITD (`CE340_Ke_hoach_thuc_hien.xlsx`). |
+| **#7** | Implement Detailed Academic Proposal for EdgeGuard NIDS | `Merged` ✅ | Đề cương chi tiết đồ án chuẩn UIT (`CE340_De_cuong_chi_tiet.docx`). |
+| **#2** | Add Balanced CIC-IDS2017 PortScan Dataset and Close Phase 01 | `Merged` ✅ | Thu thập và làm sạch tập dữ liệu chuẩn CIC-IDS2017 2,000 mẫu cân bằng, hoàn tất Phase 01. |
+| **#1** | Restructure 12-Phase Project Lifecycle, Establish SSOT Documentation, and Implement 6-Layer Verifier | `Merged` ✅ | Thiết lập kiến trúc 12 Phase, config môi trường, kiểm định 6 tầng và CI/CD, hoàn tất Phase 00. |
 
 ---
 
@@ -108,8 +129,10 @@ CE340-Team06-EdgeGuard-NIDS/
 pip install -r requirements.txt
 ```
 
-### 2. Chạy Kiểm Thử Tự Động (Unit Tests)
+### 2. Chạy Kiểm Thử Tự Động (45/45 Unit Tests Passed)
 ```bash
+python3 -m pytest draft/edgeguard-app/tests
+# Hoặc chạy nhanh trong thư mục draft/edgeguard-app/:
 pytest
 ```
 

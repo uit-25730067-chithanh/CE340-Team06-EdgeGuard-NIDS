@@ -28,7 +28,7 @@
 
 ---
 
-## 3. CE340 Engineering & Optimization Rules (ThS. Phan Đình Duy)
+## 3. CE340 Engineering & Optimization Rules (Technical Guardrails)
 
 1. **Hardware-Constrained Edge Computing:** Không huấn luyện mô hình cồng kềnh. Bắt buộc áp dụng Post-Training Quantization (INT8) và thực thi trên ONNX Runtime CPU.
 2. **Strict Acceptance Criteria (Ma trận 4 chỉ số):**
@@ -38,6 +38,12 @@
    - Suy giảm độ chính xác kiểm chứng: **< 1.0%**
 3. **Anti-"True === True" Empirical Verification:** Không tuyên bố mô hình hoạt động dựa trên lý thuyết hay giả lập suông. Phải chạy đo đạc bằng script `scripts/measure_latency.py` (Phase 07) và cung cấp output CLI thực tế.
 4. **Kịch bản thực nghiệm 0 VNĐ tại bàn:** Sử dụng luồng mô phỏng gói tin SYN hoặc quét `nmap -sS` từ máy ảo/máy nội bộ để kiểm chứng hành vi đổi màu khay hệ thống (🟢 SECURE -> 🔴 ALERT).
+5. **Mandatory README Progress Sync Gate (Zero Doc-Drift):**
+   - **Chống lệch pha tài liệu (Anti-Doc-Drift):** Nghiêm cấm tình trạng chỉ cập nhật các file kế hoạch nội bộ (`plans/plan.md`, `docs/progress-log.md`) mà bỏ quên việc cập nhật cổng thông tin `README.md`.
+   - **Trách nhiệm đồng bộ bắt buộc:** Khi hoàn thành một phase, tăng số lượng test unit pass, hoặc merge các PR tính năng lớn:
+     - Bắt buộc cập nhật ngay huy hiệu trạng thái phase (`passed`, `completed`, `in-progress`, `ready`).
+     - Cập nhật chính xác số lượng test suite (`X/X unit tests pass`) và kết quả kiểm định 7 tầng `verify_final.py`.
+     - Ghi nhận tóm tắt các mốc PR gần đây và căn chỉnh sơ đồ Mermaid Gantt tương ứng với mốc thời gian thực tế trên `README.md`.
 
 ---
 
