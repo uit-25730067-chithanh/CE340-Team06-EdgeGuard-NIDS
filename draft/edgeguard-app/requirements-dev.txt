@@ -17,3 +17,6 @@ matplotlib>=3.7.0               # 300 DPI report figures (reports/figures/)
 # Offline 1D-CNN Training & ONNX Export (Phase 03)
 # Bản CPU: pip install torch --index-url https://download.pytorch.org/whl/cpu
 torch>=2.2.0                    # Train EdgeCNN baseline FP32, export models/edgeguard_fp32.onnx
+
+# Weekly report generator (scripts/generate_weekly_docx.py)
+python-docx>=1.1.0              # Fill the lecturer's .docx template from docs/academic/3.N-bao-cao-tuan-N.md
