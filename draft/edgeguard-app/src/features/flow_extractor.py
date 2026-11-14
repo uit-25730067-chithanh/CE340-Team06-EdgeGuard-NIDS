@@ -63,13 +63,17 @@ class FlowExtractor:
         return rec, True
 
     def add_packet(self, pkt: dict) -> FlowKey:
-        """Ingest a network packet dictionary and update bidirectional statistics."""
+        """Ingest a network packet dictionary and update bidirectional statistics.
+
+        `length` must be the transport-layer payload size (CIC-IDS2017 semantics, see
+        PacketSniffer.l4_payload_len). The first key that is present wins, so a valid 0 is kept.
+        """
         src_ip = str(pkt.get("src_ip") or pkt.get("src") or "")
         dst_ip = str(pkt.get("dst_ip") or pkt.get("dst") or "")
         src_port = int(pkt.get("src_port") or pkt.get("sport") or 0)
         dst_port = int(pkt.get("dst_port") or pkt.get("dport") or 0)
         proto = str(pkt.get("proto") or pkt.get("protocol") or "TCP").upper()
-        length = int(pkt.get("length") or pkt.get("len") or pkt.get("size") or pkt.get("payload_len") or 0)
+        length = int(next((pkt[k] for k in ("length", "len", "size", "payload_len") if pkt.get(k) is not None), 0))
         ts = float(pkt.get("timestamp") or 0.0)
 
         flow, is_fwd = self._resolve_flow(src_ip, src_port, dst_ip, dst_port, proto)
@@ -123,7 +127,9 @@ class FlowExtractor:
         else:
             iat_mean, iat_std = 0.0, 0.0
 
-        down_up = (bwd_pkts / fwd_pkts) if fwd_pkts > 0 else 0.0
+        # CICFlowMeter uses integer division (matches floor(bwd/fwd) on 100% of the CIC-IDS2017 rows we use);
+        # a float ratio changes 186/400 holdout rows and drops PortScan recall from 0.99 to 0.96.
+        down_up = float(int(bwd_pkts) // int(fwd_pkts)) if fwd_pkts > 0 else 0.0
 
         raw = [
             duration_us, fwd_pkts, bwd_pkts, fwd_len, bwd_len,

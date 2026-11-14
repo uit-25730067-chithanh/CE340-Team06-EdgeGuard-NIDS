@@ -46,8 +46,33 @@ class PacketSniffer:
         self._sniffer: Optional[Any] = None
 
     @staticmethod
+    def l4_payload_len(ip: Any, l4: Any, l4_header_len: Optional[int] = None) -> int:
+        """Return transport-layer payload bytes, excluding IP/TCP/UDP headers and Ethernet padding.
+
+        This matches CICFlowMeter's "Total Length of Fwd/Bwd Packets" in CIC-IDS2017 (payload bytes,
+        e.g. 0 for a bare SYN), which the model was trained on. Passing the IP total length instead
+        shifts 5 of the 13 model features and drops PortScan recall on the holdout from 0.99 to 0.585.
+        """
+        if l4_header_len is None:
+            dataofs = getattr(l4, "dataofs", None)
+            if dataofs:
+                l4_header_len = int(dataofs) * 4
+            else:
+                l4_header_len = len(bytes(l4)) - len(bytes(l4.payload))
+        ip_len = getattr(ip, "len", None)  # IPv4 total length from the wire
+        if ip_len is not None:
+            return max(0, int(ip_len) - int(getattr(ip, "ihl", 5) or 5) * 4 - l4_header_len)
+        plen = getattr(ip, "plen", None)  # IPv6 payload length (excludes the 40-byte base header)
+        if plen is not None:
+            return max(0, int(plen) - l4_header_len)
+        return max(0, len(bytes(l4)) - l4_header_len)  # packet built in memory, lengths not set yet
+
+    @staticmethod
     def extract_packet_dict(pkt: Any) -> Optional[Dict[str, Any]]:
-        """Extract normalized network header dictionary from Scapy or raw packet."""
+        """Extract normalized network header dictionary from Scapy or raw packet.
+
+        `length` is the transport-layer payload size in bytes (CIC-IDS2017 / CICFlowMeter semantics).
+        """
         if pkt is None:
             return None
         ip = pkt.getlayer(IP) if hasattr(pkt, "getlayer") and IP else None
@@ -55,14 +80,12 @@ class PacketSniffer:
             ip = pkt.getlayer(IPv6)
         src_ip = str(getattr(ip, "src", "")) if ip else ""
         dst_ip = str(getattr(ip, "dst", "")) if ip else ""
-        length = int(getattr(ip, "len", 0) or 0)
-        if length <= 0 and hasattr(pkt, "__len__"):
-            length = len(pkt)
         ts = float(getattr(pkt, "time", time.time()))
 
         tcp = pkt.getlayer(TCP) if hasattr(pkt, "getlayer") and TCP else None
         if tcp is not None:
             fl = int(getattr(tcp, "flags", 0))
+            length = PacketSniffer.l4_payload_len(ip, tcp)
             return {
                 "src_ip": src_ip, "dst_ip": dst_ip,
                 "src_port": int(getattr(tcp, "sport", 0)),
@@ -73,6 +96,7 @@ class PacketSniffer:
             }
         udp = pkt.getlayer(UDP) if hasattr(pkt, "getlayer") and UDP else None
         if udp is not None:
+            length = PacketSniffer.l4_payload_len(ip, udp, l4_header_len=8)
             return {
                 "src_ip": src_ip, "dst_ip": dst_ip,
                 "src_port": int(getattr(udp, "sport", 0)),
@@ -96,7 +120,7 @@ class PacketSniffer:
                 packets.append({
                     "src_ip": "10.0.0.99", "dst_ip": "192.168.1.100",
                     "src_port": 40000 + (i % 1000), "dst_port": scan_ports[i % len(scan_ports)],
-                    "proto": "TCP", "length": 60, "timestamp": t,
+                    "proto": "TCP", "length": 0, "timestamp": t,  # bare SYN probe: no payload
                     "tcp_flags": {"SYN": True, "ACK": False, "FIN": False, "RST": False},
                     "tcp_window": 1024,
                 })
@@ -105,7 +129,7 @@ class PacketSniffer:
                     "src_ip": "192.168.1.100", "dst_ip": "192.168.1.1",
                     "src_port": 50000 + (i % 100), "dst_port": 443 if (i % 2 == 0) else 53,
                     "proto": "TCP" if (i % 2 == 0) else "UDP",
-                    "length": 1500 if (i % 2 == 0) else 128, "timestamp": t,
+                    "length": 1448 if (i % 2 == 0) else 100, "timestamp": t,  # payload bytes
                     "tcp_flags": {"SYN": (i % 4 == 0), "ACK": True, "FIN": False, "RST": False},
                     "tcp_window": 64240,
                 })

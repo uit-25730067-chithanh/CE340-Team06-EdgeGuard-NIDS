@@ -75,8 +75,21 @@ def test_bidirectional_packet_and_flag_counting():
     assert raw[0, 4] == 60.0               # 60 bytes
     assert raw[0, 11] == 2.0               # 2 SYN flags
     assert raw[0, 12] == 2.0               # 2 ACK flags
-    assert abs(raw[0, 13] - 0.5) < 1e-4    # down_up_ratio = 1 / 2 = 0.5
+    assert raw[0, 13] == 0.0               # down_up_ratio = 1 // 2 = 0 (CICFlowMeter integer division)
     assert raw[0, 14] == 28960.0           # backward window
+
+
+def test_down_up_ratio_integer_division_and_zero_length_kept():
+    """down_up_ratio follows CIC-IDS2017 (floor of bwd/fwd); a payload length of 0 is not replaced by other keys."""
+    extractor = FlowExtractor()
+    base = {"src_ip": "10.0.0.1", "dst_ip": "10.0.0.2", "src_port": 5000, "dst_port": 80, "proto": "TCP",
+            "tcp_flags": {"SYN": 0, "ACK": 1}}
+    rev = {**base, "src_ip": "10.0.0.2", "dst_ip": "10.0.0.1", "src_port": 80, "dst_port": 5000}
+    for i, (pkt, length) in enumerate([(base, 0), (base, 0), (rev, 0), (rev, 0), (rev, 0)]):
+        extractor.add_packet({**pkt, "length": length, "len": 1500, "timestamp": 10.0 + i * 0.001})
+    raw = extractor.extract_raw_features("10.0.0.1", 5000, "10.0.0.2", 80, "TCP")
+    assert raw[0, 13] == 1.0               # 3 // 2 = 1 (a float ratio would give 1.5)
+    assert raw[0, 3] == 0.0 and raw[0, 4] == 0.0  # "length": 0 wins over "len": 1500
 
 
 def test_zero_duration_and_division_by_zero_safety():
