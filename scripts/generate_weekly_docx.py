@@ -10,6 +10,7 @@ Quy ước của file markdown (xem docs/academic/3.4-bao-cao-tuan-4.md):
     đầu dòng, dòng cuối "*TP. Hồ Chí Minh, ngày ...*" rồi bảng chữ ký 2 cột.
 Giữ nguyên đánh số, font Times New Roman 13 và bảng thành viên của biểu mẫu; mọi dòng markdown phải xuất hiện
 trong file Word, nếu thiếu script thoát với mã lỗi 1. Không chuyển sang PDF (việc của người nộp).
+Hàm dùng chung nằm trong scripts/weekly_docx_lib.py.
 """
 import argparse
 import copy
@@ -17,73 +18,19 @@ import re
 import sys
 from pathlib import Path
 
-try:
-    from docx import Document
-    from docx.enum.table import WD_TABLE_ALIGNMENT
-    from docx.enum.text import WD_ALIGN_PARAGRAPH
-    from docx.oxml import OxmlElement
-    from docx.oxml.ns import qn
-    from docx.shared import Cm, Pt
-    from docx.table import Table
-    from docx.text.paragraph import Paragraph
-except ImportError:
-    sys.exit("[ERROR] Thiếu python-docx: pip install -r draft/edgeguard-app/requirements-dev.txt")
+from weekly_docx_lib import BASE_PT, parse_markdown, runs, verify  # kiểm tra python-docx ở đây
+
+from docx import Document
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Cm, Pt
+from docx.table import Table
+from docx.text.paragraph import Paragraph
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE_PT, TEXT_CM = 13.0, 16.5
-TOKEN = re.compile(r"(\*\*.+?\*\*|`[^`]+`|\*[^*\n]+\*)")
-
-
-def _rpr(size, bold, italic, code):
-    rpr, fonts = OxmlElement("w:rPr"), OxmlElement("w:rFonts")
-    for attr in ("ascii", "hAnsi", "cs", "eastAsia"):
-        fonts.set(qn(f"w:{attr}"), "Courier New" if code else "Times New Roman")
-    rpr.append(fonts)
-    for flag, tags in ((bold, ("w:b", "w:bCs")), (italic, ("w:i", "w:iCs"))):
-        if flag:
-            rpr.extend(OxmlElement(t) for t in tags)
-    for tag in ("w:sz", "w:szCs"):
-        el = OxmlElement(tag)
-        el.set(qn("w:val"), str(int(round((size - 2 if code else size) * 2))))
-        rpr.append(el)
-    return rpr
-
-
-def runs(text, size=BASE_PT, bold=False, italic=False):
-    out = []
-    for part in TOKEN.split(text):
-        if not part:
-            continue
-        if part.startswith("**") and part.endswith("**") and len(part) > 4:
-            out += runs(part[2:-2], size, True, italic)
-        elif part.startswith("`") and part.endswith("`"):
-            out.append(_run(part[1:-1], size, bold, italic, True))
-        elif part.startswith("*") and part.endswith("*") and len(part) > 2:
-            out += runs(part[1:-1], size, bold, True)
-        else:
-            out.append(_run(part, size, bold, italic, False))
-    return out
-
-
-def _run(text, size, bold, italic, code):
-    r, t = OxmlElement("w:r"), OxmlElement("w:t")
-    r.append(_rpr(size, bold, italic, code))
-    t.set(qn("xml:space"), "preserve")
-    t.text = text
-    r.append(t)
-    return r
-
-
-def parse_markdown(lines):
-    meta = {m.group(1): m.group(2).strip().strip('"') for ln in lines
-            if (m := re.match(r"\*\*(.+?):\*\*\s*(.*?)\s*$", ln)) and not ln.startswith("- ")}
-    members = [m.groups() for ln in lines
-               if (m := re.match(r"\|\s*(\d)\s*\|\s*(.+?)\s*\|\s*(\d{8})\s*\|\s*(\S+@\S+)\s*\|", ln))]
-    if len(members) != 2 or not {"Học phần", "Giảng viên hướng dẫn", "Tên đề tài"} <= set(meta):
-        sys.exit(f"[ERROR] Markdown thiếu thông tin đầu trang: {meta} / {members}")
-    start = next(i for i, ln in enumerate(lines) if ln.startswith("## 1."))
-    end = next(i for i, ln in enumerate(lines) if ln.startswith("*TP."))
-    return meta, members, start, end
+TEXT_CM = 16.5
 
 
 def build(template, md_path, out_path):
@@ -123,7 +70,7 @@ def build(template, md_path, out_path):
         if header:
             pr.append(OxmlElement("w:tblHeader"))
 
-    par("title", md_path.read_text(encoding="utf-8").splitlines()[0].lstrip("# ").strip(), bold=True)
+    par("title", lines[0].lstrip("# ").strip(), bold=True)
     par("title", lines[1].lstrip("# ").strip(), bold=True)
     par("plain", f"Học phần: {meta['Học phần']}")
     par("plain", f"Giảng viên hướng dẫn: {meta['Giảng viên hướng dẫn']}")
@@ -200,24 +147,6 @@ def build(template, md_path, out_path):
     out_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(out_path))
     return lines[start:end]
-
-
-def verify(out_path, md_lines):
-    d = Document(str(out_path))
-    blob = "\n".join([p.text for p in d.paragraphs] + [c.text for t in d.tables for r in t.rows for c in r.cells])
-    strip = lambda s: re.sub(r"\*\*|`|(?<!\*)\*(?!\*)", "", s).strip()
-    missing = []
-    for ln in md_lines:
-        s = ln.strip()
-        if not s or s == "---":
-            continue
-        parts = s.strip("|").split("|") if s.startswith("|") else [re.sub(r"^(#+ |- )", "", s)]
-        for c in parts:
-            c = re.sub(r"^\d+\.\s+", "", c) if ln.startswith("## ") else c
-            c = strip(c)
-            if c and not re.fullmatch(r":?-+:?", c) and c not in blob:
-                missing.append(c[:70])
-    return missing
 
 
 def main():
