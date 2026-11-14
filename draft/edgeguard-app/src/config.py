@@ -44,6 +44,14 @@ FEATURE_NAMES_15: List[str] = [
     "init_bwd_win_byts",
 ]
 
+# 13 features fed to the 1D-CNN. FlowExtractor still extracts all 15; the two TCP flag counts are
+# dropped from the model input because their CIC-IDS2017 values (binary, PortScan always SYN=0)
+# do not match how FlowExtractor counts flags on live packets.
+# Evidence: reports/phase03_feature_set_comparison.json (scripts/compare_feature_sets.py).
+EXCLUDED_MODEL_FEATURES: List[str] = ["syn_flag_cnt", "ack_flag_cnt"]
+MODEL_FEATURE_NAMES: List[str] = [f for f in FEATURE_NAMES_15 if f not in EXCLUDED_MODEL_FEATURES]
+MODEL_FEATURE_INDICES: List[int] = [FEATURE_NAMES_15.index(f) for f in MODEL_FEATURE_NAMES]
+
 
 @dataclass
 class EdgeGuardConfig:

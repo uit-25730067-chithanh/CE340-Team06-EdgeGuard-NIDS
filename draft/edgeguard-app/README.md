@@ -18,7 +18,7 @@ pip install -r requirements.txt
 python3 scripts/train_baseline_fp32.py
 ```
 Artifacts:
-- `models/edgeguard_fp32.onnx` (Baseline FP32 1D-CNN model, 35.66 KB, verified in Phase 03)
+- `models/edgeguard_fp32.onnx` (Baseline FP32 1D-CNN model, 13 input features, 31.66 KB, verified in Phase 03)
 - `models/edgeguard_int8.onnx` (Dynamic Quantized INT8 model, planned for Phase 04)
 
 ### 3. Run Application

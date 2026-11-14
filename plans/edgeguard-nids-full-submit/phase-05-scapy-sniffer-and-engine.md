@@ -143,3 +143,4 @@ TIÊU CHUẨN KIỂM ĐỊNH BẮT GÓI TIN SCAPY & INFERENCE ENGINE:
 > ✅ **NGHIỆM THU HOÀN THÀNH (PR #11 - 10/11/2026):**
 > 1. **Kết quả:** Đã hiện thực hóa trọn vẹn `PacketSniffer` (Scapy + Zero-Privilege simulate) và `PacketBuffer` (Drop-Oldest, RAM ~0.44 MB) tại `src/capture/`.
 > 2. **Chỉ dẫn cho Agent tiếp theo:** Module bắt gói tin đã sẵn sàng để tích hợp trực tiếp vào Desktop Tray UI (Phase 06) và kết nối với mô hình sau khi Phase 03/04 hoàn tất.
+> 3. **Cập nhật 14/11/2026 (rà soát pipeline):** `extract_packet_dict` đổi `length` từ độ dài gói IP sang độ dài payload tầng 4 (`PacketSniffer.l4_payload_len`, cả IPv4 và IPv6, không tính byte đệm Ethernet) để khớp CIC-IDS2017; trước khi sửa, recall holdout giảm còn 0.585 và luồng `nmap -sS` chỉ có P(PortScan) ≈ 0.005. Test hồi quy: `tests/test_live_pipeline_regression.py`.

@@ -45,6 +45,16 @@ Theo quy chế làm việc `work-rules.md` và tinh thần học thuật của T
 
 ---
 
+### 2.3. Yêu cầu bổ sung từ rà soát pipeline (14/11/2026)
+
+- **Tập kiểm thử mở rộng:** ngoài holdout 400 mẫu (khoảng tin cậy 95% của accuracy 98.50% là [96.77%, 99.31%]), đánh giá FP32 và INT8 trên toàn bộ luồng CIC chưa dùng (107,688 BENIGN, 922 PortScan), báo cáo recall, tỷ lệ báo nhầm và khoảng tin cậy.
+- **Mốc so sánh đơn giản:** cây quyết định sâu 3 đạt 96.15% (CV 5 fold), một ngưỡng `fwd_pkt_len_mean ≤ 5.25` đạt 91.6%; báo cáo để chứng minh giá trị thật của 1D-CNN.
+- **Kiểm thử ngoài miền:** dữ liệu CIC-IDS2017 là lab năm 2017; cần bắt lưu lượng thật qua chính `PacketSniffer` + `FlowExtractor`: 30 - 60 phút duyệt web bình thường (đo báo nhầm) và `nmap -sS`, `nmap -sT` từ máy ảo (đo recall).
+- **Nếu kết quả ngoài miền kém:** huấn luyện bổ sung trên dữ liệu do `FlowExtractor` sinh ra, loại bỏ các lệch ngữ nghĩa còn lại của CICFlowMeter (cờ TCP, byte đệm Ethernet trong độ dài payload, cách cắt luồng).
+- **Đo độ trễ FP32 và INT8 xen kẽ trong cùng một lần chạy** và báo cáo median/P95, vì số đo trên máy cá nhân dao động 0.015 - 0.039 ms giữa các lần.
+
+---
+
 ## 3. CẤU TRÚC TỆP TRỌNG TÂM (CORE FILE STRUCTURE)
 
 ```text
@@ -73,7 +83,7 @@ python3 -c "
 import onnxruntime as ort, numpy as np
 s_fp32 = ort.InferenceSession('draft/edgeguard-app/models/edgeguard_fp32.onnx')
 s_int8 = ort.InferenceSession('draft/edgeguard-app/models/edgeguard_int8.onnx')
-x = np.random.randn(100, 15).astype(np.float32)
+x = np.random.randn(100, 13).astype(np.float32)
 p_fp32 = np.argmax(s_fp32.run(None, {s_fp32.get_inputs()[0].name: x})[0], axis=1)
 p_int8 = np.argmax(s_int8.run(None, {s_int8.get_inputs()[0].name: x})[0], axis=1)
 acc_agreement = np.mean(p_fp32 == p_int8) * 100
@@ -86,12 +96,16 @@ assert acc_agreement >= 98.0, 'Agreement between models is below acceptable thre
 
 ## 5. DANH MỤC KIỂM TRA (CHECKLIST)
 
-- [ ] Lập trình hoàn thiện script `scripts/measure_latency.py` đo đạc độc lập cho cả FP32 và INT8.
+- [ ] Viết lại script `scripts/measure_latency.py` (bản khung cũ đã bị xóa ở commit `9592154`), đo đạc độc lập cho cả FP32 và INT8.
 - [ ] Chạy tối thiểu 1,000 vòng lặp đo đạc để loại bỏ biến thiên của hệ điều hành (Warm-up + Measurement).
 - [ ] Đo đạc các thông số phân vị thời gian: Mean, Median, và P95 Latency.
 - [ ] Đo đạc dung lượng bộ nhớ thực Resident RSS bằng module `psutil`.
 - [ ] Xác minh 100% các tiêu chí đạt ngưỡng khắt khe của môn học CE340.
 - [ ] Ghi nhận số liệu thực nghiệm vào báo cáo `empirical_benchmark_report.md`.
+- [ ] Đánh giá FP32 và INT8 trên tập kiểm thử mở rộng (107,688 BENIGN, 922 PortScan), kèm khoảng tin cậy 95%.
+- [ ] Báo cáo mốc so sánh đơn giản: cây quyết định sâu 3 (96.15%) và ngưỡng `fwd_pkt_len_mean ≤ 5.25` (91.6%).
+- [ ] Kiểm thử ngoài miền bằng lưu lượng tự bắt qua `PacketSniffer` + `FlowExtractor`: duyệt web 30 - 60 phút và `nmap -sS`, `nmap -sT` từ máy ảo.
+- [ ] Nếu kết quả ngoài miền kém: huấn luyện bổ sung trên dữ liệu do `FlowExtractor` sinh ra.
 
 ---
 
@@ -99,7 +113,10 @@ assert acc_agreement >= 98.0, 'Agreement between models is below acceptable thre
 
 | Chỉ số đánh giá | Baseline (FP32) | Optimized (INT8) | Ngưỡng cam kết CE340 | Đánh giá |
 | :--- | :---: | :---: | :---: | :---: |
-| **Kích thước tệp mô hình** | **35.66 KB** (8.626 tham số) | **~9 - 12 KB** | Giảm ≥ 3.0x | 🔲 PENDING |
+| **Kích thước trọng số** | **30.4 KB** (7.602 tham số) | **~7.9 KB** | Giảm ≥ 3.0x | 🔲 PENDING |
+| **Kích thước file ONNX** | **31.66 KB** | Báo cáo trung thực | Không dùng làm tiêu chí nén | 🔲 PENDING |
+| **Recall / báo nhầm, tập CIC mở rộng** | **0.987 / 1.03%** | Đo lại | Báo cáo kèm khoảng tin cậy | 🔲 PENDING |
+| **Recall / báo nhầm, lưu lượng tự bắt** | Chưa đo | Đo lại | `nmap` được phát hiện, ≤ 1 cảnh báo nhầm/giờ | 🔲 PENDING |
 | **Độ trễ suy luận trung bình** | < 2.0 ms | **< 2.0 ms** | **< 2.0 ms** | 🔲 PENDING |
 | **Độ trễ phân vị P95** | < 3.0 ms | **< 3.0 ms** | **< 3.0 ms** | 🔲 PENDING |
 | **Thông lượng xử lý (FPS)** | > 1,000 fps | **> 1,000 fps** | > 1,000 fps | 🔲 PENDING |

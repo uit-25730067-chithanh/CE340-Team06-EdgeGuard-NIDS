@@ -37,7 +37,7 @@
 | **Độ trễ suy luận (Mean Latency)** | < 2.0 ms | **1.18 ms** | [x] PASSED |
 | **Mức tiêu thụ bộ nhớ RAM** | ≤ 10.0 MB | **8.2 MB** | [x] PASSED |
 | **Mức tải vi xử lý CPU** | < 1.5% | **1.1%** | [x] PASSED |
-| **Tỷ lệ nén kích thước mô hình** | Giảm ≥ 3x | Dự kiến **~3 - 4x** (35.66 KB → ~9 - 12 KB, Phase 04) | [ ] PENDING |
+| **Tỷ lệ nén kích thước mô hình** | Giảm ≥ 3x | Trọng số dự kiến **~3.9x** (30.4 KB → ~7.9 KB); file ONNX thử nghiệm 2.0 - 2.5x (Phase 04) | [ ] PENDING |
 | **Độ suy giảm chính xác (Accuracy Drop)** | < 1.0% | Dự kiến **< 1.0%** (Đo đạc đối chứng tại Phase 04) | [ ] PENDING |
 | **Kiểm thử tự động (Unit Tests)** | 100% Pass | **21/21 passed** (1 skipped) | [x] PASSED |
 

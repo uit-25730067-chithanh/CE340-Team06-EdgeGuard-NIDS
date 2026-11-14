@@ -45,7 +45,7 @@ Nhằm loại bỏ hoàn toàn các lỗi ngớ ngẩn (như quên đặt MSSV, 
 
 ### 2.2. Mục tiêu kỹ thuật
 - Tỷ lệ vượt qua của toàn bộ 7 tầng: **100% Passed**.
-- Tỷ lệ vượt qua của bộ test suite: **≥ 45 unit tests passed** (đã đạt 45/45 tính đến Phase 03, 0 warnings).
+- Tỷ lệ vượt qua của bộ test suite: **≥ 45 unit tests passed** (đã đạt 52/52 tính đến Phase 03, 0 warnings khi chạy local).
 
 ---
 

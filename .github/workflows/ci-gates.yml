@@ -31,7 +31,11 @@ jobs:
       - name: Install Dependencies
         run: |
           python3 -m pip install --upgrade pip
-          pip install pytest numpy scapy onnxruntime onnx psutil
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r draft/edgeguard-app/requirements-dev.txt
+
+      - name: Run Unit Tests (full suite, show skip reasons and warnings)
+        run: python3 -m pytest draft/edgeguard-app/tests -rs
 
       - name: Run Negative Self-Tests (Empirical Verification Gate)
         run: python3 scripts/doc_scout.py --test

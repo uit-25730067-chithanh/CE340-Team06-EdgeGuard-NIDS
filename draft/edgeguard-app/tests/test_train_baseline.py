@@ -14,7 +14,7 @@ ort = pytest.importorskip("onnxruntime")
 APP_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP_DIR / "scripts"))
 import train_baseline_fp32 as tb  # noqa: E402
-from src.config import FEATURE_NAMES_15  # noqa: E402
+from src.config import FEATURE_NAMES_15, MODEL_FEATURE_INDICES, MODEL_FEATURE_NAMES  # noqa: E402
 from src.features.flow_extractor import FlowExtractor  # noqa: E402
 
 N_FEAT = len(FEATURE_NAMES_15)
@@ -82,3 +82,14 @@ def test_export_onnx_matches_torch_and_supports_dynamic_batch(tmp_path):
         proba = sess.run(None, {"flow_features": x[:batch].astype(np.float32)})[0]
         assert proba.shape == (batch, 2)
         np.testing.assert_allclose(proba.sum(axis=1), 1.0, rtol=1e-5)
+
+
+def test_flag_stress_is_invariant_when_model_excludes_flag_columns():
+    raw, y = _synthetic(n=60)
+    model, _ = tb.train_model(tb.preprocess(raw[:, MODEL_FEATURE_INDICES]), y, epochs=5)
+    assert model.n_features == len(MODEL_FEATURE_NAMES) == 13
+    rows = tb.tcp_flag_stress(model, raw, y, FEATURE_NAMES_15, MODEL_FEATURE_NAMES)
+    assert [r["scenario"] for r in rows] == list(tb.FLAG_SCENARIOS)
+    base = {k: v for k, v in rows[0].items() if k != "scenario"}
+    for r in rows[1:]:
+        assert {k: v for k, v in r.items() if k != "scenario"} == base

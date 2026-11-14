@@ -63,7 +63,7 @@ Quy trình chuẩn hóa gồm 4 bước:
 
 ## 4. DANH MỤC KIỂM TRA (CHECKLIST)
 
-- [ ] Hiện thực script `scripts/generate_weekly_docx.py`.
+- [x] Hiện thực script `scripts/generate_weekly_docx.py` (chạy `python scripts/generate_weekly_docx.py <tuần>`, xuất `docs/weekly-reports/3.<tuần>-bao-cao-tuan-<tuần>.docx`).
 - [ ] Soạn thảo và nộp Báo cáo Tuần 4 + Cập nhật Excel.
 - [ ] Soạn thảo và nộp Báo cáo Tuần 5 + Cập nhật Excel.
 - [ ] Soạn thảo và nộp Báo cáo Tuần 6 + Cập nhật Excel.

@@ -2,14 +2,15 @@
 Phase 03: huấn luyện 1D-CNN baseline FP32 và xuất mô hình ONNX.
 
 Quy trình:
-  - Đọc `data/processed/features_15_dim.csv`, dùng đúng danh sách `FEATURE_NAMES_15` trong `src/config.py`.
+  - Đọc đủ 15 cột `FEATURE_NAMES_15` từ `data/processed/features_15_dim.csv` (giống đầu ra của FlowExtractor),
+    mô hình chỉ nhận 13 cột `MODEL_FEATURE_NAMES` (bỏ `syn_flag_cnt`, `ack_flag_cnt`), xem `src/config.py`.
   - Chuẩn hóa bằng chính `FlowExtractor.normalize_vector` (log1p cho x >= 0, giữ nguyên x < 0),
     nên dữ liệu lúc huấn luyện và lúc suy luận trên thiết bị đi qua cùng một hàm.
   - Tách train/test phân tầng 80/20 (seed 42) trước mọi bước học tham số. Tập test chỉ dùng một lần ở cuối.
   - Kiểm định chéo 5 fold phân tầng trên phần train để ước lượng độ ổn định.
   - Huấn luyện mô hình cuối trên toàn bộ phần train, đánh giá trên tập test.
   - Kiểm tra độ bền với cờ TCP (chuyển giao từ Phase 02): gán SYN = 1, rồi SYN = 1 và ACK = 1
-    cho luồng PortScan trong tập test.
+    cho luồng PortScan trong tập test (sửa trên 15 cột, rồi mới lấy 13 cột đưa vào mô hình).
   - Xuất `models/edgeguard_fp32.onnx` (đầu vào `[batch, n_features]` float32, đầu ra xác suất `[batch, 2]`),
     kiểm tra bằng `onnx.checker`, so khớp đầu ra ONNX Runtime với PyTorch và đo độ trễ suy luận 1 luồng.
 
@@ -29,7 +30,7 @@ import pandas as pd
 
 APP_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP_DIR))
-from src.config import CLASS_LABELS, FEATURE_NAMES_15, RANDOM_STATE  # noqa: E402
+from src.config import CLASS_LABELS, FEATURE_NAMES_15, MODEL_FEATURE_NAMES, RANDOM_STATE  # noqa: E402
 from src.features.flow_extractor import FlowExtractor  # noqa: E402
 
 import torch  # noqa: E402
@@ -60,7 +61,7 @@ def preprocess(raw: np.ndarray) -> np.ndarray:
 class EdgeCNN(nn.Module):
     """1D-CNN tinh gọn: coi vector đặc trưng là chuỗi 1 kênh độ dài n_features."""
 
-    def __init__(self, n_features: int = len(FEATURE_NAMES_15), channels: int = 16, hidden: int = 32):
+    def __init__(self, n_features: int = len(MODEL_FEATURE_NAMES), channels: int = 16, hidden: int = 32):
         super().__init__()
         self.n_features = n_features
         self.features = nn.Sequential(
@@ -158,12 +159,16 @@ def apply_flag_scenario(raw: np.ndarray, y: np.ndarray, features: list, override
     return out
 
 
-def tcp_flag_stress(model: EdgeCNN, raw_test: np.ndarray, y_test: np.ndarray, features: list) -> list:
+def tcp_flag_stress(model: EdgeCNN, raw_test: np.ndarray, y_test: np.ndarray, features: list,
+                    model_features: list = None) -> list:
+    """`raw_test` có cột theo `features`; mô hình nhận các cột `model_features` (mặc định bằng `features`)."""
+    model_features = list(features) if model_features is None else list(model_features)
+    idx = [features.index(f) for f in model_features]
     rows = []
     for scenario, overrides in FLAG_SCENARIOS.items():
         if overrides and not all(f in features for f in overrides):
             continue
-        x = preprocess(apply_flag_scenario(raw_test, y_test, features, overrides))
+        x = preprocess(apply_flag_scenario(raw_test, y_test, features, overrides)[:, idx])
         rows.append({"scenario": scenario, **scores(y_test, predict_proba(model, x).argmax(axis=1))})
     return rows
 
@@ -213,18 +218,21 @@ def main() -> int:
     ap.add_argument("--out-metrics", default=str(APP_DIR / "reports" / "phase03_baseline_fp32_metrics.json"))
     args = ap.parse_args()
 
-    features = list(FEATURE_NAMES_15)
+    extracted = list(FEATURE_NAMES_15)
+    features = list(MODEL_FEATURE_NAMES)
+    idx = [extracted.index(f) for f in features]
     df = pd.read_csv(args.data)
-    missing = [f for f in features if f not in df.columns]
+    missing = [f for f in extracted if f not in df.columns]
     if missing:
         raise SystemExit(f"[ERROR] {args.data} thiếu cột {missing}; cần tạo lại dữ liệu theo FEATURE_NAMES_15")
-    raw = df[features].to_numpy(dtype=np.float64)
+    raw = df[extracted].to_numpy(dtype=np.float64)
     y = df["label"].to_numpy(dtype=np.int64)
 
     raw_tr, raw_te, y_tr, y_te = train_test_split(
         raw, y, test_size=TEST_SIZE, stratify=y, random_state=RANDOM_STATE)
-    x_tr, x_te = preprocess(raw_tr), preprocess(raw_te)
-    print(f"[1] Dữ liệu: {len(df)} mẫu, {len(features)} đặc trưng | train {len(y_tr)} / test {len(y_te)}")
+    x_tr, x_te = preprocess(raw_tr[:, idx]), preprocess(raw_te[:, idx])
+    print(f"[1] Dữ liệu: {len(df)} mẫu, mô hình dùng {len(features)}/{len(extracted)} đặc trưng | "
+          f"train {len(y_tr)} / test {len(y_te)}")
 
     cv = cross_validate(x_tr, y_tr, args.epochs)
     cv_summary = {m: {"mean": float(cv[m].mean()), "std": float(cv[m].std())}
@@ -238,7 +246,7 @@ def main() -> int:
     print(f"[3] Test (chạm 1 lần): accuracy {test_scores['accuracy']:.4f}, F1 {test_scores['f1']:.4f}, "
           f"loss epoch 1 -> cuối: {history[0]:.4f} -> {history[-1]:.4f}")
 
-    stress = tcp_flag_stress(model, raw_te, y_te, features)
+    stress = tcp_flag_stress(model, raw_te, y_te, extracted, features)
     for row in stress:
         print(f"    Cờ TCP | {row['scenario']}: recall {row['recall']:.4f}, accuracy {row['accuracy']:.4f}")
 
@@ -253,6 +261,7 @@ def main() -> int:
 
     metrics = {
         "features": features,
+        "extracted_features": extracted,
         "n_samples": int(len(df)), "n_train": int(len(y_tr)), "n_test": int(len(y_te)),
         "model": {"name": "EdgeCNN", "parameters": count_parameters(model),
                   "epochs": args.epochs, "batch_size": BATCH_SIZE, "learning_rate": LEARNING_RATE},

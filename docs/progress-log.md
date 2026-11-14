@@ -70,6 +70,8 @@
 * **Kế hoạch triển khai:**
   - [x] Hoàn tất nghiệm thu mô hình `models/edgeguard_fp32.onnx` và kiểm thử suy luận đơn luồng trên CPU (hoàn thành sớm 11/11/2026 - PR #17 & PR #19, Phase 03 PASSED ✅).
   - [x] Cập nhật ngày 13/11/2026: Hợp nhất PR #16, #17, #18, #19; nâng bộ kiểm thử tự động lên 45/45 tests passed 100%; đồng bộ toàn diện cổng thông tin README.md và kích hoạt quy chế Mandatory README Progress Sync Gate trong AGENTS.md.
+  - [x] Cập nhật ngày 14/11/2026: chốt đầu vào mô hình 13 đặc trưng (bỏ `syn_flag_cnt`, `ack_flag_cnt` vì cột cờ TCP trong CIC-IDS2017 không khớp cách `FlowExtractor` đếm cờ), huấn luyện lại `models/edgeguard_fp32.onnx` (7,602 tham số, 31.66 KB, Accuracy 98.50%, F1 0.9851, recall 0.99 không đổi khi thay cờ TCP), cập nhật bộ kiểm thử lên 47/47 tests passed (`scripts/compare_feature_sets.py`, `reports/phase03_feature_set_comparison.json`).
+  - [x] Rà soát pipeline 14/11/2026: sửa `PacketSniffer` truyền độ dài payload tầng 4 thay cho độ dài gói IP (trước khi sửa recall holdout chỉ còn 0.585, luồng `nmap -sS` P(PortScan) ≈ 0.005) và `FlowExtractor` tính `down_up_ratio` bằng phép chia nguyên như CICFlowMeter; thêm `tests/test_live_pipeline_regression.py`; bộ kiểm thử đạt 52/52; CI cài đủ thư viện dev để chạy toàn bộ test; cập nhật plan Phase 04/06/07 theo rủi ro đã kiểm chứng.
   - [ ] Triển khai script lượng tử hóa động `scripts/quantize_int8.py` áp dụng `quantize_dynamic` kiểu `QUInt8` (Phase 04).
   - [ ] Xuất file mô hình tối ưu `models/edgeguard_int8.onnx` (mục tiêu dung lượng < 100 KB, F1 suy giảm < 1.0%).
   - [ ] Viết test suite kiểm thử suy luận đối chứng FP32 vs INT8 tại `tests/test_quantization.py`.
@@ -102,7 +104,7 @@
     4. Băng thông thông lượng (Throughput ≥ 500 luồng/giây).
   - [ ] Lập bảng ma trận đối chứng Baseline FP32 vs Optimized INT8 và xuất báo cáo CSV.
   - [ ] Thiết lập kịch bản quét cổng thực tế tại bàn bằng công cụ `nmap` (`nmap -sS`, `nmap -sT`) đo độ nhạy phát hiện on-device.
-  - [ ] Chạy bộ kiểm thử tự động pytest (hiện có 45/45 tests đã đạt, bổ sung thêm test Phase 04/06/07) và công cụ kiểm định 7 tầng `verify_final.py` pass 100%.
+  - [ ] Chạy bộ kiểm thử tự động pytest (hiện có 52/52 tests đã đạt, bổ sung thêm test Phase 04/06/07) và công cụ kiểm định 7 tầng `verify_final.py` pass 100%.
   - [ ] Soạn thảo Báo cáo tiến độ Tuần 6 nộp Google Drive Nhóm 6.
 * **Phân công:** Thanh (Lead Đo đạc hiệu năng CPU/RAM, Script kịch bản nmap & Tooling) | Cẩm (Lead Thống kê ma trận số liệu, Kiểm thử suy luận & Báo cáo benchmark).
 

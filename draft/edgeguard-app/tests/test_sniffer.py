@@ -109,7 +109,7 @@ def test_header_extraction_tcp_syn_ack():
     assert d["tcp_flags"]["SYN"] is True
     assert d["tcp_flags"]["ACK"] is False
     assert d["tcp_window"] == 64240
-    assert d["length"] > 0
+    assert d["length"] == 0  # bare SYN carries no transport payload (CIC-IDS2017 semantics)
 
     ack_pkt = IP(src="192.168.1.1", dst="192.168.1.5") / TCP(sport=80, dport=54321, flags="SA", window=29200)
     d_ack = PacketSniffer.extract_packet_dict(ack_pkt)
@@ -117,6 +117,30 @@ def test_header_extraction_tcp_syn_ack():
     assert d_ack["tcp_flags"]["SYN"] is True
     assert d_ack["tcp_flags"]["ACK"] is True
     assert d_ack["tcp_window"] == 29200
+
+
+def test_length_is_transport_payload_like_cicflowmeter():
+    """`length` excludes IP/TCP/UDP headers and Ethernet padding, for IPv4, IPv6, wire-parsed and in-memory packets."""
+    from scapy.layers.inet6 import IPv6
+    from scapy.layers.l2 import Ether
+    from scapy.packet import Raw
+
+    syn_opts = IP(src="10.0.0.2", dst="10.0.0.9") / TCP(flags="S", options=[("MSS", 1460)])
+    wire = IP(bytes(syn_opts))  # parsed like a captured packet: ip.len = 44, dataofs = 6
+    assert wire.len == 44 and PacketSniffer.extract_packet_dict(wire)["length"] == 0
+
+    rst = bytes(Ether() / IP(src="10.0.0.9", dst="10.0.0.2") / TCP(flags="RA"))
+    padded = Ether(rst + b"\x00" * (60 - len(rst)))  # 54-byte frame padded to the 60-byte Ethernet minimum
+    assert PacketSniffer.extract_packet_dict(padded)["length"] == 0
+
+    data = IP(bytes(IP(src="10.0.0.9", dst="10.0.0.2") / TCP(flags="PA") / Raw(b"x" * 100)))
+    assert PacketSniffer.extract_packet_dict(data)["length"] == 100
+    udp = IP(bytes(IP(src="10.0.0.2", dst="8.8.8.8") / UDP(sport=5353, dport=53) / Raw(b"q" * 20)))
+    assert PacketSniffer.extract_packet_dict(udp)["length"] == 20
+    v6 = IPv6(bytes(IPv6(src="fe80::1", dst="fe80::2") / TCP(flags="PA") / Raw(b"y" * 50)))
+    assert PacketSniffer.extract_packet_dict(v6)["length"] == 50
+    in_memory = IP(src="10.0.0.9", dst="10.0.0.2") / TCP(flags="PA") / Raw(b"z" * 30)  # ip.len not built yet
+    assert PacketSniffer.extract_packet_dict(in_memory)["length"] == 30
 
 
 def test_header_extraction_udp_and_edge_cases():

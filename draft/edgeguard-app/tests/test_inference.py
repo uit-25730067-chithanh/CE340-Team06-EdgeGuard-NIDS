@@ -23,12 +23,15 @@ for p in (str(APP_DIR), str(TESTS_DIR)):
         sys.path.insert(0, p)
 
 from inference_helpers import assert_valid_probabilities, load_cicids_holdout, measure_ort_native_rss_delta_mb  # noqa: E402
-from src.config import CLASS_LABELS, FEATURE_NAMES_15, RANDOM_STATE, TARGET_METRICS  # noqa: E402
+from src.config import (  # noqa: E402
+    CLASS_LABELS, FEATURE_NAMES_15, MODEL_FEATURE_INDICES, MODEL_FEATURE_NAMES, RANDOM_STATE, TARGET_METRICS,
+)
 from src.features.flow_extractor import FlowExtractor  # noqa: E402
 
 MODEL_PATH = APP_DIR / "models" / "edgeguard_fp32.onnx"
 DATA_PATH = APP_DIR / "data" / "processed" / "features_15_dim.csv"
-N_FEATURES = len(FEATURE_NAMES_15)
+N_EXTRACTED = len(FEATURE_NAMES_15)  # FlowExtractor output width
+N_FEATURES = len(MODEL_FEATURE_NAMES)  # model input width (13, TCP flag counts excluded)
 
 
 @pytest.fixture(scope="module")
@@ -123,7 +126,8 @@ def test_inference_with_flow_extractor_normalization(onnx_session):
     """Verifies end-to-end integration between FlowExtractor normalization and model inference."""
     raw_vector = np.array([[1200000.0, 10.0, 8.0, 1500.0, 2400.0, 150.0, 300.0,
                             3250.0, 15.0, 70000.0, 25000.0, 1.0, 1.0, 0.8, 8192.0]], dtype=np.float64)
-    normalized = FlowExtractor.normalize_vector(raw_vector).astype(np.float32)
+    assert raw_vector.shape == (1, N_EXTRACTED)
+    normalized = FlowExtractor.normalize_vector(raw_vector).astype(np.float32)[:, MODEL_FEATURE_INDICES]
     assert normalized.shape == (1, N_FEATURES)
     output = onnx_session.run(None, {"flow_features": normalized})[0]
     assert_valid_probabilities(output, 1)
@@ -137,7 +141,7 @@ def test_inference_accuracy_on_cicids2017_groundtruth(onnx_session):
 
     raw_holdout, y_holdout = load_cicids_holdout(DATA_PATH)
     assert len(y_holdout) == 400
-    normalized = FlowExtractor.normalize_vector(raw_holdout).astype(np.float32)
+    normalized = FlowExtractor.normalize_vector(raw_holdout).astype(np.float32)[:, MODEL_FEATURE_INDICES]
     preds = np.argmax(onnx_session.run(None, {"flow_features": normalized})[0], axis=1)
 
     accuracy = float((preds == y_holdout).mean())
@@ -184,10 +188,10 @@ def test_inference_edge_cases_and_dimension_validation(onnx_session):
 def test_inference_handles_nan_and_inf_inputs(onnx_session):
     """Verifies FlowExtractor sanitizes NaN/Inf/outliers from streaming flows before inference."""
     raw_corrupted = np.array([
-        [np.nan, np.inf, -np.inf, 100.0] + [0.0] * (N_FEATURES - 4),
-        [1e12, -500.0, np.nan, np.inf] + [1.0] * (N_FEATURES - 4),
+        [np.nan, np.inf, -np.inf, 100.0] + [0.0] * (N_EXTRACTED - 4),
+        [1e12, -500.0, np.nan, np.inf] + [1.0] * (N_EXTRACTED - 4),
     ], dtype=np.float64)
-    normalized = FlowExtractor.normalize_vector(raw_corrupted).astype(np.float32)
+    normalized = FlowExtractor.normalize_vector(raw_corrupted).astype(np.float32)[:, MODEL_FEATURE_INDICES]
     assert np.all(np.isfinite(normalized)), "Vector chuẩn hóa chứa NaN hoặc Inf!"
 
     output = onnx_session.run(None, {"flow_features": normalized})[0]
