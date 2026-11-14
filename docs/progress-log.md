@@ -104,7 +104,7 @@
     4. Băng thông thông lượng (Throughput ≥ 500 luồng/giây).
   - [ ] Lập bảng ma trận đối chứng Baseline FP32 vs Optimized INT8 và xuất báo cáo CSV.
   - [ ] Thiết lập kịch bản quét cổng thực tế tại bàn bằng công cụ `nmap` (`nmap -sS`, `nmap -sT`) đo độ nhạy phát hiện on-device.
-  - [ ] Chạy bộ kiểm thử tự động pytest (hiện có 47/47 tests đã đạt, bổ sung thêm test Phase 04/06/07) và công cụ kiểm định 7 tầng `verify_final.py` pass 100%.
+  - [ ] Chạy bộ kiểm thử tự động pytest (hiện có 52/52 tests đã đạt, bổ sung thêm test Phase 04/06/07) và công cụ kiểm định 7 tầng `verify_final.py` pass 100%.
   - [ ] Soạn thảo Báo cáo tiến độ Tuần 6 nộp Google Drive Nhóm 6.
 * **Phân công:** Thanh (Lead Đo đạc hiệu năng CPU/RAM, Script kịch bản nmap & Tooling) | Cẩm (Lead Thống kê ma trận số liệu, Kiểm thử suy luận & Báo cáo benchmark).
 
