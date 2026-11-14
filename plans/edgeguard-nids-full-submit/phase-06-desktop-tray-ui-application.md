@@ -43,6 +43,16 @@ Một ứng dụng AI biên nhắm đến bảo vệ an ninh mạng cá nhân kh
 
 ---
 
+### 2.3. Yêu cầu bổ sung từ rà soát pipeline (14/11/2026)
+
+- **Đầu vào mô hình:** engine lấy vector 15 chiều từ `FlowExtractor`, chuẩn hóa `normalize_vector`, rồi chọn 13 cột `MODEL_FEATURE_INDICES` trước khi gọi ONNX.
+- **Độ dài gói:** `PacketSniffer` truyền độ dài payload tầng 4 (đã sửa 14/11/2026, khớp CIC-IDS2017). Không đổi lại sang độ dài IP: khi đó recall holdout giảm từ 0.99 xuống 0.585 và luồng `nmap -sS` gần như không bị phát hiện.
+- **Luồng 1 gói:** CSV CIC-IDS2017 không có luồng nào dưới 2 gói (kiểm tra trên 286,467 dòng), nên engine chỉ phân loại luồng có ≥ 2 gói.
+- **Thời điểm phân loại:** CICFlowMeter chỉ xuất luồng đã kết thúc; engine phân loại khi luồng kết thúc (FIN/RST) hoặc hết `window_timeout_sec`, không phân loại luồng đang dở.
+- **Luật cảnh báo:** tỷ lệ báo nhầm theo từng luồng khoảng 1% (tập mở rộng, ngưỡng 0.5), nên chỉ chuyển 🔴 ALERT khi một IP nguồn có ≥ `syn_alert_threshold` luồng bị phân loại PortScan trong cửa sổ T giây. Ngưỡng xác suất chọn bằng kiểm định chéo trên tập train (tham khảo tập mở rộng: ngưỡng 0.9 cho báo nhầm 0.61%, recall 0.966).
+
+---
+
 ## 3. CẤU TRÚC TỆP TRỌNG TÂM (CORE FILE STRUCTURE)
 
 ```text
@@ -84,6 +94,10 @@ python3 main.py --mode fp32 --simulate --duration 5
 - [ ] Tích hợp cơ chế dừng chương trình an toàn qua tín hiệu ngắt `Ctrl+C` (Graceful Shutdown).
 - [ ] Kiểm soát mức tiêu thụ RAM toàn bộ tiến trình ứng dụng luôn ≤ 10.0 MB.
 - [ ] Viết unit tests kiểm thử khởi tạo và tắt ứng dụng tại `tests/test_tray_app.py`.
+- [ ] Engine `src/engine/` chọn `MODEL_FEATURE_INDICES` từ vector 15 chiều của `FlowExtractor` trước khi suy luận.
+- [ ] Chỉ phân loại luồng có ≥ 2 gói, phân loại khi luồng kết thúc (FIN/RST hoặc hết `window_timeout_sec`).
+- [ ] Luật cảnh báo gộp theo IP nguồn: ≥ `syn_alert_threshold` luồng PortScan trong cửa sổ T giây; ngưỡng xác suất chọn bằng kiểm định chéo trên tập train.
+- [ ] Mở rộng `tests/test_live_pipeline_regression.py` cho đường đi đầy đủ sniffer → engine → trạng thái 🟢/🔴.
 
 ---
 
@@ -95,6 +109,8 @@ python3 main.py --mode fp32 --simulate --duration 5
 | **Thời gian xuất popup cảnh báo** | < 100 ms | **< 50 ms** | 🔲 PENDING |
 | **Hỗ trợ cờ dòng lệnh CLI** | `--mode`, `--simulate`, `--duration` | Đầy đủ và có mô tả trợ giúp `--help` | 🔲 PENDING |
 | **Khả năng tắt an toàn (Graceful Shutdown)** | Không để lại tiến trình mồ côi | Đóng socket và luồng sniffer sạch sẽ | 🔲 PENDING |
+| **Phát hiện `nmap -sS` (gói tin dạng wire)** | P(PortScan) > 0.5 | Có test hồi quy `tests/test_live_pipeline_regression.py` | 🔲 PENDING |
+| **Cảnh báo nhầm khi duyệt web bình thường** | Đo ở Phase 07 | **≤ 1 cảnh báo/giờ** | 🔲 PENDING |
 
 ---
 

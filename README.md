@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/Instructor-ThS.%20Phan%20%C4%90%C3%ACnh%20Duy-orange.svg" alt="Instructor" />
   <img src="https://img.shields.io/badge/Team-Thanh%20%26%20C%E1%BA%A9m-purple.svg" alt="Team" />
   <img src="https://img.shields.io/badge/Edge%20AI-ONNX%20INT8-success.svg" alt="Edge AI" />
-  <img src="https://img.shields.io/badge/Tests-45%2F45%20passed-brightgreen.svg" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-52%2F52%20passed-brightgreen.svg" alt="Tests" />
   <img src="https://img.shields.io/badge/Phases-5%2F12%20Passed-blue.svg" alt="Phases" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-lightgrey.svg" alt="License" /></a>
 </p>
@@ -48,8 +48,8 @@ Mọi đặc tả kỹ thuật, kế hoạch và giao kèo thiết kế được
 Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 📋 **Bản đồ lộ trình tổng thể:** [`plans/plan.md`](./plans/plan.md)
 * 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
-* 📅 **Tiến độ hiện tại (Ngày 13/11/2026):** Phase 00, 01, 02, 03, 05 (`passed` ✅) | Phase 04 (`active` ⚡ / `ready` 🚀) | Phase 06-11 (`pending` 🔲)
-* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 5/12 phase (Phase 00, 01, 02, 03, 05). Bộ kiểm thử tự động đạt **45/45 unit tests passed 100%** (10/10 test inference ONNX CPU, 8/8 test sniffer & ring buffer, 7/7 test flow extractor 15 chiều, 5/5 test feature ablation, 6/6 test environment, 3/3 test dataset integrity). Công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
+* 📅 **Tiến độ hiện tại (Ngày 14/11/2026):** Phase 00, 01, 02, 03, 05 (`passed` ✅) | Phase 04 (`ready` 🚀) | Phase 06-11 (`pending` 🔲)
+* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 5/12 phase (Phase 00, 01, 02, 03, 05). Bộ kiểm thử tự động đạt **52/52 unit tests passed 100%** khi chạy local (10/10 test inference ONNX CPU, 9/9 test sniffer & ring buffer, 8/8 test flow extractor 15 chiều, 3/3 test hồi quy gói tin → mô hình, 7/7 test huấn luyện baseline, 5/5 test feature ablation, 7/7 test environment, 3/3 test dataset integrity). Mô hình 1D-CNN nhận 13/15 đặc trưng (bỏ `syn_flag_cnt`, `ack_flag_cnt`), xem `reports/phase03_feature_set_comparison.json`. Sniffer tính độ dài gói theo payload tầng 4 để khớp CIC-IDS2017. Công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
 
 ```mermaid
 gantt
@@ -60,9 +60,9 @@ gantt
     Phase 01 - Dataset Acquisition & Profiling            :done, p1, 2026-10-29, 2026-11-04
     section Sprint 2: Feature & Baseline Model
     Phase 02 - Feature Engineering & Pipeline             :done, p2, 2026-11-05, 2026-11-11
-    Phase 03 - Baseline Model Training (FP32)             :done, p3, 2026-11-08, 2026-11-11
+    Phase 03 - Baseline Model Training (FP32)             :done, p3, 2026-11-08, 2026-11-14
     section Sprint 3: INT8 & Live Capture
-    Phase 04 - INT8 Quantization & ONNX Export            :active, p4, 2026-11-12, 2026-11-25
+    Phase 04 - INT8 Quantization & ONNX Export            :p4, 2026-11-18, 2026-11-24
     Phase 05 - Scapy Sniffer & Engine (Hoàn thành sớm)    :done, p5, 2026-11-08, 2026-11-10
     Phase 06 - Desktop System Tray App                    :p6, 2026-11-26, 2026-12-02
     section Sprint 4: Verification & Report
@@ -102,7 +102,7 @@ CE340-Team06-EdgeGuard-NIDS/
 ├── draft/                              # Không gian phát triển mã nguồn (Sandbox)
 │   └── edgeguard-app/                  # [WORKFLOW CWD] Ứng dụng Desktop EdgeGuard NIDS
 │       ├── src/                        # Capture (Scapy), Features (15 dims), Engine (ONNX), UI
-│       ├── models/                     # Trọng số ONNX: edgeguard_fp32.onnx (35.66 KB, Phase 03) & INT8 (Phase 04)
+│       ├── models/                     # Trọng số ONNX: edgeguard_fp32.onnx (31.66 KB, 13 đặc trưng, Phase 03) & INT8 (Phase 04)
 │       ├── scripts/                    # Script huấn luyện 1D-CNN FP32 (train_baseline_fp32.py) & Ablation Study
 │       ├── tests/                      # Automated test suite (pytest)
 │       ├── main.py                     # Entry point khởi chạy ứng dụng
@@ -129,7 +129,7 @@ CE340-Team06-EdgeGuard-NIDS/
 pip install -r requirements.txt
 ```
 
-### 2. Chạy Kiểm Thử Tự Động (45/45 Unit Tests Passed)
+### 2. Chạy Kiểm Thử Tự Động (52/52 Unit Tests Passed)
 ```bash
 python3 -m pytest draft/edgeguard-app/tests
 # Hoặc chạy nhanh trong thư mục draft/edgeguard-app/:
