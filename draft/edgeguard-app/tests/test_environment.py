@@ -34,6 +34,16 @@ def test_feature_space_schema():
     assert "init_bwd_win_byts" in FEATURE_NAMES_15
 
 
+def test_model_feature_subset_excludes_tcp_flag_counts():
+    """Verify the 13 model input features are the 15 extracted ones minus the two TCP flag counts, in order."""
+    from src.config import FEATURE_NAMES_15, MODEL_FEATURE_INDICES, MODEL_FEATURE_NAMES
+    assert len(MODEL_FEATURE_NAMES) == 13
+    assert "syn_flag_cnt" not in MODEL_FEATURE_NAMES
+    assert "ack_flag_cnt" not in MODEL_FEATURE_NAMES
+    assert MODEL_FEATURE_NAMES == [f for f in FEATURE_NAMES_15 if f in MODEL_FEATURE_NAMES]
+    assert [FEATURE_NAMES_15[i] for i in MODEL_FEATURE_INDICES] == MODEL_FEATURE_NAMES
+
+
 def test_class_labels():
     """Verify binary classification label dictionary."""
     from src.config import CLASS_LABELS

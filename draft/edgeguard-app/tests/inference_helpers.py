@@ -24,7 +24,10 @@ def assert_valid_probabilities(output: np.ndarray, expected_batch: int) -> None:
 
 
 def load_cicids_holdout(path: Path) -> tuple[np.ndarray, np.ndarray]:
-    """Loads features_15_dim.csv via stdlib csv and returns the stratified 20% holdout split."""
+    """Loads features_15_dim.csv via stdlib csv and returns the stratified 20% holdout split.
+
+    Returns all 15 extracted columns (FEATURE_NAMES_15); callers select MODEL_FEATURE_INDICES for the model.
+    """
     with open(path, "r", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     raw = np.array([[float(r[col]) for col in FEATURE_NAMES_15] for r in rows], dtype=np.float64)

@@ -11,6 +11,21 @@
     "flow_pkts_s",
     "flow_iat_mean",
     "flow_iat_std",
+    "down_up_ratio",
+    "init_bwd_win_byts"
+  ],
+  "extracted_features": [
+    "flow_duration",
+    "tot_fwd_pkts",
+    "tot_bwd_pkts",
+    "totlen_fwd_pkts",
+    "totlen_bwd_pkts",
+    "fwd_pkt_len_mean",
+    "bwd_pkt_len_mean",
+    "flow_byts_s",
+    "flow_pkts_s",
+    "flow_iat_mean",
+    "flow_iat_std",
     "syn_flag_cnt",
     "ack_flag_cnt",
     "down_up_ratio",
@@ -21,48 +36,48 @@
   "n_test": 400,
   "model": {
     "name": "EdgeCNN",
-    "parameters": 8626,
+    "parameters": 7602,
     "epochs": 150,
     "batch_size": 64,
     "learning_rate": 0.001
   },
   "cv_on_train": {
     "accuracy": {
-      "mean": 0.9899999999999999,
-      "std": 0.004635124054434765
+      "mean": 0.9887499999999999,
+      "std": 0.007194290270763346
     },
     "precision": {
-      "mean": 0.9887887222157115,
-      "std": 0.0051827663715739835
+      "mean": 0.9851468445671344,
+      "std": 0.009368049671917265
     },
     "recall": {
-      "mean": 0.99125,
-      "std": 0.005590169943749454
+      "mean": 0.9925,
+      "std": 0.005229125165837954
     },
     "f1": {
-      "mean": 0.9900116456215393,
-      "std": 0.004624041189801482
+      "mean": 0.9888043961997639,
+      "std": 0.007155100986271194
     }
   },
   "test": {
-    "accuracy": 0.9875,
-    "precision": 0.9802955665024631,
-    "recall": 0.995,
-    "f1": 0.9875930521091811
+    "accuracy": 0.985,
+    "precision": 0.9801980198019802,
+    "recall": 0.99,
+    "f1": 0.9850746268656716
   },
   "test_onnxruntime": {
-    "accuracy": 0.9875,
-    "precision": 0.9802955665024631,
-    "recall": 0.995,
-    "f1": 0.9875930521091811
+    "accuracy": 0.985,
+    "precision": 0.9801980198019802,
+    "recall": 0.99,
+    "f1": 0.9850746268656716
   },
   "tcp_flag_stress_test": [
     {
       "scenario": "CIC gốc (PortScan SYN=0, ACK=0)",
-      "accuracy": 0.9875,
-      "precision": 0.9802955665024631,
-      "recall": 0.995,
-      "f1": 0.9875930521091811
+      "accuracy": 0.985,
+      "precision": 0.9801980198019802,
+      "recall": 0.99,
+      "f1": 0.9850746268656716
     },
     {
       "scenario": "PortScan SYN=1",
@@ -73,35 +88,35 @@
     },
     {
       "scenario": "PortScan SYN=1, ACK=1",
-      "accuracy": 0.96,
-      "precision": 0.9791666666666666,
-      "recall": 0.94,
-      "f1": 0.9591836734693877
+      "accuracy": 0.985,
+      "precision": 0.9801980198019802,
+      "recall": 0.99,
+      "f1": 0.9850746268656716
     }
   ],
   "loss_history_every_10_epochs": [
-    0.497746,
-    0.097163,
-    0.067546,
-    0.051342,
-    0.031463,
-    0.022624,
-    0.019459,
-    0.015086,
-    0.013574,
-    0.016055,
-    0.015959,
-    0.011742,
-    0.013995,
-    0.010297,
-    0.014115,
-    0.018029
+    0.464762,
+    0.09732,
+    0.0697,
+    0.052733,
+    0.04328,
+    0.028634,
+    0.025318,
+    0.018663,
+    0.017657,
+    0.01727,
+    0.020798,
+    0.015943,
+    0.015296,
+    0.013444,
+    0.018574,
+    0.014418
   ],
   "onnx": {
     "onnx_checker": "passed",
     "max_abs_diff_vs_torch": 4.76837158203125e-07,
-    "latency_ms_per_flow_batch1": 0.03353289992082864,
-    "model_size_kb": 35.66
+    "latency_ms_per_flow_batch1": 0.017419800000425312,
+    "model_size_kb": 31.66
   },
   "seed": 42
 }
