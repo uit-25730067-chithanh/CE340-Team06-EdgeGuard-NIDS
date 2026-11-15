@@ -96,6 +96,7 @@ def check_layer_2_files():
         "draft/edgeguard-app/src/config.py",
         "draft/edgeguard-app/tests/__init__.py",
         "draft/edgeguard-app/tests/test_environment.py",
+        "scripts/verify_progress_log.py",
     ]
     all_ok = True
     for f in required_files:
@@ -133,6 +134,16 @@ def check_layer_3_student_ids():
         else:
             print(f"  [FAILED] Identity missing in: {rel_f} (Thanh:{has_thanh}, Cẩm:{has_cam}, Duy:{has_duy})")
             all_ok = False
+
+    # Audit Dedicated Progress Log Schema & PR Lifecycle
+    res = subprocess.run([sys.executable, "scripts/verify_progress_log.py"], cwd=BASE_DIR, capture_output=True, text=True)
+    if res.returncode == 0:
+        print("  [PASSED] Progress Log Schema & Reverse Chrono Audit (scripts/verify_progress_log.py)")
+    else:
+        print("  [FAILED] Progress Log Schema Audit failed:")
+        print(res.stdout)
+        all_ok = False
+
     return all_ok
 
 
