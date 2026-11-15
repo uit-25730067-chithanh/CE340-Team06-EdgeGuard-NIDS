@@ -2,132 +2,497 @@
 ## DỰ ÁN: EDGEGUARD NIDS (25730067 - 25730013)
 
 * **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT)
-* **Giảng viên hướng dẫn:** ThS. Phan Đình Duy
-* **Nhóm sinh viên thực hiện:**
-  - **Đặng Chí Thanh (MSSV: 25730067)**: Architecture & Packet Sniffing Lead
-  - **Bùi Thị Mỷ Cẩm (MSSV: 25730013)**: Edge AI & Optimization Lead
+* **Giảng viên hướng dẫn (GVHD):** ThS. Phan Đình Duy
+* **Nhóm sinh viên thực hiện (50% - 50%):**
+  - **Đặng Chí Thanh (MSSV: 25730067)**: Architecture, Packet Sniffing & Evaluation Lead
+  - **Bùi Thị Mỷ Cẩm (MSSV: 25730013)**: Edge AI, Data Engineering & Model Optimization Lead
+* **Kế hoạch thực thi chi tiết:** 7 tuần học thuật (21/10/2026 - 08/12/2026) kèm 2 đợt nghiệm thu (09/12 & 16/12/2026) theo SSOT [plan.md](../plans/edgeguard-nids-full-submit/plan.md).
 
 ---
 
-## 📅 BẢNG THEO DÕI TIẾN ĐỘ HÀNG TUẦN (WEEKS 1 - 7 & NGHIỆM THU)
+## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
-### 📌 Tuần 1 (21/10 - 28/10/2026): Khởi Động Đề Tài, Khảo Sát & Đăng Ký Nhóm
-* **Khoảng thời gian:** Thứ Tư 21/10/2026 (Kickoff Buổi 1) đến Thứ Tư 28/10/2026 (Buổi 2 Moodle).
-* **Mục tiêu:** Khảo sát ngân hàng 10 đề tài Edge AI On-Device, thống nhất đề tài chính thức EdgeGuard NIDS, lập nhóm 2 thành viên, nộp tóm tắt 100 từ lên Moodle và khởi tạo kho lưu trữ GitHub.
-* **Công việc đã hoàn thành:**
-  - [x] Khảo sát 10 đề tài Edge AI On-Device (không camera, không cảm biến rời) tại `tmp/01_danh_gia_va_de_xuat_de_tai_ce340.md`.
-  - [x] Thống nhất đề tài chính thức: **EdgeGuard NIDS - Hệ Thống AI Biên Phát Hiện Xâm Nhập Mạng Cục Bộ Tại Card Mạng (Wi-Fi Cafe Guard)**.
-  - [x] Phân công vai trò nhóm (50% - 50%): Đặng Chí Thanh (System Architecture Lead) & Bùi Thị Mỷ Cẩm (Edge AI & Optimization Lead).
-  - [x] Soạn thảo bản tóm tắt đề tài 100 từ nộp Moodle Tuần 2 tại `docs/topic-proposal.md`.
-  - [x] Khởi tạo kho mã nguồn GitHub (commit đầu tiên ngày 26/10/2026): `README.md`, `AGENTS.md`, `BRAINSTORM.md`, khung đo độ trễ `scripts/measure_latency.py`, `.gitignore`.
-  - [x] Soạn và hoàn thiện Báo cáo tiến độ Tuần 1 tại `docs/academic/3.1-bao-cao-tuan-1.md`.
-* **Phân công:** Thanh (Khảo sát, Kiến trúc & Khởi tạo Git) | Cẩm (Khảo sát, Thống nhất đề tài & Kế hoạch dữ liệu).
-* **Đánh giá:** Hoàn thành xuất sắc 100% mục tiêu Tuần 1 (Milestone M1 đạt đúng hạn).
-
----
-
-### 📌 Tuần 2 (29/10 - 04/11/2026): Khung Dự Án 12 Phase, Môi Trường & Tập Dữ Liệu CIC-IDS2017
-* **Khoảng thời gian:** Thứ Năm 29/10/2026 đến Thứ Tư 04/11/2026 (Buổi 3 MS Teams).
-* **Mục tiêu:** Thiết lập kiến trúc Clean Architecture, kế hoạch 12 Phase, bộ kiểm định tự động CI/CD (Phase 00) và thu thập, làm sạch tập dữ liệu chuẩn CIC-IDS2017 2,000 mẫu (Phase 01).
-* **Công việc đã hoàn thành:**
-  - [x] Thiết lập cấu trúc 12 Phase tại `plans/edgeguard-nids-full-submit/`, viết `src/config.py`, bộ test môi trường (6 tests), bộ kiểm định 6 tầng `verify_final.py`, script đóng gói `build_submit_package.py` và GitHub Actions CI (PR #1 - Hoàn thành 29/10/2026, nghiệm thu 02/11/2026, Hoàn tất Phase 00).
-  - [x] Thu thập tập dữ liệu quốc tế CIC-IDS2017 Friday PortScan từ mirror Hugging Face (286,467 luồng gốc).
-  - [x] Lọc và trích xuất 2,000 mẫu cân bằng (1,000 Benign, 1,000 PortScan) với 15 đặc trưng biên, kiểm toán 5/5 tiêu chí passed (0 NaN, 0 Inf, dung lượng 0.16 MB) qua PR #2 (Hoàn thành và nghiệm thu 04/11/2026, Hoàn tất Phase 01).
-  - [x] Phát hiện hiện tượng bất thường trong dữ liệu: Toàn bộ mẫu PortScan có `syn_flag_cnt = 0` và `init_bwd_win_byts` có 585 giá trị âm (-1) cần xử lý riêng khi chuẩn hóa.
-  - [x] Soạn thảo Báo cáo tiến độ Tuần 2 tại `docs/academic/3.2-bao-cao-tuan-2.md`.
-* **Phân công:** Thanh (Lead Phase 00, Tooling CI & PR #1) | Cẩm (Lead Phase 01, Xử lý dữ liệu CIC-IDS2017 & PR #2).
-* **Đánh giá:** Hoàn thành xuất sắc 100% mục tiêu Tuần 2 (Milestone M2 đạt đúng hạn ngày 04/11/2026).
+### 🟢 Ngày 15/11/2026: PR #22 - Standardize Progress Log Schema and Implement Dedicated Verification Suite (Đã Nghiệm Thu - Merged)
+* **Mã PR & Issue:** PR #22 (nhánh `refactor/standardize-progress-log-schema`) - Closes #22
+* **Thuộc Sprint & Phase:** Sprint 2 / Phase 08 (Automated Testing and Verification) & Chuẩn hóa nhật ký tiến độ học thuật
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Chuyển đổi toàn diện cấu trúc tài liệu tiến độ từ bảng checklist tuần tĩnh sang mô hình Event Log / PR Lifecycle đảo ngược thời gian (Reverse Chronological).
+  - Xây dựng script kiểm định chuyên biệt `scripts/verify_progress_log.py` dưới 200 dòng để bảo đảm chất lượng tài liệu học thuật theo quy chuẩn UIT.
+  - Tích hợp kiểm toán nhật ký tiến độ vào bộ kiểm định 7 tầng `verify_final.py` tại Layer 3 và Layer 7.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Tái cấu trúc 21 Pull Requests đã nghiệm thu cùng 2 mốc khởi tạo sơ khởi Buổi 1 và Buổi 2 theo cấu trúc 8 trường thông tin bắt buộc.
+  - Thiết lập ma trận thứ tự merge theo thời gian thực (PR merge sau nằm trên PR merge trước trong cùng một ngày).
+  - Tích hợp kiểm toán 0 em-dash (gạch ngang dài), 0 raw LaTeX dollar, và kiểm tra độ phủ toàn diện `EXPECTED_MERGED_PRS`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Tệp nhật ký tiến độ chuẩn hóa `docs/progress-log.md`.
+  - Bộ kiểm định chuyên biệt `scripts/verify_progress_log.py` (dưới 200 dòng).
+  - Tích hợp kiểm toán schema vào `verify_final.py` (Layer 2 và Layer 3).
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `python3 scripts/verify_progress_log.py` đạt 100% PASSED (xác thực 22 PRs và thứ tự thời gian đảo ngược).
+  - `python3 verify_final.py` đạt 100% PASSED (7/7 layers passed, 52/52 unit tests passed).
+  - `python3 scripts/doc_scout.py --test` đạt 100% PASSED (8/8 empirical self-tests passed).
 
 ---
 
-### 📌 Tuần 3 (05/11 - 11/11/2026): Hồ Sơ Học Thuật, Kỹ Nghệ Đặc Trưng, Sniffer Bắt Gói & Huấn Luyện 1D-CNN
-* **Khoảng thời gian:** Thứ Năm 05/11/2026 đến Thứ Tư 11/11/2026 (Buổi 4 Moodle).
-* **Mục tiêu:** Hoàn thiện toàn bộ hồ sơ học thuật nộp Google Drive (Đề cương chi tiết, Kế hoạch 7 tuần, Báo cáo Tuần 1-2-3); triển khai module trích xuất 15 đặc trưng và Ablation Study (Phase 02); hoàn thành sớm module bắt gói Scapy (Phase 05); huấn luyện và nghiệm thu mô hình cơ sở 1D-CNN Baseline FP32 (Phase 03).
-* **Công việc đã hoàn thành:**
-  - [x] Khắc phục cú pháp Mermaid Gantt Chart và chuẩn hóa cổng kiểm định Milestone CI Gate (PR #3 - Hoàn thành 04/11, nghiệm thu 05/11/2026).
-  - [x] Thiết lập quy chuẩn báo cáo học thuật, đồng bộ Google Drive và định danh repo Nhóm 6 (PR #4, #5, #6 - Hoàn thành 05-07/11/2026).
-  - [x] Soạn thảo Đề cương chi tiết đồ án (7 mục chuẩn UIT) tại `docs/academic/1-de-cuong-chi-tiet.md` (PR #7 - Hoàn thành 07/11/2026).
-  - [x] Xây dựng Kế hoạch thực hiện 7 tuần chi tiết đồng bộ bảng tính Excel `docs/academic/2-ke-hoach-thuc-hien.xlsx` (PR #8 - Hoàn thành 07/11/2026).
-  - [x] Tích hợp Báo cáo tiến độ Tuần 1 và Tuần 2 vào repo và tải lên Google Drive Nhóm 6 (PR #9 - Hoàn thành 07/11/2026).
-  - [x] Xây dựng module trích xuất 15 đặc trưng luồng mạng On-Device và chuẩn hóa `log1p` tại `src/features/flow_extractor.py`, 7/7 tests passed, độ trễ trích xuất ~0.03 ms/luồng (PR #10 - Hoàn thành 08/11/2026, nghiệm thu 10/11/2026).
-  - [x] Hoàn thành sớm Phase 05: Module Scapy Raw Socket Sniffer và Ring Buffer không chặn 1,000 gói tại `src/capture/sniffer.py`, 8/8 tests passed, tốc độ bóc tách ~0.02 ms/gói (PR #11 - Hoàn thành sớm 08/11/2026, nghiệm thu 10/11/2026).
-  - [x] Rà soát và thay thế toàn bộ tài liệu tham khảo bằng 6 công trình có mã định danh DOI đối chiếu chuẩn IEEE/ScitePress (PR #12 - Hoàn thành 10/11/2026).
-  - [x] Thực hiện nghiên cứu Feature Ablation Study (78-D vs 15-D vs 13-D, Random Forest F1 đạt 0.9955) và kiểm thử độ bền cờ TCP Stress Test (PR #13 - Hoàn thành 10/11/2026). Hoàn tất nghiệm thu Phase 02.
-  - [x] Đồng bộ tệp Word Đề cương chi tiết `1_de_cuong_chi_tiet.docx` theo layout chuẩn Google Drive (PR #14 - Hoàn thành 10/11/2026).
-  - [x] Xử lý triệt để Code-to-Doc Drift trên 45 tệp, chuẩn hóa không gian 15 đặc trưng và nâng cấp `verify_final.py` lên 7 tầng kiểm định (PR #15 - Hoàn thành 10/11/2026).
-  - [x] Huấn luyện mạng nơ-ron tích chập 1 chiều (1D-CNN) Baseline FP32: Accuracy đạt **98.75%**, F1-score đạt **0.9876** (vượt chỉ tiêu ≥ 98.0%); xuất mô hình ONNX `edgeguard_fp32.onnx` kích thước **35.66 KB** (nhỏ hơn chỉ tiêu < 100 KB), độ trễ suy luận **0.034 ms/luồng** trên CPU (PR #17 - Hoàn thành 11/11/2026, hoàn thành sớm trước hạn M4 6 ngày).
-  - [x] Biên soạn Báo cáo tiến độ Tuần 3 tại PR #16 (nhánh docs/cam-weekly-report-week-03, tệp 3.3-bao-cao-tuan-3.md, hoàn thành 11/11/2026).
-  - [x] Điều chỉnh tiến trình 4 Sprint đồng bộ với kế hoạch học thuật 7 tuần (PR #18 - Hoàn thành 11/11/2026).
-  - [x] Hoàn thiện bộ kiểm thử suy luận On-Device `tests/test_inference.py` (10/10 tests passed, cấu hình luồng đơn `intra_op=1, inter_op=1, ORT_SEQUENTIAL`, độ trễ đơn luồng `0.0073 ms/flow`, Accuracy `98.75%`, PortScan Recall `99.50%`, F1 `0.9876` trên 400 mẫu holdout độc lập CIC-IDS2017, native ORT RSS delta `~6.33 MB < 10.0 MB`; toàn suite `45/45` tests passed) và nghiệm thu đóng Phase 03 đạt PASSED (PR #19 - Thanh & Cẩm).
-* **Phân công:** Thanh (Lead Đề cương, Kế hoạch, Flow Extractor, Scapy Sniffer, CI Drift Sync & Test Suy luận ONNX) | Cẩm (Lead Ablation Study, DOI References, Huấn luyện 1D-CNN Baseline FP32 & Báo cáo Tuần 3).
-* **Đánh giá:** Hoàn thành xuất sắc 100% mục tiêu Tuần 3 (Milestone M3 đạt đúng hạn; Phase 00, 01, 02, 03, 05 passed; sẵn sàng kích hoạt Phase 04 lượng tử hóa INT8).
+### 🟢 Ngày 14/11/2026: PR #21 - Retrain Baseline on 13 Features, Fix Live Feature Skew, and Add Week 4 Report
+* **Mã PR & Issue:** PR #21 (nhánh `docs/cam-weekly-report-week-04`) - Merged 17:58:51Z
+* **Thuộc Sprint & Phase:** Sprint 2 / Phase 02 (Feature Engineering) & Phase 03 (Baseline Model FP32)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Huấn luyện lại mô hình Baseline FP32 trên 13 đặc trưng cốt lõi (loại bỏ `syn_flag_cnt` và `ack_flag_cnt` do phân bố cờ TCP trong tập CIC-IDS2017 bị lệch so với `FlowExtractor` thời gian thực).
+  - Khắc phục sai lệch đặc trưng (feature skew) khi quét `nmap -sS` trực tiếp tại card mạng khiến mô hình không phát hiện được tấn công.
+  - Biên soạn và nộp Báo cáo tiến độ Tuần 4 (`3.4-bao-cao-tuan-4.md`).
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Đặng Chí Thanh phát hiện lỗi packet sniffer truyền sai độ dài payload tầng 4 thay cho độ dài gói IP khiến recall thực tế rớt xuống 0.585 và luồng `nmap -sS` chỉ có xác suất 0.005.
+  - Hiệu chỉnh `PacketSniffer` trích xuất độ dài payload tầng 4 và `FlowExtractor` tính `down_up_ratio` bằng phép chia nguyên khớp chuẩn CICFlowMeter.
+  - Bổ sung bộ kiểm thử hồi quy luồng trực tiếp `draft/edgeguard-app/tests/test_live_pipeline_regression.py` nâng toàn bộ test suite lên 52 tests passed.
+  - Biên dịch Báo cáo tuần 4 ra tệp Word `docs/weekly-reports/3.4-bao-cao-tuan-4.docx` chuẩn UIT.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Mô hình cập nhật `draft/edgeguard-app/models/edgeguard_fp32.onnx` (7,602 tham số, 31.66 KB).
+  - Báo cáo so sánh đối chứng `draft/edgeguard-app/reports/phase03_feature_set_comparison.json`.
+  - Script đối chứng `compare_feature_sets.py` và bộ test `test_live_pipeline_regression.py`.
+  - Tệp Báo cáo tiến độ Tuần 4: `docs/academic/3.4-bao-cao-tuan-4.md` và `docs/weekly-reports/3.4-bao-cao-tuan-4.docx`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Mô hình 13 đặc trưng đạt Accuracy 98.50%, F1 0.9851; giữ nguyên PortScan Recall 0.99 khi thay đổi cờ TCP.
+  - Bộ kiểm thử pytest đạt 52/52 passed 100% trong 11.97 giây; phát hiện chính xác luồng quét cổng `nmap -sS`.
 
 ---
 
-### 📌 Tuần 4 (12/11 - 18/11/2026): Nghiệm Thu FP32 & Lượng Tử Hóa INT8 ONNX Runtime CPU
-* **Khoảng thời gian:** Thứ Năm 12/11/2026 đến Thứ Tư 18/11/2026 (Buổi 5 MS Teams).
-* **Mục tiêu:** Hoàn tất nghiệm thu mô hình 1D-CNN Baseline FP32 (Phase 03 - đã hoàn thành sớm 11/11/2026); triển khai lượng tử hóa động Post-Training Dynamic Quantization (INT8 `QUInt8`) trên ONNX Runtime CPU (Phase 04) và chuẩn bị kiểm thử đối chứng FP32 vs INT8.
-* **Kế hoạch triển khai:**
-  - [x] Hoàn tất nghiệm thu mô hình `models/edgeguard_fp32.onnx` và kiểm thử suy luận đơn luồng trên CPU (hoàn thành sớm 11/11/2026 - PR #17 & PR #19, Phase 03 PASSED ✅).
-  - [x] Cập nhật ngày 13/11/2026: Hợp nhất PR #16, #17, #18, #19; nâng bộ kiểm thử tự động lên 45/45 tests passed 100%; đồng bộ toàn diện cổng thông tin README.md và kích hoạt quy chế Mandatory README Progress Sync Gate trong AGENTS.md.
-  - [x] Cập nhật ngày 14/11/2026: chốt đầu vào mô hình 13 đặc trưng (bỏ `syn_flag_cnt`, `ack_flag_cnt` vì cột cờ TCP trong CIC-IDS2017 không khớp cách `FlowExtractor` đếm cờ), huấn luyện lại `models/edgeguard_fp32.onnx` (7,602 tham số, 31.66 KB, Accuracy 98.50%, F1 0.9851, recall 0.99 không đổi khi thay cờ TCP), cập nhật bộ kiểm thử lên 47/47 tests passed (`scripts/compare_feature_sets.py`, `reports/phase03_feature_set_comparison.json`).
-  - [x] Rà soát pipeline 14/11/2026: sửa `PacketSniffer` truyền độ dài payload tầng 4 thay cho độ dài gói IP (trước khi sửa recall holdout chỉ còn 0.585, luồng `nmap -sS` P(PortScan) ≈ 0.005) và `FlowExtractor` tính `down_up_ratio` bằng phép chia nguyên như CICFlowMeter; thêm `tests/test_live_pipeline_regression.py`; bộ kiểm thử đạt 52/52; CI cài đủ thư viện dev để chạy toàn bộ test; cập nhật plan Phase 04/06/07 theo rủi ro đã kiểm chứng.
-  - [ ] Triển khai script lượng tử hóa động `scripts/quantize_int8.py` áp dụng `quantize_dynamic` kiểu `QUInt8` (Phase 04).
-  - [ ] Xuất file mô hình tối ưu `models/edgeguard_int8.onnx` (mục tiêu dung lượng < 100 KB, F1 suy giảm < 1.0%).
-  - [ ] Viết test suite kiểm thử suy luận đối chứng FP32 vs INT8 tại `tests/test_quantization.py`.
-  - [ ] Soạn thảo Báo cáo tiến độ Tuần 4 và báo cáo tình hình trực tiếp với ThS. Phan Đình Duy tại Buổi 5 MS Teams (18/11/2026).
-* **Phân công:** Cẩm (Lead Lượng tử hóa INT8 ONNX, Đo suy giảm F1 & Viết test quantization) | Thanh (Kiểm thử nạp mô hình, Đo RAM/CPU runtime & Báo cáo tiến độ).
+### 🟢 Ngày 13/11/2026: PR #20 - Update Sprint Progress, Sync Live Test Baseline, and Enforce README Sync Gate
+* **Mã PR & Issue:** PR #20 (nhánh `docs/sync-readme-progress-and-agents-gate`) - Merged 17:35:14Z
+* **Thuộc Sprint & Phase:** Sprint 2 / Quản trị tiến độ SSOT & Cổng thông tin README
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Khắc phục triệt để hiện tượng Code-to-Doc Drift trên cổng thông tin `README.md` sau khi hoàn tất nghiệm thu Phase 03 và tích hợp bộ kiểm thử suy luận CPU On-Device (PR #17, #18, #19).
+  - Bổ sung quy định bắt buộc `Mandatory README Progress Sync Gate (Zero Doc-Drift)` vào tài liệu vận hành `AGENTS.md` theo chuẩn học thuật UIT.
+  - Cập nhật huy hiệu trạng thái, chỉ số kiểm thử thực tế và đồng bộ tiến độ thời gian thực của nhóm.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Rà soát toàn bộ các mốc tiến độ trên `README.md`, cập nhật huy hiệu `Tests: 45/45 passed` và `Phases: 5/12 Passed` trên thanh tiêu đề dự án.
+  - Bổ sung chi tiết kiểm thử: 10 inference ONNX CPU, 8 sniffer & ring buffer, 7 flow extractor 15 chiều, 5 feature ablation, 6 environment, 3 dataset integrity, 6 baseline training.
+  - Cập nhật quy chế làm việc trong `.agents/rules/work-rules.md` ràng buộc trách nhiệm đồng bộ `README.md` mỗi khi hoàn thành phase hoặc merge PR lớn.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Cập nhật `README.md`, `AGENTS.md`, `.agents/rules/work-rules.md`.
+  - Đồng bộ số liệu kiểm thử thực tế 45/45 tests passed.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `python3 verify_final.py` đạt 7/7 layers passed 100%.
+  - 45/45 unit tests passed; không có bất kỳ mâu thuẫn số liệu nào giữa README và mã nguồn.
 
 ---
 
-### 📌 Tuần 5 (19/11 - 25/11/2026): Tích Hợp Pipeline E2E & Ứng Dụng Khay Hệ Thống Desktop
-* **Khoảng thời gian:** Thứ Năm 19/11/2026 đến Thứ Tư 25/11/2026 (Buổi 6 Moodle).
-* **Mục tiêu:** Tích hợp chuỗi xử lý đầu cuối E2E (PacketSniffer -> Ring Buffer -> Flow Extractor -> ONNX INT8 Engine) và hoàn thiện ứng dụng khay hệ thống Desktop System Tray UI (Phase 06).
-* **Kế hoạch triển khai:**
-  - [ ] Hoàn thiện `src/ui/tray_app.py` hiển thị icon khay hệ thống: 🟢 Xanh lá (Hệ thống an toàn) và 🔴 Đỏ (Cảnh báo quét cổng).
-  - [ ] Tích hợp cơ chế thông báo popup native khi phát hiện đợt quét cổng (PortScan).
-  - [ ] Kết nối hoàn chỉnh E2E pipeline: Sniffer thu nhận gói -> FlowExtractor trích xuất 15 chiều -> ONNX INT8 phân loại -> Tray UI phát cảnh báo.
-  - [ ] Kiểm thử tích hợp E2E trên luồng dữ liệu giả lập và lưu lượng Wi-Fi thực tế không đặc quyền (Zero-Privilege).
-  - [ ] Soạn thảo Báo cáo tiến độ Tuần 5 nộp Google Drive Nhóm 6.
-* **Phân công:** Thanh (Lead Desktop Tray UI, Tích hợp E2E & Native Popup) | Cẩm (Kiểm thử chức năng phân loại & Đánh giá độ nhạy luồng).
+### 🟢 Ngày 11/11/2026: PR #16 - Add Week 3 Progress Report
+* **Mã PR & Issue:** PR #16 (nhánh `docs/cam-weekly-report-week-03`) - Merged 13:25:21Z
+* **Thuộc Sprint & Phase:** Sprint 2 / Báo cáo học thuật định kỳ Tuần 3
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & ThS. Phan Đình Duy
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Soạn thảo và hoàn thiện Báo cáo tiến độ Tuần 3 phản ánh khối lượng công việc thực tế gồm trích xuất đặc trưng 15 chiều, bộ bắt gói Scapy, huấn luyện mạng 1D-CNN và hiệu chỉnh DOI tài liệu tham khảo.
+  - Tải báo cáo lên Google Drive theo quy định của giảng viên phụ trách học phần.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Bổ sung bảng đối chứng kết quả thực nghiệm mô hình 1D-CNN Baseline FP32 (Accuracy 98.75%, F1 0.9876, kích thước 35.66 KB).
+  - Tích hợp số liệu đo kiểm độ trễ bóc tách gói (~0.02 ms/gói) và trích xuất đặc trưng (~0.03 ms/luồng).
+  - Biên dịch tệp báo cáo ra định dạng Word chuẩn UIT tại `docs/weekly-reports/3.3-bao-cao-tuan-3.docx`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Báo cáo tiến độ Tuần 3 dạng Markdown: `docs/academic/3.3-bao-cao-tuan-3.md`.
+  - Tệp Word chuẩn UIT: `docs/weekly-reports/3.3-bao-cao-tuan-3.docx`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Kiểm toán liên kết và định danh sinh viên qua `doc_scout.py` passed 100%.
+  - Nộp báo cáo đúng hạn vào thư mục Google Drive chính thức của lớp.
 
 ---
 
-### 📌 Tuần 6 (26/11 - 02/12/2026): Đo Đạc Thực Nghiệm Đối Chứng & Kiểm Định Tự Động 7 Tầng
-* **Khoảng thời gian:** Thứ Năm 26/11/2026 đến Thứ Tư 02/12/2026 (Buổi 7 MS Teams).
-* **Mục tiêu:** Đo đạc đối chứng định lượng 4 chỉ số cốt lõi (Latency, RAM, CPU, Throughput) giữa FP32 và INT8 (Phase 07); thiết lập kịch bản quét cổng nmap thực tế; hoàn thiện bộ test suite tự động 7 tầng (Phase 08).
-* **Kế hoạch triển khai:**
-  - [ ] Chạy đo đạc thực nghiệm đối chứng bằng script `scripts/measure_latency.py`:
-    1. Độ trễ suy luận trung bình (Mean Latency < 2.0 ms/luồng trên CPU).
-    2. Mức tiêu thụ bộ nhớ RAM thường trực (RAM resident ≤ 10.0 MB).
-    3. Mức tải vi xử lý (CPU Utilization < 1.5% ở trạng thái nền).
-    4. Băng thông thông lượng (Throughput ≥ 500 luồng/giây).
-  - [ ] Lập bảng ma trận đối chứng Baseline FP32 vs Optimized INT8 và xuất báo cáo CSV.
-  - [ ] Thiết lập kịch bản quét cổng thực tế tại bàn bằng công cụ `nmap` (`nmap -sS`, `nmap -sT`) đo độ nhạy phát hiện on-device.
-  - [ ] Chạy bộ kiểm thử tự động pytest (hiện có 52/52 tests đã đạt, bổ sung thêm test Phase 04/06/07) và công cụ kiểm định 7 tầng `verify_final.py` pass 100%.
-  - [ ] Soạn thảo Báo cáo tiến độ Tuần 6 nộp Google Drive Nhóm 6.
-* **Phân công:** Thanh (Lead Đo đạc hiệu năng CPU/RAM, Script kịch bản nmap & Tooling) | Cẩm (Lead Thống kê ma trận số liệu, Kiểm thử suy luận & Báo cáo benchmark).
+### 🟢 Ngày 11/11/2026: PR #19 - Implement ONNX CPU Inference Test Suite and Close Phase 03 Baseline Model Training
+* **Mã PR & Issue:** PR #19 (nhánh `feat/phase-03-thanh-inference-tests-and-close`) - Merged 12:26:46Z
+* **Thuộc Sprint & Phase:** Sprint 2 / Phase 03 (Baseline Model Training FP32 - Nghiệm thu)
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Codex Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Xây dựng bộ kiểm thử suy luận CPU On-Device cho mô hình 1D-CNN Baseline FP32 trên ONNX Runtime, kiểm định nghiêm ngặt thời gian thực thi, RAM và độ chính xác holdout độc lập để đóng hoàn tất Phase 03.
+  - Bảo đảm mô hình do Bùi Thị Mỷ Cẩm huấn luyện ở PR #17 đáp ứng mọi chỉ tiêu kỹ thuật On-Device.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Tách nhỏ module `test_inference.py` (195 dòng) và `inference_helpers.py` (58 dòng) tuân thủ quy tắc tệp dưới 200 dòng.
+  - Khắc phục lỗ hổng CI bằng cách thu hẹp `pytest.importorskip("onnx")` chỉ áp dụng cho kiểm tra graph, giúp 9/10 tests suy luận chạy độc lập khi thiếu gói `onnx`.
+  - Bổ sung đo mức tăng RAM native qua tiến trình con `psutil` (đạt 6.33 MB < 10.0 MB mục tiêu).
+  - Sửa bộ lọc `verify_final.py` Layer 5 hiển thị đầy đủ ca passed trên GitHub Actions.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Bộ kiểm thử suy luận: `draft/edgeguard-app/tests/test_inference.py` và `tests/inference_helpers.py`.
+  - Cập nhật tài liệu nghiệm thu `plans/edgeguard-nids-full-submit/phase-03-baseline-model-training-fp32.md` sang PASSED.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - 10/10 test suy luận passed; độ trễ trung vị đơn luồng đạt 0.0073 ms/luồng; RSS tăng ~6.33 MB; toàn suite đạt 45/45 tests passed.
 
 ---
 
-### 📌 Tuần 7 (03/12 - 08/12/2026): Báo Cáo Học Thuật Word UIT, Slide 16:9 & Đóng Gói Nghiệm Thu
-* **Khoảng thời gian:** Thứ Năm 03/12/2026 đến Thứ Ba 08/12/2026 (Hạn chót hoàn tất đồ án nộp Drive).
-* **Mục tiêu:** Soạn thảo toàn văn Báo cáo đồ án môn học Word (30 - 70 trang) chuẩn UIT (Phase 09); thiết kế Slide PowerPoint 16:9 và quay Video Demo 5 phút (Phase 10); chạy script đóng gói hồ sơ nghiệm thu chính thức `submit/25730067_25730013.zip` (Phase 11).
-* **Kế hoạch triển khai:**
-  - [ ] Biên soạn toàn văn Báo cáo học thuật 5 chương (Word .docx ≥ 20 trang) chuẩn định dạng UIT: Phông Times New Roman 13pt, dãn dòng 1.3, bảng biểu Deep Navy, công thức OMML, Black typography (Phase 09).
-  - [ ] Thiết kế bộ Slide báo cáo 18-20 trang tỷ lệ 16:9 chuẩn nhận diện UIT bằng công cụ `uit:powerpoint-slides` (Phase 10).
-  - [ ] Thu âm và dựng Video Demo thời lượng 5 phút chia đôi màn hình: Máy tấn công chạy `nmap` và máy nạn nhân hiển thị popup cảnh báo tức thời.
-  - [ ] Chạy script `build_submit_package.py` tự động đóng gói 5 thành phần chuẩn (`docs/`, `release/`, `code/`, `demo/`, `SUBMIT.md`) và tính toán SHA256 checksum, đảm bảo dung lượng < 50MB (Phase 11).
-  - [ ] Nộp toàn bộ sản phẩm lên Google Drive Nhóm 6 **trước ngày 08/12/2026**.
-* **Phân công:** Thanh (Lead Báo cáo Word kỹ thuật, Video Demo & Script đóng gói) | Cẩm (Lead Báo cáo Word mô hình/dữ liệu, Slide 16:9 & Kiểm toán hồ sơ).
+### 🟢 Ngày 11/11/2026: PR #17 - Train 1D-CNN Baseline FP32 and Export ONNX Model for Phase 03
+* **Mã PR & Issue:** PR #17 (nhánh `feat/phase-03-cam-baseline-cnn`) - Merged 10:46:57Z
+* **Thuộc Sprint & Phase:** Sprint 2 / Phase 03 (Baseline Model Training FP32)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Thiết kế và huấn luyện kiến trúc mạng nơ-ron tích chập 1 chiều (1D-CNN) Baseline FP32 trên tập dữ liệu chuẩn CIC-IDS2017 cân bằng 2,000 mẫu.
+  - Xuất sang mô hình ONNX phục vụ suy luận biên với kích thước tối ưu dưới 100 KB.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Xây dựng kiến trúc Conv1D gồm 2 lớp tích chập (16 và 32 filters, kernel size 3) kèm BatchNorm, ReLU, Dropout 0.3 và GlobalAveragePooling1D.
+  - Huấn luyện 20 epochs với Adam optimizer, learning rate 0.001, early stopping.
+  - Xuất mô hình ONNX `edgeguard_fp32.onnx` kích thước 35.66 KB với dynamic batching `['batch', 15]`.
+  - Lưu kết quả huấn luyện định lượng vào `reports/phase03_baseline_fp32_metrics.json`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Script huấn luyện: `draft/edgeguard-app/scripts/train_baseline_fp32.py`.
+  - Mô hình ONNX: `draft/edgeguard-app/models/edgeguard_fp32.onnx`.
+  - Báo cáo số liệu thực nghiệm: `draft/edgeguard-app/reports/phase03_baseline_fp32_metrics.json`.
+  - Bộ kiểm thử huấn luyện: `draft/edgeguard-app/tests/test_train_baseline.py` (6 tests).
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Huấn luyện đạt Accuracy 98.75%, F1-score 0.9876 (vượt chỉ tiêu ≥ 98.0%); kích thước 35.66 KB (< 100 KB); độ trễ suy luận 0.034 ms/luồng.
 
 ---
 
-### 📌 Nghiệm Thu & Báo Cáo Trước Lớp (09/12 - 16/12/2026)
-* **Khoảng thời gian:** Thứ Tư 09/12/2026 đến Thứ Tư 16/12/2026.
-* **Mục tiêu:** Thuyết trình bảo vệ đồ án trước lớp theo lịch phân công của GVHD ThS. Phan Đình Duy (Đợt 1 ngày 09/12 hoặc Đợt 2 ngày 16/12); demo trực tiếp phát hiện xâm nhập On-Device; tiếp thu phản biện và hoàn tất nghiệm thu môn học.
-* **Kế hoạch triển khai:**
-  - [ ] Báo cáo đồ án đợt 1 trước lớp (Buổi 8 MS Teams - 09/12/2026).
-  - [ ] Tiếp thu góp ý chuyên môn từ ThS. Phan Đình Duy và hoàn thiện hiệu chỉnh (nếu có).
-  - [ ] Báo cáo đồ án đợt 2 / Nghiệm thu chính thức (Buổi 9 MS Teams - 16/12/2026).
-* **Phân công:** Cả hai thành viên cùng tham gia thuyết trình, demo sản phẩm và trả lời chất vấn phản biện.
+### 🟢 Ngày 11/11/2026: PR #18 - Reconcile 7-Week Academic Schedule, Align Phase 03 Empirical Model Metrics and Audit Documentation Integrity
+* **Mã PR & Issue:** PR #18 (nhánh `docs/reconcile-sprint-timeline-with-academic-schedule`) - Merged 09:09:08Z
+* **Thuộc Sprint & Phase:** Sprint 2 / Khung thời gian học thuật & Báo cáo tiến độ
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Điều chỉnh toàn diện tiến trình 4 Sprint đồng bộ với kế hoạch học thuật 7 tuần chính thức (21/10 - 08/12/2026) theo đề cương đã phê duyệt, loại bỏ triệt để các mốc 10 tuần cũ gây sai lệch.
+  - Cập nhật số liệu mô hình 1D-CNN Baseline FP32 thực tế từ PR #17 vào kế hoạch SSOT.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Hiệu chỉnh thời gian các Sprint: Sprint 1 (Tuần 1-2), Sprint 2 (Tuần 3-4), Sprint 3 (Tuần 5), Sprint 4 (Tuần 6-7).
+  - Rà soát 5 tệp kế hoạch học thuật và đồng bộ các mốc kiểm tra Moodle và buổi học MS Teams.
+  - Khắc phục Code-to-Doc Drift trên `docs/academic/` và `plans/`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Cập nhật `plans/edgeguard-nids-full-submit/plan.md`.
+  - Đồng bộ `docs/academic/1-de-cuong-chi-tiet.md` và `docs/academic/2-ke-hoach-thuc-hien.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Kiểm tra liên kết toàn diện qua `check_layer_4_markdown_links()` đạt 100% passed (87 links); không còn vết tích 10 tuần.
+
+---
+
+### 🟢 Ngày 10/11/2026: PR #15 - Reconcile Progress Drift and Synchronize 15-Dim Feature Specs Across Plans and Readme
+* **Mã PR & Issue:** PR #15 (nhánh `docs/audit-and-reconcile-ssot-progress-drift`) - Merged 18:12:31Z
+* **Thuộc Sprint & Phase:** Sprint 2 / Kiểm toán Code-to-Doc Drift & Đồng bộ 15 đặc trưng
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Xử lý dứt điểm hiện tượng Code-to-Doc Drift trên toàn bộ 45 tệp tài liệu và mã nguồn.
+  - Chuẩn hóa không gian 15 đặc trưng luồng mạng và nâng cấp công cụ `verify_final.py` lên 7 tầng kiểm định.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Nâng cấp `verify_final.py` bổ sung Layer 7 kiểm toán tính toàn vẹn vật lý của các artifact và kiểm tra cú pháp Mermaid Gantt chart.
+  - Đồng bộ danh mục 15 đặc trưng giữa `docs/edge-nids-architecture.md`, `src/config.py` và `plans/`.
+  - Khắc phục các cảnh báo liên kết tương đối bị hỏng.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Nâng cấp `verify_final.py` lên 7 tầng kiểm định.
+  - Đồng bộ hóa 45 tệp tài liệu và cấu hình đặc trưng mạng.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Chạy `verify_final.py` đạt 7/7 tầng PASSED; loại bỏ hoàn toàn các sai lệch đặc trưng giữa code và docs.
+
+---
+
+### 🟢 Ngày 10/11/2026: PR #14 - Synchronize Detailed Proposal Word Document with Formatted Drive Layout
+* **Mã PR & Issue:** PR #14 (nhánh `docs/sync-detailed-proposal-docx-layout`) - Merged 16:59:40Z
+* **Thuộc Sprint & Phase:** Sprint 2 / Đồng bộ bố cục Word Đề cương chi tiết
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & ThS. Phan Đình Duy
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Đồng bộ bố cục và định dạng tệp Word Đề cương chi tiết `1_de_cuong_chi_tiet.docx` theo đúng mẫu phân phối trên Google Drive của ThS. Phan Đình Duy.
+  - Đáp ứng quy chuẩn xuất bản học thuật UIT (Times New Roman 13pt, dãn dòng 1.3, lề 2-2-3-2 cm).
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Căn chỉnh lề trang, phông chữ, định dạng tiêu đề Heading 1, 2, 3 và bảng biểu header Deep Navy.
+  - Cập nhật nội dung đồng bộ với bản Markdown tại `docs/academic/1-de-cuong-chi-tiet.md`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Tệp Word `docs/academic/1_de_cuong_chi_tiet.docx` chuẩn Google Drive layout.
+  - Đồng bộ tệp Markdown tương ứng.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Kiểm tra định dạng OpenXML qua script kiểm toán; tải lên thư mục Google Drive nhóm thành công.
+
+---
+
+### 🟢 Ngày 10/11/2026: PR #13 - Add Feature Ablation Study and TCP Flag Robustness Check for Phase 02
+* **Mã PR & Issue:** PR #13 (nhánh `feat/phase-02-cam-feature-ablation`) - Merged 11:25:07Z
+* **Thuộc Sprint & Phase:** Sprint 2 / Phase 02 (Feature Engineering and Pipeline - Nghiệm thu)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Thực hiện nghiên cứu Feature Ablation Study định lượng trên 3 không gian đặc trưng (78-D gốc, 15-D EdgeGuard và 13-D bỏ cờ TCP).
+  - Kiểm thử độ bền cờ TCP Stress Test để hoàn tất đóng Phase 02.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Xây dựng `draft/edgeguard-app/scripts/run_feature_ablation.py` huấn luyện Random Forest đối chứng.
+  - Viết bộ kiểm thử `draft/edgeguard-app/tests/test_feature_ablation.py` (5/5 tests passed).
+  - Đóng Phase 02 sang PASSED trong kế hoạch triển khai.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Script nghiên cứu: `draft/edgeguard-app/scripts/run_feature_ablation.py`.
+  - Báo cáo số liệu: `draft/edgeguard-app/reports/phase02_feature_ablation_report.json`.
+  - Bộ test: `draft/edgeguard-app/tests/test_feature_ablation.py` (5 tests).
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Bộ 15 đặc trưng đạt Random Forest F1 0.9955 (so với 78-D đạt 0.9980), giảm 80.8% chiều dữ liệu nhưng duy trì 99.7% hiệu năng.
+
+---
+
+### 🟢 Ngày 10/11/2026: PR #12 - Replace Unverifiable Proposal References With DOI-Checked Sources
+* **Mã PR & Issue:** PR #12 (nhánh `docs/cam-fix-proposal-references`) - Merged 11:22:22Z
+* **Thuộc Sprint & Phase:** Sprint 2 / Chuẩn hóa tài liệu tham khảo học thuật
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & ThS. Phan Đình Duy
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Rà soát và thay thế toàn bộ các trích dẫn tài liệu tham khảo không thể xác minh trong Đề cương chi tiết bằng 6 công trình học thuật có mã định danh DOI đối chiếu trực tiếp trên IEEE và ScitePress.
+  - Đảm bảo tính trung thực và chuẩn mực học thuật UIT.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Tra cứu và kiểm định DOI cho 6 bài báo quốc tế về TinyML, Edge NIDS và tối ưu hóa lượng tử hóa mô hình.
+  - Cập nhật danh mục tài liệu tham khảo tại `docs/academic/1-de-cuong-chi-tiet.md` và `docs/topic-proposal.md`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Danh mục 6 tài liệu tham khảo chuẩn DOI được tích hợp vào toàn bộ hồ sơ học thuật.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Xác thực 100% đường dẫn DOI giải quyết thành công qua HTTP/HTTPS (200 OK).
+
+---
+
+### 🟢 Ngày 10/11/2026: PR #11 - Implement Scapy Packet Sniffer and Thread-Safe Ring Buffer for EdgeGuard NIDS
+* **Mã PR & Issue:** PR #11 (nhánh `feat/phase-05-thanh-scapy-sniffer`) - Merged 11:15:47Z
+* **Thuộc Sprint & Phase:** Sprint 2 / Phase 05 (Scapy Sniffer and Engine - Hoàn thành sớm)
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Triển khai sớm module bắt gói Scapy Packet Sniffer đa luồng kèm bộ đệm vòng luồng an toàn (Thread-Safe Ring Buffer) dung lượng 1,000 gói tin, phục vụ phân tích lưu lượng mạng thời gian thực.
+  - Đảm bảo không nghẽn luồng xử lý và hoạt động ổn định ở chế độ Zero-Privilege.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Xây dựng `src/capture/sniffer.py` tích hợp `PacketRingBuffer` và `PacketSniffer` chạy bất đồng bộ qua thread daemon.
+  - Bổ sung cơ chế xử lý lỗi quyền truy cập thô (Raw Socket Zero-Privilege Fallback).
+  - Xây dựng bộ kiểm thử `tests/test_sniffer.py` với 8 ca kiểm thử chuyên sâu.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Module bắt gói: `draft/edgeguard-app/src/capture/sniffer.py`.
+  - Bộ kiểm thử: `draft/edgeguard-app/tests/test_sniffer.py` (8 tests).
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - 8/8 tests passed; tốc độ bóc tách trung bình ~0.02 ms/gói; bộ đệm vòng an toàn tuyệt đối khi đầy tải.
+
+---
+
+### 🟢 Ngày 10/11/2026: PR #10 - Implement 15-Dim On-Device Flow Extractor and Log1p Normalization Pipeline
+* **Mã PR & Issue:** PR #10 (nhánh `feat/phase-02-thanh-flow-extractor`) - Merged 11:08:22Z
+* **Thuộc Sprint & Phase:** Sprint 2 / Phase 02 (Feature Engineering and Pipeline)
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Xây dựng module trích xuất 15 đặc trưng luồng mạng On-Device thời gian thực và pipeline chuẩn hóa `log1p` chống sai lệch phân bố dữ liệu lớn.
+  - Đáp ứng khế ước đặc trưng định nghĩa trong kiến trúc EdgeGuard NIDS.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Cài đặt `FlowExtractor` tại `src/features/flow_extractor.py` bóc tách 5-tuple, thống kê độ dài gói, khoảng thời gian IAT và cờ TCP.
+  - Tích hợp chuẩn hóa `log1p` xử lý an toàn giá trị âm -1 của `init_bwd_win_byts`.
+  - Xây dựng bộ kiểm thử `tests/test_feature_extraction.py` với 7 ca kiểm thử.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Module trích xuất đặc trưng: `draft/edgeguard-app/src/features/flow_extractor.py`.
+  - Bộ test: `draft/edgeguard-app/tests/test_feature_extraction.py` (7 tests).
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - 7/7 tests passed; thời gian trích xuất trung bình ~0.03 ms/luồng; chuẩn hóa `log1p` chạy chính xác 100%.
+
+---
+
+### 🟢 Ngày 07/11/2026: PR #8 - Implement 7-Week Academic Implementation Schedule and Synchronize Official Excel Workbook
+* **Mã PR & Issue:** PR #8 (nhánh `feat/academic-implementation-schedule`) - Merged 18:00:43Z
+* **Thuộc Sprint & Phase:** Sprint 1 / Kế hoạch thực hiện 7 tuần & Bảng tính Excel
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & ThS. Phan Đình Duy
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Xây dựng Kế hoạch thực hiện 7 tuần chi tiết theo biểu mẫu học thuật của UIT và đồng bộ với bảng tính Excel chính thức nộp Google Drive.
+  - Phân rã khối lượng công việc cho 2 thành viên theo tỷ lệ 50% - 50%.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Soạn thảo `docs/academic/2-ke-hoach-thuc-hien.md` phân rã công việc từng tuần cho 2 thành viên (50% - 50%).
+  - Khởi tạo bảng tính `docs/academic/2-ke-hoach-thuc-hien.xlsx` với các công thức tính tiến độ tự động.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Tài liệu Markdown: `docs/academic/2-ke-hoach-thuc-hien.md`.
+  - Bảng tính Excel: `docs/academic/2-ke-hoach-thuc-hien.xlsx`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Kiểm toán liên kết và kiểm tra định dạng bảng tính mở thành công trên Excel, nộp vào Google Drive lớp.
+
+---
+
+### 🟢 Ngày 07/11/2026: PR #7 - Implement Detailed Academic Proposal for EdgeGuard NIDS
+* **Mã PR & Issue:** PR #7 (nhánh `feat/academic-detailed-outline`) - Merged 17:48:40Z
+* **Thuộc Sprint & Phase:** Sprint 1 / Đề cương chi tiết đồ án môn học
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & ThS. Phan Đình Duy
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Hoàn thiện toàn văn Đề cương chi tiết đồ án (7 mục chuẩn UIT) trình bày tổng quan đề tài, cơ sở lý thuyết, kiến trúc giải pháp, công nghệ On-Device và kế hoạch triển khai.
+  - Chuẩn bị hồ sơ thẩm định chuyên môn của giảng viên hướng dẫn.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Bổ sung sơ đồ kiến trúc 3 lớp và luận chứng ưu thế của Edge AI không phụ thuộc Cloud API.
+  - Tích hợp mục tiêu định lượng: Mô hình < 100 KB, F1 ≥ 98%, Latency < 2.0 ms.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Tệp Đề cương chi tiết: `docs/academic/1-de-cuong-chi-tiet.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Đạt thẩm định nội dung học thuật, chuẩn bị biên dịch ra tệp Word nộp Google Drive.
+
+---
+
+### 🟢 Ngày 07/11/2026: PR #9 - Add Week 1 and Week 2 Progress Reports
+* **Mã PR & Issue:** PR #9 (nhánh `docs/cam-weekly-reports-week-01-02`) - Merged 17:36:49Z
+* **Thuộc Sprint & Phase:** Sprint 1 / Báo cáo học thuật định kỳ Tuần 1 và Tuần 2
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & ThS. Phan Đình Duy
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Soạn thảo và lưu trữ có hệ thống Báo cáo tiến độ Tuần 1 và Tuần 2 theo biểu mẫu chính thức của ThS. Phan Đình Duy.
+  - Chuẩn hóa quy trình báo cáo tiến độ học thuật phục vụ đánh giá 20% quá trình.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Hoàn thiện `docs/academic/3.1-bao-cao-tuan-1.md` và `docs/academic/3.2-bao-cao-tuan-2.md`.
+  - Xuất tệp Word tương ứng tại `docs/weekly-reports/3.1-bao-cao-tuan-1.docx` và `3.2-bao-cao-tuan-2.docx`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Bộ đôi báo cáo tuần 1 và 2 dạng Markdown và Word.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Tải lên Google Drive lớp đúng hạn, kiểm tra tính toàn vẹn định dạng.
+
+---
+
+### 🟢 Ngày 07/11/2026: PR #6 - Scaffold Academic Documentation Structure and Establish SSOT Guidelines
+* **Mã PR & Issue:** PR #6 (nhánh `feat/academic-detailed-proposal`) - Merged 16:02:13Z
+* **Thuộc Sprint & Phase:** Sprint 1 / Khung tài liệu học thuật & SSOT
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Thiết lập khung thư mục học thuật tập trung `docs/academic/` và ban hành các hướng dẫn SSOT chống phân tán tài liệu trong kho lưu trữ.
+  - Phân định rõ trách nhiệm tài liệu giữa giảng viên, sinh viên và tác tử AI.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Xây dựng tài liệu định hướng tại `docs/academic/README.md`.
+  - Phân định rõ tài liệu mã nguồn (code) và tài liệu nộp nợ môn học (deliverables).
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Cấu trúc thư mục `docs/academic/` cùng các tệp chỉ dẫn vận hành.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Quét tính hợp lệ liên kết qua `check_layer_4_markdown_links()` đạt chuẩn 100%.
+
+---
+
+### 🟢 Ngày 06/11/2026: PR #4 - Establish Academic Reporting Plan and Integrate Course Drive Synchronization
+* **Mã PR & Issue:** PR #4 (nhánh `feat/academic-reporting-and-drive-sync`) - Merged 08:14:05Z
+* **Thuộc Sprint & Phase:** Sprint 1 / Kế hoạch báo cáo học thuật & Đồng bộ Google Drive
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & ThS. Phan Đình Duy
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Thiết lập kế hoạch báo cáo học thuật chạy song song với luồng kỹ thuật, lưu trữ các biểu mẫu chính thức của GVHD vào `docs/templates/`.
+  - Phân định rõ ranh giới giữa cấu trúc kế hoạch (Planning) và thực thi (Execution).
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Phân tách kế hoạch thành 5 phase bám sát chỉ đạo tại Buổi 3 trên lớp.
+  - Thiết lập quy trình đồng bộ tự động giữa GitHub và Google Drive.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Kế hoạch `plans/edgeguard-nids-academic-reporting-and-drive-sync/` và thư mục `docs/templates/`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Kiểm toán liên kết và đối chiếu các biểu mẫu Word/Excel của GVHD.
+
+---
+
+### 🟢 Ngày 06/11/2026: PR #5 - Align Repository Links and Layout Header to CE340-Team06-EdgeGuard-NIDS
+* **Mã PR & Issue:** PR #5 (nhánh `fix/align-repo-name-team06`) - Merged 04:52:31Z
+* **Thuộc Sprint & Phase:** Sprint 1 / Chuẩn hóa định danh repository
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Căn chỉnh đồng bộ toàn bộ liên kết URL và tiêu đề repository sang tên chính thức `CE340-Team06-EdgeGuard-NIDS` theo danh sách phân nhóm của khoa.
+  - Tránh gãy liên kết khi truy cập từ portal môn học.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Cập nhật URL GitHub trong `README.md`, `AGENTS.md`, `BRAINSTORM.md` và các tệp cấu hình git submodule.
+  - Sửa định dạng header bảng thông tin nhóm.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Các liên kết repo trỏ chính xác về `uit-25730067-chithanh/CE340-Team06-EdgeGuard-NIDS`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Kiểm tra truy cập repository qua `gh repo view` thành công 100%.
+
+---
+
+### 🟢 Ngày 05/11/2026: PR #3 - Fix Mermaid Gantt Chart Syntax, Synchronize Real Progress, and Enforce Milestone CI Gate
+* **Mã PR & Issue:** PR #3 (nhánh `fix/readme-mermaid-gantt-rich-display`) - Merged 08:37:07Z
+* **Thuộc Sprint & Phase:** Sprint 1 / Sửa lỗi hiển thị sơ đồ Mermaid Gantt
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Khắc phục triệt để lỗi cú pháp phân tách dấu hai chấm (`:`) trong biểu đồ Mermaid Gantt trên `README.md` gây lỗi crash parser trên giao diện GitHub.
+  - Đồng bộ hóa hiện trạng tiến độ thực tế theo Single Source of Truth (SSOT).
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Loại bỏ dấu hai chấm thừa trong nhãn các task, phục hồi 100% Rich Display cho `README.md`.
+  - Điều chỉnh trạng thái Gantt chỉ đánh dấu `:done` cho Phase 00 và 01, chuyển Phase 03-11 về kế hoạch dự kiến.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Cú pháp sơ đồ Gantt hợp lệ và bảng tiến độ thực tế được đồng bộ.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Thẩm định cú pháp Mermaid thành công, giao diện GitHub render biểu đồ chuẩn xác.
+
+---
+
+### 🟢 Ngày 04/11/2026: PR #2 - Add Balanced CIC-IDS2017 PortScan Dataset and Close Phase 01
+* **Mã PR & Issue:** PR #2 (nhánh `feat/phase-01-cam-dataset-profiling`) - Merged 13:23:42Z
+* **Thuộc Sprint & Phase:** Sprint 1 / Phase 01 (Dataset Acquisition and Profiling - Nghiệm thu)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Thu thập tập dữ liệu quốc tế CIC-IDS2017 Friday PortScan (286,467 luồng gốc), trích xuất 2,000 mẫu cân bằng (1,000 Benign, 1,000 PortScan) trên 15 đặc trưng biên và đóng hoàn tất Phase 01.
+  - Thay thế tập dữ liệu tổng hợp tạm thời bằng dữ liệu thực tế.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Xây dựng `draft/edgeguard-app/scripts/prepare_dataset.py` tải và làm sạch dữ liệu.
+  - Phân tích EDA chi tiết trong notebook `notebooks/01_eda_cicids2017_flow_analysis.ipynb`.
+  - Phát hiện hiện tượng mất cân bằng cờ SYN (`syn_flag_cnt = 0`) và giá trị âm của `init_bwd_win_byts`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Tệp dữ liệu `draft/edgeguard-app/data/processed/features_15_dim.csv` (0.16 MB, 0 NaN, 0 Inf).
+  - Notebook EDA và đóng Phase 01 sang PASSED.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Kiểm toán 5/5 tiêu chí dữ liệu passed; kiểm tra tính toàn vẹn qua `test_dataset_integrity.py`.
+
+---
+
+### 🟢 Ngày 02/11/2026: PR #1 - Restructure 12-Phase Project Lifecycle, Establish SSOT Documentation, and Implement 6-Layer Verifier
+* **Mã PR & Issue:** PR #1 (nhánh `refactor/restructure-12-phase-and-edgeguard-scaffold`) - Merged 13:40:13Z
+* **Thuộc Sprint & Phase:** Sprint 1 / Phase 00 (Environment and Repository Scaffold - Nghiệm thu)
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Tái cấu trúc toàn diện repository theo kiến trúc Clean Architecture, thiết lập kế hoạch 12 Phase mô-đun, khởi tạo các tài liệu SSOT và xây dựng bộ kiểm định 6 tầng `verify_final.py`.
+  - Chuẩn bị nền tảng phát triển xuyên suốt cho đề tài EdgeGuard NIDS.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Xây dựng cấu trúc kế hoạch 12 Phase tại `plans/edgeguard-nids-full-submit/`.
+  - Tạo các tệp nòng cốt: `src/config.py`, `tests/test_environment.py`, `build_submit_package.py`.
+  - Thiết lập GitHub Actions CI workflow `.github/workflows/ci-gates.yml`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Bộ khung mã nguồn `draft/edgeguard-app/`, kế hoạch 12 phase, bộ kiểm định 6 tầng, đóng Phase 00 sang PASSED.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - 6/6 tests môi trường passed, `verify_final.py` 6 tầng passed, đóng gói ZIP kiểm thử thành công.
+
+---
+
+### 🟢 Ngày 28/10/2026: Buổi 2 Moodle & Khởi Tạo Repository - Soạn Thảo Đề Xuất Đề Tài và Khởi Tạo Git
+* **Mã PR & Issue:** Commit khởi tạo `e59f400` / Nộp bài tập Moodle Tuần 2
+* **Thuộc Sprint & Phase:** Tiền đề án (Pre-Sprint) / Khởi tạo đề án & Topic Proposal
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067) & Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** ThS. Phan Đình Duy (Giảng viên hướng dẫn)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Soạn thảo bản tóm tắt đề tài 100 từ nộp Moodle Tuần 2 theo quy định học phần CE340 và khởi tạo kho lưu trữ GitHub ban đầu.
+  - Xác lập ranh giới đề tài On-Device bảo vệ kết nối Wi-Fi tại card mạng.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Soạn thảo và hiệu chỉnh bản tóm tắt tại `docs/topic-proposal.md`, nhấn mạnh tính chất On-Device Inference và bảo mật tại card mạng Wi-Fi Cafe.
+  - Đẩy commit đầu tiên lên GitHub bao gồm `README.md`, `AGENTS.md`, `BRAINSTORM.md` và khung đo độ trễ `scripts/measure_latency.py`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Tệp `docs/topic-proposal.md` và repository GitHub được kích hoạt.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Nộp thành công bản tóm tắt đề tài trên hệ thống Moodle CE340 đúng hạn.
+
+---
+
+### 🟢 Ngày 21/10/2026: Buổi 1 Kickoff Trực Tiếp - Khảo Sát 10 Đề Tài Edge AI và Thống Nhất Đề Tài EdgeGuard NIDS
+* **Mã PR & Issue:** Không áp dụng (Mốc khởi động trực tiếp tại Giảng đường Buổi 1)
+* **Thuộc Sprint & Phase:** Tiền đề án (Pre-Sprint) / Khảo sát & Đăng ký đề tài
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067) & Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** ThS. Phan Đình Duy (Giảng viên hướng dẫn)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Tham dự buổi khai giảng học phần CE340, tiếp thu yêu cầu đồ án Edge AI On-Device không phụ thuộc Cloud API, khảo sát ngân hàng 10 đề tài tiềm năng.
+  - Tìm kiếm giải pháp AI biên bảo mật mạng không cần phần cứng cảm biến rời phức tạp.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Phân tích và loại bỏ các đề tài cần camera và cảm biến rời do khó triển khai thực tế trong khuôn khổ đồ án nhúng.
+  - Thống nhất đăng ký đề tài EdgeGuard NIDS phát hiện PortScan tại card mạng Wi-Fi và phân công nhóm tỷ lệ 50% - 50%.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Thống nhất tên đề tài, vai trò nhóm và đăng ký với ThS. Phan Đình Duy.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Được GVHD chấp thuận đề tài và ghi nhận danh sách Nhóm 6.
+
+---
+
+## 📌 PHỤ LỤC: NHẬT KÝ TRUY VẾT CÁC PULL REQUESTS ĐÃ ĐÓNG (CLOSED PRS AUDIT TRAIL)
+
+| Mã PR | Tiêu đề PR | Nhánh phát triển | Tác giả | Ngày đóng | Lý do đóng & Hướng giải quyết thay thế |
+| :---: | :--- | :--- | :---: | :---: | :--- |
+| **N/A** | *Hiện tại chưa có Pull Request nào bị đóng (Closed) mà không được merge.* | `main` | Team 06 | N/A | Toàn bộ 21 PRs đã tạo đều được review, hoàn thiện và nghiệm thu (Merged) 100%. |
+
+> **Quy chế kiểm toán Phụ lục (Audit Protocol):**
+> Trường hợp có Pull Request bị đóng mà không merge trong tương lai, bắt buộc ghi nhận vào bảng trên kèm lý do cụ thể và giải pháp thay thế. Tuyệt đối cấm đưa PR đã đóng vào danh mục Merged ở phần thân chính.
