@@ -20,19 +20,30 @@ Mô hình phân loại luồng mạng độc hại sử dụng kiến trúc mạ
 
 ---
 
-## 2. Kỹ Thuật Lượng Tử Hóa Sau Huấn Luyện (PTQ INT8 - Phase 04)
+## 2. Kỹ Thuật Lượng Tử Hóa Sau Huấn Luyện (PTQ INT8 - Phase 04 Hoàn Thành)
 
-Nhằm tối ưu hóa tốc độ thực thi trên CPU máy trạm không có card đồ họa chuyên dụng:
-* **Phương pháp nén:** Áp dụng dynamic quantization (lượng tử hóa động các trọng số tuyến tính sang định dạng `QUInt8`).
-* **Định dạng triển khai:** Chuẩn mở ONNX (Open Neural Network Exchange), tương thích hoàn toàn với runtime CPU `onnxruntime`.
-* **Chỉ tiêu kỹ thuật & kết quả thực nghiệm:**
-  - Dung lượng mô hình FP32 cơ sở (`edgeguard_fp32.onnx`): **31.66 KB** (7,602 tham số, trên 400 mẫu holdout độc lập đạt Accuracy **98.50%**, PortScan Recall **99.00%**, F1 **0.9851**).
-  - Dung lượng mô hình INT8 tối ưu (`edgeguard_int8.onnx`): mục tiêu trọng số **~7.9 KB** (giảm ~3.9 lần so với 30.4 KB trọng số FP32; file ONNX lớn hơn vì phần mô tả đồ thị, triển khai ở Phase 04).
-  - Độ trễ suy luận thực tế FP32 trên CPU: **0.025 - 0.039 ms/luồng** (cấu hình luồng đơn `intra_op=1, inter_op=1, ORT_SEQUENTIAL`, đo trên Windows ngày 14/11/2026); **0.0174 ms/luồng** (mặc định đa luồng ORT trong `reports/phase03_baseline_fp32_metrics.json`), đều đạt ngưỡng `< 2.0 ms`.
+Mô hình `edgeguard_int8.onnx` được tạo bằng `scripts/quantize_int8.py` (chạy lại cho ra đúng sha256 bên dưới):
+* **Phương pháp nén:** Lượng tử hóa tĩnh (static) định dạng QDQ: activation `QUInt8`, weight `QInt8`, hiệu chỉnh MinMax trên 1,600 mẫu train (không dùng holdout). Nút Softmax giữ FP32 để xác suất đầu ra cộng lại bằng 1.
+* **Vì sao không dùng dynamic `QUInt8`:** scale kích hoạt tính theo từng batch, nên một luồng có giá trị cực lớn làm sai kết quả của cả batch. Trên tập mở rộng, 10 luồng BENIGN có giá trị âm cực lớn (lỗi dữ liệu CIC) làm recall của dynamic tụt từ 0.9870 (batch 1) xuống 0.8937 (batch 64) và 0.2115 (batch 4096); bỏ 10 luồng này thì dynamic giữ 0.9870 ở mọi batch. Bản static chịu được trường hợp này vì scale cố định, và chạy nhanh hơn dynamic.
+* **Định dạng triển khai:** ONNX IR 8, chỉ toán tử chuẩn `ai.onnx` opset 17 (không cần domain `com.microsoft`), nạp bằng `CPUExecutionProvider`.
+* **Kết quả thực nghiệm (16/11/2026, Windows, ORT 1.31.1, luồng đơn, batch 1):**
+
+| Chỉ số | `edgeguard_fp32.onnx` | `edgeguard_int8.onnx` |
+| :--- | :---: | :---: |
+| Kích thước file | 31.66 KB | 16.07 KB (giảm 1.97x) |
+| Trọng số (tổng initializer) | 30,408 B | 7,877 B (giảm 3.86x) |
+| Holdout 400 mẫu: Accuracy / Recall / F1 | 98.50% / 99.00% / 0.9851 | 98.50% / 99.00% / 0.9851 |
+| Tập mở rộng 108,611 luồng: Recall / báo nhầm | 0.9870 / 1.03% | 0.9859 / 0.96% |
+| Đồng thuận nhãn với FP32 (holdout / mở rộng) | 100% / 100% | 99.50% / 99.90% |
+| Độ trễ median (p95), đo xen kẽ 5,000 lượt | 0.0199 ms (0.0799) | 0.0239 ms (0.0961) |
+| Native ORT RSS delta | 5.49 MB | 5.82 MB |
+
+* **Lưu ý khi dùng:** INT8 không nhanh hơn FP32 với mô hình nhỏ này (thêm nút QuantizeLinear/DequantizeLinear); xác suất INT8 thô hơn FP32 (141 so với 384 mức trên holdout), nên cảnh báo theo argmax hoặc ngưỡng 0.5.
 
 ---
 
 ## 3. Quản Trị Tệp Trọng Số (Model Artifacts Governance)
 
-* Tệp mô hình cơ sở `edgeguard_fp32.onnx` đã được huấn luyện và nghiệm thu qua `tests/test_inference.py` (10/10 tests passed trên 400 mẫu holdout, kiểm chứng native ORT RSS delta ~5.8 MB < 10.0 MB trên Windows) ở **Phase 03**; tệp lượng tử hóa `edgeguard_int8.onnx` sẽ được xuất vào thư mục này trong **Phase 04**.
+* Tệp mô hình cơ sở `edgeguard_fp32.onnx` đã được huấn luyện và nghiệm thu qua `tests/test_inference.py` (10/10 tests passed trên 400 mẫu holdout, kiểm chứng native ORT RSS delta ~5.8 MB < 10.0 MB trên Windows) ở **Phase 03**.
+* Tệp lượng tử hóa `edgeguard_int8.onnx` được nghiệm thu qua `tests/test_quantization.py` và `tests/test_quantization_pipeline.py` (17/17 tests passed) ở **Phase 04**, sha256 `5834dfc90aa69aa4b855bee8b95aedeb63991fe58f332e2c1f52a81a8e588a2c`. Số đo đầy đủ của 3 phương án nằm ở `reports/phase04_int8_quantization.json`.
 * Theo quy chế repo học phần CE340, các tệp mô hình nhị phân kích thước > 50MB bị nghiêm cấm commit lên Git. Mô hình tinh gọn của đồ án EdgeGuard NIDS (< 100 KB) hoàn toàn đáp ứng ngưỡng lưu trữ an toàn.

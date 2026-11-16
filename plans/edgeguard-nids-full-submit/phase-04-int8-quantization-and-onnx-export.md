@@ -1,7 +1,7 @@
 ---
 phase: "04"
 title: "Lượng Tử Hóa Sau Huấn Luyện (Quantization INT8)"
-status: ready
+status: passed
 priority: P0
 effort: "6h"
 sprint: "Sprint 3 (19/11/2026 - 25/11/2026 | Tuần 5)"
@@ -26,7 +26,7 @@ dependencies: ["03"]
 
 | Thành viên | Vai trò | Trách nhiệm chính trong Phase 04 | Tỷ trọng đóng góp |
 | :--- | :--- | :--- | :---: |
-| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Nghiên cứu và hiện thực kỹ thuật lượng tử hóa động sau huấn luyện (Post-Training Dynamic Quantization - PTQ) với thư viện `onnxruntime.quantization`.<br>- Chuyển đổi các toán tử số thực dấu phẩy động FP32 sang số nguyên không dấu 8-bit (`QuantType.QUInt8`).<br>- Đo đạc định lượng mức độ suy giảm độ chính xác (Accuracy Degradation) và F1-Score trên tập kiểm thử độc lập. | 50% |
+| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Nghiên cứu và hiện thực lượng tử hóa sau huấn luyện (PTQ) với thư viện `onnxruntime.quantization`, so sánh dynamic và static (QOperator, QDQ).<br>- Chuyển đổi các toán tử số thực FP32 sang số nguyên 8-bit (weight `QInt8`, activation `QUInt8`; bản dynamic dùng weight `QUInt8`).<br>- Đo đạc định lượng mức độ suy giảm độ chính xác (Accuracy Degradation) và F1-Score trên tập kiểm thử độc lập. | 50% |
 | **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Xuất file mô hình nén chính thức `models/edgeguard_int8.onnx`.<br>- Tối ưu hóa cấu hình `SessionOptions` CPU luồng đơn tuần tự (`intra_op_num_threads = 1`, `inter_op_num_threads = 1`, `execution_mode = ORT_SEQUENTIAL`) để triệt tiêu chi phí thread context switch.<br>- Đo đạc A/B kích thước tệp, RAM, và độ trễ so sánh đối chứng trực tiếp giữa FP32 và INT8. | 50% |
 
 ---
@@ -70,77 +70,54 @@ Chạy thử trên `edgeguard_fp32.onnx` 13 đặc trưng, holdout 400 mẫu, ON
 draft/edgeguard-app/
 ├── models/
 │   ├── edgeguard_fp32.onnx             # Model cơ sở (31.66 KB - 7.602 tham số, 13 đặc trưng)
-│   ├── edgeguard_int8.onnx             # Model nén INT8 (trọng số ~7.9 KB, giảm ≥ 3x)
+│   ├── edgeguard_int8.onnx             # Model INT8 static QDQ (16.07 KB, trọng số 7,877 B, giảm 3.86x)
 │   └── README.md                       # So sánh kích thước và checksum
 ├── notebooks/
-│   └── 04_post_training_quantization_int8.ipynb # Phân tích lượng tử hóa
+│   └── 04_post_training_quantization_int8.ipynb # Phân tích lượng tử hóa (đã thực thi, có output)
+├── reports/
+│   └── phase04_int8_quantization.json  # Số đo 3 phương án, tiêu chí, sha256
 ├── scripts/
-│   └── export_and_quantize.py          # Script tự động nén mô hình
+│   ├── quantize_int8.py                # Điểm chạy: chọn phương án, xuất mô hình và báo cáo
+│   ├── int8_dataset.py                 # Tách train/holdout, dựng tập mở rộng từ CSV CIC gốc
+│   ├── int8_runtime.py                 # Lượng tử hóa 3 phương án, session ORT, kích thước, độ trễ
+│   └── int8_evaluation.py              # Chỉ số, tiêu chí nghiệm thu, độ phụ thuộc batch
 └── tests/
-    └── test_quantization.py            # Unit test kiểm tra mô hình INT8
+    ├── test_quantization.py            # 12 unit test kiểm tra mô hình INT8 so với FP32
+    └── test_quantization_pipeline.py   # 5 unit test kiểm tra báo cáo JSON và các module int8_*
 ```
 
 ---
 
 ## 4. CÁC BƯỚC TRIỂN KHAI & COMMAND LINE (IMPLEMENTATION STEPS)
 
-### Bước 1: Thực Thi Lượng Tử Hóa Sau Huấn Luyện (PTQ)
+### Bước 1: Lượng Tử Hóa, Đánh Giá và Xuất Mô Hình
 ```bash
 cd draft/edgeguard-app
-python3 -c "
-from onnxruntime.quantization import quantize_dynamic, QuantType
-import os, shutil, tempfile
-
-model_fp32 = 'models/edgeguard_fp32.onnx'
-model_int8 = 'models/edgeguard_int8.onnx'
-
-# onnxruntime.quantization lỗi với đường dẫn có dấu tiếng Việt: làm việc trong thư mục tạm không dấu
-work = tempfile.mkdtemp()
-shutil.copy(model_fp32, os.path.join(work, 'fp32.onnx'))
-quantize_dynamic(
-    model_input=os.path.join(work, 'fp32.onnx'),
-    model_output=os.path.join(work, 'int8.onnx'),
-    weight_type=QuantType.QUInt8
-)
-shutil.copy(os.path.join(work, 'int8.onnx'), model_int8)
-
-size_fp32 = os.path.getsize(model_fp32)
-size_int8 = os.path.getsize(model_int8)
-print(f'FP32 Size: {size_fp32} bytes ({size_fp32/1024:.1f} KB)')
-print(f'INT8 Size: {size_int8} bytes ({size_int8/1024:.1f} KB)')
-print(f'Compression Ratio: {size_fp32 / size_int8:.2f}x')
-"
+# Cần CSV CIC-IDS2017 gốc tại tmp/cicids2017/MachineLearningCVE/ (không có trong Git) cho tập kiểm thử mở rộng;
+# đường dẫn khác thì truyền --cic-csv. Trên Windows đặt PYTHONUTF8=1 để in tiếng Việt.
+python scripts/quantize_int8.py
 ```
+Script tạo 3 phương án trong thư mục tạm không dấu, đánh giá ở batch 1 trên holdout 400 mẫu và tập mở rộng
+108,611 luồng, đo lại ở batch 64 và 4096, đo độ trễ xen kẽ 5,000 lượt, rồi chỉ ghi `models/edgeguard_int8.onnx`
+khi phương án được chọn đạt mọi tiêu chí. Mô hình xuất ra tái lập được (sha256 trùng giữa các lần chạy).
 
-### Bước 2: Kiểm Chứng Suy Luận Cặp Mô Hình Đối Chứng
+### Bước 2: Kiểm Thử Tự Động
 ```bash
-python3 -c "
-import onnxruntime as ort, numpy as np
-sess_fp32 = ort.InferenceSession('models/edgeguard_fp32.onnx', providers=['CPUExecutionProvider'])
-sess_int8 = ort.InferenceSession('models/edgeguard_int8.onnx', providers=['CPUExecutionProvider'])
-
-test_vec = np.random.randn(1, 13).astype(np.float32)
-out_fp32 = sess_fp32.run(None, {sess_fp32.get_inputs()[0].name: test_vec})[0]
-out_int8 = sess_int8.run(None, {sess_int8.get_inputs()[0].name: test_vec})[0]
-
-print('Output FP32:', out_fp32)
-print('Output INT8:', out_int8)
-print('Argmax match:', np.argmax(out_fp32) == np.argmax(out_int8))
-"
+python -m pytest tests/test_quantization.py -v
 ```
 
 ---
 
 ## 5. DANH MỤC KIỂM TRA (CHECKLIST)
 
-- [ ] Viết `scripts/quantize_int8.py`: sao chép mô hình vào thư mục tạm không dấu (`tempfile.mkdtemp()`) trước khi gọi `onnxruntime.quantization`, rồi chép kết quả về `models/`.
-- [ ] So sánh 3 phương án: dynamic `QUInt8`, static QOperator, static QDQ (dữ liệu hiệu chỉnh lấy từ tập train, không dùng test); chọn phương án theo bảng tiêu chí ở mục 6.
-- [ ] Xuất thành công tệp mô hình tối ưu `models/edgeguard_int8.onnx` theo phương án được chọn.
-- [ ] Đạt tỷ lệ nén kích thước trọng số ≥ 3x so với FP32; báo cáo riêng kích thước file ONNX.
-- [ ] Đánh giá suy giảm độ chính xác < 1.0% trên holdout 400 mẫu và trên tập kiểm thử mở rộng (107,688 BENIGN, 922 PortScan), báo cáo cả recall và tỷ lệ báo nhầm.
-- [ ] Đo độ trễ FP32 và INT8 xen kẽ trong cùng một lần chạy (≥ 5,000 lượt, báo cáo median), không giả định INT8 nhanh hơn.
-- [ ] Xác minh tương thích IR Version của ONNX Runtime CPU.
-- [ ] Bổ sung unit tests kiểm thử suy luận INT8 tại `tests/test_quantization.py`.
+- [x] Viết `scripts/quantize_int8.py`: sao chép mô hình vào thư mục tạm không dấu (`tempfile.mkdtemp()`) trước khi gọi `onnxruntime.quantization`, rồi chép kết quả về `models/`.
+- [x] So sánh 3 phương án: dynamic `QUInt8`, static QOperator, static QDQ (dữ liệu hiệu chỉnh lấy từ tập train, không dùng test); chọn phương án theo bảng tiêu chí ở mục 6. Chọn static QDQ (lý do ở mục 8).
+- [x] Xuất thành công tệp mô hình tối ưu `models/edgeguard_int8.onnx` theo phương án được chọn.
+- [x] Đạt tỷ lệ nén kích thước trọng số ≥ 3x so với FP32 (3.86x); báo cáo riêng kích thước file ONNX (1.97x).
+- [x] Đánh giá suy giảm độ chính xác < 1.0% trên holdout 400 mẫu và trên tập kiểm thử mở rộng (107,689 BENIGN, 922 PortScan), báo cáo cả recall và tỷ lệ báo nhầm.
+- [x] Đo độ trễ FP32 và INT8 xen kẽ trong cùng một lần chạy (5,000 lượt, báo cáo median), không giả định INT8 nhanh hơn.
+- [x] Xác minh tương thích IR Version của ONNX Runtime CPU (IR 8, opset `ai.onnx` 17, ORT 1.31.1).
+- [x] Bổ sung unit tests kiểm thử suy luận INT8 tại `tests/test_quantization.py` và `tests/test_quantization_pipeline.py` (17/17 passed).
 
 ---
 
@@ -148,32 +125,55 @@ print('Argmax match:', np.argmax(out_fp32) == np.argmax(out_int8))
 
 | Tiêu chí kỹ thuật | Baseline (FP32) | Optimized (INT8) | Ngưỡng cam kết CE340 | Đánh giá |
 | :--- | :---: | :---: | :---: | :---: |
-| **Kích thước trọng số** | **30.4 KB** (7,602 tham số float32) | **~7.9 KB** | Giảm ≥ 3.0x | 🔲 PENDING |
-| **Kích thước file ONNX** | **31.66 KB** | Báo cáo trung thực (thử nghiệm 12.5 - 15.6 KB) | Không dùng làm tiêu chí nén | 🔲 PENDING |
-| **Độ chính xác (Accuracy)** | **98.50% (400 mẫu holdout, Recall 99.00%)** | **≥ 97.5%** | Suy giảm < 1.0% | 🔲 PENDING |
-| **F1-Score phân loại** | **0.9851 (Test)** | **≥ 0.975** | Suy giảm < 1.0% | 🔲 PENDING |
-| **Recall / báo nhầm trên tập mở rộng** | **0.987 / 1.03%** (ngưỡng 0.5, 108,610 luồng) | Recall giảm < 1.0 điểm, báo nhầm tăng < 0.5 điểm | Đo trên tập đủ lớn | 🔲 PENDING |
-| **Độ trễ suy luận (Latency)** | **0.025 - 0.039 ms/flow** (luồng đơn CPU, Windows) | **< 1.50 ms** | < 2.0 ms | 🔲 PENDING |
-| **Tính nhất quán phân lớp** | 100% | **> 98.0%** | Tương đồng quyết định nhãn | 🔲 PENDING |
+| **Kích thước trọng số** | **30,408 B** (7,602 tham số float32) | **7,877 B** | Giảm ≥ 3.0x | ✅ 3.86x |
+| **Kích thước file ONNX** | **31.66 KB** | **16.07 KB** | Không dùng làm tiêu chí nén | ✅ 1.97x (báo cáo riêng) |
+| **Độ chính xác (Accuracy)** | **98.50% (400 mẫu holdout, Recall 99.00%)** | **98.50%** (Recall 99.00%) | Suy giảm < 1.0% | ✅ 0.00 điểm |
+| **F1-Score phân loại** | **0.9851 (Test)** | **0.9851** | Suy giảm < 1.0% | ✅ 0.0000 |
+| **Recall / báo nhầm trên tập mở rộng** | **0.9870 / 1.03%** (batch 1, 108,611 luồng) | **0.9859 / 0.96%** | Recall giảm < 1.0 điểm, báo nhầm tăng < 0.5 điểm | ✅ recall -0.11 điểm, báo nhầm -0.07 điểm |
+| **Độ trễ suy luận (Latency)** | **0.0199 ms/flow** median (p95 0.0799) | **0.0239 ms/flow** median (p95 0.0961) | < 1.50 ms | ✅ (INT8 chậm hơn FP32 khoảng 20%) |
+| **Tính nhất quán phân lớp** | 100% | **99.50%** holdout, **99.90%** tập mở rộng | > 98.0% | ✅ |
+| **Không phụ thuộc batch** | Như nhau ở batch 1, 64, 4096 | Recall 0.9859 ở batch 1, 64, 4096 | Lệch recall < 1.0 điểm, báo nhầm < 0.5 điểm | ✅ (dynamic trượt: 0.8937 ở batch 64, do 10 luồng có giá trị âm cực lớn) |
+| **RAM native của session** | 5.49 MB | 5.82 MB | ≤ 10.0 MB | ✅ |
 
 ---
 
 ## 7. BẰNG CHỨNG THỰC NGHIỆM (EVIDENCE SECTION)
 
-Kịch bản & Tiêu chuẩn kiểm chứng thực nghiệm khi kích hoạt Phase 04:
+Output thực tế `python scripts/quantize_int8.py` ngày 16/11/2026 (Windows, ORT 1.31.1, onnx 1.23.2, luồng đơn, batch 1; độ trễ đổi theo tải nền của máy: các lần đo trong ngày cho median FP32 từ 0.020 đến 0.116 ms, INT8 luôn chậm hơn FP32 16 - 22%):
 ```text
-TIÊU CHUẨN KIỂM ĐỊNH LƯỢNG TỬ HÓA INT8 (ONNX RUNTIME CPU):
-  1. Mô hình INT8 nạp thành công bằng onnxruntime CPUExecutionProvider.
-  2. Nén dung lượng trọng số: Đạt giảm >= 3.0x so với mô hình FP32 gốc (báo cáo riêng kích thước file).
-  3. Suy giảm độ chính xác phân loại test accuracy: Delta < 1.0%.
-  4. Mức độ đồng thuận nhãn dự đoán (Argmax Agreement) giữa FP32 và INT8: >= 98.0%.
-  5. Thời gian suy luận On-Device duy trì dưới 2.0 ms/flow.
+[1] Dữ liệu: train 1600 (hiệu chỉnh), holdout 400 | ORT 1.31.1, onnx 1.23.2
+[2] Tập mở rộng: 108,611 luồng chưa dùng (BENIGN 107,689, PortScan 922), đã kiểm tra 2,000 mẫu cũ khớp từng dòng
+[3] Đã lượng tử hóa 3 phương án: dynamic_quint8, static_qoperator, static_qdq
+[4] Phương án          file KB trọng số B    nén     acc      F1 recall mr  FPR mr đồng thuận median ms  gate
+    fp32                 31.66     30,408  1.00x  0.9850  0.9851    0.9870  0.0103     1.0000    0.0199  -
+    dynamic_quint8       15.61      7,868  3.86x  0.9850  0.9851    0.9870  0.0103     1.0000    0.0338  FAIL
+    static_qoperator     12.38      7,845  3.88x  0.9850  0.9851    0.9859  0.0096     0.9950    0.0243  PASS
+    static_qdq           16.07      7,877  3.86x  0.9850  0.9851    0.9859  0.0096     0.9950    0.0239  PASS
+    dynamic_quint8    batch 64: recall 0.8937, batch 4096: recall 0.2115 | không đạt: ['batch_invariance']
+                      bỏ 10 luồng có giá trị < -1: batch 64: recall 0.9870, batch 4096: recall 0.9870
+    static_qoperator  batch 64: recall 0.9859, batch 4096: recall 0.9859 | không đạt: không có
+                      bỏ 10 luồng có giá trị < -1: batch 64: recall 0.9859, batch 4096: recall 0.9859
+    static_qdq        batch 64: recall 0.9859, batch 4096: recall 0.9859 | không đạt: không có
+                      bỏ 10 luồng có giá trị < -1: batch 64: recall 0.9859, batch 4096: recall 0.9859
+[5] Đã ghi edgeguard_int8.onnx (static_qdq, 16.07 KB)
+[6] Đã lưu phase04_int8_quantization.json
 ```
+- Phân tích chi tiết (sai số theo tầng, độ phụ thuộc batch, ảnh hưởng của Softmax) ở `notebooks/04_post_training_quantization_int8.ipynb`.
+- `edgeguard_int8.onnx` sha256 `5834dfc90aa69aa4b855bee8b95aedeb63991fe58f332e2c1f52a81a8e588a2c`, trùng khi chạy lại.
+- Tập mở rộng, confusion matrix: FP32 `tn 106577, fp 1112, fn 12, tp 910`; INT8 `tn 106660, fp 1029, fn 13, tp 909`.
+- `tests/test_quantization.py` và `tests/test_quantization_pipeline.py` 17/17 passed; toàn suite 69/69 passed. Thử đột biến: thay `edgeguard_int8.onnx` bằng bản dynamic thì 3 test đỏ (định dạng toán tử, phụ thuộc batch, sha256 trong báo cáo).
+- Tập mở rộng có 108,611 luồng thay vì 108,610 như rà soát 14/11: script loại 2,000 mẫu theo chỉ số dòng; có 1 luồng BENIGN trùng đủ 15 đặc trưng với một mẫu PortScan đã lấy, cách loại theo giá trị đặc trưng sẽ bỏ mất luồng này.
 
 ---
 
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
-> 🚀 **SẴN SÀNG KÍCH HOẠT (READY) (Sprint 3 - 19/11/2026 - 25/11/2026 | Tuần 5):**
-> 1. **Đầu vào đã sẵn sàng từ Phase 03 (`passed` ✅):** `models/edgeguard_fp32.onnx` (13 đặc trưng, 31.66 KB, Holdout 400 Test Acc 98.50%, Recall 99.00%, F1 0.9851, Latency luồng đơn 0.025 - 0.039 ms/flow trên Windows, 10/10 tests passed tại `tests/test_inference.py`).
-> 2. **Chỉ dẫn cho Agent tiếp theo (từ Gemini Review PR #19):** Cấu hình tường minh `SessionOptions` luồng đơn (`intra_op_num_threads = 1`, `inter_op_num_threads = 1`, `execution_mode = ORT_SEQUENTIAL`) khi khởi tạo `InferenceSession`, kiểm thử biên `NaN`/`Inf` trước suy luận, và thực hiện A/B benchmark FP32 vs INT8 cập nhật thẳng vào `docs/edge-nids-architecture.md`.
+> ✅ **ĐÃ NGHIỆM THU (PASSED) ngày 16/11/2026, sớm hơn lịch Tuần 5:**
+> 1. **Phương án chọn: static QDQ** (activation `QUInt8`, weight `QInt8`, hiệu chỉnh MinMax trên 1,600 mẫu train, giữ nút Softmax ở FP32).
+>    - Loại dynamic `QUInt8`: scale kích hoạt tính theo từng batch, nên một luồng có giá trị cực lớn làm sai scale của mọi luồng chung batch. Tập mở rộng có 10 luồng BENIGN mang giá trị âm cực lớn (lỗi dữ liệu CIC, tới -1.93e8 sau chuẩn hóa); vì chúng, recall của dynamic là 0.9870 ở batch 1 nhưng 0.8937 ở batch 64 và 0.2115 ở batch 4096. Bỏ 10 luồng này thì dynamic cho 0.9870 ở mọi batch, nên rủi ro chỉ xuất hiện khi có luồng bất thường, nhưng bản static chịu được trường hợp đó và còn nhanh hơn dynamic.
+>    - Static QOperator và static QDQ cho kết quả phân loại như nhau; chọn QDQ vì chỉ dùng toán tử chuẩn `ai.onnx` (QOperator cần domain `com.microsoft`: `QGemm`, `QLinearSoftmax`) và là định dạng mặc định của `quantize_static`.
+>    - Giữ Softmax ở FP32: nếu lượng tử hóa, xác suất ra uint8 bước 1/255, tổng chỉ còn 0.99608 và holdout chỉ còn 23 mức xác suất; bỏ riêng nút Softmax cho tổng đúng bằng 1, 141 mức, không đổi accuracy hay độ trễ. Loại cả nhóm `Conv`/`Gemm` khỏi danh sách lượng tử hóa thì tệ hơn (accuracy 98.00%).
+> 2. **Không có lợi về tốc độ:** với mô hình 7,602 tham số, INT8 chậm hơn FP32 khoảng 20% (median 0.0239 so với 0.0199 ms; mọi lần đo trong ngày đều chậm hơn 16 - 22%) vì thêm các nút QuantizeLinear/DequantizeLinear. Lợi ích đo được là trọng số giảm 3.86x. Báo cáo không được viết INT8 "tăng tốc".
+> 3. **Chuyển giao cho Phase 06 (Thanh):** nạp `models/edgeguard_int8.onnx` bằng `SessionOptions` luồng đơn như `scripts/int8_runtime.py::make_session`; có thể gom batch vì kết quả không phụ thuộc batch; cảnh báo theo argmax hoặc ngưỡng 0.5, không dùng ngưỡng xác suất mịn vì xác suất INT8 thô hơn FP32 (141 so với 384 mức trên holdout).
+> 4. **Việc tồn đọng của Phase 02 (phát hiện khi làm Phase 04):** `FlowExtractor.normalize_vector` chỉ áp `log1p` cho giá trị không âm và giữ nguyên số âm, nên 10 luồng CIC có `flow_duration`, `flow_byts_s`, `flow_pkts_s` hoặc `flow_iat_mean` âm đi vào mô hình với giá trị tới -1.93e8. Tập train và holdout không có dòng nào như vậy (giá trị nhỏ nhất là -1). Cần quyết định cách xử lý số âm (cắt về 0 hoặc dùng log có dấu), việc này đòi huấn luyện lại FP32 và lượng tử hóa lại.
+> 5. **Chuyển giao cho Phase 07:** số đo A/B ở đây là độ trễ riêng phần suy luận trên máy phát triển; RAM, CPU nền và thông lượng toàn pipeline vẫn đo trong `scripts/measure_latency.py`.

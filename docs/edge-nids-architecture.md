@@ -27,7 +27,7 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
 |  [ Flow Extractor Module ]   (15 CIC-IDS2017 Statistical Features + Log1p Norm)   |
 |             │                                                                     |
 |             ▼                                                                     |
-|  [ ONNX Runtime CPU Engine ] (1D-CNN FP32: 31.66 KB / INT8 weights ~7.9 KB)     |
+|  [ ONNX Runtime CPU Engine ] (1D-CNN FP32: 31.66 KB / INT8 QDQ: 16.07 KB)       |
 |             │                                                                     |
 |             ▼                                                                     |
 |  [ Threat Decider & UI ]     (System Tray Indicator: Green 🟢 / Red Alert 🚨)     |
@@ -81,11 +81,12 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
 - **Mô hình AI cơ sở (Phase 03):** Mạng nơ-ron tích chập 1 chiều `EdgeCNN` (2 lớp `Conv1d` 16 kênh + `Linear(208, 32)` + `Linear(32, 2)`, tổng 7,602 tham số) nhận vector đầu vào `flow_features` định dạng `float32[batch, 13]` (15 đặc trưng sau chuẩn hóa `FlowExtractor.normalize_vector`, bỏ `syn_flag_cnt` và `ack_flag_cnt` vì giá trị cờ trong CIC-IDS2017 không khớp cách `FlowExtractor` đếm cờ trên gói tin thật) và xuất phân bố xác suất Softmax `probabilities` định dạng `float32[batch, 2]` (`BENIGN` vs `ATTACK_PORTSCAN`).
 - **Tệp mô hình trên đĩa:**
   - Mô hình cơ sở FP32: `draft/edgeguard-app/models/edgeguard_fp32.onnx` (dung lượng thực nghiệm: 31.66 KB, ONNX opset 17, kiểm thử 10/10 tests passed tại `draft/edgeguard-app/tests/test_inference.py`, trạng thái Phase 03: `passed`).
-  - Mô hình tối ưu INT8: `draft/edgeguard-app/models/edgeguard_int8.onnx` (mục tiêu trọng số ~7.9 KB, giảm ≥ 3x; kích thước file báo cáo riêng, triển khai tại Phase 04).
-- **Kỹ thuật nén mô hình (Phase 04):**
-  - Định dạng mở: Open Neural Network Exchange (ONNX).
-  - Lượng tử hóa động (Post-Training Dynamic Quantization - `QuantType.QUInt8`).
-  - Cắt giảm dung lượng trọng số từ 30.4 KB (FP32) xuống ~7.9 KB (INT8, giảm ≥ 3x); file ONNX thử nghiệm 12.5 - 15.6 KB vì phần mô tả đồ thị (dưới 100 KB, đạt chuẩn On-Device Embedded AI).
+  - Mô hình tối ưu INT8: `draft/edgeguard-app/models/edgeguard_int8.onnx` (16.07 KB file, 7,877 B trọng số, kiểm thử 17/17 tests passed tại `draft/edgeguard-app/tests/test_quantization.py` và `test_quantization_pipeline.py`, trạng thái Phase 04: `passed`).
+- **Kỹ thuật nén mô hình (Phase 04, `draft/edgeguard-app/scripts/quantize_int8.py` cùng các module `int8_dataset.py`, `int8_runtime.py`, `int8_evaluation.py`):**
+  - Định dạng mở: Open Neural Network Exchange (ONNX), IR 8, chỉ dùng toán tử chuẩn `ai.onnx` opset 17.
+  - Lượng tử hóa tĩnh sau huấn luyện (Post-Training Static Quantization), định dạng QDQ: activation `QUInt8`, weight `QInt8`, hiệu chỉnh MinMax trên 1,600 mẫu train; nút Softmax giữ FP32 để xác suất cộng lại bằng 1.
+  - Không dùng lượng tử hóa động (`quantize_dynamic`): scale kích hoạt tính theo từng batch, nên 10 luồng CIC có giá trị âm cực lớn (lỗi dữ liệu, `normalize_vector` giữ nguyên số âm) làm recall trên tập mở rộng tụt từ 0.9870 (batch 1) xuống 0.8937 (batch 64) và 0.2115 (batch 4096); bỏ 10 luồng này thì dynamic giữ 0.9870 ở mọi batch. Bản static dùng scale cố định nên không bị ảnh hưởng.
+  - Cắt giảm dung lượng trọng số từ 30,408 B (FP32) xuống 7,877 B (giảm 3.86x); file ONNX chỉ giảm 1.97x (31.66 KB xuống 16.07 KB) vì các nút QuantizeLinear/DequantizeLinear và tham số scale, zero point.
   - Cấu hình thực thi luồng đơn tuần tự (`ORT_SEQUENTIAL`, `intra_op_num_threads = 1`, `inter_op_num_threads = 1`) triệt tiêu hoàn toàn chi phí chuyển ngữ cảnh luồng (thread context switch overhead) trên phần cứng biên giới hạn lõi.
   - **Kiểm soát dữ liệu nhiễu streaming:** Đã kiểm chứng chuẩn hóa an toàn qua `FlowExtractor.normalize_vector` trước khi suy luận nhằm lọc triệt để `NaN`, `±Inf` và giá trị ngoại lai cực lớn (kiểm thử trong `tests/test_inference.py`).
   - **Quản lý vòng đời phiên suy luận (Lifecycle Management):** Khởi tạo `onnxruntime.InferenceSession` một lần duy nhất tại hàm khởi tạo dịch vụ hoặc luồng Consumer để tránh cấp phát lại bộ nhớ, duy trì dung lượng RAM thường trực < 10.0 MB.
@@ -100,16 +101,17 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
 
 ## 3. MỤC TIÊU KỸ THUẬT & TIÊU CHUẨN ĐỐI CHỨNG THỰC NGHIỆM (TARGET CONSTRAINTS)
 
-Bảng tiêu chuẩn đối chứng giữa Baseline FP32 (đã nghiệm thu Phase 03) và mục tiêu INT8 (sẽ lượng tử hóa tại Phase 04 và nghiệm thu bằng script `scripts/measure_latency.py` tại Phase 07):
+Bảng đối chứng A/B giữa Baseline FP32 (Phase 03) và INT8 static QDQ (Phase 04), đo ngày 16/11/2026 bằng `draft/edgeguard-app/scripts/quantize_int8.py` trên Windows, ORT 1.31.1, luồng đơn (`ORT_SEQUENTIAL`, `intra_op=1`, `inter_op=1`), batch 1. Các chỉ số toàn pipeline (thông lượng, CPU nền, RAM tổng tiến trình) vẫn nghiệm thu bằng `scripts/measure_latency.py` tại Phase 07:
 
-| Chỉ số kỹ thuật | Baseline (FP32 - Phase 03) | Mục tiêu Tối ưu (INT8) | Tiêu chuẩn Đồ án CE340 | Trạng thái Nghiệm thu |
+| Chỉ số kỹ thuật | Baseline (FP32 - Phase 03) | Tối ưu (INT8 QDQ - Phase 04) | Tiêu chuẩn Đồ án CE340 | Trạng thái Nghiệm thu |
 | :--- | :---: | :---: | :---: | :---: |
-| **Kích thước mô hình** | **31.66 KB** file, 30.4 KB trọng số (7,602 tham số) | Mục tiêu trọng số **~7.9 KB** (file báo cáo riêng) | < 100 KB (Giảm tối thiểu 3x) | ✅ FP32 Đạt / Chờ INT8 (Phase 04) |
-| **Độ trễ suy luận (Latency)** | **0.025 - 0.039 ms/flow** (luồng đơn CPU: `ORT_SEQUENTIAL`, `intra_op=1`, `inter_op=1`, Windows) / **0.0174 ms/flow** (mặc định đa luồng ORT trong `phase03_baseline_fp32_metrics.json`) | Mục tiêu < 1.50 ms | **< 2.0 ms** | ✅ FP32 Đạt / Nghiệm thu Phase 07 |
-| **Chất lượng phân loại (Accuracy / F1)** | **98.50% Accuracy**, **99.00% PortScan Recall**, **F1 = 0.9851** (400 mẫu holdout độc lập, 13 đặc trưng) | Mục tiêu Accuracy ≥ 98.0%, F1 ≥ 95.0% | **≥ 98.0% / Độ sụt giảm < 1.0%** | ✅ FP32 Đạt (Phase 03 Passed) |
+| **Kích thước mô hình** | **31.66 KB** file, 30,408 B trọng số (7,602 tham số) | **16.07 KB** file, **7,877 B** trọng số | < 100 KB (trọng số giảm tối thiểu 3x) | ✅ Trọng số giảm 3.86x (file 1.97x) |
+| **Độ trễ suy luận (Latency)** | **0.0199 ms/flow** median, p95 0.0799 | **0.0239 ms/flow** median, p95 0.0961 | **< 2.0 ms** | ✅ Cả hai đạt; INT8 chậm hơn FP32 khoảng 20% |
+| **Chất lượng phân loại (holdout 400 mẫu)** | **98.50% Accuracy**, **99.00% Recall**, **F1 = 0.9851** | **98.50% Accuracy**, **99.00% Recall**, **F1 = 0.9851**; đồng thuận nhãn 99.50% | **≥ 98.0% / Độ sụt giảm < 1.0%** | ✅ Không suy giảm |
+| **Tập mở rộng (108,611 luồng CIC chưa dùng)** | Recall **0.9870**, báo nhầm **1.03%** | Recall **0.9859**, báo nhầm **0.96%**; đồng thuận nhãn 99.90% | Recall giảm < 1.0 điểm, báo nhầm tăng < 0.5 điểm | ✅ |
 | **Thông lượng (Throughput)** | Dự kiến > 200 flows/s | Mục tiêu > 800 flows/s | Đáp ứng tốc độ card mạng | [TBD - Phase 07] |
-| **Mức tiêu thụ bộ nhớ RAM** | Delta ORT Session + Batching ~5.8 MB < 10.0 MB (đo trên Windows; Python+ORT tối thiểu ~46.6 MB; tổng tiến trình `[TBD - Phase 07]`) | Mục tiêu ≤ 10.0 MB | **≤ 10.0 MB** | [TBD - Phase 07] |
+| **Mức tiêu thụ bộ nhớ RAM** | Delta ORT Session + Batching 5.49 MB (Python+ORT tối thiểu ~46.6 MB; tổng tiến trình `[TBD - Phase 07]`) | Delta ORT Session + Batching 5.82 MB | **≤ 10.0 MB** | ✅ Delta session / [TBD - Phase 07] tổng tiến trình |
 | **Mức tải CPU (CPU Load)** | Dự kiến < 5.0% | Mục tiêu < 1.5% | **< 1.5%** | [TBD - Phase 07] |
 
 > [!NOTE]
-> Các thông số Baseline FP32 ở Phase 03 được ghi nhận từ `reports/phase03_baseline_fp32_metrics.json`. Toàn bộ phép đo đối chứng tài nguyên và độ trễ hệ thống hoàn chỉnh sẽ được thực thi tự động bằng script `scripts/measure_latency.py` và `scripts/run_feature_ablation.py` trong Phase 07 sau khi hoàn tất lượng tử hóa INT8 ONNX (Phase 04). Tuyệt đối tuân thủ chính sách Zero-Synthetic Benchmark của môn học CE340.
+> Số liệu FP32 và INT8 ở bảng trên lấy từ `draft/edgeguard-app/reports/phase04_int8_quantization.json` (độ trễ đo xen kẽ 5,000 lượt trong cùng một lần chạy). Với mô hình 7,602 tham số, lợi ích đo được của INT8 là dung lượng trọng số, không phải tốc độ. Toàn bộ phép đo tài nguyên hệ thống hoàn chỉnh sẽ được thực thi bằng `scripts/measure_latency.py` trong Phase 07. Tuyệt đối tuân thủ chính sách Zero-Synthetic Benchmark của môn học CE340.

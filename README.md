@@ -48,8 +48,9 @@ Mọi đặc tả kỹ thuật, kế hoạch và giao kèo thiết kế được
 Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 📋 **Bản đồ lộ trình tổng thể:** [`plans/plan.md`](./plans/plan.md)
 * 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
-* 📅 **Tiến độ hiện tại (Ngày 14/11/2026):** Phase 00, 01, 02, 03, 05 (`passed` ✅) | Phase 04 (`ready` 🚀) | Phase 06-11 (`pending` 🔲)
-* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 5/12 phase (Phase 00, 01, 02, 03, 05). Bộ kiểm thử tự động đạt **52/52 unit tests passed 100%** khi chạy local (10/10 test inference ONNX CPU, 9/9 test sniffer & ring buffer, 8/8 test flow extractor 15 chiều, 3/3 test hồi quy gói tin → mô hình, 7/7 test huấn luyện baseline, 5/5 test feature ablation, 7/7 test environment, 3/3 test dataset integrity). Mô hình 1D-CNN nhận 13/15 đặc trưng (bỏ `syn_flag_cnt`, `ack_flag_cnt`), xem `reports/phase03_feature_set_comparison.json`. Sniffer tính độ dài gói theo payload tầng 4 để khớp CIC-IDS2017. Công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
+* 📅 **Tiến độ hiện tại (Ngày 16/11/2026):** Phase 00, 01, 02, 03, 04, 05 (`passed` ✅) | Phase 06-11 (`pending` 🔲)
+* 🧮 **Phase 04 INT8:** mô hình static QDQ `edgeguard_int8.onnx` (16.07 KB, trọng số 7,877 B, giảm 3.86x so với FP32), accuracy holdout 98.50% không đổi, recall trên 108,611 luồng CIC chưa dùng 0.9859 (FP32 0.9870), báo nhầm 0.96% (FP32 1.03%). INT8 không nhanh hơn FP32 với mô hình nhỏ này (median 0.0239 so với 0.0199 ms/luồng), xem `reports/phase04_int8_quantization.json` và `notebooks/04_post_training_quantization_int8.ipynb`.
+* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 6/12 phase (Phase 00, 01, 02, 03, 04, 05). Bộ kiểm thử tự động đạt **69/69 unit tests passed 100%** khi chạy local (17/17 test lượng tử hóa INT8, 10/10 test inference ONNX CPU, 9/9 test sniffer & ring buffer, 8/8 test flow extractor 15 chiều, 3/3 test hồi quy gói tin → mô hình, 7/7 test huấn luyện baseline, 5/5 test feature ablation, 7/7 test environment, 3/3 test dataset integrity). Mô hình 1D-CNN nhận 13/15 đặc trưng (bỏ `syn_flag_cnt`, `ack_flag_cnt`), xem `reports/phase03_feature_set_comparison.json`. Sniffer tính độ dài gói theo payload tầng 4 để khớp CIC-IDS2017. Công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
 
 ```mermaid
 gantt
@@ -62,7 +63,7 @@ gantt
     Phase 02 - Feature Engineering & Pipeline             :done, p2, 2026-11-05, 2026-11-11
     Phase 03 - Baseline Model Training (FP32)             :done, p3, 2026-11-08, 2026-11-14
     section Sprint 3: INT8 & Live Capture
-    Phase 04 - INT8 Quantization & ONNX Export            :p4, 2026-11-18, 2026-11-24
+    Phase 04 - INT8 Quantization & ONNX Export            :done, p4, 2026-11-15, 2026-11-16
     Phase 05 - Scapy Sniffer & Engine (Hoàn thành sớm)    :done, p5, 2026-11-08, 2026-11-10
     Phase 06 - Desktop System Tray App                    :p6, 2026-11-26, 2026-12-02
     section Sprint 4: Verification & Report
@@ -102,8 +103,8 @@ CE340-Team06-EdgeGuard-NIDS/
 ├── draft/                              # Không gian phát triển mã nguồn (Sandbox)
 │   └── edgeguard-app/                  # [WORKFLOW CWD] Ứng dụng Desktop EdgeGuard NIDS
 │       ├── src/                        # Capture (Scapy), Features (15 dims), Engine (ONNX), UI
-│       ├── models/                     # Trọng số ONNX: edgeguard_fp32.onnx (31.66 KB, 13 đặc trưng, Phase 03) & INT8 (Phase 04)
-│       ├── scripts/                    # Script huấn luyện 1D-CNN FP32 (train_baseline_fp32.py) & Ablation Study
+│       ├── models/                     # Trọng số ONNX: edgeguard_fp32.onnx (31.66 KB, Phase 03) & edgeguard_int8.onnx (16.07 KB, Phase 04)
+│       ├── scripts/                    # Huấn luyện FP32 (train_baseline_fp32.py), lượng tử hóa INT8 (quantize_int8.py) & Ablation Study
 │       ├── tests/                      # Automated test suite (pytest)
 │       ├── main.py                     # Entry point khởi chạy ứng dụng
 │       └── requirements.txt            # Thư viện phụ thuộc
@@ -129,7 +130,7 @@ CE340-Team06-EdgeGuard-NIDS/
 pip install -r requirements.txt
 ```
 
-### 2. Chạy Kiểm Thử Tự Động (52/52 Unit Tests Passed)
+### 2. Chạy Kiểm Thử Tự Động (69/69 Unit Tests Passed)
 ```bash
 python3 -m pytest draft/edgeguard-app/tests
 # Hoặc chạy nhanh trong thư mục draft/edgeguard-app/:
