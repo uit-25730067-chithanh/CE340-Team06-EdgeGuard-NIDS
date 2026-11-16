@@ -51,13 +51,16 @@ def test_report_matches_model_and_passes_all_gates(report):
     assert report["data"]["extended"] > 100_000
 
 
-def test_report_supports_selection_of_static_qdq(report):
-    """Căn cứ chọn static_qdq: không lệch theo batch, nhanh hơn dynamic, báo nhầm không nhiều hơn FP32 và dynamic."""
+def test_report_supports_selection_of_dynamic(report):
+    """Căn cứ chọn dynamic_quint8: bám FP32 sát nhất và xác suất mịn hơn hẳn các bản static, đồng thời đạt tiêu chí batch."""
     res = report["results"]
-    chosen, dyn, fp32 = res[report["selected_method"]], res["dynamic_quint8"], res["fp32"]
-    assert all(b["recall_shift"] == 0 and b["fpr_shift"] == 0 for b in chosen["batch_sensitivity"].values())
-    assert chosen["latency"]["median_ms"] < dyn["latency"]["median_ms"]
-    assert chosen["extended"]["confusion"]["fp"] <= min(fp32["extended"]["confusion"]["fp"], dyn["extended"]["confusion"]["fp"])
+    chosen = res[report["selected_method"]]
+    statics = [res["static_qoperator"], res["static_qdq"]]
+    for split in ("holdout", "extended"):
+        assert chosen[split]["label_agreement_vs_fp32"] >= max(s[split]["label_agreement_vs_fp32"] for s in statics)
+    assert chosen["extended"]["distinct_attack_probabilities"] > 100 * max(
+        s["extended"]["distinct_attack_probabilities"] for s in statics)
+    assert chosen["gates"]["batch_invariance"] is True
     assert report["data"]["extended_rows_floored_by_normalize"] > 0, "báo cáo phải ghi số luồng bị cắt về -1"
 
 

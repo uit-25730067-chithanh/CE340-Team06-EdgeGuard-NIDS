@@ -73,8 +73,8 @@ def test_int8_model_size_and_weight_compression():
     assert ratio >= GATES["min_weight_compression"], f"Trọng số chỉ giảm {ratio:.2f}x (< 3x)"
 
 
-def test_int8_graph_is_valid_quantized_and_standard_ops_only():
-    """Đồ thị hợp lệ, cùng giao diện với FP32, có nút lượng tử hóa và chỉ dùng toán tử chuẩn ai.onnx."""
+def test_int8_graph_is_valid_dynamic_quantized_and_standard_ops_only():
+    """Đồ thị hợp lệ, cùng giao diện với FP32, lượng tử hóa động (trọng số uint8) và chỉ dùng toán tử chuẩn ai.onnx."""
     model = onnx.load(str(INT8_PATH))
     onnx.checker.check_model(model)
     fp32 = onnx.load(str(FP32_PATH))
@@ -83,9 +83,10 @@ def test_int8_graph_is_valid_quantized_and_standard_ops_only():
     domains = {o.domain or "ai.onnx" for o in model.opset_import}
     assert domains == {"ai.onnx"}, f"Mô hình dùng domain ngoài chuẩn: {domains}"
     ops = {n.op_type for n in model.graph.node}
-    assert {"QuantizeLinear", "DequantizeLinear"} <= ops
-    quantized_weights = [t for t in model.graph.initializer if t.data_type == onnx.TensorProto.INT8]
-    assert quantized_weights, "Không có trọng số INT8 trong đồ thị"
+    assert {"DynamicQuantizeLinear", "ConvInteger", "MatMulInteger"} <= ops
+    quantized = [t for t in model.graph.initializer if t.name.endswith("_quantized")]
+    assert len(quantized) == 4, "Phải có đủ 4 tensor trọng số (2 Conv, 2 Gemm) đã lượng tử hóa"
+    assert all(t.data_type == onnx.TensorProto.UINT8 for t in quantized)
 
     def dims(t):
         return [d.dim_value or d.dim_param for d in t.type.tensor_type.shape.dim]
@@ -124,13 +125,29 @@ def test_int8_accuracy_drop_and_agreement_vs_fp32_on_holdout(int8_session, fp32_
     assert m_quant["f1"] >= TARGET_METRICS["MIN_F1_SCORE"]
 
 
-def test_int8_predictions_do_not_depend_on_batch_size(int8_session, holdout):
-    """Scale cố định (static) nên gộp nhiều luồng vào một batch không đổi kết quả, khác với bản dynamic."""
+def test_int8_batching_holdout_keeps_labels(int8_session, holdout):
+    """Bản dynamic tính scale kích hoạt theo batch: gộp cả 400 luồng holdout vào một lần gọi không được đổi nhãn."""
     x, _ = holdout
     single = predict(int8_session, x)
     whole = int8_session.run(None, {"flow_features": x})[0]
     np.testing.assert_array_equal(single.argmax(axis=1), whole.argmax(axis=1))
-    np.testing.assert_allclose(single, whole, atol=1e-6)
+
+
+def test_int8_corrupt_flow_does_not_change_other_flows_in_batch(int8_session):
+    """Luồng lỗi đo (Flow Bytes/s = -1.93e8 như trong CIC) chạy chung batch không được làm đổi nhãn luồng khác.
+
+    Trước khi normalize_vector cắt giá trị < -1 về -1, luồng như vậy kéo giãn scale của cả batch và làm luồng
+    PortScan bị phân loại thành BENIGN.
+    """
+    raw, y = load_cicids_holdout(DATA_PATH)
+    attack = raw[y == 1][:50]
+    corrupt = np.zeros((1, len(FEATURE_NAMES_15)))
+    for name in ("flow_byts_s", "flow_pkts_s"):
+        corrupt[0, FEATURE_NAMES_15.index(name)] = -1.93e8
+    x = FlowExtractor.normalize_vector(np.vstack([attack, corrupt])[:, MODEL_FEATURE_INDICES])
+    alone = predict(int8_session, x[:-1]).argmax(axis=1)
+    together = int8_session.run(None, {"flow_features": x})[0][:-1].argmax(axis=1)
+    np.testing.assert_array_equal(alone, together)
 
 
 def test_int8_handles_nan_and_inf_after_flow_extractor(int8_session):
