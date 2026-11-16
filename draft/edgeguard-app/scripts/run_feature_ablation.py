@@ -11,7 +11,7 @@ So sánh các tập đặc trưng trên cùng 2,000 luồng của Phase 01:
 Quy trình chống rò rỉ dữ liệu:
   - Tách train/test (holdout 80/20 và 5-fold phân tầng) TRƯỚC mọi bước có học tham số.
   - log1p là biến đổi không có tham số, áp dụng giống normalize_vector của FlowExtractor
-    (x >= 0 -> log1p(x), x < 0 giữ nguyên, ví dụ init_bwd_win_byts = -1).
+    (x >= 0 -> log1p(x), giữ -1 như init_bwd_win_byts = -1, giá trị < -1 cắt về -1).
   - Độ quan trọng đặc trưng và việc chọn Minimal-4D chỉ tính trên phần train.
 
 Kiểm tra riêng cờ TCP: trên CIC-IDS2017, 100% luồng PortScan có SYN = 0 và ACK = 0. Với
@@ -41,6 +41,7 @@ sys.path.insert(0, str(APP_DIR))
 sys.path.insert(0, str(APP_DIR / "scripts"))
 from prepare_dataset import COLUMN_MAP, LABEL_TO_INT, PER_CLASS  # noqa: E402
 from src.config import FEATURE_NAMES_15, RANDOM_STATE  # noqa: E402
+from src.features.flow_extractor import NEGATIVE_FLOOR  # noqa: E402
 
 N_FOLDS = 5
 TEST_SIZE = 0.2
@@ -51,11 +52,11 @@ EDGE_TO_CIC = {v: k for k, v in COLUMN_MAP.items()}
 
 
 def edge_log1p(values: np.ndarray) -> np.ndarray:
-    """Cùng quy tắc với FlowExtractor.normalize_vector: log1p cho x >= 0, giữ nguyên x < 0."""
-    arr = np.array(values, dtype=np.float64, copy=True)
+    """Cùng quy tắc với FlowExtractor.normalize_vector: log1p cho x >= 0, giá trị âm cắt về tối thiểu -1."""
+    arr = np.nan_to_num(np.array(values, dtype=np.float64, copy=True), nan=0.0, posinf=0.0, neginf=NEGATIVE_FLOOR)
     mask = arr >= 0.0
     arr[mask] = np.log1p(arr[mask])
-    return np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=-1.0)
+    return np.maximum(arr, NEGATIVE_FLOOR)
 
 
 def feature_sets(all_cols: list) -> dict:

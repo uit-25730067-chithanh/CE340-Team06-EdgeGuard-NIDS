@@ -4,7 +4,7 @@ Phase 03: huấn luyện 1D-CNN baseline FP32 và xuất mô hình ONNX.
 Quy trình:
   - Đọc đủ 15 cột `FEATURE_NAMES_15` từ `data/processed/features_15_dim.csv` (giống đầu ra của FlowExtractor),
     mô hình chỉ nhận 13 cột `MODEL_FEATURE_NAMES` (bỏ `syn_flag_cnt`, `ack_flag_cnt`), xem `src/config.py`.
-  - Chuẩn hóa bằng chính `FlowExtractor.normalize_vector` (log1p cho x >= 0, giữ nguyên x < 0),
+  - Chuẩn hóa bằng chính `FlowExtractor.normalize_vector` (log1p cho x >= 0, giá trị âm cắt về tối thiểu -1),
     nên dữ liệu lúc huấn luyện và lúc suy luận trên thiết bị đi qua cùng một hàm.
   - Tách train/test phân tầng 80/20 (seed 42) trước mọi bước học tham số. Tập test chỉ dùng một lần ở cuối.
   - Kiểm định chéo 5 fold phân tầng trên phần train để ước lượng độ ổn định.
