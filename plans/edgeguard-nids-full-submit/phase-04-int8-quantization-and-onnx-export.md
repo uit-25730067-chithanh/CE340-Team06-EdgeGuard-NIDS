@@ -103,7 +103,7 @@ khi phương án được chọn đạt mọi tiêu chí. Mô hình xuất ra t�
 
 ### Bước 2: Kiểm Thử Tự Động
 ```bash
-python -m pytest tests/test_quantization.py -v
+python -m pytest tests/test_quantization.py tests/test_quantization_pipeline.py -v
 ```
 
 ---
@@ -129,39 +129,37 @@ python -m pytest tests/test_quantization.py -v
 | **Kích thước file ONNX** | **31.66 KB** | **16.07 KB** | Không dùng làm tiêu chí nén | ✅ 1.97x (báo cáo riêng) |
 | **Độ chính xác (Accuracy)** | **98.50% (400 mẫu holdout, Recall 99.00%)** | **98.50%** (Recall 99.00%) | Suy giảm < 1.0% | ✅ 0.00 điểm |
 | **F1-Score phân loại** | **0.9851 (Test)** | **0.9851** | Suy giảm < 1.0% | ✅ 0.0000 |
-| **Recall / báo nhầm trên tập mở rộng** | **0.9870 / 1.03%** (batch 1, 108,611 luồng) | **0.9859 / 0.96%** | Recall giảm < 1.0 điểm, báo nhầm tăng < 0.5 điểm | ✅ recall -0.11 điểm, báo nhầm -0.07 điểm |
-| **Độ trễ suy luận (Latency)** | **0.0199 ms/flow** median (p95 0.0799) | **0.0239 ms/flow** median (p95 0.0961) | < 1.50 ms | ✅ (INT8 chậm hơn FP32 khoảng 20%) |
+| **Recall / báo nhầm trên tập mở rộng** | **0.9870 / 1.03%** (batch 1, 108,611 luồng) | **0.9859 / 0.96%** | Recall giảm < 1.0 điểm, báo nhầm tăng < 0.5 điểm | ✅ recall -0.11 điểm, báo nhầm -0.08 điểm |
+| **Độ trễ suy luận (Latency)** | **0.0234 ms/flow** median (p95 0.0533) | **0.0282 ms/flow** median (p95 0.0634) | < 1.50 ms | ✅ (INT8 chậm hơn FP32 khoảng 20%) |
 | **Tính nhất quán phân lớp** | 100% | **99.50%** holdout, **99.90%** tập mở rộng | > 98.0% | ✅ |
-| **Không phụ thuộc batch** | Như nhau ở batch 1, 64, 4096 | Recall 0.9859 ở batch 1, 64, 4096 | Lệch recall < 1.0 điểm, báo nhầm < 0.5 điểm | ✅ (dynamic trượt: 0.8937 ở batch 64, do 10 luồng có giá trị âm cực lớn) |
+| **Không phụ thuộc batch** | Như nhau ở batch 1, 64, 4096 | Recall 0.9859, báo nhầm 1,029 ở batch 1, 64, 4096 | Lệch recall < 1.0 điểm, báo nhầm < 0.5 điểm | ✅ (trước khi sửa `normalize_vector`, dynamic trượt: recall 0.8937 ở batch 64) |
 | **RAM native của session** | 5.49 MB | 5.82 MB | ≤ 10.0 MB | ✅ |
 
 ---
 
 ## 7. BẰNG CHỨNG THỰC NGHIỆM (EVIDENCE SECTION)
 
-Output thực tế `python scripts/quantize_int8.py` ngày 16/11/2026 (Windows, ORT 1.31.1, onnx 1.23.2, luồng đơn, batch 1; độ trễ đổi theo tải nền của máy: các lần đo trong ngày cho median FP32 từ 0.020 đến 0.116 ms, INT8 luôn chậm hơn FP32 16 - 22%):
+Output thực tế `python scripts/quantize_int8.py` ngày 16/11/2026 (Windows, ORT 1.31.1, onnx 1.23.2, luồng đơn, batch 1; độ trễ đổi theo tải nền của máy: các lần đo trong ngày cho median FP32 từ 0.019 đến 0.116 ms, INT8 luôn chậm hơn FP32 16 - 22%; chạy sau khi sửa `normalize_vector`):
 ```text
 [1] Dữ liệu: train 1600 (hiệu chỉnh), holdout 400 | ORT 1.31.1, onnx 1.23.2
-[2] Tập mở rộng: 108,611 luồng chưa dùng (BENIGN 107,689, PortScan 922), đã kiểm tra 2,000 mẫu cũ khớp từng dòng
+[2] Tập mở rộng: 108,611 luồng chưa dùng (BENIGN 107,689, PortScan 922), đã kiểm tra 2,000 mẫu cũ khớp từng dòng; 10 luồng có giá trị thô < -1 được cắt về -1
 [3] Đã lượng tử hóa 3 phương án: dynamic_quint8, static_qoperator, static_qdq
 [4] Phương án          file KB trọng số B    nén     acc      F1 recall mr  FPR mr đồng thuận median ms  gate
-    fp32                 31.66     30,408  1.00x  0.9850  0.9851    0.9870  0.0103     1.0000    0.0199  -
-    dynamic_quint8       15.61      7,868  3.86x  0.9850  0.9851    0.9870  0.0103     1.0000    0.0338  FAIL
-    static_qoperator     12.38      7,845  3.88x  0.9850  0.9851    0.9859  0.0096     0.9950    0.0243  PASS
-    static_qdq           16.07      7,877  3.86x  0.9850  0.9851    0.9859  0.0096     0.9950    0.0239  PASS
-    dynamic_quint8    batch 64: recall 0.8937, batch 4096: recall 0.2115 | không đạt: ['batch_invariance']
-                      bỏ 10 luồng có giá trị < -1: batch 64: recall 0.9870, batch 4096: recall 0.9870
-    static_qoperator  batch 64: recall 0.9859, batch 4096: recall 0.9859 | không đạt: không có
-                      bỏ 10 luồng có giá trị < -1: batch 64: recall 0.9859, batch 4096: recall 0.9859
-    static_qdq        batch 64: recall 0.9859, batch 4096: recall 0.9859 | không đạt: không có
-                      bỏ 10 luồng có giá trị < -1: batch 64: recall 0.9859, batch 4096: recall 0.9859
+    fp32                 31.66     30,408  1.00x  0.9850  0.9851    0.9870  0.0103     1.0000    0.0234  -
+    dynamic_quint8       15.61      7,868  3.86x  0.9850  0.9851    0.9870  0.0103     1.0000    0.0404  PASS
+    static_qoperator     12.38      7,845  3.88x  0.9850  0.9851    0.9859  0.0096     0.9950    0.0288  PASS
+    static_qdq           16.07      7,877  3.86x  0.9850  0.9851    0.9859  0.0096     0.9950    0.0282  PASS
+    dynamic_quint8    batch 64: recall 0.9870, FPR 0.01010, batch 4096: recall 0.9870, FPR 0.01030 | không đạt: không có
+    static_qoperator  batch 64: recall 0.9859, FPR 0.00956, batch 4096: recall 0.9859, FPR 0.00956 | không đạt: không có
+    static_qdq        batch 64: recall 0.9859, FPR 0.00956, batch 4096: recall 0.9859, FPR 0.00956 | không đạt: không có
 [5] Đã ghi edgeguard_int8.onnx (static_qdq, 16.07 KB)
 [6] Đã lưu phase04_int8_quantization.json
 ```
-- Phân tích chi tiết (sai số theo tầng, độ phụ thuộc batch, ảnh hưởng của Softmax) ở `notebooks/04_post_training_quantization_int8.ipynb`.
-- `edgeguard_int8.onnx` sha256 `5834dfc90aa69aa4b855bee8b95aedeb63991fe58f332e2c1f52a81a8e588a2c`, trùng khi chạy lại.
-- Tập mở rộng, confusion matrix: FP32 `tn 106577, fp 1112, fn 12, tp 910`; INT8 `tn 106660, fp 1029, fn 13, tp 909`.
-- `tests/test_quantization.py` và `tests/test_quantization_pipeline.py` 17/17 passed; toàn suite 69/69 passed. Thử đột biến: thay `edgeguard_int8.onnx` bằng bản dynamic thì 3 test đỏ (định dạng toán tử, phụ thuộc batch, sha256 trong báo cáo).
+- Phân tích chi tiết (sai số theo tầng, so sánh quy tắc chuẩn hóa cũ và mới theo batch, ảnh hưởng của Softmax) ở `notebooks/04_post_training_quantization_int8.ipynb`.
+- `edgeguard_int8.onnx` sha256 `5834dfc90aa69aa4b855bee8b95aedeb63991fe58f332e2c1f52a81a8e588a2c`, trùng khi chạy lại và trùng trước/sau khi sửa `normalize_vector`.
+- Tập mở rộng, confusion matrix: FP32 `tn 106576, fp 1113, fn 12, tp 910`; INT8 `tn 106660, fp 1029, fn 13, tp 909`. Trước khi sửa `normalize_vector`, FP32 có `fp 1112`: sau bản sửa, 1 trong 10 luồng lỗi chuyển thành báo nhầm (P(PortScan) 0.706), bản INT8 vốn đã báo nhầm luồng đó.
+- Với quy tắc chuẩn hóa cũ, recall của dynamic là 0.9870 ở batch 1 nhưng 0.9740 ở batch 8, 0.8937 ở batch 64, 0.6464 ở batch 512, 0.2115 ở batch 4096 (do 10 luồng lỗi mang giá trị tới -1.93e8).
+- `tests/test_quantization.py` và `tests/test_quantization_pipeline.py` 17/17 passed; toàn suite 70/70 passed. Thử đột biến: thay `edgeguard_int8.onnx` bằng bản dynamic thì 3 test đỏ (định dạng toán tử, phụ thuộc batch, sha256 trong báo cáo).
 - Tập mở rộng có 108,611 luồng thay vì 108,610 như rà soát 14/11: script loại 2,000 mẫu theo chỉ số dòng; có 1 luồng BENIGN trùng đủ 15 đặc trưng với một mẫu PortScan đã lấy, cách loại theo giá trị đặc trưng sẽ bỏ mất luồng này.
 
 ---
@@ -170,10 +168,10 @@ Output thực tế `python scripts/quantize_int8.py` ngày 16/11/2026 (Windows, 
 
 > ✅ **ĐÃ NGHIỆM THU (PASSED) ngày 16/11/2026, sớm hơn lịch Tuần 5:**
 > 1. **Phương án chọn: static QDQ** (activation `QUInt8`, weight `QInt8`, hiệu chỉnh MinMax trên 1,600 mẫu train, giữ nút Softmax ở FP32).
->    - Loại dynamic `QUInt8`: scale kích hoạt tính theo từng batch, nên một luồng có giá trị cực lớn làm sai scale của mọi luồng chung batch. Tập mở rộng có 10 luồng BENIGN mang giá trị âm cực lớn (lỗi dữ liệu CIC, tới -1.93e8 sau chuẩn hóa); vì chúng, recall của dynamic là 0.9870 ở batch 1 nhưng 0.8937 ở batch 64 và 0.2115 ở batch 4096. Bỏ 10 luồng này thì dynamic cho 0.9870 ở mọi batch, nên rủi ro chỉ xuất hiện khi có luồng bất thường, nhưng bản static chịu được trường hợp đó và còn nhanh hơn dynamic.
+>    - Không chọn dynamic `QUInt8`: scale kích hoạt tính theo từng batch nên kết quả của một luồng phụ thuộc các luồng chạy chung. Trước khi sửa `normalize_vector`, 10 luồng CIC lỗi (giá trị tới -1.93e8) làm recall của dynamic tụt từ 0.9870 (batch 1) xuống 0.8937 (batch 64) và 0.2115 (batch 4096). Sau bản sửa dynamic đạt mọi tiêu chí, nhưng số báo nhầm vẫn đổi theo batch (1,114 ở batch 1, 1,088 ở batch 64), chạy chậm hơn static QDQ khoảng 43% (0.0404 so với 0.0282 ms) và báo nhầm nhiều hơn static (1,114 so với 1,029 trên tập mở rộng) dù bắt thêm 1 luồng PortScan.
 >    - Static QOperator và static QDQ cho kết quả phân loại như nhau; chọn QDQ vì chỉ dùng toán tử chuẩn `ai.onnx` (QOperator cần domain `com.microsoft`: `QGemm`, `QLinearSoftmax`) và là định dạng mặc định của `quantize_static`.
 >    - Giữ Softmax ở FP32: nếu lượng tử hóa, xác suất ra uint8 bước 1/255, tổng chỉ còn 0.99608 và holdout chỉ còn 23 mức xác suất; bỏ riêng nút Softmax cho tổng đúng bằng 1, 141 mức, không đổi accuracy hay độ trễ. Loại cả nhóm `Conv`/`Gemm` khỏi danh sách lượng tử hóa thì tệ hơn (accuracy 98.00%).
-> 2. **Không có lợi về tốc độ:** với mô hình 7,602 tham số, INT8 chậm hơn FP32 khoảng 20% (median 0.0239 so với 0.0199 ms; mọi lần đo trong ngày đều chậm hơn 16 - 22%) vì thêm các nút QuantizeLinear/DequantizeLinear. Lợi ích đo được là trọng số giảm 3.86x. Báo cáo không được viết INT8 "tăng tốc".
-> 3. **Chuyển giao cho Phase 06 (Thanh):** nạp `models/edgeguard_int8.onnx` bằng `SessionOptions` luồng đơn như `scripts/int8_runtime.py::make_session`; có thể gom batch vì kết quả không phụ thuộc batch; cảnh báo theo argmax hoặc ngưỡng 0.5, không dùng ngưỡng xác suất mịn vì xác suất INT8 thô hơn FP32 (141 so với 384 mức trên holdout).
-> 4. **Việc tồn đọng của Phase 02 (phát hiện khi làm Phase 04):** `FlowExtractor.normalize_vector` chỉ áp `log1p` cho giá trị không âm và giữ nguyên số âm, nên 10 luồng CIC có `flow_duration`, `flow_byts_s`, `flow_pkts_s` hoặc `flow_iat_mean` âm đi vào mô hình với giá trị tới -1.93e8. Tập train và holdout không có dòng nào như vậy (giá trị nhỏ nhất là -1). Cần quyết định cách xử lý số âm (cắt về 0 hoặc dùng log có dấu), việc này đòi huấn luyện lại FP32 và lượng tử hóa lại.
+> 2. **Không có lợi về tốc độ:** với mô hình 7,602 tham số, INT8 chậm hơn FP32 khoảng 20% (median 0.0282 so với 0.0234 ms; mọi lần đo trong ngày đều chậm hơn 16 - 22%) vì thêm các nút QuantizeLinear/DequantizeLinear. Lợi ích đo được là trọng số giảm 3.86x. Báo cáo không được viết INT8 "tăng tốc".
+> 3. **Chuyển giao cho Phase 06 (Thanh):** nạp `models/edgeguard_int8.onnx` bằng `SessionOptions` luồng đơn như `scripts/int8_runtime.py::make_session`; có thể gom batch vì kết quả không phụ thuộc batch; cảnh báo theo argmax hoặc ngưỡng 0.5, không dùng ngưỡng xác suất mịn vì xác suất INT8 thô hơn FP32 (141 so với 384 mức trên holdout). F1 trên tập mở rộng chỉ khoảng 0.62 ở cả FP32 lẫn INT8 vì lớp lệch nặng (1,113 báo nhầm so với 910 phát hiện đúng ở FP32); luật cảnh báo phải tính điều này (chi tiết ở Phase 06).
+> 4. **Đã sửa lỗi chuẩn hóa từ Phase 02 (16/11/2026):** `FlowExtractor.normalize_vector` từng giữ nguyên số âm, nên 10 luồng CIC có `flow_duration`, `flow_byts_s`, `flow_pkts_s` hoặc `flow_iat_mean` âm đi vào mô hình với giá trị tới -1.93e8. Hàm nay cắt giá trị < -1 về -1 (`NEGATIVE_FLOOR`), cùng mức với -inf và giữ giá trị đánh dấu -1 của `init_bwd_win_byts`. Không chọn log có dấu vì cách đó đổi -1 thành -0.693 trên toàn bộ dữ liệu huấn luyện mà luồng lỗi vẫn ra giá trị -19 mô hình chưa từng thấy. Train và holdout không có giá trị < -1, nên huấn luyện lại bằng `scripts/train_baseline_fp32.py` cho mô hình FP32 trùng từng byte (sha256 `9c22c5b2…`) và metrics trùng hoàn toàn trừ độ trễ; lượng tử hóa lại cũng cho INT8 trùng từng byte.
 > 5. **Chuyển giao cho Phase 07:** số đo A/B ở đây là độ trễ riêng phần suy luận trên máy phát triển; RAM, CPU nền và thông lượng toàn pipeline vẫn đo trong `scripts/measure_latency.py`.

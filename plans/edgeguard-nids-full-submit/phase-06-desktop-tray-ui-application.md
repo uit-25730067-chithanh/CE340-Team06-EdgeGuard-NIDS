@@ -50,6 +50,8 @@ Một ứng dụng AI biên nhắm đến bảo vệ an ninh mạng cá nhân kh
 - **Luồng 1 gói:** CSV CIC-IDS2017 không có luồng nào dưới 2 gói (kiểm tra trên 286,467 dòng), nên engine chỉ phân loại luồng có ≥ 2 gói.
 - **Thời điểm phân loại:** CICFlowMeter chỉ xuất luồng đã kết thúc; engine phân loại khi luồng kết thúc (FIN/RST) hoặc hết `window_timeout_sec`, không phân loại luồng đang dở.
 - **Luật cảnh báo:** tỷ lệ báo nhầm theo từng luồng khoảng 1% (tập mở rộng, ngưỡng 0.5), nên chỉ chuyển 🔴 ALERT khi một IP nguồn có ≥ `syn_alert_threshold` luồng bị phân loại PortScan trong cửa sổ T giây. Ngưỡng xác suất chọn bằng kiểm định chéo trên tập train (tham khảo tập mở rộng: ngưỡng 0.9 cho báo nhầm 0.61%, recall 0.966).
+- **Lớp lệch nặng (bổ sung 16/11/2026 từ Phase 04):** trên 108,611 luồng CIC chưa dùng (107,689 BENIGN, 922 PortScan), F1 theo từng luồng chỉ khoảng 0.62 ở FP32 (1,113 báo nhầm so với 910 phát hiện đúng, ngưỡng 0.5) và 0.64 ở INT8 (1,029 so với 909). Không ngưỡng nào đưa precision theo luồng lên quá khoảng 0.63 (FP32 ngưỡng 0.95: báo nhầm 0.53%, recall 0.966), nên luật cảnh báo bắt buộc gộp theo IP nguồn và cửa sổ thời gian như trên, và được đánh giá ở mức cảnh báo (số cảnh báo nhầm mỗi giờ, IP quét có bị phát hiện không), không dùng F1 theo luồng làm chỉ tiêu.
+- **Ngưỡng cho mô hình INT8:** xác suất INT8 thô hơn FP32 (437 so với 107,572 mức trên tập mở rộng), nên ngưỡng phải chọn lại trên đầu ra của `edgeguard_int8.onnx`. Ở ngưỡng 0.7, recall INT8 đã giảm còn 0.966 trong khi FP32 vẫn 0.986; ở ngưỡng 0.9 hai mô hình gần như nhau (INT8 recall 0.966, báo nhầm 0.62%; FP32 recall 0.966, báo nhầm 0.61%). Các số này chỉ để tham khảo; ngưỡng chính thức chọn bằng kiểm định chéo trên tập train.
 
 ---
 
@@ -97,6 +99,7 @@ python3 main.py --mode fp32 --simulate --duration 5
 - [ ] Engine `src/engine/` chọn `MODEL_FEATURE_INDICES` từ vector 15 chiều của `FlowExtractor` trước khi suy luận.
 - [ ] Chỉ phân loại luồng có ≥ 2 gói, phân loại khi luồng kết thúc (FIN/RST hoặc hết `window_timeout_sec`).
 - [ ] Luật cảnh báo gộp theo IP nguồn: ≥ `syn_alert_threshold` luồng PortScan trong cửa sổ T giây; ngưỡng xác suất chọn bằng kiểm định chéo trên tập train.
+- [ ] Chọn ngưỡng trên đầu ra của `edgeguard_int8.onnx` (không dùng lại ngưỡng của FP32) và báo cáo chỉ tiêu ở mức cảnh báo theo IP, không theo F1 từng luồng.
 - [ ] Mở rộng `tests/test_live_pipeline_regression.py` cho đường đi đầy đủ sniffer → engine → trạng thái 🟢/🔴.
 
 ---

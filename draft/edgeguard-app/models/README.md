@@ -24,7 +24,8 @@ Mô hình phân loại luồng mạng độc hại sử dụng kiến trúc mạ
 
 Mô hình `edgeguard_int8.onnx` được tạo bằng `scripts/quantize_int8.py` (chạy lại cho ra đúng sha256 bên dưới):
 * **Phương pháp nén:** Lượng tử hóa tĩnh (static) định dạng QDQ: activation `QUInt8`, weight `QInt8`, hiệu chỉnh MinMax trên 1,600 mẫu train (không dùng holdout). Nút Softmax giữ FP32 để xác suất đầu ra cộng lại bằng 1.
-* **Vì sao không dùng dynamic `QUInt8`:** scale kích hoạt tính theo từng batch, nên một luồng có giá trị cực lớn làm sai kết quả của cả batch. Trên tập mở rộng, 10 luồng BENIGN có giá trị âm cực lớn (lỗi dữ liệu CIC) làm recall của dynamic tụt từ 0.9870 (batch 1) xuống 0.8937 (batch 64) và 0.2115 (batch 4096); bỏ 10 luồng này thì dynamic giữ 0.9870 ở mọi batch. Bản static chịu được trường hợp này vì scale cố định, và chạy nhanh hơn dynamic.
+* **Vì sao không dùng dynamic `QUInt8`:** scale kích hoạt tính theo từng batch, nên kết quả của một luồng phụ thuộc các luồng chạy chung. Trước khi `normalize_vector` cắt giá trị < -1 về -1 (sửa 16/11/2026), 10 luồng CIC lỗi làm recall của dynamic tụt từ 0.9870 (batch 1) xuống 0.8937 (batch 64) và 0.2115 (batch 4096). Sau bản sửa dynamic đạt mọi tiêu chí, nhưng số báo nhầm vẫn đổi theo batch (1,088 đến 1,114), chạy chậm hơn static QDQ khoảng 43% và báo nhầm nhiều hơn (1,114 so với 1,029). Bản static cho cùng kết quả ở mọi batch.
+* **Bản sửa `normalize_vector` không đổi mô hình:** train và holdout không có giá trị < -1, nên huấn luyện lại FP32 và lượng tử hóa lại đều ra tệp trùng từng byte với sha256 bên dưới.
 * **Định dạng triển khai:** ONNX IR 8, chỉ toán tử chuẩn `ai.onnx` opset 17 (không cần domain `com.microsoft`), nạp bằng `CPUExecutionProvider`.
 * **Kết quả thực nghiệm (16/11/2026, Windows, ORT 1.31.1, luồng đơn, batch 1):**
 
@@ -35,7 +36,7 @@ Mô hình `edgeguard_int8.onnx` được tạo bằng `scripts/quantize_int8.py`
 | Holdout 400 mẫu: Accuracy / Recall / F1 | 98.50% / 99.00% / 0.9851 | 98.50% / 99.00% / 0.9851 |
 | Tập mở rộng 108,611 luồng: Recall / báo nhầm | 0.9870 / 1.03% | 0.9859 / 0.96% |
 | Đồng thuận nhãn với FP32 (holdout / mở rộng) | 100% / 100% | 99.50% / 99.90% |
-| Độ trễ median (p95), đo xen kẽ 5,000 lượt | 0.0199 ms (0.0799) | 0.0239 ms (0.0961) |
+| Độ trễ median (p95), đo xen kẽ 5,000 lượt | 0.0234 ms (0.0533) | 0.0282 ms (0.0634) |
 | Native ORT RSS delta | 5.49 MB | 5.82 MB |
 
 * **Lưu ý khi dùng:** INT8 không nhanh hơn FP32 với mô hình nhỏ này (thêm nút QuantizeLinear/DequantizeLinear); xác suất INT8 thô hơn FP32 (141 so với 384 mức trên holdout), nên cảnh báo theo argmax hoặc ngưỡng 0.5.

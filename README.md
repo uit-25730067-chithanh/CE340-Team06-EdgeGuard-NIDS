@@ -49,8 +49,9 @@ Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 📋 **Bản đồ lộ trình tổng thể:** [`plans/plan.md`](./plans/plan.md)
 * 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
 * 📅 **Tiến độ hiện tại (Ngày 16/11/2026):** Phase 00, 01, 02, 03, 04, 05 (`passed` ✅) | Phase 06-11 (`pending` 🔲)
-* 🧮 **Phase 04 INT8:** mô hình static QDQ `edgeguard_int8.onnx` (16.07 KB, trọng số 7,877 B, giảm 3.86x so với FP32), accuracy holdout 98.50% không đổi, recall trên 108,611 luồng CIC chưa dùng 0.9859 (FP32 0.9870), báo nhầm 0.96% (FP32 1.03%). INT8 không nhanh hơn FP32 với mô hình nhỏ này (median 0.0239 so với 0.0199 ms/luồng), xem `reports/phase04_int8_quantization.json` và `notebooks/04_post_training_quantization_int8.ipynb`.
-* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 6/12 phase (Phase 00, 01, 02, 03, 04, 05). Bộ kiểm thử tự động đạt **69/69 unit tests passed 100%** khi chạy local (17/17 test lượng tử hóa INT8, 10/10 test inference ONNX CPU, 9/9 test sniffer & ring buffer, 8/8 test flow extractor 15 chiều, 3/3 test hồi quy gói tin → mô hình, 7/7 test huấn luyện baseline, 5/5 test feature ablation, 7/7 test environment, 3/3 test dataset integrity). Mô hình 1D-CNN nhận 13/15 đặc trưng (bỏ `syn_flag_cnt`, `ack_flag_cnt`), xem `reports/phase03_feature_set_comparison.json`. Sniffer tính độ dài gói theo payload tầng 4 để khớp CIC-IDS2017. Công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
+* 🧮 **Phase 04 INT8:** mô hình static QDQ `edgeguard_int8.onnx` (16.07 KB, trọng số 7,877 B, giảm 3.86x so với FP32), accuracy holdout 98.50% không đổi, recall trên 108,611 luồng CIC chưa dùng 0.9859 (FP32 0.9870), báo nhầm 0.96% (FP32 1.03%). INT8 không nhanh hơn FP32 với mô hình nhỏ này (median 0.0282 so với 0.0234 ms/luồng), xem `reports/phase04_int8_quantization.json` và `notebooks/04_post_training_quantization_int8.ipynb`.
+* 🩹 **Sửa chuẩn hóa (16/11/2026):** `FlowExtractor.normalize_vector` cắt giá trị < -1 về -1 thay vì giữ nguyên số âm (10 luồng CIC lỗi từng đưa giá trị tới -1.93e8 vào mô hình). Train và holdout không có giá trị < -1, nên mô hình FP32 huấn luyện lại và INT8 lượng tử hóa lại trùng từng byte với bản trước.
+* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 6/12 phase (Phase 00, 01, 02, 03, 04, 05). Bộ kiểm thử tự động đạt **70/70 unit tests passed 100%** khi chạy local (17/17 test lượng tử hóa INT8, 10/10 test inference ONNX CPU, 9/9 test sniffer & ring buffer, 9/9 test flow extractor 15 chiều, 3/3 test hồi quy gói tin → mô hình, 7/7 test huấn luyện baseline, 5/5 test feature ablation, 7/7 test environment, 3/3 test dataset integrity). Mô hình 1D-CNN nhận 13/15 đặc trưng (bỏ `syn_flag_cnt`, `ack_flag_cnt`), xem `reports/phase03_feature_set_comparison.json`. Sniffer tính độ dài gói theo payload tầng 4 để khớp CIC-IDS2017. Công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
 
 ```mermaid
 gantt
@@ -130,7 +131,7 @@ CE340-Team06-EdgeGuard-NIDS/
 pip install -r requirements.txt
 ```
 
-### 2. Chạy Kiểm Thử Tự Động (69/69 Unit Tests Passed)
+### 2. Chạy Kiểm Thử Tự Động (70/70 Unit Tests Passed)
 ```bash
 python3 -m pytest draft/edgeguard-app/tests
 # Hoặc chạy nhanh trong thư mục draft/edgeguard-app/:
