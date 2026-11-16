@@ -8,13 +8,13 @@ Quy trình (chi tiết ở các module `int8_dataset.py`, `int8_runtime.py`, `in
   - Đánh giá ở batch 1, đo lại ở batch 64 và 4096, đo độ trễ xen kẽ với FP32, so với ngưỡng `GATES`.
     Tập mở rộng có 10 luồng BENIGN mang giá trị thô âm cực lớn (lỗi đo CIC); trước khi `normalize_vector` cắt
     giá trị < -1 về -1, chúng làm recall của bản dynamic tụt còn 0.894 ở batch 64 và 0.212 ở batch 4096.
-  - Chỉ ghi `models/edgeguard_int8.onnx` khi phương án được chọn đạt mọi tiêu chí; số đo ghi ra
-    `reports/phase04_int8_quantization.json`.
+  - Chỉ ghi `models/edgeguard_int8.onnx` khi phương án được chọn (mặc định dynamic `QUInt8`) đạt mọi tiêu chí;
+    số đo ghi ra `reports/phase04_int8_quantization.json`.
 
 Chạy (từ thư mục draft/edgeguard-app; Windows đặt PYTHONUTF8=1 để in tiếng Việt):
   python scripts/quantize_int8.py
   python scripts/quantize_int8.py --cic-csv <Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv>
-  python scripts/quantize_int8.py --method dynamic_quint8 --latency-runs 5000
+  python scripts/quantize_int8.py --method static_qdq --latency-runs 5000
 """
 
 import argparse
@@ -33,14 +33,15 @@ from int8_evaluation import GATES, evaluate_candidates
 from int8_runtime import METHODS, quantize_all
 from src.config import RANDOM_STATE  # int8_dataset đã thêm APP_DIR vào sys.path
 
-DEFAULT_METHOD = "static_qdq"
+DEFAULT_METHOD = "dynamic_quint8"
 SELECTION_RULE = (
-    "Cả 3 phương án đạt mọi tiêu chí trong `gates` sau khi sửa normalize_vector. Chọn static_qdq vì: (1) kết quả "
-    "của mỗi luồng không phụ thuộc các luồng chạy chung batch (bản static lệch 0 ở mọi batch, bản dynamic vẫn lệch "
-    "số báo nhầm, xem batch_sensitivity); (2) nhanh hơn dynamic trong mọi lần đo; (3) trên tập mở rộng báo nhầm ít "
-    "hơn FP32 và dynamic, đổi lại bỏ sót thêm 1 luồng PortScan; (4) giữa hai bản static có cùng kết quả phân loại, "
-    "QDQ chỉ dùng toán tử chuẩn ai.onnx (QOperator cần domain com.microsoft: QGemm, QLinearSoftmax) và là định dạng "
-    "mặc định của quantize_static. Cố định qua DEFAULT_METHOD để tái lập được."
+    "Cả 3 phương án đạt mọi tiêu chí trong `gates` sau khi sửa normalize_vector và khác biệt giữa chúng nhỏ. Chọn "
+    "dynamic_quint8 vì: (1) bám FP32 sát nhất (label_agreement_vs_fp32 cao nhất trên holdout và tập mở rộng); "
+    "(2) xác suất gần mịn như FP32 (distinct_attack_probabilities), thuận lợi cho việc chọn ngưỡng cảnh báo; "
+    "(3) không cần và không phụ thuộc dữ liệu hiệu chỉnh; (4) khớp đề cương và kế hoạch đã duyệt (Post-Training "
+    "Dynamic Quantization, QUInt8). Đánh đổi: chậm hơn FP32 và hơn bản static (vẫn xa ngưỡng 1.5 ms); kết quả phụ "
+    "thuộc nhẹ các luồng chạy chung batch (batch_sensitivity) nên engine nên suy luận từng luồng; nhạy với đầu vào "
+    "cực lớn, đã chặn bằng NEGATIVE_FLOOR trong normalize_vector và test hồi quy. Cố định qua DEFAULT_METHOD."
 )
 
 
@@ -74,9 +75,9 @@ def build_report(method: str, results: dict, n_train: int, n_holdout: int, n_ext
             "Với quy tắc cũ (giữ nguyên số âm) các giá trị này đi thẳng vào mô hình và làm recall của dynamic_quint8 "
             "tụt còn 0.894 ở batch 64, 0.212 ở batch 4096. Train và holdout không có giá trị < -1 nên mô hình FP32 "
             "huấn luyện lại và mô hình INT8 lượng tử hóa lại trùng từng byte với bản trước khi sửa.",
-            "Hai bản static giữ nút Softmax ở FP32 (nodes_to_exclude) để xác suất cộng lại đúng bằng 1; Conv và Gemm "
-            "vẫn là INT8. Xác suất vẫn thô hơn FP32 (distinct_attack_probabilities), nên cảnh báo theo argmax "
-            "hoặc ngưỡng 0.5 thay vì ngưỡng xác suất mịn.",
+            "dynamic_quint8 chỉ lượng tử hóa trọng số Conv/Gemm (uint8, có zero point) và tính scale kích hoạt lúc chạy; "
+            "bias và Softmax giữ FP32. Hai bản static giữ nút Softmax ở FP32 (nodes_to_exclude) để xác suất cộng lại "
+            "bằng 1, nhưng xác suất vẫn thô hơn nhiều so với FP32 (distinct_attack_probabilities).",
             "Tập mở rộng loại 2,000 mẫu theo chỉ số dòng: 108,611 luồng. Con số 108,610 trong plan thiếu 1 luồng "
             "BENIGN có 15 đặc trưng trùng với một mẫu PortScan đã lấy (loại theo giá trị thay vì theo dòng).",
             "Độ trễ đo xen kẽ trên máy phát triển; INT8 không được giả định nhanh hơn FP32.",
