@@ -1,9 +1,9 @@
 {
   "selected_method": "static_qdq",
-  "selection_rule": "Phương án phải đạt mọi tiêu chí trong `gates`, gồm cả không phụ thuộc batch khi tính cả các luồng bất thường (loại dynamic_quint8; bản này cũng chậm hơn bản static). Giữa hai bản static có cùng độ chính xác, chọn static_qdq vì chỉ dùng toán tử chuẩn ai.onnx (QOperator cần domain com.microsoft: QGemm, QLinearSoftmax) và là định dạng mặc định của quantize_static. Cố định qua DEFAULT_METHOD để tái lập được.",
+  "selection_rule": "Cả 3 phương án đạt mọi tiêu chí trong `gates` sau khi sửa normalize_vector. Chọn static_qdq vì: (1) kết quả của mỗi luồng không phụ thuộc các luồng chạy chung batch (bản static lệch 0 ở mọi batch, bản dynamic vẫn lệch số báo nhầm, xem batch_sensitivity); (2) nhanh hơn dynamic trong mọi lần đo; (3) trên tập mở rộng báo nhầm ít hơn FP32 và dynamic, đổi lại bỏ sót thêm 1 luồng PortScan; (4) giữa hai bản static có cùng kết quả phân loại, QDQ chỉ dùng toán tử chuẩn ai.onnx (QOperator cần domain com.microsoft: QGemm, QLinearSoftmax) và là định dạng mặc định của quantize_static. Cố định qua DEFAULT_METHOD để tái lập được.",
   "notes": [
     "Đánh giá ở batch 1; dynamic_quint8 ở batch 1 cho kết quả gần như FP32.",
-    "Độ phụ thuộc batch của dynamic_quint8 chỉ do 10 luồng BENIGN có giá trị âm cực lớn sau normalize_vector (lỗi dữ liệu CIC ở flow_duration, flow_byts_s, flow_pkts_s, flow_iat_mean; hàm chuẩn hóa giữ nguyên số âm). Bỏ các luồng này thì dynamic cho cùng recall ở mọi batch (batch_sensitivity_without_negative_outliers). Bản static chịu được vì scale cố định.",
+    "normalize_vector cắt giá trị < -1 về -1 (sửa 16/11/2026). Tập mở rộng có 10 luồng BENIGN mang giá trị thô âm cực lớn (lỗi đo CIC ở flow_duration, flow_byts_s, flow_pkts_s, flow_iat_mean, tới -1.93e8). Với quy tắc cũ (giữ nguyên số âm) các giá trị này đi thẳng vào mô hình và làm recall của dynamic_quint8 tụt còn 0.894 ở batch 64, 0.212 ở batch 4096. Train và holdout không có giá trị < -1 nên mô hình FP32 huấn luyện lại và mô hình INT8 lượng tử hóa lại trùng từng byte với bản trước khi sửa.",
     "Hai bản static giữ nút Softmax ở FP32 (nodes_to_exclude) để xác suất cộng lại đúng bằng 1; Conv và Gemm vẫn là INT8. Xác suất vẫn thô hơn FP32 (distinct_attack_probabilities), nên cảnh báo theo argmax hoặc ngưỡng 0.5 thay vì ngưỡng xác suất mịn.",
     "Tập mở rộng loại 2,000 mẫu theo chỉ số dòng: 108,611 luồng. Con số 108,610 trong plan thiếu 1 luồng BENIGN có 15 đặc trưng trùng với một mẫu PortScan đã lấy (loại theo giá trị thay vì theo dòng).",
     "Độ trễ đo xen kẽ trên máy phát triển; INT8 không được giả định nhanh hơn FP32."
@@ -30,7 +30,7 @@
     "calibration": "train split (1600 mẫu, seed 42)",
     "holdout": 400,
     "extended": 108611,
-    "extended_rows_with_value_below_minus1": 10
+    "extended_rows_floored_by_normalize": 10
   },
   "quantization": {
     "dynamic_quint8": "quantize_dynamic, weight QUInt8",
@@ -62,9 +62,9 @@
       },
       "latency": {
         "runs": 5000,
-        "median_ms": 0.0199,
-        "p95_ms": 0.07990500000000002,
-        "mean_ms": 0.032948179999999994
+        "median_ms": 0.0234,
+        "p95_ms": 0.0533,
+        "mean_ms": 0.028754879999999997
       },
       "holdout": {
         "n": 400,
@@ -83,43 +83,29 @@
       },
       "extended": {
         "n": 108611,
-        "accuracy": 0.9896511403080719,
-        "precision": 0.45004945598417406,
+        "accuracy": 0.9896419331375275,
+        "precision": 0.44982698961937717,
         "recall": 0.9869848156182213,
-        "f1": 0.6182065217391304,
-        "false_positive_rate": 0.010326031442394303,
+        "f1": 0.6179966044142615,
+        "false_positive_rate": 0.010335317441892857,
         "confusion": {
-          "tn": 106577,
-          "fp": 1112,
+          "tn": 106576,
+          "fp": 1113,
           "fn": 12,
           "tp": 910
         },
-        "distinct_attack_probabilities": 107566
+        "distinct_attack_probabilities": 107572
       },
       "batch_sensitivity": {
         "64": {
           "recall": 0.9869848156182213,
-          "false_positive_rate": 0.010326031442394303,
+          "false_positive_rate": 0.010335317441892857,
           "recall_shift": 0.0,
           "fpr_shift": 0.0
         },
         "4096": {
           "recall": 0.9869848156182213,
-          "false_positive_rate": 0.010326031442394303,
-          "recall_shift": 0.0,
-          "fpr_shift": 0.0
-        }
-      },
-      "batch_sensitivity_without_negative_outliers": {
-        "64": {
-          "recall": 0.9869848156182213,
-          "false_positive_rate": 0.010326990406671682,
-          "recall_shift": 0.0,
-          "fpr_shift": 0.0
-        },
-        "4096": {
-          "recall": 0.9869848156182213,
-          "false_positive_rate": 0.010326990406671682,
+          "false_positive_rate": 0.010335317441892857,
           "recall_shift": 0.0,
           "fpr_shift": 0.0
         }
@@ -154,9 +140,9 @@
       },
       "latency": {
         "runs": 5000,
-        "median_ms": 0.0338,
-        "p95_ms": 0.13491000000000003,
-        "mean_ms": 0.05528842
+        "median_ms": 0.0404,
+        "p95_ms": 0.09660500000000002,
+        "mean_ms": 0.04970464000000001
       },
       "holdout": {
         "n": 400,
@@ -177,47 +163,33 @@
       },
       "extended": {
         "n": 108611,
-        "accuracy": 0.9896419331375275,
-        "precision": 0.44982698961937717,
+        "accuracy": 0.989632725966983,
+        "precision": 0.44960474308300397,
         "recall": 0.9869848156182213,
-        "f1": 0.6179966044142615,
-        "false_positive_rate": 0.010335317441892857,
+        "f1": 0.6177868295994569,
+        "false_positive_rate": 0.010344603441391414,
         "confusion": {
-          "tn": 106576,
-          "fp": 1113,
+          "tn": 106575,
+          "fp": 1114,
           "fn": 12,
           "tp": 910
         },
-        "distinct_attack_probabilities": 102417,
+        "distinct_attack_probabilities": 102423,
         "label_agreement_vs_fp32": 0.999714577713123,
         "max_abs_proba_diff_vs_fp32": 0.2356785237789154
       },
       "batch_sensitivity": {
         "64": {
-          "recall": 0.8937093275488069,
-          "false_positive_rate": 0.010019593458941952,
-          "recall_shift": 0.09327548806941433,
-          "fpr_shift": 0.0003157239829509051
-        },
-        "4096": {
-          "recall": 0.21149674620390455,
-          "false_positive_rate": 0.0083202555507062,
-          "recall_shift": 0.7754880694143167,
-          "fpr_shift": 0.0020150618911866577
-        }
-      },
-      "batch_sensitivity_without_negative_outliers": {
-        "64": {
           "recall": 0.9869848156182213,
-          "false_positive_rate": 0.010085531997882596,
+          "false_positive_rate": 0.010103167454428958,
           "recall_shift": 0.0,
-          "fpr_shift": 0.00025074527066558903
+          "fpr_shift": 0.00024143598696245612
         },
         "4096": {
           "recall": 0.9869848156182213,
-          "false_positive_rate": 0.010289842959165667,
+          "false_positive_rate": 0.010298173443898634,
           "recall_shift": 0.0,
-          "fpr_shift": 4.643430938251758e-05
+          "fpr_shift": 4.6429997492779956e-05
         }
       },
       "gates": {
@@ -229,9 +201,9 @@
         "extended_recall_drop": true,
         "extended_fpr_increase": true,
         "extended_label_agreement": true,
-        "batch_invariance": false
+        "batch_invariance": true
       },
-      "passes_all_gates": false
+      "passes_all_gates": true
     },
     "static_qoperator": {
       "model": {
@@ -259,9 +231,9 @@
       },
       "latency": {
         "runs": 5000,
-        "median_ms": 0.0243,
-        "p95_ms": 0.09541000000000004,
-        "mean_ms": 0.040383920000000004
+        "median_ms": 0.0288,
+        "p95_ms": 0.0666,
+        "mean_ms": 0.03588246
       },
       "holdout": {
         "n": 400,
@@ -294,8 +266,8 @@
           "tp": 909
         },
         "distinct_attack_probabilities": 437,
-        "label_agreement_vs_fp32": 0.9989503825579361,
-        "max_abs_proba_diff_vs_fp32": 0.8266894221305847
+        "label_agreement_vs_fp32": 0.9989595897284805,
+        "max_abs_proba_diff_vs_fp32": 0.31314074993133545
       },
       "batch_sensitivity": {
         "64": {
@@ -307,20 +279,6 @@
         "4096": {
           "recall": 0.9859002169197397,
           "false_positive_rate": 0.009555293484014151,
-          "recall_shift": 0.0,
-          "fpr_shift": 0.0
-        }
-      },
-      "batch_sensitivity_without_negative_outliers": {
-        "64": {
-          "recall": 0.9859002169197397,
-          "false_positive_rate": 0.009546894009045404,
-          "recall_shift": 0.0,
-          "fpr_shift": 0.0
-        },
-        "4096": {
-          "recall": 0.9859002169197397,
-          "false_positive_rate": 0.009546894009045404,
           "recall_shift": 0.0,
           "fpr_shift": 0.0
         }
@@ -363,9 +321,9 @@
       },
       "latency": {
         "runs": 5000,
-        "median_ms": 0.0239,
-        "p95_ms": 0.0961,
-        "mean_ms": 0.039352519999999995
+        "median_ms": 0.0282,
+        "p95_ms": 0.06340500000000002,
+        "mean_ms": 0.035188819999999996
       },
       "holdout": {
         "n": 400,
@@ -398,8 +356,8 @@
           "tp": 909
         },
         "distinct_attack_probabilities": 437,
-        "label_agreement_vs_fp32": 0.9989503825579361,
-        "max_abs_proba_diff_vs_fp32": 0.8266894221305847
+        "label_agreement_vs_fp32": 0.9989595897284805,
+        "max_abs_proba_diff_vs_fp32": 0.31314074993133545
       },
       "batch_sensitivity": {
         "64": {
@@ -411,20 +369,6 @@
         "4096": {
           "recall": 0.9859002169197397,
           "false_positive_rate": 0.009555293484014151,
-          "recall_shift": 0.0,
-          "fpr_shift": 0.0
-        }
-      },
-      "batch_sensitivity_without_negative_outliers": {
-        "64": {
-          "recall": 0.9859002169197397,
-          "false_positive_rate": 0.009546894009045404,
-          "recall_shift": 0.0,
-          "fpr_shift": 0.0
-        },
-        "4096": {
-          "recall": 0.9859002169197397,
-          "false_positive_rate": 0.009546894009045404,
           "recall_shift": 0.0,
           "fpr_shift": 0.0
         }

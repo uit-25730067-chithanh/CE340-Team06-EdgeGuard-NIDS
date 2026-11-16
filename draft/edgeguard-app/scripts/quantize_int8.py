@@ -6,8 +6,8 @@ Quy trình (chi tiết ở các module `int8_dataset.py`, `int8_runtime.py`, `in
     chưa dùng (cần CSV gốc, không có trong Git).
   - Lượng tử hóa 3 phương án: dynamic `QUInt8`, static QOperator, static QDQ (static giữ Softmax ở FP32).
   - Đánh giá ở batch 1, đo lại ở batch 64 và 4096, đo độ trễ xen kẽ với FP32, so với ngưỡng `GATES`.
-    Tập mở rộng có 10 luồng BENIGN mang giá trị âm cực lớn (lỗi dữ liệu CIC): vì chúng, bản dynamic có recall
-    0.987 ở batch 1 nhưng 0.894 ở batch 64 và 0.212 ở batch 4096; bỏ 10 luồng này thì 0.987 ở mọi batch.
+    Tập mở rộng có 10 luồng BENIGN mang giá trị thô âm cực lớn (lỗi đo CIC); trước khi `normalize_vector` cắt
+    giá trị < -1 về -1, chúng làm recall của bản dynamic tụt còn 0.894 ở batch 64 và 0.212 ở batch 4096.
   - Chỉ ghi `models/edgeguard_int8.onnx` khi phương án được chọn đạt mọi tiêu chí; số đo ghi ra
     `reports/phase04_int8_quantization.json`.
 
@@ -28,21 +28,23 @@ import numpy as np
 import onnx
 import onnxruntime as ort
 
-from int8_dataset import APP_DIR, DEFAULT_CIC_CSV, load_extended, load_split, outlier_mask
+from int8_dataset import APP_DIR, DEFAULT_CIC_CSV, count_floored_rows, load_extended, load_split
 from int8_evaluation import GATES, evaluate_candidates
 from int8_runtime import METHODS, quantize_all
 from src.config import RANDOM_STATE  # int8_dataset đã thêm APP_DIR vào sys.path
 
 DEFAULT_METHOD = "static_qdq"
 SELECTION_RULE = (
-    "Phương án phải đạt mọi tiêu chí trong `gates`, gồm cả không phụ thuộc batch khi tính cả các luồng bất thường "
-    "(loại dynamic_quint8; bản này cũng chậm hơn bản static). Giữa hai bản static có cùng độ chính xác, chọn "
-    "static_qdq vì chỉ dùng toán tử chuẩn ai.onnx (QOperator cần domain com.microsoft: QGemm, QLinearSoftmax) và là "
-    "định dạng mặc định của quantize_static. Cố định qua DEFAULT_METHOD để tái lập được."
+    "Cả 3 phương án đạt mọi tiêu chí trong `gates` sau khi sửa normalize_vector. Chọn static_qdq vì: (1) kết quả "
+    "của mỗi luồng không phụ thuộc các luồng chạy chung batch (bản static lệch 0 ở mọi batch, bản dynamic vẫn lệch "
+    "số báo nhầm, xem batch_sensitivity); (2) nhanh hơn dynamic trong mọi lần đo; (3) trên tập mở rộng báo nhầm ít "
+    "hơn FP32 và dynamic, đổi lại bỏ sót thêm 1 luồng PortScan; (4) giữa hai bản static có cùng kết quả phân loại, "
+    "QDQ chỉ dùng toán tử chuẩn ai.onnx (QOperator cần domain com.microsoft: QGemm, QLinearSoftmax) và là định dạng "
+    "mặc định của quantize_static. Cố định qua DEFAULT_METHOD để tái lập được."
 )
 
 
-def print_summary(results: dict, n_outliers: int) -> None:
+def print_summary(results: dict) -> None:
     print(f"[4] {'Phương án':<17} {'file KB':>8} {'trọng số B':>10} {'nén':>6} {'acc':>7} {'F1':>7} "
           f"{'recall mr':>9} {'FPR mr':>7} {'đồng thuận':>10} {'median ms':>9}  gate")
     for name, r in results.items():
@@ -55,25 +57,23 @@ def print_summary(results: dict, n_outliers: int) -> None:
               f"{ext.get('false_positive_rate', float('nan')):>7.4f} {agree:>10.4f} "
               f"{r['latency']['median_ms']:>9.4f}  {gate}")
     for name in METHODS:
-        shifts = ", ".join(f"batch {bs}: recall {b['recall']:.4f}" for bs, b in results[name]["batch_sensitivity"].items())
+        shifts = ", ".join(f"batch {bs}: recall {b['recall']:.4f}, FPR {b['false_positive_rate']:.5f}"
+                           for bs, b in results[name]["batch_sensitivity"].items())
         failed = [k for k, v in results[name]["gates"].items() if not v]
         print(f"    {name:<17} {shifts} | không đạt: {failed or 'không có'}")
-        if "batch_sensitivity_without_negative_outliers" in results[name]:
-            clean = ", ".join(f"batch {bs}: recall {b['recall']:.4f}"
-                              for bs, b in results[name]["batch_sensitivity_without_negative_outliers"].items())
-            print(f"    {'':<17} bỏ {n_outliers} luồng có giá trị < -1: {clean}")
 
 
-def build_report(method: str, results: dict, n_train: int, n_holdout: int, n_extended, n_outliers: int) -> dict:
+def build_report(method: str, results: dict, n_train: int, n_holdout: int, n_extended, n_floored: int) -> dict:
     return {
         "selected_method": method,
         "selection_rule": SELECTION_RULE,
         "notes": [
             "Đánh giá ở batch 1; dynamic_quint8 ở batch 1 cho kết quả gần như FP32.",
-            f"Độ phụ thuộc batch của dynamic_quint8 chỉ do {n_outliers} luồng BENIGN có giá trị âm cực lớn sau "
-            "normalize_vector (lỗi dữ liệu CIC ở flow_duration, flow_byts_s, flow_pkts_s, flow_iat_mean; hàm chuẩn hóa "
-            "giữ nguyên số âm). Bỏ các luồng này thì dynamic cho cùng recall ở mọi batch "
-            "(batch_sensitivity_without_negative_outliers). Bản static chịu được vì scale cố định.",
+            f"normalize_vector cắt giá trị < -1 về -1 (sửa 16/11/2026). Tập mở rộng có {n_floored} luồng BENIGN mang "
+            "giá trị thô âm cực lớn (lỗi đo CIC ở flow_duration, flow_byts_s, flow_pkts_s, flow_iat_mean, tới -1.93e8). "
+            "Với quy tắc cũ (giữ nguyên số âm) các giá trị này đi thẳng vào mô hình và làm recall của dynamic_quint8 "
+            "tụt còn 0.894 ở batch 64, 0.212 ở batch 4096. Train và holdout không có giá trị < -1 nên mô hình FP32 "
+            "huấn luyện lại và mô hình INT8 lượng tử hóa lại trùng từng byte với bản trước khi sửa.",
             "Hai bản static giữ nút Softmax ở FP32 (nodes_to_exclude) để xác suất cộng lại đúng bằng 1; Conv và Gemm "
             "vẫn là INT8. Xác suất vẫn thô hơn FP32 (distinct_attack_probabilities), nên cảnh báo theo argmax "
             "hoặc ngưỡng 0.5 thay vì ngưỡng xác suất mịn.",
@@ -85,7 +85,7 @@ def build_report(method: str, results: dict, n_train: int, n_holdout: int, n_ext
         "environment": {"onnxruntime": ort.__version__, "onnx": onnx.__version__, "numpy": np.__version__,
                         "platform": sys.platform, "session": "intra_op=1, inter_op=1, ORT_SEQUENTIAL, batch 1"},
         "data": {"calibration": f"train split ({n_train} mẫu, seed {RANDOM_STATE})",
-                 "holdout": n_holdout, "extended": n_extended, "extended_rows_with_value_below_minus1": n_outliers},
+                 "holdout": n_holdout, "extended": n_extended, "extended_rows_floored_by_normalize": n_floored},
         "quantization": {"dynamic_quint8": "quantize_dynamic, weight QUInt8",
                          "static_qoperator": "quantize_static QOperator, activation QUInt8, weight QInt8, MinMax, Softmax FP32",
                          "static_qdq": "quantize_static QDQ, activation QUInt8, weight QInt8, MinMax, Softmax FP32"},
@@ -111,20 +111,22 @@ def main() -> int:
 
     cic = Path(args.cic_csv)
     if cic.is_file():
-        x_ext, y_ext = load_extended(cic, Path(args.data))
+        x_ext, y_ext, raw_ext = load_extended(cic, Path(args.data), return_raw=True)
+        n_floored = count_floored_rows(raw_ext)
         print(f"[2] Tập mở rộng: {len(y_ext):,} luồng chưa dùng (BENIGN {int((y_ext == 0).sum()):,}, "
-              f"PortScan {int((y_ext == 1).sum()):,}), đã kiểm tra 2,000 mẫu cũ khớp từng dòng")
+              f"PortScan {int((y_ext == 1).sum()):,}), đã kiểm tra 2,000 mẫu cũ khớp từng dòng; "
+              f"{n_floored} luồng có giá trị thô < -1 được cắt về -1")
     else:
         x_ext = y_ext = None
+        n_floored = 0
         print(f"[2] [WARN] Không thấy CSV gốc {cic.name}; bỏ qua tập mở rộng (báo cáo sẽ thiếu tiêu chí này)")
-    n_outliers = int(outlier_mask(x_ext).sum()) if x_ext is not None else 0
 
     cand_dir = Path(tempfile.mkdtemp(prefix="edgeguard_cand_"))
     try:
         paths = {"fp32": fp32_path, **quantize_all(fp32_path, x_tr, cand_dir)}
         print(f"[3] Đã lượng tử hóa {len(METHODS)} phương án: {', '.join(METHODS)}")
         results = evaluate_candidates(paths, x_te, y_te, x_ext, y_ext, args.latency_runs)
-        print_summary(results, n_outliers)
+        print_summary(results)
 
         chosen = results[args.method]
         if not chosen["passes_all_gates"]:
@@ -138,7 +140,7 @@ def main() -> int:
     finally:
         shutil.rmtree(cand_dir, ignore_errors=True)
 
-    report = build_report(args.method, results, len(y_tr), len(y_te), None if y_ext is None else len(y_ext), n_outliers)
+    report = build_report(args.method, results, len(y_tr), len(y_te), None if y_ext is None else len(y_ext), n_floored)
     out_report = Path(args.out_report)
     out_report.parent.mkdir(parents=True, exist_ok=True)
     out_report.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")

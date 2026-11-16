@@ -21,11 +21,11 @@ for p in (str(APP_DIR), str(APP_DIR / "scripts")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from int8_dataset import OUTLIER_THRESHOLD, outlier_mask  # noqa: E402
+from int8_dataset import count_floored_rows  # noqa: E402
 from int8_evaluation import gate_check  # noqa: E402
 from int8_runtime import TrainCalibrationReader  # noqa: E402
 from quantize_int8 import DEFAULT_METHOD  # noqa: E402
-from src.config import MODEL_FEATURE_NAMES  # noqa: E402
+from src.config import FEATURE_NAMES_15, MODEL_FEATURE_NAMES  # noqa: E402
 
 INT8_PATH = APP_DIR / "models" / "edgeguard_int8.onnx"
 REPORT_PATH = APP_DIR / "reports" / "phase04_int8_quantization.json"
@@ -49,17 +49,16 @@ def test_report_matches_model_and_passes_all_gates(report):
     for key in ("extended_recall_drop", "extended_fpr_increase", "extended_label_agreement", "batch_invariance"):
         assert key in res["gates"], f"Báo cáo thiếu tiêu chí {key} (cần chạy với CSV CIC-IDS2017 gốc)"
     assert report["data"]["extended"] > 100_000
-    assert report["results"]["dynamic_quint8"]["gates"]["batch_invariance"] is False
 
 
-def test_report_explains_dynamic_batch_dependence_by_outliers(report):
-    """Bỏ các luồng giá trị < -1 thì bản dynamic hết phụ thuộc batch; bản được chọn ổn định trong cả hai trường hợp."""
-    assert report["data"]["extended_rows_with_value_below_minus1"] > 0
-    dyn = report["results"]["dynamic_quint8"]["batch_sensitivity_without_negative_outliers"]
-    assert all(b["recall_shift"] < 1e-9 for b in dyn.values())
-    chosen = report["results"][report["selected_method"]]
-    for key in ("batch_sensitivity", "batch_sensitivity_without_negative_outliers"):
-        assert all(b["recall_shift"] < 1e-9 and b["fpr_shift"] < 1e-9 for b in chosen[key].values())
+def test_report_supports_selection_of_static_qdq(report):
+    """Căn cứ chọn static_qdq: không lệch theo batch, nhanh hơn dynamic, báo nhầm không nhiều hơn FP32 và dynamic."""
+    res = report["results"]
+    chosen, dyn, fp32 = res[report["selected_method"]], res["dynamic_quint8"], res["fp32"]
+    assert all(b["recall_shift"] == 0 and b["fpr_shift"] == 0 for b in chosen["batch_sensitivity"].values())
+    assert chosen["latency"]["median_ms"] < dyn["latency"]["median_ms"]
+    assert chosen["extended"]["confusion"]["fp"] <= min(fp32["extended"]["confusion"]["fp"], dyn["extended"]["confusion"]["fp"])
+    assert report["data"]["extended_rows_floored_by_normalize"] > 0, "báo cáo phải ghi số luồng bị cắt về -1"
 
 
 def test_gate_check_rejects_batch_dependent_candidate():
@@ -93,9 +92,10 @@ def test_calibration_reader_uses_every_train_row_and_rewinds():
     np.testing.assert_array_equal(drain(), x)
 
 
-def test_outlier_mask_flags_only_values_below_minus_one():
-    """-1 là giá trị hợp lệ (init_bwd_win_byts); chỉ giá trị nhỏ hơn -1 mới bị coi là lỗi dữ liệu."""
-    x = np.zeros((3, N_FEATURES), dtype=np.float32)
-    x[1, -1] = OUTLIER_THRESHOLD
-    x[2, 0] = -1.93e8
-    np.testing.assert_array_equal(outlier_mask(x), [False, False, True])
+def test_count_floored_rows_counts_only_model_columns_below_minus_one():
+    """-1 hợp lệ (init_bwd_win_byts); chỉ đếm giá trị < -1 ở 13 cột mô hình, bỏ qua cột cờ TCP không vào mô hình."""
+    raw = np.zeros((4, len(FEATURE_NAMES_15)))
+    raw[1, FEATURE_NAMES_15.index("init_bwd_win_byts")] = -1.0
+    raw[2, FEATURE_NAMES_15.index("flow_byts_s")] = -1.93e8
+    raw[3, FEATURE_NAMES_15.index("syn_flag_cnt")] = -5.0
+    assert count_floored_rows(raw) == 1

@@ -3,7 +3,7 @@ Phase 04: chỉ số, tiêu chí nghiệm thu và đánh giá các phương án 
 
   - `metrics`: accuracy, precision, recall, F1, tỷ lệ báo nhầm, confusion matrix, độ đồng thuận nhãn với FP32.
   - `batch_sensitivity`: recall và báo nhầm ở batch 64 và 4096 so với batch 1. Lượng tử hóa động tính scale
-    kích hoạt theo từng batch, nên một luồng có giá trị cực lớn làm sai scale của cả batch.
+    kích hoạt theo từng batch, nên kết quả của một luồng phụ thuộc các luồng chạy chung batch.
   - `gate_check`: so một phương án với ngưỡng `GATES`; `evaluate_candidates`: chạy toàn bộ đánh giá.
 """
 
@@ -11,7 +11,6 @@ from pathlib import Path
 
 import numpy as np
 
-from int8_dataset import outlier_mask
 from int8_runtime import interleaved_latency, make_session, model_info, predict, weight_bytes
 
 # Ngưỡng nghiệm thu (plans/edgeguard-nids-full-submit/phase-04-int8-quantization-and-onnx-export.md, mục 6).
@@ -106,10 +105,6 @@ def evaluate_candidates(paths: dict, x_te, y_te, x_ext=None, y_ext=None, latency
             r["extended"] = metrics(y_ext, predict(sess, x_ext), None if name == "fp32" else base_ext)
         x_b, y_b = (x_ext, y_ext) if x_ext is not None else (x_te, y_te)
         r["batch_sensitivity"] = batch_sensitivity(sess, x_b, y_b, r.get("extended", r["holdout"]))
-        clean = ~outlier_mask(x_b)
-        if not clean.all():
-            r["batch_sensitivity_without_negative_outliers"] = batch_sensitivity(
-                sess, x_b[clean], y_b[clean], metrics(y_b[clean], predict(sess, x_b[clean])))
         results[name] = r
     for name in results:
         if name != "fp32":

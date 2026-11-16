@@ -6,8 +6,8 @@ Phase 04: dữ liệu cho lượng tử hóa và đánh giá INT8.
   - `load_extended`: tái tạo đúng quy trình lọc của `prepare_dataset.py` trên CSV CIC-IDS2017 gốc, bỏ 2,000 dòng
     đã lấy mẫu (kiểm tra khớp từng dòng với `features_15_dim.csv`), còn lại toàn bộ luồng chưa dùng
     (107,689 BENIGN, 922 PortScan).
-  - `outlier_mask`: luồng có giá trị < -1 sau chuẩn hóa. Giá trị hợp lệ nhỏ nhất là -1 (`init_bwd_win_byts`);
-    nhỏ hơn là lỗi dữ liệu CIC mà `normalize_vector` giữ nguyên vì chỉ áp `log1p` cho số không âm.
+  - `count_floored_rows`: số luồng có giá trị thô < -1 ở các cột mô hình. Giá trị âm hợp lệ duy nhất là -1
+    (`init_bwd_win_byts`); nhỏ hơn là lỗi đo của CIC, `normalize_vector` cắt về -1 (trước bản sửa thì giữ nguyên).
 """
 
 import sys
@@ -22,11 +22,10 @@ for _p in (APP_DIR, APP_DIR / "scripts"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 from src.config import FEATURE_NAMES_15, MODEL_FEATURE_INDICES, RANDOM_STATE  # noqa: E402
-from src.features.flow_extractor import FlowExtractor  # noqa: E402
+from src.features.flow_extractor import NEGATIVE_FLOOR, FlowExtractor  # noqa: E402
 
 TEST_SIZE = 0.2
 DEFAULT_CIC_CSV = REPO_DIR / "tmp" / "cicids2017" / "MachineLearningCVE" / "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv"
-OUTLIER_THRESHOLD = -1.0
 
 
 def preprocess(raw: np.ndarray) -> np.ndarray:
@@ -45,8 +44,11 @@ def load_split(data_path: Path):
     return preprocess(raw_tr), y_tr, preprocess(raw_te), y_te
 
 
-def load_extended(cic_csv: Path, processed_csv: Path):
-    """Toàn bộ luồng CIC đã lọc như Phase 01 nhưng KHÔNG nằm trong 2,000 mẫu huấn luyện/holdout."""
+def load_extended(cic_csv: Path, processed_csv: Path, return_raw: bool = False):
+    """Toàn bộ luồng CIC đã lọc như Phase 01 nhưng KHÔNG nằm trong 2,000 mẫu huấn luyện/holdout.
+
+    Trả về `x, y` (đã chuẩn hóa, 13 cột); `return_raw=True` trả thêm giá trị thô 15 cột trước chuẩn hóa.
+    """
     import prepare_dataset as P
 
     df = pd.read_csv(cic_csv, encoding="utf-8", encoding_errors="replace", low_memory=False)
@@ -70,9 +72,10 @@ def load_extended(cic_csv: Path, processed_csv: Path):
 
     rest = data.drop(index=sampled_idx)
     y = rest["Label"].map(P.LABEL_TO_INT).to_numpy(dtype=np.int64)
-    return preprocess(rest[FEATURE_NAMES_15].to_numpy(dtype=np.float64)), y
+    raw = rest[FEATURE_NAMES_15].to_numpy(dtype=np.float64)
+    return (preprocess(raw), y, raw) if return_raw else (preprocess(raw), y)
 
 
-def outlier_mask(x: np.ndarray) -> np.ndarray:
-    """True cho luồng có ít nhất một giá trị < -1 sau chuẩn hóa."""
-    return (np.asarray(x) < OUTLIER_THRESHOLD).any(axis=1)
+def count_floored_rows(raw: np.ndarray) -> int:
+    """Số luồng (giá trị thô 15 cột) có ít nhất một cột đầu vào mô hình < -1, tức bị `normalize_vector` cắt về -1."""
+    return int((np.asarray(raw)[:, MODEL_FEATURE_INDICES] < NEGATIVE_FLOOR).any(axis=1).sum())
