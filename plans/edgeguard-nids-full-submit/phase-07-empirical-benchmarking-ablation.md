@@ -113,9 +113,9 @@ assert acc_agreement >= 98.0, 'Agreement between models is below acceptable thre
 
 | Chỉ số đánh giá | Baseline (FP32) | Optimized (INT8) | Ngưỡng cam kết CE340 | Đánh giá |
 | :--- | :---: | :---: | :---: | :---: |
-| **Kích thước trọng số** | **30,408 B** (7.602 tham số) | **7,877 B** | Giảm ≥ 3.0x | ✅ 3.86x (Phase 04) |
-| **Kích thước file ONNX** | **31.66 KB** | **16.07 KB** | Không dùng làm tiêu chí nén | ✅ 1.97x (Phase 04) |
-| **Recall / báo nhầm, tập CIC mở rộng** | **0.9870 / 1.03%** | **0.9859 / 0.96%** (Phase 04, batch 1) | Báo cáo kèm khoảng tin cậy | 🔲 PENDING (còn khoảng tin cậy) |
+| **Kích thước trọng số** | **30,408 B** (7.602 tham số) | **7,868 B** | Giảm ≥ 3.0x | ✅ 3.86x (Phase 04) |
+| **Kích thước file ONNX** | **31.66 KB** | **15.61 KB** | Không dùng làm tiêu chí nén | ✅ 2.03x (Phase 04) |
+| **Recall / báo nhầm, tập CIC mở rộng** | **0.9870 / 1.03%** | **0.9870 / 1.03%** (Phase 04, dynamic, batch 1) | Báo cáo kèm khoảng tin cậy | 🔲 PENDING (còn khoảng tin cậy) |
 | **Recall / báo nhầm, lưu lượng tự bắt** | Chưa đo | Đo lại | `nmap` được phát hiện, ≤ 1 cảnh báo nhầm/giờ | 🔲 PENDING |
 | **Độ trễ suy luận trung bình** | < 2.0 ms | **< 2.0 ms** | **< 2.0 ms** | 🔲 PENDING |
 | **Độ trễ phân vị P95** | < 3.0 ms | **< 3.0 ms** | **< 3.0 ms** | 🔲 PENDING |

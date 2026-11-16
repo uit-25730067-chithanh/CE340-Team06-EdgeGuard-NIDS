@@ -50,8 +50,9 @@ Một ứng dụng AI biên nhắm đến bảo vệ an ninh mạng cá nhân kh
 - **Luồng 1 gói:** CSV CIC-IDS2017 không có luồng nào dưới 2 gói (kiểm tra trên 286,467 dòng), nên engine chỉ phân loại luồng có ≥ 2 gói.
 - **Thời điểm phân loại:** CICFlowMeter chỉ xuất luồng đã kết thúc; engine phân loại khi luồng kết thúc (FIN/RST) hoặc hết `window_timeout_sec`, không phân loại luồng đang dở.
 - **Luật cảnh báo:** tỷ lệ báo nhầm theo từng luồng khoảng 1% (tập mở rộng, ngưỡng 0.5), nên chỉ chuyển 🔴 ALERT khi một IP nguồn có ≥ `syn_alert_threshold` luồng bị phân loại PortScan trong cửa sổ T giây. Ngưỡng xác suất chọn bằng kiểm định chéo trên tập train (tham khảo tập mở rộng: ngưỡng 0.9 cho báo nhầm 0.61%, recall 0.966).
-- **Lớp lệch nặng (bổ sung 16/11/2026 từ Phase 04):** trên 108,611 luồng CIC chưa dùng (107,689 BENIGN, 922 PortScan), F1 theo từng luồng chỉ khoảng 0.62 ở FP32 (1,113 báo nhầm so với 910 phát hiện đúng, ngưỡng 0.5) và 0.64 ở INT8 (1,029 so với 909). Không ngưỡng nào đưa precision theo luồng lên quá khoảng 0.63 (FP32 ngưỡng 0.95: báo nhầm 0.53%, recall 0.966), nên luật cảnh báo bắt buộc gộp theo IP nguồn và cửa sổ thời gian như trên, và được đánh giá ở mức cảnh báo (số cảnh báo nhầm mỗi giờ, IP quét có bị phát hiện không), không dùng F1 theo luồng làm chỉ tiêu.
-- **Ngưỡng cho mô hình INT8:** xác suất INT8 thô hơn FP32 (437 so với 107,572 mức trên tập mở rộng), nên ngưỡng phải chọn lại trên đầu ra của `edgeguard_int8.onnx`. Ở ngưỡng 0.7, recall INT8 đã giảm còn 0.966 trong khi FP32 vẫn 0.986; ở ngưỡng 0.9 hai mô hình gần như nhau (INT8 recall 0.966, báo nhầm 0.62%; FP32 recall 0.966, báo nhầm 0.61%). Các số này chỉ để tham khảo; ngưỡng chính thức chọn bằng kiểm định chéo trên tập train.
+- **Lớp lệch nặng (bổ sung 16/11/2026 từ Phase 04):** trên 108,611 luồng CIC chưa dùng (107,689 BENIGN, 922 PortScan), F1 theo từng luồng chỉ khoảng 0.62 ở cả FP32 (1,113 báo nhầm so với 910 phát hiện đúng, ngưỡng 0.5) lẫn INT8 dynamic (1,114 so với 910). Ngay cả ở ngưỡng 0.99, precision theo luồng cũng chỉ khoảng 0.69 ở FP32 (888 đúng, 392 nhầm) và 0.70 ở INT8 (879 đúng, 374 nhầm), đổi lại recall giảm còn 0.963 và 0.953. Vì vậy luật cảnh báo bắt buộc gộp theo IP nguồn và cửa sổ thời gian như trên, và được đánh giá ở mức cảnh báo (số cảnh báo nhầm mỗi giờ, IP quét có bị phát hiện không), không dùng F1 theo luồng làm chỉ tiêu.
+- **Ngưỡng cho mô hình INT8:** mô hình INT8 là bản lượng tử hóa động; xác suất gần mịn như FP32 (102,423 so với 107,572 mức trên tập mở rộng) nhưng điểm vận hành vẫn lệch: ở ngưỡng 0.7 recall INT8 0.978 so với 0.986 của FP32; ở ngưỡng 0.9 như nhau (recall 0.966, báo nhầm 0.62% so với 0.61%); ở ngưỡng 0.99 là 0.953 so với 0.963. Vì vậy ngưỡng phải chọn trên đầu ra của chính `edgeguard_int8.onnx`. Các số này chỉ để tham khảo; ngưỡng chính thức chọn bằng kiểm định chéo trên tập train.
+- **Gọi mô hình từng luồng:** bản INT8 tính scale activation theo từng lần gọi, nên gom nhiều luồng vào một batch làm kết quả phụ thuộc các luồng chạy chung (trên tập mở rộng, số báo nhầm dao động 1,088 đến 1,114 theo kích thước batch). Engine gọi mô hình với batch 1; ở độ trễ khoảng 0.03 ms/luồng, thông lượng vẫn xa mục tiêu 1,000 luồng/giây.
 
 ---
 
@@ -100,6 +101,7 @@ python3 main.py --mode fp32 --simulate --duration 5
 - [ ] Chỉ phân loại luồng có ≥ 2 gói, phân loại khi luồng kết thúc (FIN/RST hoặc hết `window_timeout_sec`).
 - [ ] Luật cảnh báo gộp theo IP nguồn: ≥ `syn_alert_threshold` luồng PortScan trong cửa sổ T giây; ngưỡng xác suất chọn bằng kiểm định chéo trên tập train.
 - [ ] Chọn ngưỡng trên đầu ra của `edgeguard_int8.onnx` (không dùng lại ngưỡng của FP32) và báo cáo chỉ tiêu ở mức cảnh báo theo IP, không theo F1 từng luồng.
+- [ ] Engine gọi `edgeguard_int8.onnx` từng luồng một (batch 1) vì bản lượng tử hóa động phụ thuộc batch.
 - [ ] Mở rộng `tests/test_live_pipeline_regression.py` cho đường đi đầy đủ sniffer → engine → trạng thái 🟢/🔴.
 
 ---

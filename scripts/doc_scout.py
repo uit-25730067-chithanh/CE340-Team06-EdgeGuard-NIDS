@@ -481,7 +481,7 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
         "🎯 BẢN CHUẨN KIẾN TRÚC & SSOT DỰ ÁN (GROUND TRUTH):\n"
         "1. Đề tài: EdgeGuard NIDS - Local Card Network Intrusion Detection System (Wi-Fi Cafe Guard).\n"
         "2. Bộ mô hình học sâu biên cục bộ (100% On-Device ONNX Runtime CPU):\n"
-        "   - Kiến trúc: 1D-CNN INT8 Quantized Model (Static Quantization QDQ, activation QUInt8, weight QInt8).\n"
+        "   - Kiến trúc: 1D-CNN INT8 Quantized Model (Dynamic Quantization QUInt8).\n"
         "   - Ràng buộc tài nguyên: Kích thước < 1MB, Độ trễ suy luận < 2ms/flow, RAM thường trực <= 15MB, F1-Score > 95%.\n"
         "   - Bắt gói & trích xuất: Scapy Socket Sniffer + Flow Extractor (đặc trưng số chuẩn hóa log1p từ tập dữ liệu CIC-IDS2017).\n"
         "   - Giao diện: Desktop System Tray (🟢 SECURE / 🔴 ALERT).\n"

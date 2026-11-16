@@ -23,28 +23,29 @@ Mô hình phân loại luồng mạng độc hại sử dụng kiến trúc mạ
 ## 2. Kỹ Thuật Lượng Tử Hóa Sau Huấn Luyện (PTQ INT8 - Phase 04 Hoàn Thành)
 
 Mô hình `edgeguard_int8.onnx` được tạo bằng `scripts/quantize_int8.py` (chạy lại cho ra đúng sha256 bên dưới):
-* **Phương pháp nén:** Lượng tử hóa tĩnh (static) định dạng QDQ: activation `QUInt8`, weight `QInt8`, hiệu chỉnh MinMax trên 1,600 mẫu train (không dùng holdout). Nút Softmax giữ FP32 để xác suất đầu ra cộng lại bằng 1.
-* **Vì sao không dùng dynamic `QUInt8`:** scale kích hoạt tính theo từng batch, nên kết quả của một luồng phụ thuộc các luồng chạy chung. Trước khi `normalize_vector` cắt giá trị < -1 về -1 (sửa 16/11/2026), 10 luồng CIC lỗi làm recall của dynamic tụt từ 0.9870 (batch 1) xuống 0.8937 (batch 64) và 0.2115 (batch 4096). Sau bản sửa dynamic đạt mọi tiêu chí, nhưng số báo nhầm vẫn đổi theo batch (1,088 đến 1,114), chạy chậm hơn static QDQ khoảng 43% và báo nhầm nhiều hơn (1,114 so với 1,029). Bản static cho cùng kết quả ở mọi batch.
-* **Bản sửa `normalize_vector` không đổi mô hình:** train và holdout không có giá trị < -1, nên huấn luyện lại FP32 và lượng tử hóa lại đều ra tệp trùng từng byte với sha256 bên dưới.
-* **Định dạng triển khai:** ONNX IR 8, chỉ toán tử chuẩn `ai.onnx` opset 17 (không cần domain `com.microsoft`), nạp bằng `CPUExecutionProvider`.
+* **Phương pháp nén:** Lượng tử hóa động sau huấn luyện (Post-Training Dynamic Quantization, `quantize_dynamic`): trọng số Conv và Gemm lưu `uint8` có zero point (per-tensor), scale của activation tính lúc chạy bằng `DynamicQuantizeLinear`; bias và Softmax giữ FP32. Không cần dữ liệu hiệu chỉnh.
+* **Vì sao chọn dynamic thay vì 2 phương án static (QOperator, QDQ):** cả 3 đều đạt mọi tiêu chí và khác biệt nhỏ. Bản dynamic bám FP32 sát nhất (đồng thuận nhãn 100% trên holdout, 99.97% trên tập mở rộng, so với 99.50% và 99.90% của static), xác suất gần mịn như FP32 (102,423 so với 437 mức của static trên tập mở rộng), không phụ thuộc dữ liệu hiệu chỉnh và khớp đề cương đã duyệt. Thí nghiệm so sánh ở `notebooks/04_post_training_quantization_int8.ipynb` (mục 7).
+* **Đánh đổi cần biết:** chậm hơn FP32 khoảng 1.5 - 1.7 lần và chậm hơn bản static (vẫn xa ngưỡng 1.5 ms); scale kích hoạt tính theo từng batch nên số báo nhầm trên tập mở rộng dao động 1,088 đến 1,114 khi đổi kích thước batch, engine nên suy luận từng luồng; nhạy với đầu vào cực lớn: trước khi `normalize_vector` cắt giá trị < -1 về -1 (sửa 16/11/2026), 10 luồng CIC lỗi làm recall tụt từ 0.9870 (batch 1) xuống 0.2115 (batch 4096). Test `test_int8_corrupt_flow_does_not_change_other_flows_in_batch` canh chừng lỗi này.
+* **Định dạng triển khai:** ONNX IR 8, chỉ toán tử chuẩn `ai.onnx` opset 17 (`DynamicQuantizeLinear`, `ConvInteger`, `MatMulInteger`), nạp bằng `CPUExecutionProvider`.
 * **Kết quả thực nghiệm (16/11/2026, Windows, ORT 1.31.1, luồng đơn, batch 1):**
 
 | Chỉ số | `edgeguard_fp32.onnx` | `edgeguard_int8.onnx` |
 | :--- | :---: | :---: |
-| Kích thước file | 31.66 KB | 16.07 KB (giảm 1.97x) |
-| Trọng số (tổng initializer) | 30,408 B | 7,877 B (giảm 3.86x) |
+| Kích thước file | 31.66 KB | 15.61 KB (giảm 2.03x) |
+| Trọng số (tổng initializer) | 30,408 B | 7,868 B (giảm 3.86x) |
 | Holdout 400 mẫu: Accuracy / Recall / F1 | 98.50% / 99.00% / 0.9851 | 98.50% / 99.00% / 0.9851 |
-| Tập mở rộng 108,611 luồng: Recall / báo nhầm | 0.9870 / 1.03% | 0.9859 / 0.96% |
-| Đồng thuận nhãn với FP32 (holdout / mở rộng) | 100% / 100% | 99.50% / 99.90% |
-| Độ trễ median (p95), đo xen kẽ 5,000 lượt | 0.0234 ms (0.0533) | 0.0282 ms (0.0634) |
-| Native ORT RSS delta | 5.49 MB | 5.82 MB |
+| Tập mở rộng 108,611 luồng: Recall / báo nhầm | 0.9870 / 1.03% (1,113 luồng) | 0.9870 / 1.03% (1,114 luồng) |
+| Đồng thuận nhãn với FP32 (holdout / mở rộng) | 100% / 100% | 100% / 99.97% |
+| Số mức P(PortScan) (holdout / mở rộng) | 384 / 107,572 | 378 / 102,423 |
+| Độ trễ median (p95), đo xen kẽ 5,000 lượt | 0.0156 ms (0.0337) | 0.0268 ms (0.0556) |
+| Native ORT RSS delta | 5.49 MB | 6.05 MB |
 
-* **Lưu ý khi dùng:** INT8 không nhanh hơn FP32 với mô hình nhỏ này (thêm nút QuantizeLinear/DequantizeLinear); xác suất INT8 thô hơn FP32 (141 so với 384 mức trên holdout), nên cảnh báo theo argmax hoặc ngưỡng 0.5.
+* **Lưu ý khi dùng:** INT8 không nhanh hơn FP32 với mô hình nhỏ này (thêm bước lượng tử hóa activation lúc chạy); gọi mô hình từng luồng một để kết quả không phụ thuộc các luồng khác; chọn ngưỡng cảnh báo trên đầu ra của chính `edgeguard_int8.onnx`.
 
 ---
 
 ## 3. Quản Trị Tệp Trọng Số (Model Artifacts Governance)
 
 * Tệp mô hình cơ sở `edgeguard_fp32.onnx` đã được huấn luyện và nghiệm thu qua `tests/test_inference.py` (10/10 tests passed trên 400 mẫu holdout, kiểm chứng native ORT RSS delta ~5.8 MB < 10.0 MB trên Windows) ở **Phase 03**.
-* Tệp lượng tử hóa `edgeguard_int8.onnx` được nghiệm thu qua `tests/test_quantization.py` và `tests/test_quantization_pipeline.py` (17/17 tests passed) ở **Phase 04**, sha256 `5834dfc90aa69aa4b855bee8b95aedeb63991fe58f332e2c1f52a81a8e588a2c`. Số đo đầy đủ của 3 phương án nằm ở `reports/phase04_int8_quantization.json`.
+* Tệp lượng tử hóa `edgeguard_int8.onnx` được nghiệm thu qua `tests/test_quantization.py` và `tests/test_quantization_pipeline.py` (18/18 tests passed) ở **Phase 04**, sha256 `766ac504598153b655748654c10ab1afcd6306c290ea174a06434c479f1d6ddd`. Số đo đầy đủ của 3 phương án nằm ở `reports/phase04_int8_quantization.json`.
 * Theo quy chế repo học phần CE340, các tệp mô hình nhị phân kích thước > 50MB bị nghiêm cấm commit lên Git. Mô hình tinh gọn của đồ án EdgeGuard NIDS (< 100 KB) hoàn toàn đáp ứng ngưỡng lưu trữ an toàn.

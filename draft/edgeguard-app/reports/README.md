@@ -6,7 +6,7 @@ Thư mục lưu trữ các số liệu đo đạc khách quan, biểu đồ tr�
 
 ## 🧮 Lượng Tử Hóa INT8 (Phase 04)
 
-- `phase04_int8_quantization.json`: sinh bởi `scripts/quantize_int8.py`. Chứa số đo của FP32 và 3 phương án lượng tử hóa (dynamic `QUInt8`, static QOperator, static QDQ) trên holdout 400 mẫu và 108,611 luồng CIC-IDS2017 chưa dùng, độ phụ thuộc batch, độ trễ đo xen kẽ, các tiêu chí nghiệm thu, sha256 mô hình và lý do chọn static QDQ.
+- `phase04_int8_quantization.json`: sinh bởi `scripts/quantize_int8.py`. Chứa số đo của FP32 và 3 phương án lượng tử hóa (dynamic `QUInt8`, static QOperator, static QDQ) trên holdout 400 mẫu và 108,611 luồng CIC-IDS2017 chưa dùng, độ phụ thuộc batch, độ trễ đo xen kẽ, các tiêu chí nghiệm thu, sha256 mô hình và lý do chọn dynamic `QUInt8`.
 
 ---
 
