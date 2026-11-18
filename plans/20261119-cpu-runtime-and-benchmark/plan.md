@@ -1,7 +1,7 @@
 ---
 title: "Kế Hoạch Xây Dựng CPU Runtime & Benchmark Harness Cho EdgeGuard NIDS"
 date: "2026-11-19"
-status: in_progress
+status: completed
 priority: P0
 effort: "4h"
 sprint: "Sprint 3 (Tuần 5-6) & Sprint 4 (Tuần 7)"
@@ -71,7 +71,7 @@ Kế hoạch này giải quyết trọn vẹn 3 mục tiêu cốt lõi:
 | **02** | Xây Dựng Benchmark Harness & CLI | `src/engine/benchmark.py`<br>`scripts/measure_latency.py` | Completed | [phase-02-benchmark-harness-cli.md](./phase-02-benchmark-harness-cli.md) |
 | **03** | Xây Dựng Bộ Test Suite Đa Kịch Bản | `tests/test_inference_engine.py`<br>`tests/test_benchmark_harness.py` | Completed | [phase-03-test-suites.md](./phase-03-test-suites.md) |
 | **04** | Kiểm Thử Thực Tế & Đối Chứng A/B | `reports/empirical_benchmark_report.md`<br>`reports/empirical_benchmark_metrics.json` | Completed | [phase-04-empirical-benchmark-verification.md](./phase-04-empirical-benchmark-verification.md) |
-| **05** | Rà Soát Mã Nguồn & Git Split-Push | Toàn bộ các file tạo mới | In Progress | [phase-05-code-review-and-git-pr.md](./phase-05-code-review-and-git-pr.md) |
+| **05** | Rà Soát Mã Nguồn & Git Split-Push | Toàn bộ các file tạo mới | Completed | [phase-05-code-review-and-git-pr.md](./phase-05-code-review-and-git-pr.md) |
 
 ---
 
