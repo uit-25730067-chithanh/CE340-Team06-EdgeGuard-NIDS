@@ -1,0 +1,160 @@
+"""EdgeGuard NIDS - Test Suite for ONNX CPU Inference Engine.
+Course: Trí tuệ nhân tạo cho hệ thống nhúng (CE340) - ThS. Phan Đình Duy
+Team: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
+Phase: Phase 04 (Inference Engine & Real-time Classification Verification)
+"""
+
+import time
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from src.config import CLASS_LABELS, TARGET_METRICS
+from src.engine.inference_engine import InferenceEngine
+from src.features.flow_extractor import FlowRecord
+
+
+@pytest.fixture(scope="module")
+def engine_int8():
+    """Initializes standard INT8 quantized CPU inference engine."""
+    return InferenceEngine(mode="int8", threshold=0.70)
+
+
+@pytest.fixture(scope="module")
+def engine_fp32():
+    """Initializes baseline FP32 CPU inference engine."""
+    return InferenceEngine(mode="fp32", threshold=0.70)
+
+
+def test_inference_engine_init(engine_int8, engine_fp32):
+    """Verify initialization and metadata for both FP32 and INT8 engines."""
+    assert engine_int8.mode == "int8"
+    assert engine_int8.threshold == 0.70
+    assert engine_int8.session is not None
+    assert engine_int8.input_name == "flow_features"
+
+    info_int8 = engine_int8.get_model_info()
+    assert info_int8["mode"] == "int8"
+    assert info_int8["size_kb"] > 0
+    assert info_int8["labels"] == CLASS_LABELS
+
+    assert engine_fp32.mode == "fp32"
+    info_fp32 = engine_fp32.get_model_info()
+    assert info_fp32["mode"] == "fp32"
+    assert info_fp32["size_kb"] > info_int8["size_kb"]
+
+
+def test_inference_engine_missing_model_raises_error():
+    """Verify FileNotFoundError is raised when target model file is absent."""
+    with pytest.raises(FileNotFoundError, match="Specified model file does not exist"):
+        InferenceEngine(model_path="non_existent_edgeguard_model.onnx")
+
+
+def test_inference_engine_input_polymorphism(engine_int8):
+    """Verify polymorphic input: raw 15-D, preprocessed 13-D, and FlowRecord."""
+    # 1. Raw 15-D vector (both 1D and 2D)
+    raw_15_1d = np.zeros(15, dtype=np.float32)
+    res_15 = engine_int8.predict(raw_15_1d)
+    assert res_15["label"] in CLASS_LABELS.values()
+
+    raw_15_2d = np.zeros((1, 15), dtype=np.float32)
+    assert engine_int8.predict(raw_15_2d)["label"] in CLASS_LABELS.values()
+
+    # 2. Normalized 13-D vector
+    norm_13 = np.zeros(13, dtype=np.float32)
+    res_13 = engine_int8.predict(norm_13)
+    assert res_13["label"] in CLASS_LABELS.values()
+
+    # 3. FlowRecord object
+    flow = FlowRecord("192.168.1.50", 45000, "192.168.1.1", 80, "TCP", 100.0)
+    flow.last_time = 100.02
+    flow.tot_fwd_pkts, flow.tot_bwd_pkts = 2, 2
+    flow.totlen_fwd_pkts, flow.totlen_bwd_pkts = 120, 150
+    flow.packet_times = [100.0, 100.01, 100.02]
+    flow.syn_flag_cnt, flow.ack_flag_cnt = 1, 1
+    flow.init_bwd_win_byts = 65535
+    res_flow = engine_int8.predict(flow)
+    assert res_flow["label"] in CLASS_LABELS.values()
+
+
+def test_inference_engine_probability_correctness(engine_int8):
+    """Verify probability sum = 1.0, bounds [0, 1], and argmax/threshold alignment."""
+    test_vec = np.ones(15, dtype=np.float32) * 2.0
+    res = engine_int8.predict(test_vec)
+
+    probs = res["probabilities"]
+    assert len(probs) == len(CLASS_LABELS)
+    assert all(0.0 <= p <= 1.0 for p in probs)
+    assert np.isclose(sum(probs), 1.0, atol=1e-5)
+
+    expected_pred = 1 if probs[1] >= engine_int8.threshold else 0
+    assert res["prediction"] == expected_pred
+    assert res["label"] == CLASS_LABELS[expected_pred]
+    expected_conf = probs[1] if expected_pred == 1 else probs[0]
+    assert np.isclose(res["confidence"], expected_conf, atol=1e-5)
+
+
+def test_inference_engine_predict_methods(engine_int8):
+    """Verify single predict, predict_flow, and batch predict_batch."""
+    vec = np.zeros(15, dtype=np.float32)
+
+    # 1. predict() dict output
+    out_dict = engine_int8.predict(vec)
+    for k in ("prediction", "label", "confidence", "probabilities", "latency_us"):
+        assert k in out_dict
+    assert out_dict["latency_us"] > 0
+
+    # 2. predict_flow() tuple output (label, prob, latency_ms)
+    label, prob, lat_ms = engine_int8.predict_flow(vec)
+    assert label in (0, 1)
+    assert 0.0 <= prob <= 1.0
+    assert lat_ms > 0
+
+    # 3. predict_batch() multi-flow output
+    batch_size = 8
+    batch_data = np.zeros((batch_size, 15), dtype=np.float32)
+    labels, probs, batch_lat_ms = engine_int8.predict_batch(batch_data)
+    assert len(labels) == batch_size
+    assert len(probs) == batch_size
+    assert batch_lat_ms > 0
+
+
+def test_inference_engine_anomaly_handling(engine_int8):
+    """Verify robust handling of NaN, Inf, and invalid dimension errors."""
+    # NaN and Inf in 15-D vector
+    anom_15 = np.zeros(15, dtype=np.float32)
+    anom_15[0] = np.nan
+    anom_15[1] = np.inf
+    anom_15[2] = -np.inf
+    res_15 = engine_int8.predict(anom_15)
+    assert np.all(np.isfinite(res_15["probabilities"]))
+
+    # NaN and Inf in 13-D vector
+    anom_13 = np.zeros(13, dtype=np.float32)
+    anom_13[0] = np.nan
+    anom_13[1] = np.inf
+    res_13 = engine_int8.predict(anom_13)
+    assert np.all(np.isfinite(res_13["probabilities"]))
+
+    # Dimension mismatch (e.g. 10 features instead of 13 or 15)
+    with pytest.raises(ValueError, match="Expected 15 or 13 features"):
+        engine_int8.preprocess(np.zeros(10, dtype=np.float32))
+
+
+def test_inference_engine_latency_sla(engine_int8):
+    """Verify single-flow inference latency meets SLA (< 1.0 ms / flow)."""
+    vec = np.zeros(15, dtype=np.float32)
+    for _ in range(10):
+        engine_int8.predict(vec)
+
+    latencies = []
+    for _ in range(50):
+        res = engine_int8.predict(vec)
+        latencies.append(res["latency_us"])
+
+    avg_lat_us = np.mean(latencies)
+    avg_lat_ms = avg_lat_us / 1000.0
+    max_allowed_ms = TARGET_METRICS.get("MAX_INFERENCE_LATENCY_MS", 1.5)
+    assert avg_lat_ms < 1.0, f"Average latency {avg_lat_ms:.3f} ms exceeds 1.0 ms SLA!"
+    assert avg_lat_ms < max_allowed_ms
