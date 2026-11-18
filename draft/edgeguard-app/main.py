@@ -106,7 +106,7 @@ def main() -> int:
         while not stop_requested:
             if args.duration is not None and (time.time() - start_time >= args.duration):
                 break
-            time.sleep(0.5)
+            time.sleep(0.1)
             if not args.quiet:
                 telem = app.get_telemetry()
                 status_str = render_status_line(app.state, telem)

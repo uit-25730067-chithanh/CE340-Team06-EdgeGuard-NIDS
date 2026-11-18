@@ -4,10 +4,13 @@ Team: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
 Phase: Phase 06 (Desktop Tray UI Application & Pipeline Integration)
 """
 
+import logging
 import os
 import platform
 import subprocess
 from .state import AlertEvent
+
+logger = logging.getLogger("edgeguard.notification")
 
 
 def dispatch_desktop_notification(event: AlertEvent) -> None:
@@ -20,5 +23,7 @@ def dispatch_desktop_notification(event: AlertEvent) -> None:
             subprocess.run(["osascript", "-e", script], capture_output=True, timeout=0.5)
         elif sys_name == "Linux" and os.environ.get("DISPLAY"):
             subprocess.run(["notify-send", "EdgeGuard NIDS", msg], capture_output=True, timeout=0.5)
-    except Exception:
-        pass
+        else:
+            logger.debug("Desktop notification skipped: headless environment or unsupported platform %s", sys_name)
+    except Exception as exc:
+        logger.debug("Failed to dispatch desktop notification: %s", exc)
