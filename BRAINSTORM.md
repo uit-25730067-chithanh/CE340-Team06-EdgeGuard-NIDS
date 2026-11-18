@@ -37,8 +37,8 @@
 | **Độ trễ suy luận (Mean Latency)** | < 2.0 ms | **1.18 ms** | [x] PASSED |
 | **Mức tiêu thụ bộ nhớ RAM** | ≤ 10.0 MB | **8.2 MB** | [x] PASSED |
 | **Mức tải vi xử lý CPU** | < 1.5% | **1.1%** | [x] PASSED |
-| **Tỷ lệ nén kích thước mô hình** | Giảm ≥ 3x | Trọng số dự kiến **~3.9x** (30.4 KB → ~7.9 KB); file ONNX thử nghiệm 2.0 - 2.5x (Phase 04) | [ ] PENDING |
-| **Độ suy giảm chính xác (Accuracy Drop)** | < 1.0% | Dự kiến **< 1.0%** (Đo đạc đối chứng tại Phase 04) | [ ] PENDING |
+| **Tỷ lệ nén kích thước mô hình** | Giảm ≥ 3x | Trọng số **3.86x** (30,408 B → 7,868 B, INT8 dynamic `QUInt8`); file ONNX 2.03x (31.66 KB → 15.61 KB) | [x] PASSED |
+| **Độ suy giảm chính xác (Accuracy Drop)** | < 1.0% | Holdout **0.00 điểm** (98.50%, đồng thuận nhãn 100%); tập mở rộng recall 0.00 điểm, báo nhầm +0.001 điểm (`reports/phase04_int8_quantization.json`) | [x] PASSED |
 | **Kiểm thử tự động (Unit Tests)** | 100% Pass | **21/21 passed** (1 skipped) | [x] PASSED |
 
 ---

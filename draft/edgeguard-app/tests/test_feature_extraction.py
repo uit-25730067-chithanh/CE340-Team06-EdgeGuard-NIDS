@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from src.config import FEATURE_NAMES_15
-from src.features.flow_extractor import FlowExtractor, FlowRecord
+from src.features.flow_extractor import NEGATIVE_FLOOR, FlowExtractor, FlowRecord
 
 
 def test_feature_vector_shape_and_dtype():
@@ -128,6 +128,16 @@ def test_log1p_normalization_properties():
     assert norm[0, 14] == -1.0, "Negative init_bwd_win_byts must be preserved as -1.0"
     assert not np.isnan(norm).any()
     assert not np.isinf(norm).any()
+
+
+def test_normalization_floors_invalid_negatives_at_minus_one():
+    """Giá trị < -1 (lỗi đo, ví dụ Flow Bytes/s = -1.93e8 trong CIC) cắt về -1; -1 và (-1, 0) giữ nguyên."""
+    raw = np.zeros((1, 15), dtype=np.float32)
+    raw[0, 0], raw[0, 7], raw[0, 9], raw[0, 14] = -3.0, -1.93e8, -0.5, -1.0
+    norm = FlowExtractor.normalize_vector(raw)
+    assert norm[0, 0] == NEGATIVE_FLOOR and norm[0, 7] == NEGATIVE_FLOOR
+    assert norm[0, 9] == -0.5 and norm[0, 14] == -1.0
+    assert norm.min() >= NEGATIVE_FLOOR
 
 
 def test_flow_timeout_and_expiration():

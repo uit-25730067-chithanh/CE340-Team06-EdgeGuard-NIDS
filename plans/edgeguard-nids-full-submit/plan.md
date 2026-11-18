@@ -21,7 +21,7 @@ sprints: "4 sprints (Ánh xạ 7 tuần học thuật) | Bắt đầu: 21/10/202
 
 Xây dựng hệ thống học máy biên hoàn chỉnh (On-Device Edge AI) bảo vệ máy tính cá nhân khi kết nối Wi-Fi công cộng:
 1. **Thu thập & Tiền xử lý:** Trích xuất vector 15 đặc trưng luồng mạng tối ưu cho thiết bị biên (CIC-IDS2017 Edge Subset) và chuẩn hóa log1p.
-2. **Mô hình hóa & Lượng tử hóa:** Huấn luyện 1D-CNN Baseline FP32 và nén lượng tử hóa INT8 (Post-Training Dynamic Quantization) trên ONNX Runtime CPU.
+2. **Mô hình hóa & Lượng tử hóa:** Huấn luyện 1D-CNN Baseline FP32 và nén lượng tử hóa INT8 (Post-Training Dynamic Quantization, `QUInt8`) trên ONNX Runtime CPU.
 3. **Ứng dụng Biên Thực Thi:** Module bắt gói tin Scapy Socket Sniffer kết hợp khay hệ thống Desktop System Tray cảnh báo trực quan thời gian thực.
 4. **Sản phẩm học thuật:** Báo cáo khoa học Word (.docx ≥ 20 trang), Slide thuyết trình (PPTX 16:9), Video demo 5 phút và Bộ đóng gói nghiệm thu chuẩn UIT `25730067_25730013.zip`.
 
@@ -33,7 +33,7 @@ Xây dựng hệ thống học máy biên hoàn chỉnh (On-Device Edge AI) bả
 | :--- | :--- | :--- |
 | **Sprint 1** | 21/10 - 04/11 (Tuần 1 & 2) | Setup môi trường biên, Scapy, ONNX, kiểm định `verify_final.py` (Phase 00 Passed ✅); Khảo sát tập dữ liệu CIC-IDS2017 & gán nhãn PortScan/Benign 2,000 mẫu (Phase 01 Passed ✅). |
 | **Sprint 2** | 05/11 - 18/11 (Tuần 3 & 4) | Kỹ nghệ 15 đặc trưng luồng mạng biên & chuẩn hóa log1p (Phase 02 Passed ✅ - Tuần 3: 05/11 - 11/11), Huấn luyện 1D-CNN Baseline FP32 & kiểm thử suy luận ONNX CPU (Phase 03 Passed ✅ - hoàn thành sớm 11/11). |
-| **Sprint 3** | 19/11 - 02/12 (Tuần 5 & 6) | Lượng tử hóa INT8 ONNX CPU (Phase 04 - Tuần 5: 19/11 - 25/11), Bắt gói tin Scapy & Ring Buffer (Phase 05 Passed ✅ làm sớm - Tuần 6), Ứng dụng Desktop khay hệ thống Tray UI (Phase 06 - Tuần 6: 26/11 - 02/12). |
+| **Sprint 3** | 19/11 - 02/12 (Tuần 5 & 6) | Lượng tử hóa INT8 ONNX CPU (Phase 04 Passed ✅ làm sớm 16/11 - lịch gốc Tuần 5: 19/11 - 25/11), Bắt gói tin Scapy & Ring Buffer (Phase 05 Passed ✅ làm sớm - Tuần 6), Ứng dụng Desktop khay hệ thống Tray UI (Phase 06 - Tuần 6: 26/11 - 02/12). |
 | **Sprint 4** | 03/12 - 16/12 (Tuần 7 & Nghiệm thu) | Đo đạc thực nghiệm đối chứng 4 chỉ số (Phase 07), Bộ test suite pytest tự động (Phase 08), Báo cáo Word UIT (.docx) (Phase 09), Slide PPTX & Video demo (Phase 10), Đóng gói hồ sơ nghiệm thu cuối kỳ (Phase 11). |
 
 ---
@@ -54,7 +54,7 @@ Xây dựng hệ thống học máy biên hoàn chỉnh (On-Device Edge AI) bả
 | 01 | [Dataset Acquisition & Profiling](./phase-01-dataset-acquisition-and-profiling.md) | **Cẩm** (lead) + **Thanh** | Sprint 1 | `passed` ✅ | 2,000 mẫu CIC-IDS2017 PortScan/Benign cân bằng, phân bố nhãn minh bạch |
 | 02 | [Feature Engineering & Pipeline](./phase-02-feature-engineering-and-pipeline.md) | **Thanh** (lead) + **Cẩm** | Sprint 2 | `passed` ✅ | Trích xuất đủ 15 đặc trưng luồng biên, chuẩn hóa log1p, lưu `features_15_dim.csv`, ablation report |
 | 03 | [Baseline Model Training (FP32)](./phase-03-baseline-model-training-fp32.md) | **Cẩm** (lead) + **Thanh** | Sprint 2 | `passed` ✅ | 1D-CNN 13 đặc trưng đạt Accuracy 98.50%, F1 0.9851, xuất file `edgeguard_fp32.onnx` (31.66 KB), `test_inference.py` pass 100% |
-| 04 | [INT8 Quantization & ONNX Export](./phase-04-int8-quantization-and-onnx-export.md) | **Cẩm** (lead) + **Thanh** | Sprint 3 | `ready` 🚀 | Lượng tử hóa INT8 giảm kích thước trọng số ≥ 3x (~7.9 KB), suy giảm chính xác < 1.0% trên tập kiểm thử mở rộng |
+| 04 | [INT8 Quantization & ONNX Export](./phase-04-int8-quantization-and-onnx-export.md) | **Cẩm** (lead) + **Thanh** | Sprint 3 | `passed` ✅ | Dynamic INT8 (`QUInt8`): trọng số giảm 3.86x (7,868 B), accuracy holdout 98.50% không đổi, đồng thuận nhãn với FP32 99.97% trên tập mở rộng, `test_quantization.py` pass 100% |
 | 05 | [Scapy Sniffer & Engine](./phase-05-scapy-sniffer-and-engine.md) | **Thanh** (lead) + **Cẩm** | Sprint 3 | `passed` ✅ | Bắt gói tin socket, gom luồng TCP/UDP qua Ring Buffer Drop-Oldest, mô phỏng Zero-Privilege |
 | 06 | [Desktop Tray UI Application](./phase-06-desktop-tray-ui-application.md) | **Thanh** | Sprint 3 | `not-started` 🔲 | Ứng dụng khay hệ thống hiển thị trạng thái (🟢 SECURE / 🔴 ALERT) kèm popup |
 | 07 | [Empirical Benchmarking & Ablation](./phase-07-empirical-benchmarking-ablation.md) | **Thanh** & **Cẩm** | Sprint 4 | `not-started` 🔲 | Đo đạc 4 thông số định lượng (Latency, RAM, CPU, Throughput) qua `scripts/measure_latency.py`, xuất báo cáo CSV |

@@ -17,6 +17,9 @@ except ImportError:
         from config import EdgeGuardConfig, FEATURE_NAMES_15
 
 FlowKey = Tuple[str, int, str, int, str]
+# Giá trị âm hợp lệ duy nhất là -1 (init_bwd_win_byts chưa thấy cửa sổ TCP chiều về). Giá trị < -1 là lỗi đo
+# (CIC-IDS2017 có Flow Duration, Flow Bytes/s âm tới -1.93e8) nên bị cắt về -1, cùng mức với -inf.
+NEGATIVE_FLOOR: float = -1.0
 
 
 class FlowRecord:
@@ -145,11 +148,11 @@ class FlowExtractor:
 
     @staticmethod
     def normalize_vector(features: np.ndarray) -> np.ndarray:
-        """On-device non-linear log1p transform (ln(1 + x)) mitigating outliers without scaler."""
-        arr = np.array(features, dtype=np.float32, copy=True)
+        """On-device log1p transform (ln(1 + x)) for x >= 0; negatives are floored at NEGATIVE_FLOOR (-1)."""
+        arr = np.nan_to_num(np.array(features, dtype=np.float32, copy=True), nan=0.0, posinf=0.0, neginf=NEGATIVE_FLOOR)
         mask = arr >= 0.0
         arr[mask] = np.log1p(arr[mask])
-        return np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=-1.0)
+        return np.maximum(arr, NEGATIVE_FLOOR)
 
     def _lookup_flow(self, *args, **kwargs) -> Optional[FlowRecord]:
         if args and isinstance(args[0], tuple) and len(args[0]) == 5:

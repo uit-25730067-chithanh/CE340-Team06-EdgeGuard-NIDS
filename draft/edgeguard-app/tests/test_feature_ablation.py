@@ -21,13 +21,16 @@ from run_feature_ablation import (  # noqa: E402
     run_cv,
 )
 from src.config import FEATURE_NAMES_15  # noqa: E402
+from src.features.flow_extractor import FlowExtractor  # noqa: E402
 
 REPORTS = APP_DIR / "reports"
 
 
 def test_edge_log1p_matches_flow_extractor_rule():
-    x = np.array([[0.0, 1.0, 1e6, -1.0, np.nan, np.inf, -0.5]])
+    x = np.array([[0.0, 1.0, 1e6, -1.0, np.nan, np.inf, -0.5, -1.93e8, -np.inf]])
     out = edge_log1p(x)
+    np.testing.assert_allclose(out, FlowExtractor.normalize_vector(x), rtol=1e-6)
+    assert out[0, 7] == -1.0 and out[0, 8] == -1.0, "giá trị < -1 và -inf cắt về -1"
     assert out[0, 0] == 0.0
     assert out[0, 1] == pytest.approx(np.log(2.0))
     assert out[0, 2] == pytest.approx(np.log1p(1e6))

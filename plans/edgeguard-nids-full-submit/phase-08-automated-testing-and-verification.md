@@ -45,7 +45,7 @@ Nhằm loại bỏ hoàn toàn các lỗi ngớ ngẩn (như quên đặt MSSV, 
 
 ### 2.2. Mục tiêu kỹ thuật
 - Tỷ lệ vượt qua của toàn bộ 7 tầng: **100% Passed**.
-- Tỷ lệ vượt qua của bộ test suite: **≥ 45 unit tests passed** (đã đạt 52/52 tính đến Phase 03, 0 warnings khi chạy local).
+- Tỷ lệ vượt qua của bộ test suite: **≥ 45 unit tests passed** (đã đạt 71/71 tính đến Phase 04 (INT8 dynamic) và bản sửa `normalize_vector`; một số lần chạy toàn suite còn `ConvergenceWarning` chập chờn từ `test_feature_ablation.py`, cần xử lý để đạt 0 warnings).
 
 ---
 
