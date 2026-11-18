@@ -1,7 +1,7 @@
 ---
 phase: "02"
 title: "Xây Dựng Benchmark Harness & CLI measure_latency.py"
-status: pending
+status: completed
 priority: P0
 effort: "1h"
 owner: "Đặng Chí Thanh (25730067 - Architecture Lead)"
@@ -12,7 +12,7 @@ dependencies: ["01"]
 
 > **Kế hoạch mẹ:** [plan.md](./plan.md)  
 > **Người thực hiện chính:** Đặng Chí Thanh (`25730067`)  
-> **Trạng thái:** Pending  
+> **Trạng thái:** Completed  
 
 ---
 
@@ -80,19 +80,19 @@ python3 scripts/measure_latency.py --iterations 2000 --warmup 200 --output-json 
 
 ## 3. DANH MỤC CÔNG VIỆC CẦN THỰC HIỆN (TODO LIST)
 
-- [ ] Hiện thực `draft/edgeguard-app/src/engine/benchmark.py`:
-  - [ ] Khởi tạo các dataclass `LatencyStats` và `ModelBenchmarkResult`.
-  - [ ] Hiện thực hàm đo độ trễ lặp với `time.perf_counter_ns()` loại bỏ nhiễu bằng warm-up.
-  - [ ] Hiện thực hàm đo bộ nhớ RAM native C++ RSS qua `psutil` chạy tiến trình con để tránh rò rỉ trạng thái.
-  - [ ] Hiện thực hàm đối soát A/B tính tốc độ tăng tốc (Speedup Factor), mức giảm kích thước (Size Reduction) và tỷ lệ đồng thuận nhãn (Agreement Rate).
-  - [ ] Giữ file < 200 dòng.
-- [ ] Hiện thực `draft/edgeguard-app/scripts/measure_latency.py`:
-  - [ ] Cấu hình parser `argparse`.
-  - [ ] Tải mẫu kiểm thử chuẩn từ `features_15_dim.csv` hoặc tập mẫu dự phòng.
-  - [ ] Định dạng bảng kết quả ASCII in ra màn hình console.
-  - [ ] Xuất tệp JSON và Markdown báo cáo.
-  - [ ] Giữ file < 200 dòng.
-- [ ] Cập nhật `draft/edgeguard-app/src/engine/__init__.py` để expose `BenchmarkHarness`.
+- [x] Hiện thực `draft/edgeguard-app/src/engine/benchmark.py`:
+  - [x] Khởi tạo các dataclass `LatencyStats` và `ModelBenchmarkResult`.
+  - [x] Hiện thực hàm đo độ trễ lặp với `time.perf_counter_ns()` loại bỏ nhiễu bằng warm-up.
+  - [x] Hiện thực hàm đo bộ nhớ RAM native C++ RSS qua `psutil` chạy tiến trình con để tránh rò rỉ trạng thái.
+  - [x] Hiện thực hàm đối soát A/B tính tốc độ tăng tốc (Speedup Factor), mức giảm kích thước (Size Reduction) và tỷ lệ đồng thuận nhãn (Agreement Rate).
+  - [x] Giữ file < 200 dòng.
+- [x] Hiện thực `draft/edgeguard-app/scripts/measure_latency.py`:
+  - [x] Cấu hình parser `argparse`.
+  - [x] Tải mẫu kiểm thử chuẩn từ `features_15_dim.csv` hoặc tập mẫu dự phòng.
+  - [x] Định dạng bảng kết quả ASCII in ra màn hình console.
+  - [x] Xuất tệp JSON và Markdown báo cáo.
+  - [x] Giữ file < 200 dòng.
+- [x] Cập nhật `draft/edgeguard-app/src/engine/__init__.py` để expose `BenchmarkHarness`.
 
 ---
 

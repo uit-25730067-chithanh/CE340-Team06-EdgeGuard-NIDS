@@ -1,7 +1,7 @@
 ---
 phase: "01"
 title: "Xây Dựng InferenceEngine Module & Cấu Hình ONNX Runtime CPU"
-status: pending
+status: completed
 priority: P0
 effort: "1h"
 owner: "Đặng Chí Thanh (25730067 - Architecture Lead)"
@@ -12,7 +12,7 @@ dependencies: []
 
 > **Kế hoạch mẹ:** [plan.md](./plan.md)  
 > **Người thực hiện chính:** Đặng Chí Thanh (`25730067`)  
-> **Trạng thái:** Pending  
+> **Trạng thái:** Completed  
 
 ---
 
@@ -71,15 +71,15 @@ class InferenceEngine:
 
 ## 3. DANH MỤC CÔNG VIỆC CẦN THỰC HIỆN (TODO LIST)
 
-- [ ] Cập nhật `draft/edgeguard-app/src/engine/inference_engine.py`:
-  - [ ] Khắc phục việc thiếu import `Any` trong module typing.
-  - [ ] Bổ sung cơ chế nhận diện `FlowRecord` trong hàm `preprocess()`.
-  - [ ] Chuẩn hóa việc sử dụng `time.perf_counter_ns()` tính toán độ trễ microsecond chính xác.
-  - [ ] Bổ sung phương thức `predict_batch()` hỗ trợ suy luận theo lô khi cần.
-  - [ ] Kiểm tra số dòng mã luôn < 200 dòng.
-- [ ] Cập nhật `draft/edgeguard-app/src/engine/__init__.py`:
-  - [ ] Export `InferenceEngine` cùng với `BenchmarkHarness` (chuẩn bị cho Phase 02).
-- [ ] Chạy kiểm tra cú pháp và kiểu dữ liệu:
+- [x] Cập nhật `draft/edgeguard-app/src/engine/inference_engine.py`:
+  - [x] Khắc phục việc thiếu import `Any` trong module typing.
+  - [x] Bổ sung cơ chế nhận diện `FlowRecord` trong hàm `preprocess()`.
+  - [x] Chuẩn hóa việc sử dụng `time.perf_counter_ns()` tính toán độ trễ microsecond chính xác.
+  - [x] Bổ sung phương thức `predict_batch()` hỗ trợ suy luận theo lô khi cần.
+  - [x] Kiểm tra số dòng mã luôn < 200 dòng.
+- [x] Cập nhật `draft/edgeguard-app/src/engine/__init__.py`:
+  - [x] Export `InferenceEngine` cùng với `BenchmarkHarness` (chuẩn bị cho Phase 02).
+- [x] Chạy kiểm tra cú pháp và kiểu dữ liệu:
   ```bash
   python3 -c "from src.engine.inference_engine import InferenceEngine; e = InferenceEngine(mode='int8'); print(e.get_model_info())"
   ```

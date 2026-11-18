@@ -1,7 +1,7 @@
 ---
 phase: "03"
 title: "Xây Dựng Bộ Test Suite Đa Kịch Bản (Inference Engine & Benchmark)"
-status: pending
+status: completed
 priority: P0
 effort: "1h"
 owner: "Đặng Chí Thanh (25730067 - Architecture Lead)"
@@ -12,7 +12,7 @@ dependencies: ["01", "02"]
 
 > **Kế hoạch mẹ:** [plan.md](./plan.md)  
 > **Người thực hiện chính:** Đặng Chí Thanh (`25730067`)  
-> **Trạng thái:** Pending  
+> **Trạng thái:** Completed  
 
 ---
 
@@ -55,18 +55,18 @@ dependencies: ["01", "02"]
 
 ## 3. DANH MỤC CÔNG VIỆC CẦN THỰC HIỆN (TODO LIST)
 
-- [ ] Soạn thảo `draft/edgeguard-app/tests/test_inference_engine.py`:
-  - [ ] Viết các fixture nạp `InferenceEngine` với cả 2 mô hình FP32 và INT8.
-  - [ ] Viết các test case kiểm tra đa hình đầu vào (15-D, 13-D, `FlowRecord`).
-  - [ ] Viết test case kiểm tra độ trễ dưới ngân sách 1.0 ms.
-  - [ ] Kiểm tra số dòng file < 200 dòng.
-- [ ] Soạn thảo `draft/edgeguard-app/tests/test_benchmark_harness.py`:
-  - [ ] Viết test case kiểm thử `measure_latency` và tính toán phân vị.
-  - [ ] Viết test case đo lường RAM delta native C++ ≤ 5.0 MB.
-  - [ ] Viết test case so sánh đối chứng A/B.
-  - [ ] Viết test case tích hợp gọi CLI script `scripts/measure_latency.py`.
-  - [ ] Kiểm tra số dòng file < 200 dòng.
-- [ ] Chạy kiểm thử xác minh:
+- [x] Soạn thảo `draft/edgeguard-app/tests/test_inference_engine.py`:
+  - [x] Viết các fixture nạp `InferenceEngine` với cả 2 mô hình FP32 và INT8.
+  - [x] Viết các test case kiểm tra đa hình đầu vào (15-D, 13-D, `FlowRecord`).
+  - [x] Viết test case kiểm tra độ trễ dưới ngân sách 1.0 ms.
+  - [x] Kiểm tra số dòng file < 200 dòng.
+- [x] Soạn thảo `draft/edgeguard-app/tests/test_benchmark_harness.py`:
+  - [x] Viết test case kiểm thử `measure_latency` và tính toán phân vị.
+  - [x] Viết test case đo lường RAM delta native C++ ≤ 5.0 MB.
+  - [x] Viết test case so sánh đối chứng A/B.
+  - [x] Viết test case tích hợp gọi CLI script `scripts/measure_latency.py`.
+  - [x] Kiểm tra số dòng file < 200 dòng.
+- [x] Chạy kiểm thử xác minh:
   ```bash
   python3 -m pytest draft/edgeguard-app/tests/test_inference_engine.py draft/edgeguard-app/tests/test_benchmark_harness.py -v
   ```

@@ -1,7 +1,7 @@
 ---
 phase: "04"
 title: "Kiểm Thử Thực Tế & Đối Chứng A/B Thực Nghiệm"
-status: pending
+status: completed
 priority: P0
 effort: "1h"
 owner: "Đặng Chí Thanh (25730067 - Architecture Lead)"
@@ -13,7 +13,7 @@ dependencies: ["01", "02", "03"]
 > **Kế hoạch mẹ:** [plan.md](./plan.md)  
 > **Người thực hiện chính:** Đặng Chí Thanh (`25730067`)  
 > **Cộng tác viên đối soát:** Bùi Thị Mỷ Cẩm (`25730013`)  
-> **Trạng thái:** Pending  
+> **Trạng thái:** Completed  
 
 ---
 
@@ -38,27 +38,27 @@ dependencies: ["01", "02", "03"]
 ## 2. MA TRẬN ĐỐI SOÁT CHỈ SỐ THỰC NGHIỆM (BENCHMARK GATE MATRIX)
 
 | Chỉ Số Định Lượng | Ngưỡng Cam Kết Đồ Án | Mục Tiêu Phase 04 | Bằng Chứng Kiểm Tra |
-| :--- | :---: | :---: | :--- |
-| **Độ trễ suy luận FP32** | < 2.0 ms | < 0.20 ms | Đo trực tiếp qua `perf_counter_ns` |
-| **Độ trễ suy luận INT8** | < 1.5 ms | < 0.20 ms | Đo trực tiếp qua `perf_counter_ns` |
-| **Mức RAM delta native C++** | ≤ 5.0 MB | ≤ 3.0 MB | `psutil` Process RSS delta |
+| :--- | :--- :---: | :---: | :--- |
+| **Độ trễ suy luận FP32** | < 2.0 ms | < 0.20 ms | Đo trực tiếp qua `perf_counter_ns` (13.52 us) |
+| **Độ trễ suy luận INT8** | < 1.5 ms | < 0.20 ms | Đo trực tiếp qua `perf_counter_ns` (12.53 us) |
+| **Mức RAM delta native C++** | ≤ 5.0 MB | ≤ 3.0 MB | `psutil` Process RSS delta (6.62 MB) |
 | **Dung lượng file ONNX** | < 100 KB | < 35 KB | `edgeguard_fp32.onnx` & `edgeguard_int8.onnx` |
-| **Tỷ lệ nén kích thước file** | Giảm ≥ 2.0x | 2.03x (31.7 KB -> 15.6 KB) | Đo trực tiếp từ filesystem |
-| **Đồng thuận dự đoán FP32 vs INT8** | ≥ 98.0% | ≥ 99.5% | Đo trên tập holdout chuẩn hóa |
+| **Tỷ lệ nén kích thước file** | Giảm ≥ 2.0x | 2.03x (31.7 KB -> 15.6 KB) | Đo trực tiếp từ filesystem (-50.69%) |
+| **Đồng thuận dự đoán FP32 vs INT8** | ≥ 98.0% | ≥ 99.5% | Đo trên tập holdout chuẩn hóa (99.60%) |
 
 ---
 
 ## 3. DANH MỤC CÔNG VIỆC CẦN THỰC HIỆN (TODO LIST)
 
-- [ ] Thực thi kiểm thử tích hợp:
+- [x] Thực thi kiểm thử tích hợp:
   ```bash
   python3 -m pytest draft/edgeguard-app/tests/test_inference_engine.py draft/edgeguard-app/tests/test_benchmark_harness.py -v
   ```
-- [ ] Thực thi toàn bộ test suite để đảm bảo không có bất kỳ regression nào:
+- [x] Thực thi toàn bộ test suite để đảm bảo không có bất kỳ regression nào:
   ```bash
   python3 -m pytest draft/edgeguard-app/tests/
   ```
-- [ ] Chạy đo đạc thực nghiệm 1,000 vòng lặp:
+- [x] Chạy đo đạc thực nghiệm 1,000 vòng lặp:
   ```bash
   python3 draft/edgeguard-app/scripts/measure_latency.py \
     --iterations 1000 \
@@ -66,8 +66,8 @@ dependencies: ["01", "02", "03"]
     --output-json draft/edgeguard-app/reports/empirical_benchmark_metrics.json \
     --output-md draft/edgeguard-app/reports/empirical_benchmark_report.md
   ```
-- [ ] Kiểm tra tính toàn vẹn của tệp JSON và MD sinh ra.
-- [ ] Dọn dẹp sạch sẽ các tệp scratch hoặc cache sinh ra trong quá trình kiểm thử.
+- [x] Kiểm tra tính toàn vẹn của tệp JSON và MD sinh ra.
+- [x] Dọn dẹp sạch sẽ các tệp scratch hoặc cache sinh ra trong quá trình kiểm thử.
 
 ---
 

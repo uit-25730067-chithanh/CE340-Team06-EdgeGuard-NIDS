@@ -1,7 +1,7 @@
 ---
 title: "Kế Hoạch Xây Dựng CPU Runtime & Benchmark Harness Cho EdgeGuard NIDS"
 date: "2026-11-19"
-status: pending
+status: in_progress
 priority: P0
 effort: "4h"
 sprint: "Sprint 3 (Tuần 5-6) & Sprint 4 (Tuần 7)"
@@ -67,11 +67,11 @@ Kế hoạch này giải quyết trọn vẹn 3 mục tiêu cốt lõi:
 
 | Phase | Tên Giai Đoạn | Tệp Trọng Tâm | Trạng Thái | Chi Tiết |
 | :---: | :--- | :--- | :---: | :--- |
-| **01** | Xây Dựng InferenceEngine Module | `src/engine/inference_engine.py`<br>`src/engine/__init__.py` | Pending | [phase-01-inference-engine.md](./phase-01-inference-engine.md) |
-| **02** | Xây Dựng Benchmark Harness & CLI | `src/engine/benchmark.py`<br>`scripts/measure_latency.py` | Pending | [phase-02-benchmark-harness-cli.md](./phase-02-benchmark-harness-cli.md) |
-| **03** | Xây Dựng Bộ Test Suite Đa Kịch Bản | `tests/test_inference_engine.py`<br>`tests/test_benchmark_harness.py` | Pending | [phase-03-test-suites.md](./phase-03-test-suites.md) |
-| **04** | Kiểm Thử Thực Tế & Đối Chứng A/B | `reports/empirical_benchmark_report.md`<br>`reports/empirical_benchmark_metrics.json` | Pending | [phase-04-empirical-benchmark-verification.md](./phase-04-empirical-benchmark-verification.md) |
-| **05** | Rà Soát Mã Nguồn & Git Split-Push | Toàn bộ các file tạo mới | Pending | [phase-05-code-review-and-git-pr.md](./phase-05-code-review-and-git-pr.md) |
+| **01** | Xây Dựng InferenceEngine Module | `src/engine/inference_engine.py`<br>`src/engine/__init__.py` | Completed | [phase-01-inference-engine.md](./phase-01-inference-engine.md) |
+| **02** | Xây Dựng Benchmark Harness & CLI | `src/engine/benchmark.py`<br>`scripts/measure_latency.py` | Completed | [phase-02-benchmark-harness-cli.md](./phase-02-benchmark-harness-cli.md) |
+| **03** | Xây Dựng Bộ Test Suite Đa Kịch Bản | `tests/test_inference_engine.py`<br>`tests/test_benchmark_harness.py` | Completed | [phase-03-test-suites.md](./phase-03-test-suites.md) |
+| **04** | Kiểm Thử Thực Tế & Đối Chứng A/B | `reports/empirical_benchmark_report.md`<br>`reports/empirical_benchmark_metrics.json` | Completed | [phase-04-empirical-benchmark-verification.md](./phase-04-empirical-benchmark-verification.md) |
+| **05** | Rà Soát Mã Nguồn & Git Split-Push | Toàn bộ các file tạo mới | In Progress | [phase-05-code-review-and-git-pr.md](./phase-05-code-review-and-git-pr.md) |
 
 ---
 

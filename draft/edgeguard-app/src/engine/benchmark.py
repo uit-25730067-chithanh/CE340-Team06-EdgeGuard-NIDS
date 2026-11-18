@@ -184,7 +184,7 @@ class BenchmarkHarness:
 | P90 / P95 / P99 | {b.latency.p90_us:.2f} / {b.latency.p95_us:.2f} / {b.latency.p99_us:.2f} us | {o.latency.p90_us:.2f} / {o.latency.p95_us:.2f} / {o.latency.p99_us:.2f} us | - |
 | Min / Max Latency | {b.latency.min_us:.2f} / {b.latency.max_us:.2f} us | {o.latency.min_us:.2f} / {o.latency.max_us:.2f} us | - |
 | Latency Std Dev | {b.latency.std_us:.2f} us | {o.latency.std_us:.2f} us | - |
-| Peak Throughput | {b.latency.throughput_fps:.1f} fps | {o.latency.throughput_fps:.1f} fps | +{o.latency.throughput_fps - b.latency.throughput_fps:.1f} fps |
+| Peak Throughput | {b.latency.throughput_fps:.1f} fps | {o.latency.throughput_fps:.1f} fps | {o.latency.throughput_fps - b.latency.throughput_fps:+.1f} fps |
 | RAM RSS Footprint | {b.rss_delta_mb:.2f} MB | {o.rss_delta_mb:.2f} MB | Delta: {comp.ram_reduction_mb:.2f} MB |
 
 ## 3. CE340 Architectural Verification

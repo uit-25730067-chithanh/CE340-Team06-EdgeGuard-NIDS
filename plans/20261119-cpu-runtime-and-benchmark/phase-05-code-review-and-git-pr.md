@@ -58,8 +58,8 @@ python3 -c "import sys, pathlib; text = pathlib.Path('draft/edgeguard-app/src/en
 
 ## 3. DANH MỤC CÔNG VIỆC CẦN THỰC HIỆN (TODO LIST)
 
-- [ ] Thực thi các lệnh kiểm toán số dòng và typography ở Mục 2.
-- [ ] Chạy linter / format để chuẩn hóa code style.
+- [x] Thực thi các lệnh kiểm toán số dòng và typography ở Mục 2.
+- [x] Chạy linter / format để chuẩn hóa code style.
 - [ ] Soạn thảo bảng phân tách commit nguyên tử (Atomic Commits):
   - `feat(engine): implement single-thread ONNX CPU InferenceEngine`
   - `feat(benchmark): add benchmark harness and measure_latency CLI script`
