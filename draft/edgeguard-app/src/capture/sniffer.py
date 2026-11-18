@@ -115,24 +115,23 @@ class PacketSniffer:
         for i in range(count):
             t = base_time + (i * 0.005)
             step = int(1.0 / max(0.01, attack_ratio)) if attack_ratio > 0 else 0
-            is_attack = (step > 0 and i % step == 0)
-            if is_attack:
-                packets.append({
-                    "src_ip": "10.0.0.99", "dst_ip": "192.168.1.100",
-                    "src_port": 40000 + (i % 1000), "dst_port": scan_ports[i % len(scan_ports)],
-                    "proto": "TCP", "length": 0, "timestamp": t,  # bare SYN probe: no payload
-                    "tcp_flags": {"SYN": True, "ACK": False, "FIN": False, "RST": False},
-                    "tcp_window": 1024,
-                })
+            if step > 0 and i % step == 0:
+                sp, dp = 40000 + (i % 1000), scan_ports[i % len(scan_ports)]
+                packets.append({"src_ip": "10.0.0.99", "dst_ip": "192.168.1.100", "src_port": sp, "dst_port": dp,
+                                "proto": "TCP", "length": 0, "timestamp": t,
+                                "tcp_flags": {"SYN": True, "ACK": False, "FIN": False, "RST": False}, "tcp_window": 1024})
+                packets.append({"src_ip": "192.168.1.100", "dst_ip": "10.0.0.99", "src_port": dp, "dst_port": sp,
+                                "proto": "TCP", "length": 0, "timestamp": t + 0.0003,
+                                "tcp_flags": {"SYN": False, "ACK": True, "FIN": False, "RST": True}, "tcp_window": 0})
             else:
-                packets.append({
-                    "src_ip": "192.168.1.100", "dst_ip": "192.168.1.1",
-                    "src_port": 50000 + (i % 100), "dst_port": 443 if (i % 2 == 0) else 53,
-                    "proto": "TCP" if (i % 2 == 0) else "UDP",
-                    "length": 1448 if (i % 2 == 0) else 100, "timestamp": t,  # payload bytes
-                    "tcp_flags": {"SYN": (i % 4 == 0), "ACK": True, "FIN": False, "RST": False},
-                    "tcp_window": 64240,
-                })
+                sp, dp = 50000 + (i % 100), 443 if (i % 2 == 0) else 53
+                proto = "TCP" if (i % 2 == 0) else "UDP"
+                packets.append({"src_ip": "192.168.1.100", "dst_ip": "192.168.1.1", "src_port": sp, "dst_port": dp,
+                                "proto": proto, "length": 1448 if (i % 2 == 0) else 100, "timestamp": t,
+                                "tcp_flags": {"SYN": (i % 4 == 0), "ACK": True, "FIN": False, "RST": False}, "tcp_window": 64240})
+                packets.append({"src_ip": "192.168.1.1", "dst_ip": "192.168.1.100", "src_port": dp, "dst_port": sp,
+                                "proto": proto, "length": 500 if (i % 2 == 0) else 80, "timestamp": t + 0.001,
+                                "tcp_flags": {"SYN": False, "ACK": True, "FIN": False, "RST": False}, "tcp_window": 64240})
         return packets
 
     def simulate_traffic_stream(self, count: int = 20) -> List[Dict[str, Any]]:

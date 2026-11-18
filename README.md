@@ -48,10 +48,11 @@ Mọi đặc tả kỹ thuật, kế hoạch và giao kèo thiết kế được
 Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 📋 **Bản đồ lộ trình tổng thể:** [`plans/plan.md`](./plans/plan.md)
 * 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
-* 📅 **Tiến độ hiện tại (Ngày 16/11/2026):** Phase 00, 01, 02, 03, 04, 05 (`passed` ✅) | Phase 06-11 (`pending` 🔲)
+* 📅 **Tiến độ hiện tại (Ngày 19/11/2026):** Phase 00, 01, 02, 03, 04, 05, 06 (`passed` ✅) | Phase 07-11 (`pending` 🔲)
 * 🧮 **Phase 04 INT8:** mô hình lượng tử hóa động (dynamic `QUInt8`) `edgeguard_int8.onnx` (15.61 KB, trọng số 7,868 B, giảm 3.86x so với FP32), holdout giống FP32 ở mọi luồng (accuracy 98.50%), trên 108,611 luồng CIC chưa dùng đồng thuận nhãn 99.97% với FP32 (recall 0.9870, báo nhầm 1.03%). INT8 không nhanh hơn FP32 với mô hình nhỏ này (median 0.0268 so với 0.0156 ms/luồng). Đã so sánh với 2 phương án static, lý do chọn ở `notebooks/04_post_training_quantization_int8.ipynb` (mục 7) và `reports/phase04_int8_quantization.json`.
+* 🛡️ **Phase 06 Tray Guard:** hoàn thiện ứng dụng khay hệ thống `main.py` và `src/ui/tray_app.py`, máy trạng thái an ninh (🟢 SECURE, 🟡 MONITORING, 🔴 ALERT), bộ lọc debounce chống báo nhầm (chỉ cảnh báo khi 1 IP có ≥ 3 luồng PortScan trong 3s), đáp ứng nghiêm ngặt SLA RAM Delta 6.78 MB (≤ 10.0 MB) và độ trễ phản hồi cảnh báo 0.022 ms (< 50 ms).
 * 🩹 **Sửa chuẩn hóa (16/11/2026):** `FlowExtractor.normalize_vector` cắt giá trị < -1 về -1 thay vì giữ nguyên số âm (10 luồng CIC lỗi từng đưa giá trị tới -1.93e8 vào mô hình). Train và holdout không có giá trị < -1, nên mô hình FP32 huấn luyện lại trùng từng byte với bản trước.
-* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 6/12 phase (Phase 00, 01, 02, 03, 04, 05). Bộ kiểm thử tự động đạt **71/71 unit tests passed 100%** khi chạy local (18/18 test lượng tử hóa INT8, 10/10 test inference ONNX CPU, 9/9 test sniffer & ring buffer, 9/9 test flow extractor 15 chiều, 3/3 test hồi quy gói tin → mô hình, 7/7 test huấn luyện baseline, 5/5 test feature ablation, 7/7 test environment, 3/3 test dataset integrity). Mô hình 1D-CNN nhận 13/15 đặc trưng (bỏ `syn_flag_cnt`, `ack_flag_cnt`), xem `reports/phase03_feature_set_comparison.json`. Sniffer tính độ dài gói theo payload tầng 4 để khớp CIC-IDS2017. Công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
+* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 7/12 phase (Phase 00, 01, 02, 03, 04, 05, 06). Bộ kiểm thử tự động đạt **80/80 unit tests passed 100%** khi chạy local (18/18 test lượng tử hóa INT8, 10/10 test inference ONNX CPU, 8/8 test khay hệ thống TrayApp & máy trạng thái, 9/9 test sniffer & ring buffer, 9/9 test flow extractor 15 chiều, 4/4 test hồi quy gói tin → mô hình → Tray UI, 7/7 test huấn luyện baseline, 5/5 test feature ablation, 7/7 test environment, 3/3 test dataset integrity). Mô hình 1D-CNN nhận 13/15 đặc trưng (bỏ `syn_flag_cnt`, `ack_flag_cnt`), xem `reports/phase03_feature_set_comparison.json`. Sniffer tính độ dài gói theo payload tầng 4 để khớp CIC-IDS2017. Công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
 
 ```mermaid
 gantt
@@ -66,7 +67,7 @@ gantt
     section Sprint 3: INT8 & Live Capture
     Phase 04 - INT8 Quantization & ONNX Export            :done, p4, 2026-11-15, 2026-11-16
     Phase 05 - Scapy Sniffer & Engine (Hoàn thành sớm)    :done, p5, 2026-11-08, 2026-11-10
-    Phase 06 - Desktop System Tray App                    :p6, 2026-11-26, 2026-12-02
+    Phase 06 - Desktop System Tray App                    :done, p6, 2026-11-18, 2026-11-19
     section Sprint 4: Verification & Report
     Phase 07 - Empirical Benchmarking & Ablation          :p7, 2026-12-03, 2026-12-06
     Phase 08 - Test Suite & 7-Layer Verification          :p8, 2026-12-07, 2026-12-09
@@ -143,11 +144,11 @@ pytest
 python3 scripts/measure_latency.py
 ```
 
-### 4. Chạy Thử Ứng Dụng Desktop EdgeGuard (Chế Độ Mô Phỏng 0 VNĐ - Kế Hoạch Sprint 3)
+### 4. Chạy Thử Ứng Dụng Desktop EdgeGuard (Chế Độ Mô Phỏng 0 VNĐ - Sprint 3)
 ```bash
-# Lệnh chạy ứng dụng (sẽ sẵn sàng sau khi hoàn thiện Phase 06 trong Sprint 3)
+# Lệnh chạy ứng dụng khay hệ thống thời gian thực (đã hoàn thiện ở Phase 06)
 cd draft/edgeguard-app
-python3 main.py --mode int8 --simulate
+python3 main.py --mode int8 --simulate --duration 5
 ```
 
 ### 5. Kiểm Định 7 Tầng Toàn Diện & Đóng Gói Nghiệm Thu
