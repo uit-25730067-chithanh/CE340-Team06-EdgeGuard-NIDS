@@ -12,10 +12,10 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 LOG_FILE = BASE_DIR / "docs" / "progress-log.md"
-EXPECTED_MERGED_PRS = set(range(1, 23))
+EXPECTED_MERGED_PRS = set(range(1, 24))
 
 PR_SAME_DAY_RANK = {
-    22: 220, 21: 210, 20: 200,
+    23: 230, 22: 220, 21: 210, 20: 200,
     16: 160, 19: 159, 17: 158, 18: 157,
     15: 150, 14: 149, 13: 148, 12: 147, 11: 146, 10: 145,
     8: 80, 7: 79, 9: 78, 6: 77,
