@@ -1,0 +1,42 @@
+{
+  "baseline": {
+    "model_name": "edgeguard_fp32.onnx",
+    "mode": "fp32",
+    "file_size_kb": 31.66,
+    "latency": {
+      "mean_us": 13.52,
+      "median_us": 6.33,
+      "p90_us": 22.67,
+      "p95_us": 23.46,
+      "p99_us": 169.25,
+      "min_us": 5.83,
+      "max_us": 1269.58,
+      "std_us": 58.04,
+      "throughput_fps": 73966.4
+    },
+    "rss_delta_mb": 6.56,
+    "iterations": 1000
+  },
+  "optimized": {
+    "model_name": "edgeguard_int8.onnx",
+    "mode": "int8",
+    "file_size_kb": 15.61,
+    "latency": {
+      "mean_us": 12.53,
+      "median_us": 11.71,
+      "p90_us": 12.71,
+      "p95_us": 13.46,
+      "p99_us": 25.89,
+      "min_us": 11.42,
+      "max_us": 196.38,
+      "std_us": 7.02,
+      "throughput_fps": 79785.8
+    },
+    "rss_delta_mb": 6.62,
+    "iterations": 1000
+  },
+  "speedup_ratio": 1.08,
+  "size_reduction_pct": 50.69,
+  "ram_reduction_mb": -0.06,
+  "agreement_rate_pct": 99.6
+}
