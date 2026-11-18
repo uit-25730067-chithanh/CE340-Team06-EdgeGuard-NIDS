@@ -12,6 +12,34 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 18/11/2026: PR #23 - Quantize Baseline to Dynamic INT8 and Fix Negative Feature Normalization
+* **Mã PR & Issue:** PR #23 (nhánh `feat/phase-04-int8-quantization`) - Merged 16:42:43Z (Squash and Merge, commit `235f4d7`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 3 / Phase 04 (INT8 Quantization and ONNX Export - Nghiệm thu sớm hơn lịch Tuần 5) & Phase 02 (sửa chuẩn hóa số âm) & bàn giao yêu cầu cho Phase 06
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Lượng tử hóa mô hình Baseline FP32 sang INT8 trên ONNX Runtime CPU, xuất `models/edgeguard_int8.onnx` và chứng minh bằng đo đạc thực tế thay vì lý thuyết.
+  - Đánh giá thêm trên 108,611 luồng CIC-IDS2017 chưa dùng khi huấn luyện, bên cạnh tập holdout 400 mẫu.
+  - Bàn giao cho Phase 06 các ràng buộc rút ra từ thực nghiệm: lớp lệch, ngưỡng cảnh báo và cách gọi mô hình.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Bản đầu của PR (16/11) chọn lượng tử hóa tĩnh QDQ. Trong lúc kiểm tra độ phụ thuộc kích thước batch, phát hiện 10 luồng BENIGN có giá trị âm do lỗi đo của CICFlowMeter (tới -1.93e8) đi vào mô hình; recall của bản dynamic tụt từ 0.9870 (batch 1) xuống 0.8937 (batch 64) và 0.2115 (batch 4096).
+  - Sửa `normalize_vector` trong `src/features/flow_extractor.py` (`NEGATIVE_FLOOR = -1.0`, cắt giá trị < -1 về -1), đồng bộ `edge_log1p` trong `scripts/run_feature_ablation.py`; huấn luyện lại FP32 cho `edgeguard_fp32.onnx` trùng từng byte với bản trước.
+  - Sau khi sửa, hai lý do chọn static ("kết quả không phụ thuộc batch" và "báo nhầm ít hơn") không còn đứng vững; đổi mặc định sang dynamic `QUInt8` sau 4 thí nghiệm so sánh trong notebook (ngưỡng xác suất, luồng `nmap -sS` dựng bằng Scapy, độ nhạy hiệu chỉnh, lệch phân phối giả lập).
+  - Gemini Code Reviewer chạy trên commit `9b775ee` khuyến nghị APPROVE, nhưng phần tổng quan của bot vẫn mô tả "INT8 tĩnh QDQ" trong khi bản được merge là dynamic.
+  - Đặng Chí Thanh APPROVE ngày 18/11 sau khi chạy độc lập 4 kịch bản (đầu vào cực đoan, bất biến batch, 10,000 lượt suy luận, kiểm tra toán tử ONNX), nghiệm thu Phase 04 và yêu cầu cập nhật nhật ký này.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Mô hình `draft/edgeguard-app/models/edgeguard_int8.onnx` (15.61 KB, trọng số `uint8` còn 7,868 B so với 30,408 B của FP32, giảm 3.86x) và báo cáo `draft/edgeguard-app/reports/phase04_int8_quantization.json`.
+  - Pipeline `scripts/quantize_int8.py`, `scripts/int8_dataset.py`, `scripts/int8_runtime.py`, `scripts/int8_evaluation.py`.
+  - Bộ test `tests/test_quantization.py`, `tests/test_quantization_pipeline.py` và notebook đã thực thi `notebooks/04_post_training_quantization_int8.ipynb`.
+  - Plan Phase 04 chuyển `passed`; plan Phase 06 thêm yêu cầu gọi mô hình từng luồng (batch 1) và gộp cảnh báo theo IP nguồn; `README.md` và tài liệu kiến trúc đồng bộ số liệu.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Holdout 400 mẫu: accuracy 98.50%, F1 0.9851, đồng thuận nhãn với FP32 100%; tập mở rộng 108,611 luồng: đồng thuận nhãn 99.97%, recall 0.9870 (theo báo cáo JSON của PR).
+  - Độ trễ median 0.0268 ms/luồng so với 0.0156 ms của FP32: INT8 dynamic không nhanh hơn FP32 trên mô hình nhỏ này, lợi ích đo được là dung lượng trọng số.
+  - `pytest` đạt 71/71 theo README (anh Thanh chạy độc lập: 70 passed, 1 skipped do thiếu CSV CIC thô); chạy lại trên `main` sau merge tại máy tác giả: 64 passed, 7 test huấn luyện baseline bị bỏ qua do môi trường không có PyTorch.
+  - CI của PR: Doc Scout & SSOT Guard và Gemini PR Code Review đều SUCCESS.
+
+---
+
 ### 🟢 Ngày 15/11/2026: PR #22 - Standardize Progress Log Schema and Implement Dedicated Verification Suite (Đã Nghiệm Thu - Merged)
 * **Mã PR & Issue:** PR #22 (nhánh `refactor/standardize-progress-log-schema`) - Closes #22
 * **Thuộc Sprint & Phase:** Sprint 2 / Phase 08 (Automated Testing and Verification) & Chuẩn hóa nhật ký tiến độ học thuật
