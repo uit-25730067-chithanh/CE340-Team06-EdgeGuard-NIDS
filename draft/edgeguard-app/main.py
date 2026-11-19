@@ -1,16 +1,20 @@
 """EdgeGuard NIDS - Desktop System Tray Guard Main Entry Point.
+
+Supports both modern Qt Desktop Tray GUI (--gui) and headless CLI daemon (--cli).
 Course: Trí tuệ nhân tạo cho hệ thống nhúng (CE340) - ThS. Phan Đình Duy
 Team: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
 Phase: Phase 06 (Desktop Tray UI Application & Pipeline Integration)
 """
 
 import argparse
+import os
 import signal
 import sys
+import threading
 import time
 from typing import Optional
 
-from src.ui.banner import colorize, render_alert_box, render_banner, render_status_line, CYAN
+from src.ui.banner import CYAN, colorize, render_alert_box, render_banner, render_status_line
 from src.ui.state import AlertEvent, SecurityState
 from src.ui.tray_app import TrayApp
 
@@ -20,51 +24,41 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="EdgeGuard NIDS - Desktop System Tray Guard & Local AI Intrusion Detection"
     )
-    parser.add_argument(
-        "--mode",
-        choices=["int8", "fp32"],
-        default="int8",
-        help="Chọn chế độ mô hình ONNX suy luận (mặc định: int8, fallback fp32)",
-    )
-    parser.add_argument(
-        "--simulate",
-        action="store_true",
-        help="Chạy ở chế độ mô phỏng luồng gói tin phát lại (zero-privilege, không cần root)",
-    )
-    parser.add_argument(
-        "--interface",
-        default="en0",
-        help="Card mạng lắng nghe gói tin thực tế (mặc định: en0)",
-    )
-    parser.add_argument(
-        "--duration",
-        type=float,
-        default=None,
-        help="Thời gian chạy giám sát trước khi tự động dừng an toàn (giây)",
-    )
-    parser.add_argument(
-        "--threshold",
-        type=int,
-        default=3,
-        help="Ngưỡng số luồng PortScan từ một IP nguồn trong cửa sổ T giây để kích hoạt ALERT (mặc định: 3)",
-    )
-    parser.add_argument(
-        "--window",
-        type=float,
-        default=3.0,
-        help="Cửa sổ thời gian gom và đánh giá luồng mạng (giây, mặc định: 3.0)",
-    )
-    parser.add_argument(
-        "--quiet",
-        action="store_true",
-        help="Tắt hiển thị telemetry trực tiếp theo chu kỳ (phù hợp kiểm thử hoặc chạy ngầm)",
-    )
+    parser.add_argument("--gui", action="store_true", default=False, help="Chạy ở chế độ giao diện đồ họa Desktop Tray GUI")
+    parser.add_argument("--cli", action="store_true", default=False, help="Chạy ở chế độ console daemon không đồ họa")
+    parser.add_argument("--mode", choices=["int8", "fp32"], default="int8", help="Chế độ mô hình ONNX suy luận")
+    parser.add_argument("--simulate", action="store_true", help="Chế độ mô phỏng luồng gói tin phát lại (không cần root)")
+    parser.add_argument("--interface", default="en0", help="Card mạng lắng nghe gói tin thực tế")
+    parser.add_argument("--duration", type=float, default=None, help="Thời gian chạy trước khi tự động dừng an toàn (giây)")
+    parser.add_argument("--threshold", type=int, default=3, help="Ngưỡng luồng PortScan để kích hoạt ALERT")
+    parser.add_argument("--window", type=float, default=3.0, help="Cửa sổ thời gian gom và đánh giá luồng (giây)")
+    parser.add_argument("--quiet", action="store_true", help="Tắt hiển thị telemetry trực tiếp")
     return parser.parse_args()
 
 
-def main() -> int:
-    args = parse_args()
+def run_gui_app(args: argparse.Namespace) -> int:
+    """Launch PySide6 desktop system tray GUI application."""
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
+    from src.ui.gui.app_controller import AppController
 
+    app = QApplication.instance() or QApplication(sys.argv)
+    app.setQuitOnLastWindowClosed(False)
+
+    controller = AppController(mode=args.mode, simulate=args.simulate, interface=args.interface)
+    controller.start()
+
+    if args.duration:
+        timer = QTimer()
+        timer.setSingleShot(True)
+        timer.timeout.connect(controller.stop)
+        timer.start(int(args.duration * 1000))
+
+    return app.exec()
+
+
+def run_cli_app(args: argparse.Namespace) -> int:
+    """Run lightweight terminal console daemon."""
     stop_requested = False
 
     def handle_signal(sig, frame):
@@ -73,7 +67,6 @@ def main() -> int:
 
     signal.signal(signal.SIGINT, handle_signal)
     signal.signal(signal.SIGTERM, handle_signal)
-
     io_lock = threading.Lock()
 
     def on_alert_handler(event: AlertEvent) -> None:
@@ -83,19 +76,14 @@ def main() -> int:
             sys.stdout.flush()
 
     app = TrayApp(
-        interface=args.interface,
-        mode=args.mode,
-        simulate=args.simulate,
-        threshold=args.threshold,
-        window_sec=args.window,
-        on_alert=on_alert_handler,
+        interface=args.interface, mode=args.mode, simulate=args.simulate,
+        threshold=args.threshold, window_sec=args.window, on_alert=on_alert_handler,
     )
 
     model_info = app.engine.get_model_info()
     engine_desc = f"ONNX Runtime CPU {args.mode.upper()} ({model_info['size_kb']} KB)"
     banner_info = {
-        "engine_mode": engine_desc,
-        "model_name": model_info["model_name"],
+        "engine_mode": engine_desc, "model_name": model_info["model_name"],
         "interface": f"{args.interface} [Simulation]" if args.simulate else args.interface,
         "threshold": args.threshold,
     }
@@ -106,7 +94,6 @@ def main() -> int:
 
     app.start()
     start_time = time.time()
-
     try:
         while not stop_requested:
             if args.duration is not None and (time.time() - start_time >= args.duration):
@@ -136,6 +123,13 @@ def main() -> int:
         print(f"  * Độ trễ suy luận đỉnh : {summary['max_latency_ms']} ms")
         print(colorize("========================================================================\n", CYAN))
     return 0
+
+
+def main() -> int:
+    args = parse_args()
+    if args.gui:
+        return run_gui_app(args)
+    return run_cli_app(args)
 
 
 if __name__ == "__main__":

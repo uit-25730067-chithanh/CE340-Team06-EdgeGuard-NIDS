@@ -1,7 +1,7 @@
 ---
 phase: "04"
 title: "Kiểm Thử Thị Giác Thực Nghiệm & Đóng Gói PyInstaller"
-status: planned
+status: completed
 priority: P0
 effort: "2h"
 owner: "Subagent 4: QA & Packaging Engineer"
@@ -46,7 +46,7 @@ dependencies: ["03"]
 
 ## 2. Tiêu Chí Nghiệm Thu (Acceptance Criteria)
 
-- [ ] 5 ảnh chụp màn hình thực tế đầy đủ trong `reports/screenshots/` và được thẩm định đạt chuẩn UX.
-- [ ] Bộ kiểm thử `tests/test_gui_app.py` chạy mượt mà trong môi trường headless (`QT_QPA_PLATFORM=offscreen`).
-- [ ] Script đóng gói `scripts/build_desktop_app.py` chạy thành công.
-- [ ] Bộ kiểm tra `verify_final.py` đạt 7/7 tầng PASSED 100%.
+- [x] 5 ảnh chụp màn hình thực tế đầy đủ trong `reports/screenshots/` và được thẩm định đạt chuẩn UX.
+- [x] Bộ kiểm thử `tests/test_gui_app.py` chạy mượt mà trong môi trường headless (`QT_QPA_PLATFORM=offscreen`).
+- [x] Script đóng gói `scripts/build_desktop_app.py` chạy thành công.
+- [x] Bộ kiểm tra `verify_final.py` đạt 7/7 tầng PASSED 100%.

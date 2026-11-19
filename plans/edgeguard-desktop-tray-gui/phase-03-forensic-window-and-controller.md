@@ -1,7 +1,7 @@
 ---
 phase: "03"
 title: "Cửa Sổ Forensic Log & Bộ Điều Phối Đa Luồng"
-status: planned
+status: completed
 priority: P0
 effort: "2h"
 owner: "Subagent 3: System Architect & Integration Engineer"
@@ -40,6 +40,6 @@ dependencies: ["02"]
 
 ## 2. Tiêu Chí Nghiệm Thu (Acceptance Criteria)
 
-- [ ] Cửa sổ Forensic Log hiển thị chính xác các luồng mạng và cho phép xuất file CSV ra đĩa.
-- [ ] Không xảy ra xung đột đa luồng hay vi phạm bộ nhớ khi sniffer nhận lượng gói tin dồn dập.
-- [ ] Lệnh `python3 main.py --cli --simulate` vẫn chạy tốt ở môi trường không có màn hình hiển thị.
+- [x] Cửa sổ Forensic Log hiển thị chính xác các luồng mạng và cho phép xuất file CSV ra đĩa.
+- [x] Không xảy ra xung đột đa luồng hay vi phạm bộ nhớ khi sniffer nhận lượng gói tin dồn dập.
+- [x] Lệnh `python3 main.py --cli --simulate` vẫn chạy tốt ở môi trường không có màn hình hiển thị.

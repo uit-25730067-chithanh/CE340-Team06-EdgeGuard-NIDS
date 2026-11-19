@@ -1,7 +1,7 @@
 ---
 phase: "01"
 title: "Ổn Định Test Suite, Vector Assets & Module Chặn Tường Lửa"
-status: in-progress
+status: completed
 priority: P0
 effort: "2h"
 owner: "Subagent 1: Backend & Security Engineer"
@@ -41,6 +41,6 @@ dependencies: []
 
 ## 2. Tiêu Chí Nghiệm Thu (Acceptance Criteria)
 
-- [ ] `pytest tests/` đạt 100% pass (bao gồm cả test firewall mới).
-- [ ] Thư mục `draft/edgeguard-app/assets/` có đầy đủ SVG và PNG đa kích thước cho cả 3 trạng thái.
-- [ ] Module `firewall_blocker.py` có hàm `block_ip(ip)` và `unblock_ip(ip)` hoạt động chuẩn xác với exit code 0.
+- [x] `pytest tests/` đạt 100% pass (bao gồm cả test firewall mới).
+- [x] Thư mục `draft/edgeguard-app/assets/` có đầy đủ SVG và PNG đa kích thước cho cả 3 trạng thái.
+- [x] Module `firewall_blocker.py` có hàm `block_ip(ip)` và `unblock_ip(ip)` hoạt động chuẩn xác với exit code 0.

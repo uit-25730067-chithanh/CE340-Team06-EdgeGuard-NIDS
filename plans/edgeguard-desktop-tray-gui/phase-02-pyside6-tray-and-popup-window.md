@@ -1,7 +1,7 @@
 ---
 phase: "02"
 title: "PySide6 Tray Icon & Cửa Sổ Pop-up Hiện Đại"
-status: planned
+status: completed
 priority: P0
 effort: "2.5h"
 owner: "Subagent 2: UI/UX & Qt Frontend Engineer"
@@ -39,6 +39,6 @@ dependencies: ["01"]
 
 ## 2. Tiêu Chí Nghiệm Thu (Acceptance Criteria)
 
-- [ ] Cửa sổ Pop-up hiển thị đúng kích thước `340px x 460px`, không bị vỡ layout ở cả Light Mode lẫn Dark Mode.
-- [ ] Icon khay hệ thống hiển thị đúng màu theo trạng thái (Xanh / Vàng / Đỏ).
-- [ ] Nút bấm `Block IP Now` gọi trực tiếp `FirewallBlocker.block_ip()` và cập nhật giao diện sang trạng thái đã chặn.
+- [x] Cửa sổ Pop-up hiển thị đúng kích thước `340px x 460px`, không bị vỡ layout ở cả Light Mode lẫn Dark Mode.
+- [x] Icon khay hệ thống hiển thị đúng màu theo trạng thái (Xanh / Vàng / Đỏ).
+- [x] Nút bấm `Block IP Now` gọi trực tiếp `FirewallBlocker.block_ip()` và cập nhật giao diện sang trạng thái đã chặn.

@@ -1,7 +1,7 @@
 ---
 title: "Plan: EdgeGuard NIDS Desktop GUI Tray Application"
 description: "Kế hoạch chi tiết xây dựng giao diện khay hệ thống PySide6, cửa sổ Pop-up hiện đại, cửa sổ Forensic Log, cơ chế chặn tường lửa thời gian thực và kiểm thử thị giác"
-status: in-progress
+status: completed
 priority: P0
 effort: "~8h (Đội ngũ 4 Subagents chuyên trách dưới quyền điều phối Lead)"
 branch: feat/desktop-tray-guard-integration
@@ -50,10 +50,10 @@ Kế hoạch này là bản phân rã chi tiết (Detailed Sub-plan) phục vụ
 
 | Phase | Trọng Tâm Công Việc | Tệp Tin Tác Động | Trạng Thái | Subagent Phụ Trách |
 | :---: | :--- | :--- | :---: | :--- |
-| **01** | [Ổn Định Test Suite, Vector Assets & Tường Lửa](./phase-01-stabilization-firewall-and-assets.md) | `src/ui/threat_tracker.py`, `src/ui/firewall_blocker.py`, `assets/*.svg`, `assets/*.png`, `tests/test_firewall.py` | `in-progress` 🟡 | **Subagent 1:** Backend & Security Engineer |
-| **02** | [PySide6 Tray Icon & Cửa Sổ Pop-up Hiện Đại](./phase-02-pyside6-tray-and-popup-window.md) | `src/ui/gui/theme.py`, `src/ui/gui/tray_icon.py`, `src/ui/gui/popup_window.py` | `planned` 🔲 | **Subagent 2:** UI/UX & Qt Frontend Engineer |
-| **03** | [Cửa Sổ Forensic Log & Bộ Điều Phối Đa Luồng](./phase-03-forensic-window-and-controller.md) | `src/ui/gui/forensic_window.py`, `src/ui/gui/app_controller.py`, `main.py` | `planned` 🔲 | **Subagent 3:** System Architect & Integration Engineer |
-| **04** | [Kiểm Thử Thị Giác Thực Nghiệm & Đóng Gói PyInstaller](./phase-04-automated-testing-and-packaging.md) | `tests/test_gui_app.py`, `reports/screenshots/*.png`, `scripts/build_desktop_app.py` | `planned` 🔲 | **Subagent 4:** QA & Packaging Engineer |
+| **01** | [Ổn Định Test Suite, Vector Assets & Tường Lửa](./phase-01-stabilization-firewall-and-assets.md) | `src/ui/threat_tracker.py`, `src/ui/firewall_blocker.py`, `assets/*.svg`, `assets/*.png`, `tests/test_firewall.py` | `completed` 🟢 | **Subagent 1:** Backend & Security Engineer |
+| **02** | [PySide6 Tray Icon & Cửa Sổ Pop-up Hiện Đại](./phase-02-pyside6-tray-and-popup-window.md) | `src/ui/gui/theme.py`, `src/ui/gui/tray_icon.py`, `src/ui/gui/popup_window.py` | `completed` 🟢 | **Subagent 2:** UI/UX & Qt Frontend Engineer |
+| **03** | [Cửa Sổ Forensic Log & Bộ Điều Phối Đa Luồng](./phase-03-forensic-window-and-controller.md) | `src/ui/gui/forensic_window.py`, `src/ui/gui/app_controller.py`, `main.py` | `completed` 🟢 | **Subagent 3:** System Architect & Integration Engineer |
+| **04** | [Kiểm Thử Thị Giác Thực Nghiệm & Đóng Gói PyInstaller](./phase-04-automated-testing-and-packaging.md) | `tests/test_gui_app.py`, `reports/screenshots/*.png`, `scripts/build_desktop_app.py` | `completed` 🟢 | **Subagent 4:** QA & Packaging Engineer |
 
 ---
 

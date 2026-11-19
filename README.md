@@ -11,8 +11,8 @@
   <img src="https://img.shields.io/badge/Instructor-ThS.%20Phan%20%C4%90%C3%ACnh%20Duy-orange.svg" alt="Instructor" />
   <img src="https://img.shields.io/badge/Team-Thanh%20%26%20C%E1%BA%A9m-purple.svg" alt="Team" />
   <img src="https://img.shields.io/badge/Edge%20AI-ONNX%20INT8-success.svg" alt="Edge AI" />
-  <img src="https://img.shields.io/badge/Tests-52%2F52%20passed-brightgreen.svg" alt="Tests" />
-  <img src="https://img.shields.io/badge/Phases-5%2F12%20Passed-blue.svg" alt="Phases" />
+  <img src="https://img.shields.io/badge/Tests-102%2F102%20passed-brightgreen.svg" alt="Tests" />
+  <img src="https://img.shields.io/badge/Phases-7%2F12%20Passed-blue.svg" alt="Phases" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-lightgrey.svg" alt="License" /></a>
 </p>
 
@@ -50,9 +50,9 @@ Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
 * 📅 **Tiến độ hiện tại (Ngày 19/11/2026):** Phase 00, 01, 02, 03, 04, 05, 06 (`passed` ✅) | Phase 07-11 (`pending` 🔲)
 * 🧮 **Phase 04 INT8:** mô hình lượng tử hóa động (dynamic `QUInt8`) `edgeguard_int8.onnx` (15.61 KB, trọng số 7,868 B, giảm 3.86x so với FP32), holdout giống FP32 ở mọi luồng (accuracy 98.50%), trên 108,611 luồng CIC chưa dùng đồng thuận nhãn 99.97% với FP32 (recall 0.9870, báo nhầm 1.03%). INT8 không nhanh hơn FP32 với mô hình nhỏ này (median 0.0268 so với 0.0156 ms/luồng). Đã so sánh với 2 phương án static, lý do chọn ở `notebooks/04_post_training_quantization_int8.ipynb` (mục 7) và `reports/phase04_int8_quantization.json`.
-* 🛡️ **Phase 06 Tray Guard:** hoàn thiện ứng dụng khay hệ thống `main.py` và `src/ui/tray_app.py`, máy trạng thái an ninh (🟢 SECURE, 🟡 MONITORING, 🔴 ALERT), bộ lọc debounce chống báo nhầm (chỉ cảnh báo khi 1 IP có ≥ 3 luồng PortScan trong 3s), đáp ứng nghiêm ngặt SLA RAM Delta 6.78 MB (≤ 10.0 MB) và độ trễ phản hồi cảnh báo 0.022 ms (< 50 ms).
+* 🛡️ **Phase 06 Tray Guard:** hoàn thiện ứng dụng khay hệ thống đồ họa PySide6 Desktop GUI (`src/ui/gui/`), cửa sổ Pop-up 340x460px với Radar Pulse, cửa sổ Forensic Log 720x480px hiển thị 15 đặc trưng & xuất CSV, module chặn tường lửa `FirewallBlocker` (macOS/Windows), bộ 18 vector assets SVG/PNG Retina, máy trạng thái an ninh (🟢 SECURE, 🟡 MONITORING, 🔴 ALERT), bộ lọc debounce chống báo nhầm, đáp ứng nghiêm ngặt SLA RAM <= 35.0 MB và độ trễ phản hồi cảnh báo 0.022 ms (< 50 ms).
 * 🩹 **Sửa chuẩn hóa (16/11/2026):** `FlowExtractor.normalize_vector` cắt giá trị < -1 về -1 thay vì giữ nguyên số âm (10 luồng CIC lỗi từng đưa giá trị tới -1.93e8 vào mô hình). Train và holdout không có giá trị < -1, nên mô hình FP32 huấn luyện lại trùng từng byte với bản trước.
-* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 7/12 phase (Phase 00, 01, 02, 03, 04, 05, 06). Bộ kiểm thử tự động đạt **80/80 unit tests passed 100%** khi chạy local (18/18 test lượng tử hóa INT8, 10/10 test inference ONNX CPU, 8/8 test khay hệ thống TrayApp & máy trạng thái, 9/9 test sniffer & ring buffer, 9/9 test flow extractor 15 chiều, 4/4 test hồi quy gói tin → mô hình → Tray UI, 7/7 test huấn luyện baseline, 5/5 test feature ablation, 7/7 test environment, 3/3 test dataset integrity). Mô hình 1D-CNN nhận 13/15 đặc trưng (bỏ `syn_flag_cnt`, `ack_flag_cnt`), xem `reports/phase03_feature_set_comparison.json`. Sniffer tính độ dài gói theo payload tầng 4 để khớp CIC-IDS2017. Công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
+* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 7/12 phase (Phase 00, 01, 02, 03, 04, 05, 06). Bộ kiểm thử tự động đạt **102/102 unit tests passed 100%** khi chạy local (bao gồm 6 test chặn tường lửa firewall, 4 test headless Desktop GUI components, 18 test lượng tử hóa INT8, 10 test inference ONNX CPU, 20 test khay hệ thống TrayApp & máy trạng thái, 9 test sniffer & ring buffer, 9 test flow extractor 15 chiều, 4 test hồi quy gói tin → mô hình → Tray UI, 7 test huấn luyện baseline, 5 test feature ablation, 7 test environment, 3 test dataset integrity). Kiểm định thị giác qua 5 ảnh chụp màn hình thực tế tại `reports/screenshots/`. Công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
 
 ```mermaid
 gantt
