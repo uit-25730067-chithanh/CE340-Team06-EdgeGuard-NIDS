@@ -66,16 +66,36 @@ def test_inference_engine_input_polymorphism(engine_int8):
     res_13 = engine_int8.predict(norm_13)
     assert res_13["label"] in CLASS_LABELS.values()
 
-    # 3. FlowRecord object
-    flow = FlowRecord("192.168.1.50", 45000, "192.168.1.1", 80, "TCP", 100.0)
-    flow.last_time = 100.02
-    flow.tot_fwd_pkts, flow.tot_bwd_pkts = 2, 2
-    flow.totlen_fwd_pkts, flow.totlen_bwd_pkts = 120, 150
-    flow.packet_times = [100.0, 100.01, 100.02]
-    flow.syn_flag_cnt, flow.ack_flag_cnt = 1, 1
-    flow.init_bwd_win_byts = 65535
-    res_flow = engine_int8.predict(flow)
-    assert res_flow["label"] in CLASS_LABELS.values()
+    # 3. FlowRecord edge cases: 0-packet, 1-packet, 2-packet (SEC-01 ZeroDivisionError guard)
+    for pkt_count in (0, 1, 2, 5):
+        flow = FlowRecord("192.168.1.50", 45000, "192.168.1.1", 80, "TCP", 100.0)
+        flow.last_time = 100.0 + 0.01 * max(0, pkt_count - 1)
+        flow.packet_times = [100.0 + 0.01 * i for i in range(pkt_count)]
+        flow.tot_fwd_pkts = max(0, pkt_count - 1)
+        flow.tot_bwd_pkts = 1 if pkt_count > 0 else 0
+        flow.totlen_fwd_pkts, flow.totlen_bwd_pkts = 60 * flow.tot_fwd_pkts, 60 * flow.tot_bwd_pkts
+        flow.syn_flag_cnt, flow.ack_flag_cnt = 1, 1
+        flow.init_bwd_win_byts = 65535
+        res_flow = engine_int8.predict(flow)
+        assert res_flow["label"] in CLASS_LABELS.values()
+
+
+def test_inference_engine_batch_guard_and_record_list(engine_int8):
+    """Verify batch guards reject batch > 1 in predict/predict_flow and predict_batch accepts List[FlowRecord]."""
+    # 1. Reject batch > 1 in single predict methods
+    batch_vec = np.zeros((3, 15), dtype=np.float32)
+    with pytest.raises(ValueError, match="predict\\(\\) only accepts single flow"):
+        engine_int8.predict(batch_vec)
+    with pytest.raises(ValueError, match="predict_flow\\(\\) only accepts single flow"):
+        engine_int8.predict_flow(batch_vec)
+
+    # 2. Accept List[FlowRecord] in predict_batch (API-01)
+    f1 = FlowRecord("10.0.0.1", 1234, "10.0.0.2", 80, "TCP", 1.0)
+    f1.packet_times = [1.0, 1.01]
+    f2 = FlowRecord("10.0.0.2", 80, "10.0.0.1", 1234, "TCP", 1.01)
+    f2.packet_times = [1.01]
+    labels, probs, lat_ms = engine_int8.predict_batch([f1, f2])
+    assert len(labels) == 2 and len(probs) == 2 and lat_ms > 0
 
 
 def test_inference_engine_probability_correctness(engine_int8):

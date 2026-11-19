@@ -26,22 +26,30 @@ def engines():
 
 @pytest.fixture(scope="module")
 def sample_vectors():
-    """Generates synthetic test vectors for benchmarking."""
+    """Load real network flow vectors from features_15_dim.csv or fallback to synthetic array."""
+    csv_path = APP_DIR / "data" / "processed" / "features_15_dim.csv"
+    if csv_path.is_file():
+        import pandas as pd
+        from src.config import FEATURE_NAMES_15
+        df = pd.read_csv(csv_path)
+        cols = [c for c in FEATURE_NAMES_15 if c in df.columns]
+        if len(cols) == 15:
+            return df[cols].head(100).to_numpy(dtype=np.float32)
     rng = np.random.RandomState(42)
-    return rng.uniform(0.0, 50.0, size=(20, 15)).astype(np.float32)
+    return rng.uniform(0.0, 50.0, size=(100, 15)).astype(np.float32)
 
 
 def test_benchmark_latency_measurement(engines, sample_vectors):
-    """Verify latency percentiles ordering and throughput calculation."""
+    """Verify empirical latency metrics, SLA constraints, and throughput calculation."""
     _, eng_int8 = engines
     stats = BenchmarkHarness.measure_latency(
-        eng_int8, sample_vectors, iterations=30, warmup=5
+        eng_int8, sample_vectors, iterations=50, warmup=10
     )
 
-    assert stats.min_us <= stats.median_us <= stats.max_us
-    assert stats.median_us <= stats.p90_us <= stats.p95_us <= stats.p99_us
-    assert stats.throughput_fps > 0.0
-    assert stats.mean_us > 0.0
+    # Meaningful empirical checks (Anti-"True === True" tautology)
+    assert 0.0 < stats.mean_us < 1000.0, f"Mean latency {stats.mean_us}us exceeds SLA"
+    assert stats.p95_us < 1500.0, f"P95 latency {stats.p95_us}us exceeds SLA"
+    assert np.isclose(stats.throughput_fps, 1_000_000.0 / stats.mean_us, atol=0.5)
 
     d = stats.to_dict()
     for key in (
@@ -53,11 +61,15 @@ def test_benchmark_latency_measurement(engines, sample_vectors):
 
 
 def test_benchmark_rss_delta_measurement(engines):
-    """Verify clean RAM RSS delta measurement via isolated process."""
+    """Verify clean RAM RSS delta measurement via isolated process and error handling."""
     _, eng_int8 = engines
     rss_mb = BenchmarkHarness.measure_rss_delta_mb(eng_int8.model_path)
     assert isinstance(rss_mb, float)
     assert 0.0 <= rss_mb <= 50.0
+
+    # Verify FileNotFoundError when non-existent model path is passed
+    with pytest.raises(FileNotFoundError, match="Target model file not found"):
+        BenchmarkHarness.measure_rss_delta_mb("non_existent_model_for_rss.onnx")
 
 
 def test_benchmark_compare_ab(engines, sample_vectors):
