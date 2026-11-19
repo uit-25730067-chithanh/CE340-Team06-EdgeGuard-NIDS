@@ -63,14 +63,14 @@ class PopupWindow(QWidget):
         self.btn_theme = QPushButton("🌓", self.frame)
         self.btn_forensics = QPushButton("📊", self.frame)
         self.btn_close = QPushButton("✕", self.frame)
+        for btn in (self.btn_theme, self.btn_forensics, self.btn_close):
+            btn.setObjectName("iconBtn")
+            btn.setFixedSize(28, 28)
+            header.addWidget(btn)
         self.btn_theme.clicked.connect(self.toggle_theme)
         if self.on_open_forensics:
             self.btn_forensics.clicked.connect(self.on_open_forensics)
         self.btn_close.clicked.connect(self.hide)
-
-        for btn in (self.btn_theme, self.btn_forensics, self.btn_close):
-            btn.setFixedSize(28, 28)
-            header.addWidget(btn)
         frame_layout.addLayout(header)
 
         # 2. Radar Hero
@@ -86,7 +86,7 @@ class PopupWindow(QWidget):
 
         # 3. Telemetry Mini-bar
         self.telemetry_card = QFrame(self.frame)
-        self.telemetry_card.setProperty("class", "cardFrame")
+        self.telemetry_card.setObjectName("telemetryCard")
         t_layout = QHBoxLayout(self.telemetry_card)
         t_layout.setContentsMargins(8, 8, 8, 8)
 
@@ -101,7 +101,7 @@ class PopupWindow(QWidget):
 
         # 4. Live Threat Card
         self.threat_card = QFrame(self.frame)
-        self.threat_card.setProperty("class", "cardFrame")
+        self.threat_card.setObjectName("threatCard")
         threat_layout = QVBoxLayout(self.threat_card)
         threat_layout.setContentsMargins(8, 8, 8, 8)
         self.lbl_threat_info = QLabel("No active intrusion threats detected.", self.threat_card)
@@ -129,8 +129,9 @@ class PopupWindow(QWidget):
     def _apply_theme(self) -> None:
         """Apply active stylesheet tokens."""
         self.setStyleSheet(get_stylesheet(self.is_dark))
-        colors = get_colors(self.is_dark)
-        self.frame.setStyleSheet(f"#popupFrame {{ background-color: {colors.bg}; }}")
+        for w in [self] + self.findChildren(QWidget):
+            self.style().unpolish(w)
+            self.style().polish(w)
 
     def toggle_theme(self) -> None:
         """Switch between Light and Dark mode."""

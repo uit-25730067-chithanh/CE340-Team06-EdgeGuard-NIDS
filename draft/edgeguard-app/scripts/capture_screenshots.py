@@ -30,7 +30,8 @@ from src.ui.state import AlertEvent, SecurityState
 def capture_widget(widget, out_path: Path) -> None:
     """Render widget pixels directly to high-fidelity PNG."""
     widget.show()
-    widget.adjustSize()
+    if not isinstance(widget, ForensicWindow):
+        widget.adjustSize()
     app.processEvents()
 
     pixmap = QPixmap(widget.size())
@@ -48,6 +49,7 @@ def main() -> None:
     # 1. 01_tray_menu_normal.png
     pop_normal = PopupWindow()
     pop_normal.update_telemetry(185.0, 24, 7.2)
+    pop_normal.update_security_state(SecurityState.MONITORING)
     capture_widget(pop_normal, reports_dir / "01_tray_menu_normal.png")
 
     # 2. 02_tray_popup_secure.png

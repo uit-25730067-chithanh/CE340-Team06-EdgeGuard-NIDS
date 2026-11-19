@@ -72,6 +72,23 @@ def build_app(dry_run: bool = False, onefile: bool = False) -> int:
         # macOS LSUIElement=1 keeps app purely in Menu Bar without Dock clutter
         cmd.append("--osx-bundle-identifier=vn.edu.uit.ce340.edgeguard")
 
+    # Exclude heavy unnecessary packages to minimize binary footprint
+    excluded_modules = [
+        "torch",
+        "torchvision",
+        "torchaudio",
+        "matplotlib",
+        "scipy",
+        "sklearn",
+        "pandas",
+        "tkinter",
+        "IPython",
+        "notebook",
+        "pytest",
+    ]
+    for mod in excluded_modules:
+        cmd.append(f"--exclude-module={mod}")
+
     cmd.append(str(entry_point))
 
     print("PyInstaller Build Command:")

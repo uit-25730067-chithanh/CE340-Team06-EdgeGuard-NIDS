@@ -30,6 +30,7 @@ class ForensicWindow(QDialog):
 
         self.setWindowTitle("EdgeGuard NIDS - Forensic Flow Inspector")
         self.resize(760, 480)
+        self.setMinimumSize(740, 440)
         self._build_ui()
         self.setStyleSheet(get_stylesheet(self.is_dark))
 
@@ -66,7 +67,10 @@ class ForensicWindow(QDialog):
         self.table = QTableWidget(self)
         self.table.setColumnCount(len(self.COLUMNS))
         self.table.setHorizontalHeaderLabels(self.COLUMNS)
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        header = self.table.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeToContents)
+        header.setSectionResizeMode(1, QHeaderView.Stretch)
+        header.setSectionResizeMode(2, QHeaderView.Stretch)
         self.table.setSelectionBehavior(QTableWidget.SelectRows)
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         layout.addWidget(self.table)

@@ -64,17 +64,21 @@ def get_stylesheet(is_dark: bool) -> str:
     c = get_colors(is_dark)
     return f"""
     QWidget {{
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-family: Helvetica, Arial, sans-serif;
         font-size: 13px;
         color: {c.text_primary};
         background-color: transparent;
+    }}
+    QDialog, QMainWindow {{
+        background-color: {c.bg};
+        color: {c.text_primary};
     }}
     QFrame#popupFrame {{
         background-color: {c.bg};
         border: 1px solid {c.border};
         border-radius: 12px;
     }}
-    QFrame.cardFrame {{
+    QFrame#telemetryCard, QFrame#threatCard, QFrame.cardFrame, QFrame[class="cardFrame"] {{
         background-color: {c.card_bg};
         border: 1px solid {c.border};
         border-radius: 8px;
@@ -85,8 +89,21 @@ def get_stylesheet(is_dark: bool) -> str:
         border-radius: 6px;
         padding: 5px 12px;
         font-weight: 500;
+        color: {c.text_primary};
     }}
     QPushButton:hover {{
+        background-color: {c.button_hover};
+    }}
+    QPushButton#iconBtn, QPushButton[class="iconBtn"] {{
+        background-color: {c.button_bg};
+        border: 1px solid {c.border};
+        border-radius: 6px;
+        padding: 0px;
+        font-size: 14px;
+        min-width: 28px;
+        min-height: 28px;
+    }}
+    QPushButton#iconBtn:hover, QPushButton[class="iconBtn"]:hover {{
         background-color: {c.button_hover};
     }}
     QPushButton#dangerButton {{
@@ -101,16 +118,32 @@ def get_stylesheet(is_dark: bool) -> str:
     QLabel#titleLabel {{
         font-size: 15px;
         font-weight: 700;
+        color: {c.text_primary};
     }}
     QLabel#subtitleLabel {{
         font-size: 11px;
         color: {c.text_secondary};
+    }}
+    QLineEdit, QComboBox {{
+        background-color: {c.card_bg};
+        border: 1px solid {c.border};
+        border-radius: 6px;
+        padding: 5px 10px;
+        color: {c.text_primary};
+        selection-background-color: {c.accent};
+    }}
+    QComboBox QAbstractItemView {{
+        background-color: {c.card_bg};
+        color: {c.text_primary};
+        selection-background-color: {c.accent};
+        border: 1px solid {c.border};
     }}
     QTableWidget {{
         background-color: {c.bg};
         border: 1px solid {c.border};
         gridline-color: {c.border};
         border-radius: 6px;
+        color: {c.text_primary};
     }}
     QHeaderView::section {{
         background-color: {c.card_bg};

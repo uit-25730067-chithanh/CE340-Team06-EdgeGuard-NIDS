@@ -39,9 +39,17 @@
     8. Nén tối ưu tệp ảnh raster `docs/cover.png` bằng Pillow quantize 192 màu xuống 195 KB (giảm 88.4%), bảo vệ Git packfile.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
   - Điểm khởi chạy `draft/edgeguard-app/main.py` hỗ trợ đầy đủ cả chế độ GUI (`--gui`) và CLI (`--cli`).
+  - Script khởi chạy nhanh tiện ích macOS: `run_desktop_app.sh` tại thư mục gốc và `draft/edgeguard-app/run_gui.sh`.
+  - Bộ 5 ảnh chụp màn hình kiểm định thị giác lưu trữ trực tiếp tại `docs/screenshots/` (được Git quản lý toàn diện):
+    + `01_tray_menu_normal.png`: Trạng thái giám sát (Monitoring) với radar hổ phách và card telemetry.
+    + `02_tray_popup_secure.png`: Trạng thái an toàn (Secure) với radar xanh lục và thông số SLA RAM.
+    + `03_tray_popup_alert.png`: Trạng thái cảnh báo (Alert) với phát hiện quét cổng từ 192.168.1.105 và nút chặn IP.
+    + `04_forensic_window_flows.png`: Bảng điều tra pháp chứng 8 cột với phân loại thời gian thực và trích xuất CSV.
+    + `05_tray_popup_dark_mode.png`: Giao diện tối (Dark Mode) tối ưu tương phản nền slate `#0F172A`.
   - Giao diện đồ họa PySide6: `src/ui/gui/popup_window.py`, `src/ui/gui/forensic_window.py`, `src/ui/gui/tray_icon.py`, `src/ui/gui/app_controller.py`.
   - Bộ vector assets SVG chuẩn mực tại `draft/edgeguard-app/assets/` (`icon_secure.svg`, `icon_monitoring.svg`, `icon_alert.svg`).
   - Module an ninh mạng & tường lửa: `src/ui/firewall_blocker.py`, `src/ui/tray_app.py`, `src/ui/threat_tracker.py`, `src/ui/notification.py`.
+  - Kịch bản đóng gói PyInstaller độc lập tinh gọn: `scripts/build_desktop_app.py` với cấu hình loại trừ 11 thư viện nặng.
   - Bộ kiểm thử toàn diện: `tests/test_tray_app.py`, `tests/test_tray_app_advanced.py`, `tests/test_sniffer_buffer.py`, `tests/test_sniffer_headers.py`, `tests/test_gui_app.py`, `tests/test_firewall.py`.
   - Toàn bộ 8/8 yêu cầu hành động của Review Vòng 5 đã hoàn tất, đóng gói sẵn sàng cho quyết định nghiệm thu và merge của User.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
