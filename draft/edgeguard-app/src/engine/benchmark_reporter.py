@@ -2,7 +2,7 @@
 CE340: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013) - Phase 02
 """
 
-import json
+import json, math
 from pathlib import Path
 from typing import Any, Union
 
@@ -12,11 +12,11 @@ class BenchmarkReporter:
 
     @staticmethod
     def export_json(comp: Any, path: Union[str, Path]) -> None:
-        """Export comparison results to formatted JSON file."""
+        """Export comparison results to formatted JSON file adhering to RFC 8259."""
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
         with open(target, "w", encoding="utf-8") as f:
-            json.dump(comp.to_dict(), f, indent=2)
+            json.dump(comp.to_dict(), f, indent=2, allow_nan=False)
 
     @staticmethod
     def export_markdown(comp: Any, path: Union[str, Path]) -> None:
@@ -28,6 +28,10 @@ class BenchmarkReporter:
         if b.pipeline_latency and o.pipeline_latency:
             p_diff = o.pipeline_latency.throughput_fps - b.pipeline_latency.throughput_fps
             p_row = f"| Pipeline Throughput | {b.pipeline_latency.throughput_fps:,.1f} fps | {o.pipeline_latency.throughput_fps:,.1f} fps | {p_diff:+,.1f} fps |\n"
+        b_ram = f"{b.rss_delta_mb:.2f} MB" if (b.rss_delta_mb is not None and not math.isnan(b.rss_delta_mb)) else "N/A"
+        o_ram = f"{o.rss_delta_mb:.2f} MB" if (o.rss_delta_mb is not None and not math.isnan(o.rss_delta_mb)) else "N/A"
+        d_ram = f"Delta: {comp.ram_reduction_mb:.2f} MB" if (comp.ram_reduction_mb is not None and not math.isnan(comp.ram_reduction_mb)) else "Delta: N/A"
+        ram_ok = (o.rss_delta_mb is not None and not math.isnan(o.rss_delta_mb) and o.rss_delta_mb <= 10.0)
         md = f"""# EdgeGuard NIDS: Empirical Inference Benchmark Report
 
 ## 1. Executive Summary
@@ -41,12 +45,12 @@ class BenchmarkReporter:
 | Model File Size | {b.file_size_kb:.2f} KB | {o.file_size_kb:.2f} KB | -{comp.size_reduction_pct:.2f}% |
 | Raw Inference Mean Latency | {b.latency.mean_us:.2f} us | {o.latency.mean_us:.2f} us | {s_txt} |
 | Raw Inference Peak Throughput | {b.latency.throughput_fps:,.1f} fps | {o.latency.throughput_fps:,.1f} fps | {o.latency.throughput_fps - b.latency.throughput_fps:+,.1f} fps |
-{p_row}| Dynamic RAM Delta | {b.rss_delta_mb:.2f} MB | {o.rss_delta_mb:.2f} MB | Delta: {comp.ram_reduction_mb:.2f} MB |
+{p_row}| Dynamic RAM Delta | {b_ram} | {o_ram} | {d_ram} |
 | Host Python Static RSS | ~95 - 105 MB | ~95 - 105 MB | Baseline Interpreter |
 
 ## 3. CE340 Architectural Verification
 - Sub-millisecond latency requirement (< 1.5 ms): {"Verified" if (o.latency.mean_us / 1000.0 < 1.5) else "FAILED"} (INT8 mean {o.latency.mean_us / 1000.0:.3f} ms).
-- Compact Dynamic RAM SLA (Delta <= 10.0 MB): {"Verified" if (o.rss_delta_mb <= 10.0) else "FAILED"} (INT8 Dynamic RSS {o.rss_delta_mb:.2f} MB; Host Python RSS ~95 MB).
+- Compact Dynamic RAM SLA (Delta <= 10.0 MB): {"Verified" if ram_ok else "FAILED"} (INT8 Dynamic RSS {o_ram}; Host Python RSS ~95 MB).
 - High model fidelity (Agreement >= 98.0%): {"Verified" if (comp.agreement_rate_pct >= 98.0) else "FAILED"} ({comp.agreement_rate_pct:.2f}% match).
 """
         with open(target, "w", encoding="utf-8") as f:

@@ -4,9 +4,7 @@ Team: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
 Phase: Phase 04 (Benchmark Harness & Empirical Latency Verification)
 """
 
-import json
-import subprocess
-import sys
+import json, subprocess, sys
 from pathlib import Path
 
 import numpy as np
@@ -143,6 +141,33 @@ def test_benchmark_export_json_and_markdown(engines, sample_vectors, tmp_path):
     assert "CE340 Architectural Verification" in content
 
 
+def test_benchmark_pipeline_latency_polymorphism(engines):
+    """Verify polymorphic support for single FlowRecord, List[FlowRecord], 13-dim, and list-of-lists."""
+    from src.features.flow_record import FlowRecord
+    _, eng_int8 = engines
+    f1 = FlowRecord("192.168.1.5", 50000, "10.0.0.1", 80, "tcp", 100.0)
+    f2 = FlowRecord("192.168.1.6", 50001, "10.0.0.1", 443, "tcp", 101.0)
+    for sample in (f1, [f1, f2], np.zeros(13, dtype=np.float32), np.zeros((2, 13), dtype=np.float32), [[0.0] * 15]):
+        stats = BenchmarkHarness.measure_pipeline_latency(eng_int8, sample, iterations=10, warmup=2)
+        assert stats.mean_us > 0.0 and stats.throughput_fps > 0.0
+
+
+def test_benchmark_export_json_rfc8259_nan_handling(engines, sample_vectors, tmp_path):
+    """Verify RFC 8259 JSON compliance when RSS delta is NaN (serializes to null)."""
+    eng_fp32, eng_int8 = engines
+    comp = BenchmarkHarness.compare_ab(eng_fp32, eng_int8, sample_vectors, iterations=5, warmup=1)
+    comp.baseline.rss_delta_mb = float("nan")
+    comp.ram_reduction_mb = float("nan")
+    d = comp.to_dict()
+    assert d["baseline"]["rss_delta_mb"] is None
+    assert d["ram_reduction_mb"] is None
+    p = tmp_path / "rfc8259.json"
+    BenchmarkHarness.export_json(comp, p)
+    content = p.read_text(encoding="utf-8")
+    assert "NaN" not in content
+    assert '"rss_delta_mb": null' in content
+
+
 def test_cli_measure_latency_subprocess_ab(tmp_path):
     """Verify measure_latency.py CLI execution for A/B comparison mode."""
     assert CLI_SCRIPT.is_file(), f"CLI script {CLI_SCRIPT} not found!"
@@ -161,9 +186,12 @@ def test_cli_measure_latency_subprocess_ab(tmp_path):
     assert md_path.is_file() and md_path.stat().st_size > 0
 
 
-def test_cli_measure_latency_subprocess_single_mode():
+def test_cli_measure_latency_subprocess_single_mode(tmp_path):
     """Verify measure_latency.py CLI execution for standalone INT8 mode."""
-    cmd = [sys.executable, str(CLI_SCRIPT), "--iterations", "5", "--warmup", "2", "--mode", "int8"]
+    cmd = [
+        sys.executable, str(CLI_SCRIPT), "--iterations", "5", "--warmup", "2", "--mode", "int8",
+        "--output-json", str(tmp_path / "s_metrics.json"), "--output-md", str(tmp_path / "s_report.md"),
+    ]
     proc = subprocess.run(cmd, capture_output=True, text=True, check=True)
     assert proc.returncode == 0
     assert "Model:" in proc.stdout and "INT8" in proc.stdout and "Latency:" in proc.stdout

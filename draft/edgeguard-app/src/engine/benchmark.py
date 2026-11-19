@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional, Union
 import numpy as np
 
 from .benchmark_reporter import BenchmarkReporter
-from .inference_engine import InferenceEngine
+from .inference_engine import FlowRecord, InferenceEngine
 
 
 @dataclass
@@ -44,6 +44,7 @@ class BenchmarkResult:
         res["latency"] = self.latency.to_dict()
         if self.pipeline_latency:
             res["pipeline_latency"] = self.pipeline_latency.to_dict()
+        res["rss_delta_mb"] = None if (self.rss_delta_mb is None or np.isnan(self.rss_delta_mb)) else round(float(self.rss_delta_mb), 2)
         return res
 
 
@@ -54,11 +55,12 @@ class ComparisonResult:
     ram_reduction_mb: float; agreement_rate_pct: float
 
     def to_dict(self) -> Dict[str, Any]:
+        ram_red = None if (self.ram_reduction_mb is None or np.isnan(self.ram_reduction_mb)) else round(float(self.ram_reduction_mb), 2)
         return {
             "baseline": self.baseline.to_dict(), "optimized": self.optimized.to_dict(),
             "speedup_ratio": round(self.speedup_ratio, 2),
             "size_reduction_pct": round(self.size_reduction_pct, 2),
-            "ram_reduction_mb": round(self.ram_reduction_mb, 2),
+            "ram_reduction_mb": ram_red,
             "agreement_rate_pct": round(self.agreement_rate_pct, 2),
         }
 
@@ -91,7 +93,7 @@ class BenchmarkHarness:
 
     @staticmethod
     def measure_pipeline_latency(
-        engine: InferenceEngine, test_vectors: np.ndarray, iterations: int = 1000, warmup: int = 100
+        engine: InferenceEngine, test_vectors: Any, iterations: int = 1000, warmup: int = 100
     ) -> LatencyStats:
         """Measure end-to-end pipeline latency (preprocessing + ONNX inference) per sample."""
         if iterations <= 0:
@@ -100,22 +102,39 @@ class BenchmarkHarness:
             raise ValueError(f"warmup must be non-negative, got {warmup}.")
         if test_vectors is None or (hasattr(test_vectors, "__len__") and len(test_vectors) == 0):
             raise ValueError("test_vectors cannot be empty for latency measurement.")
-        arr = np.asarray(test_vectors, dtype=np.float32)
-        if arr.ndim == 0:
-            raise ValueError("test_vectors cannot be scalar for pipeline latency measurement.")
-        if arr.ndim == 1:
-            arr = arr.reshape(1, -1)
-        elif arr.ndim != 2:
-            raise ValueError(f"test_vectors must be 1D or 2D array, got {arr.ndim}D array")
-        if len(arr) == 0 or arr.shape[1] == 0:
-            raise ValueError("test_vectors cannot be empty for latency measurement.")
-        n, lats = len(arr), []
-        for i in range(warmup):
-            engine.predict(arr[i % n : (i % n) + 1])
-        for i in range(iterations):
-            t0 = time.perf_counter_ns()
-            engine.predict(arr[i % n : (i % n) + 1])
-            lats.append((time.perf_counter_ns() - t0) / 1000.0)
+        is_rec = (FlowRecord is not None and isinstance(test_vectors, FlowRecord)) or (
+            FlowRecord is not None and isinstance(test_vectors, (list, tuple))
+            and len(test_vectors) > 0 and isinstance(test_vectors[0], FlowRecord)
+        )
+        if is_rec:
+            items, n = ([test_vectors] if isinstance(test_vectors, FlowRecord) else list(test_vectors)), (1 if isinstance(test_vectors, FlowRecord) else len(test_vectors))
+        else:
+            arr = np.asarray(test_vectors, dtype=np.float32)
+            if arr.ndim == 0:
+                raise ValueError("test_vectors cannot be scalar for pipeline latency measurement.")
+            if arr.ndim == 1:
+                arr = arr.reshape(1, -1)
+            elif arr.ndim != 2:
+                raise ValueError(f"test_vectors must be 1D or 2D array, got {arr.ndim}D array")
+            if len(arr) == 0 or arr.shape[1] == 0:
+                raise ValueError("test_vectors cannot be empty for latency measurement.")
+            items, n, is_rec = arr, len(arr), False
+
+        lats = []
+        if is_rec:
+            for i in range(warmup):
+                engine.predict(items[i % n])
+            for i in range(iterations):
+                t0 = time.perf_counter_ns()
+                engine.predict(items[i % n])
+                lats.append((time.perf_counter_ns() - t0) / 1000.0)
+        else:
+            for i in range(warmup):
+                engine.predict(items[i % n : (i % n) + 1])
+            for i in range(iterations):
+                t0 = time.perf_counter_ns()
+                engine.predict(items[i % n : (i % n) + 1])
+                lats.append((time.perf_counter_ns() - t0) / 1000.0)
         return _compute_latency_stats(lats)
 
     @staticmethod
