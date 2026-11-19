@@ -11,40 +11,14 @@ import numpy as np
 
 try:
     from src.config import EdgeGuardConfig, FEATURE_NAMES_15
+    from src.features.flow_record import FlowKey, FlowRecord, NEGATIVE_FLOOR
 except ImportError:
     try:
         from ..config import EdgeGuardConfig, FEATURE_NAMES_15
+        from .flow_record import FlowKey, FlowRecord, NEGATIVE_FLOOR
     except ImportError:
         from config import EdgeGuardConfig, FEATURE_NAMES_15
-
-FlowKey = Tuple[str, int, str, int, str]
-# Giá trị âm hợp lệ duy nhất là -1 (init_bwd_win_byts chưa thấy cửa sổ TCP chiều về). Giá trị < -1 là lỗi đo
-# (CIC-IDS2017 có Flow Duration, Flow Bytes/s âm tới -1.93e8) nên bị cắt về -1, cùng mức với -inf.
-NEGATIVE_FLOOR: float = -1.0
-
-
-class FlowRecord:
-    """Lightweight bidirectional flow record with __slots__ for edge CPU performance."""
-
-    __slots__ = (
-        "src_ip", "src_port", "dst_ip", "dst_port", "proto",
-        "start_time", "last_time", "tot_fwd_pkts", "tot_bwd_pkts",
-        "totlen_fwd_pkts", "totlen_bwd_pkts", "packet_times",
-        "syn_flag_cnt", "ack_flag_cnt", "init_bwd_win_byts",
-    )
-
-    def __init__(self, src_ip: str, src_port: int, dst_ip: str, dst_port: int, proto: str, start_time: float):
-        self.src_ip, self.src_port, self.dst_ip, self.dst_port, self.proto = src_ip, src_port, dst_ip, dst_port, proto
-        self.start_time = start_time
-        self.last_time = start_time
-        self.tot_fwd_pkts = 0
-        self.tot_bwd_pkts = 0
-        self.totlen_fwd_pkts = 0
-        self.totlen_bwd_pkts = 0
-        self.packet_times: Deque[float] = deque(maxlen=50)
-        self.syn_flag_cnt = 0
-        self.ack_flag_cnt = 0
-        self.init_bwd_win_byts = -1
+        from flow_record import FlowKey, FlowRecord, NEGATIVE_FLOOR
 
 
 class FlowExtractor:
@@ -107,9 +81,9 @@ class FlowExtractor:
             flow.ack_flag_cnt += 1
         return (flow.src_ip, flow.src_port, flow.dst_ip, flow.dst_port, flow.proto)
 
-    def extract_raw_features(self, *args, **kwargs) -> np.ndarray:
-        """Extract raw 15-D feature vector matching FEATURE_NAMES_15 order."""
-        flow = self._lookup_flow(*args, **kwargs)
+    @staticmethod
+    def raw_features_from_record(flow: Optional[FlowRecord]) -> np.ndarray:
+        """Extract raw 15-D feature vector directly from a FlowRecord instance with zero division guard."""
         if flow is None or not flow.packet_times:
             return np.array([0.0] * 14 + [-1.0], dtype=np.float32).reshape(1, 15)
 
@@ -131,8 +105,6 @@ class FlowExtractor:
         else:
             iat_mean, iat_std = 0.0, 0.0
 
-        # CICFlowMeter uses integer division (matches floor(bwd/fwd) on 100% of the CIC-IDS2017 rows we use);
-        # a float ratio changes 186/400 holdout rows and drops PortScan recall from 0.99 to 0.96.
         down_up = float(int(bwd_pkts) // int(fwd_pkts)) if fwd_pkts > 0 else 0.0
 
         raw = [
@@ -141,6 +113,13 @@ class FlowExtractor:
             float(flow.syn_flag_cnt), float(flow.ack_flag_cnt), down_up, float(flow.init_bwd_win_byts)
         ]
         return np.array(raw, dtype=np.float32).reshape(1, 15)
+
+    def extract_raw_features(self, *args, **kwargs) -> np.ndarray:
+        """Extract raw 15-D feature vector matching FEATURE_NAMES_15 order."""
+        if args and isinstance(args[0], FlowRecord):
+            return self.raw_features_from_record(args[0])
+        flow = self._lookup_flow(*args, **kwargs)
+        return self.raw_features_from_record(flow)
 
     def extract_feature_vector(self, *args, normalize: bool = True, **kwargs) -> np.ndarray:
         """Extract 15-D feature vector (1, 15) with on-device log1p scaling by default."""

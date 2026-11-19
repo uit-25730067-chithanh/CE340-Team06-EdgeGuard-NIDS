@@ -12,22 +12,23 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 LOG_FILE = BASE_DIR / "docs" / "progress-log.md"
-EXPECTED_MERGED_PRS = set(range(1, 24))
+
+# Mandatory base PRs that MUST be present and verified as merged (PR #1 through PR #24, plus PR #26)
+MANDATORY_MERGED_PRS = set(range(1, 25)) | {26}
+
+# Permissible active / open / under-audit PRs that may appear during branch development
+PERMISSIBLE_AUDIT_PRS = {25}
 
 PR_SAME_DAY_RANK = {
-    25: 250, 24: 240, 23: 230, 22: 220, 21: 210, 20: 200,
-    16: 160, 19: 159, 17: 158, 18: 157,
-    15: 150, 14: 149, 13: 148, 12: 147, 11: 146, 10: 145,
-    8: 80, 7: 79, 9: 78, 6: 77,
-    4: 41, 5: 40,
-    3: 30, 2: 20, 1: 10,
+    26: 260, 25: 250, 24: 240, 23: 230, 22: 220, 21: 210, 20: 200,
+    16: 160, 19: 159, 17: 158, 18: 157, 15: 150, 14: 149, 13: 148,
+    12: 147, 11: 146, 10: 145, 8: 80, 7: 79, 9: 78, 6: 77, 4: 41,
+    5: 40, 3: 30, 2: 20, 1: 10,
 }
 
 MANDATORY_FIELDS = [
-    "* **Mã PR & Issue:**",
-    "* **Thuộc Sprint & Phase:**",
-    "* **Tác giả (Author):**",
-    "* **Người phản biện (Reviewer):**",
+    "* **Mã PR & Issue:**", "* **Thuộc Sprint & Phase:**",
+    "* **Tác giả (Author):**", "* **Người phản biện (Reviewer):**",
     "* **Khởi đầu & Động lực (Initial Scope):**",
     "* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**",
     "* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**",
@@ -37,8 +38,8 @@ MANDATORY_FIELDS = [
 
 def check_typography(content: str) -> bool:
     ok = True
-    if "—" in content:
-        print("  [FAILED] Typography: Contains em-dash ('—')")
+    if "\u2014" in content:
+        print("  [FAILED] Typography: Contains em-dash ('\\u2014')")
         ok = False
     cleaned = re.sub(r"```[\s\S]*?```", "", content)
     cleaned = re.sub(r"`[^`\n]*?`", "", cleaned)
@@ -57,8 +58,7 @@ def check_headers_and_metadata(content: str) -> bool:
         ok = False
 
     meta_reqs = [
-        ("Học phần", ["CE340", "CE340.G12.LT.TTNT"]),
-        ("GVHD", ["Phan Đình Duy"]),
+        ("Học phần", ["CE340", "CE340.G12.LT.TTNT"]), ("GVHD", ["Phan Đình Duy"]),
         ("Nhóm sinh viên", ["50% - 50%", "25730067", "25730013"]),
         ("Kế hoạch thực thi chi tiết", ["plans/edgeguard-nids-full-submit/plan.md"]),
     ]
@@ -155,9 +155,14 @@ def verify_progress_log() -> bool:
     entries_ok, found_prs = parse_and_validate_entries(main_body)
     app_ok = check_appendix_and_closed_prs(appendix, main_body)
 
-    missing_prs = EXPECTED_MERGED_PRS - found_prs
-    if missing_prs:
-        print(f"  [FAILED] Coverage: Missing expected PRs {sorted(missing_prs)}")
+    missing_mandatory = MANDATORY_MERGED_PRS - found_prs
+    if missing_mandatory:
+        print(f"  [FAILED] Coverage: Missing mandatory merged PRs {sorted(missing_mandatory)}")
+        return False
+
+    unexpected_prs = found_prs - (MANDATORY_MERGED_PRS | PERMISSIBLE_AUDIT_PRS)
+    if unexpected_prs:
+        print(f"  [FAILED] Coverage: Unexpected PRs found {sorted(unexpected_prs)}")
         return False
 
     if typo_ok and hdr_ok and entries_ok and app_ok:
@@ -167,9 +172,7 @@ def verify_progress_log() -> bool:
 
 
 if __name__ == "__main__":
-    print("=" * 65)
-    print("  VERIFY PROGRESS LOG (CE340 EDGEGUARD NIDS)")
-    print("=" * 65)
+    print("=" * 65 + "\n  VERIFY PROGRESS LOG (CE340 EDGEGUARD NIDS)\n" + "=" * 65)
     success = verify_progress_log()
     print("=" * 65)
     sys.exit(0 if success else 1)

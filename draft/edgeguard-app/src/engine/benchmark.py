@@ -2,64 +2,43 @@
 CE340: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013) - Phase 02
 """
 
-import json, subprocess, sys, time
-from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Union
+import subprocess
+import sys
+import time
+from typing import Any, List, Union
 import numpy as np
 
-from .inference_engine import InferenceEngine
+from .benchmark_reporter import BenchmarkReporter
+from .benchmark_types import (
+    BenchmarkResult,
+    ComparisonResult,
+    LatencyStats,
+)
+from .inference_engine import FlowRecord, InferenceEngine
+
+__all__ = [
+    "BenchmarkHarness",
+    "BenchmarkResult",
+    "ComparisonResult",
+    "LatencyStats",
+]
 
 
-@dataclass
-class LatencyStats:
-    mean_us: float
-    median_us: float
-    p90_us: float
-    p95_us: float
-    p99_us: float
-    min_us: float
-    max_us: float
-    std_us: float
-    throughput_fps: float
-
-    def to_dict(self) -> Dict[str, float]:
-        return asdict(self)
-
-
-@dataclass
-class BenchmarkResult:
-    model_name: str
-    mode: str
-    file_size_kb: float
-    latency: LatencyStats
-    rss_delta_mb: float
-    iterations: int
-
-    def to_dict(self) -> Dict[str, Any]:
-        res = asdict(self)
-        res["latency"] = self.latency.to_dict()
-        return res
-
-
-@dataclass
-class ComparisonResult:
-    baseline: BenchmarkResult
-    optimized: BenchmarkResult
-    speedup_ratio: float
-    size_reduction_pct: float
-    ram_reduction_mb: float
-    agreement_rate_pct: float
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "baseline": self.baseline.to_dict(),
-            "optimized": self.optimized.to_dict(),
-            "speedup_ratio": round(self.speedup_ratio, 2),
-            "size_reduction_pct": round(self.size_reduction_pct, 2),
-            "ram_reduction_mb": round(self.ram_reduction_mb, 2),
-            "agreement_rate_pct": round(self.agreement_rate_pct, 2),
-        }
+def _compute_latency_stats(latencies_us: List[float]) -> LatencyStats:
+    lat = np.asarray(latencies_us, dtype=np.float64)
+    m_us = round(float(np.mean(lat)), 2)
+    return LatencyStats(
+        mean_us=m_us,
+        median_us=round(float(np.median(lat)), 2),
+        p90_us=round(float(np.percentile(lat, 90)), 2),
+        p95_us=round(float(np.percentile(lat, 95)), 2),
+        p99_us=round(float(np.percentile(lat, 99)), 2),
+        min_us=round(float(np.min(lat)), 2),
+        max_us=round(float(np.max(lat)), 2),
+        std_us=round(float(np.std(lat)), 2),
+        throughput_fps=round((1_000_000.0 / m_us) if m_us > 0 else 0.0, 1),
+    )
 
 
 class BenchmarkHarness:
@@ -69,58 +48,104 @@ class BenchmarkHarness:
     def measure_latency(
         engine: InferenceEngine, test_vectors: np.ndarray, iterations: int = 1000, warmup: int = 100
     ) -> LatencyStats:
-        """Measure inference latency percentiles with nanosecond resolution."""
+        """Measure raw inference latency percentiles with nanosecond resolution."""
+        if iterations <= 0:
+            raise ValueError(f"iterations must be positive, got {iterations}.")
+        if warmup < 0:
+            raise ValueError(f"warmup must be non-negative, got {warmup}.")
+        if test_vectors is None or (hasattr(test_vectors, "__len__") and len(test_vectors) == 0):
+            raise ValueError("test_vectors cannot be empty for latency measurement.")
         arr = engine.preprocess(test_vectors)
-        n = len(arr)
+        if len(arr) == 0:
+            raise ValueError("test_vectors cannot be empty for latency measurement.")
+        n, lats = len(arr), []
         for i in range(warmup):
             engine.session.run(None, {engine.input_name: arr[i % n : (i % n) + 1]})
-
-        latencies_us: List[float] = []
         for i in range(iterations):
-            sample = arr[i % n : (i % n) + 1]
             t0 = time.perf_counter_ns()
-            engine.session.run(None, {engine.input_name: sample})
-            latencies_us.append((time.perf_counter_ns() - t0) / 1000.0)
+            engine.session.run(None, {engine.input_name: arr[i % n : (i % n) + 1]})
+            lats.append((time.perf_counter_ns() - t0) / 1000.0)
+        return _compute_latency_stats(lats)
 
-        lat = np.asarray(latencies_us, dtype=np.float64)
-        mean_us = float(np.mean(lat))
-        return LatencyStats(
-            mean_us=round(mean_us, 2), median_us=round(float(np.median(lat)), 2),
-            p90_us=round(float(np.percentile(lat, 90)), 2), p95_us=round(float(np.percentile(lat, 95)), 2),
-            p99_us=round(float(np.percentile(lat, 99)), 2), min_us=round(float(np.min(lat)), 2),
-            max_us=round(float(np.max(lat)), 2), std_us=round(float(np.std(lat)), 2),
-            throughput_fps=round((1_000_000.0 / mean_us) if mean_us > 0 else 0.0, 1),
+    @staticmethod
+    def measure_pipeline_latency(
+        engine: InferenceEngine, test_vectors: Any, iterations: int = 1000, warmup: int = 100
+    ) -> LatencyStats:
+        """Measure end-to-end pipeline latency (preprocessing + ONNX inference) per sample."""
+        if iterations <= 0:
+            raise ValueError(f"iterations must be positive, got {iterations}.")
+        if warmup < 0:
+            raise ValueError(f"warmup must be non-negative, got {warmup}.")
+        if test_vectors is None or (hasattr(test_vectors, "__len__") and len(test_vectors) == 0):
+            raise ValueError("test_vectors cannot be empty for latency measurement.")
+        is_rec = isinstance(test_vectors, FlowRecord) or (
+            isinstance(test_vectors, (list, tuple)) and len(test_vectors) > 0 and isinstance(test_vectors[0], FlowRecord)
         )
+        if is_rec:
+            items = [test_vectors] if isinstance(test_vectors, FlowRecord) else list(test_vectors)
+            n = len(items)
+        else:
+            arr = np.asarray(test_vectors, dtype=np.float32)
+            if arr.ndim == 0:
+                raise ValueError("test_vectors cannot be scalar for pipeline latency measurement.")
+            arr = arr.reshape(1, -1) if arr.ndim == 1 else arr
+            if arr.ndim != 2 or len(arr) == 0 or arr.shape[1] == 0:
+                raise ValueError(f"Invalid test_vectors shape {arr.shape} for pipeline latency.")
+            items, n, is_rec = arr, len(arr), False
+
+        lats = []
+        for i in range(warmup):
+            engine.predict(items[i % n] if is_rec else items[i % n : (i % n) + 1])
+        for i in range(iterations):
+            t0 = time.perf_counter_ns()
+            engine.predict(items[i % n] if is_rec else items[i % n : (i % n) + 1])
+            lats.append((time.perf_counter_ns() - t0) / 1000.0)
+        return _compute_latency_stats(lats)
 
     @staticmethod
     def measure_rss_delta_mb(model_path: Union[str, Path], input_dim: int = 13) -> float:
-        """Measure clean on-device RAM RSS delta in an isolated sub-process."""
-        cmd = [
-            sys.executable, "-c",
-            "import os, psutil, onnxruntime as ort, numpy as np; "
-            "p = psutil.Process(); m0 = p.memory_info().rss; "
-            f"s = ort.InferenceSession(r'{model_path}', providers=['CPUExecutionProvider']); "
-            f"x = np.zeros((1, {input_dim}), dtype=np.float32); "
-            "s.run(None, {s.get_inputs()[0].name: x}); "
-            "print((psutil.Process().memory_info().rss - m0) / (1024.0 * 1024.0))",
-        ]
+        """Measure clean on-device RAM RSS delta in an isolated sub-process with single-thread options."""
+        p = Path(model_path)
+        if not p.is_file():
+            raise FileNotFoundError(f"Target model file not found: {p}")
+        py_script = (
+            "import psutil, sys, numpy as np, onnxruntime as ort\n"
+            "p = psutil.Process()\n"
+            "m0 = p.memory_info().rss\n"
+            "opts = ort.SessionOptions()\n"
+            "opts.intra_op_num_threads = 1\n"
+            "opts.inter_op_num_threads = 1\n"
+            "opts.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL\n"
+            "opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL\n"
+            "s = ort.InferenceSession(sys.argv[1], sess_options=opts, providers=['CPUExecutionProvider'])\n"
+            "s.run(None, {s.get_inputs()[0].name: np.zeros((1, int(sys.argv[2])), dtype=np.float32)})\n"
+            "print((psutil.Process().memory_info().rss - m0) / (1024.0 * 1024.0))\n"
+        )
         try:
-            res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+            res = subprocess.run(
+                [sys.executable, "-c", py_script, str(p), str(input_dim)],
+                capture_output=True, text=True, check=True, timeout=30.0,
+            )
             return max(0.0, round(float(res.stdout.strip()), 2))
-        except Exception:
-            return 0.0
+        except Exception as e:
+            raise RuntimeError(f"Subprocess memory profiling failed: {e}") from e
 
     @classmethod
     def profile_engine(
-        cls, engine: InferenceEngine, test_vectors: np.ndarray, iterations: int = 1000, warmup: int = 100
+        cls, engine: InferenceEngine, test_vectors: np.ndarray, iterations: int = 1000,
+        warmup: int = 100, measure_pipeline: bool = True
     ) -> BenchmarkResult:
         """Profile an individual inference engine instance."""
         info = engine.get_model_info()
+        pipe_lat = cls.measure_pipeline_latency(engine, test_vectors, iterations, warmup) if measure_pipeline else None
+        try:
+            rss_mb = cls.measure_rss_delta_mb(engine.model_path)
+        except RuntimeError:
+            rss_mb = float("nan")
         return BenchmarkResult(
-            model_name=str(info["model_name"]), mode=str(info["mode"]),
-            file_size_kb=float(info["size_kb"]),
+            model_name=str(info["model_name"]), mode=str(info["mode"]), file_size_kb=float(info["size_kb"]),
             latency=cls.measure_latency(engine, test_vectors, iterations, warmup),
-            rss_delta_mb=cls.measure_rss_delta_mb(engine.model_path), iterations=iterations,
+            rss_delta_mb=rss_mb, iterations=iterations, pipeline_latency=pipe_lat,
         )
 
     @classmethod
@@ -131,54 +156,15 @@ class BenchmarkHarness:
         """Run empirical A/B comparison between baseline FP32 and optimized INT8."""
         base = cls.profile_engine(engine_fp32, test_vectors, iterations, warmup)
         opt = cls.profile_engine(engine_int8, test_vectors, iterations, warmup)
-        speedup = base.latency.mean_us / max(0.001, opt.latency.mean_us)
-        size_red = (1.0 - (opt.file_size_kb / max(0.001, base.file_size_kb))) * 100.0
-        preds_base, _, _ = engine_fp32.predict_batch(test_vectors)
-        preds_opt, _, _ = engine_int8.predict_batch(test_vectors)
-        agreement = float(np.mean(preds_base == preds_opt)) * 100.0
+        preds_b, _, _ = engine_fp32.predict_batch(test_vectors)
+        preds_o, _, _ = engine_int8.predict_batch(test_vectors)
         return ComparisonResult(
-            baseline=base, optimized=opt, speedup_ratio=speedup,
-            size_reduction_pct=size_red, ram_reduction_mb=base.rss_delta_mb - opt.rss_delta_mb,
-            agreement_rate_pct=agreement,
+            baseline=base, optimized=opt,
+            speedup_ratio=base.latency.mean_us / max(0.001, opt.latency.mean_us),
+            size_reduction_pct=(1.0 - (opt.file_size_kb / max(0.001, base.file_size_kb))) * 100.0,
+            ram_reduction_mb=base.rss_delta_mb - opt.rss_delta_mb,
+            agreement_rate_pct=float(np.mean(preds_b == preds_o)) * 100.0,
         )
 
-    @staticmethod
-    def export_json(comp: ComparisonResult, path: Union[str, Path]) -> None:
-        target = Path(path)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with open(target, "w", encoding="utf-8") as f:
-            json.dump(comp.to_dict(), f, indent=2)
-
-    @staticmethod
-    def export_markdown(comp: ComparisonResult, path: Union[str, Path]) -> None:
-        """Export publication-grade benchmark report with two-tier memory breakdown."""
-        target = Path(path)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        b, o = comp.baseline, comp.optimized
-        s_txt = f"{comp.speedup_ratio:.2f}x faster" if comp.speedup_ratio >= 1.0 else f"{1.0 / max(0.001, comp.speedup_ratio):.2f}x slower"
-        v_lat = "Verified" if (o.latency.mean_us / 1000.0 < 1.5) else "FAILED"
-        v_ram = "Verified" if (o.rss_delta_mb <= 10.0) else "FAILED"
-        v_agr = "Verified" if (comp.agreement_rate_pct >= 98.0) else "FAILED"
-        md = f"""# EdgeGuard NIDS: Empirical Inference Benchmark Report
-
-## 1. Executive Summary
-- Baseline Model: {b.model_name} ({b.mode.upper()}) | Optimized Model: {o.model_name} ({o.mode.upper()})
-- Model Size Reduction: {comp.size_reduction_pct:.2f}% | Latency Impact: {s_txt}
-- Prediction Agreement: {comp.agreement_rate_pct:.2f}% | Iterations: {b.iterations} runs
-
-## 2. Quantitative Performance Comparison
-| Metric | Baseline (FP32) | Optimized (INT8) | Impact / Delta |
-| :--- | :--- | :--- | :--- |
-| Model File Size | {b.file_size_kb:.2f} KB | {o.file_size_kb:.2f} KB | -{comp.size_reduction_pct:.2f}% |
-| Mean Latency | {b.latency.mean_us:.2f} us | {o.latency.mean_us:.2f} us | {s_txt} |
-| Peak Throughput | {b.latency.throughput_fps:.1f} fps | {o.latency.throughput_fps:.1f} fps | {o.latency.throughput_fps - b.latency.throughput_fps:+.1f} fps |
-| Dynamic RAM Delta | {b.rss_delta_mb:.2f} MB | {o.rss_delta_mb:.2f} MB | Delta: {comp.ram_reduction_mb:.2f} MB |
-| Host Python Static RSS | ~95 - 105 MB | ~95 - 105 MB | Baseline Interpreter |
-
-## 3. CE340 Architectural Verification
-- Sub-millisecond latency requirement (< 1.5 ms): {v_lat} (INT8 mean {o.latency.mean_us / 1000.0:.3f} ms).
-- Compact Dynamic RAM SLA (Delta <= 10.0 MB): {v_ram} (INT8 Dynamic RSS {o.rss_delta_mb:.2f} MB; Host Python RSS ~95 MB).
-- High model fidelity (Agreement >= 98.0%): {v_agr} ({comp.agreement_rate_pct:.2f}% match).
-"""
-        with open(target, "w", encoding="utf-8") as f:
-            f.write(md.strip() + "\n")
+    export_json = staticmethod(BenchmarkReporter.export_json)
+    export_markdown = staticmethod(BenchmarkReporter.export_markdown)

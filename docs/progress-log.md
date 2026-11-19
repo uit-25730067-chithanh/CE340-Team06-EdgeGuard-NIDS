@@ -12,7 +12,39 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
-### 🟢 Ngày 19/11/2026: PR #25 - Implement Desktop System Tray Guard and Real-Time NIDS Pipeline
+### 🟢 Ngày 19/11/2026: PR #26 - Implement Single-Thread ONNX CPU Inference Engine and Empirical Benchmark Harness
+* **Mã PR & Issue:** PR #26 (nhánh `feat/cpu-runtime-and-benchmark-harness`) - Merged (Squash and Merge, commit `fdedbaa`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 3 / Tối ưu hóa Inference Engine & Benchmark Harness CPU (Nền tảng Phase 04 / Phase 06)
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Tối ưu hóa động cơ suy luận ONNX Runtime CPU luồng đơn tuần tự (`intra_op_num_threads=1`, `inter_op_num_threads=1`, `ORT_SEQUENTIAL`, `CPUExecutionProvider`), triệt tiêu chi phí context switch trên phần cứng nhúng biên.
+  - Thiết kế lớp suy luận `InferenceEngine` nạp động linh hoạt mô hình FP32 hoặc INT8, xử lý ngoại lệ graceful `FileNotFoundError` khi thiếu tệp mô hình.
+  - Xây dựng hạ tầng đo đạc thực nghiệm độc lập `BenchmarkHarness` và CLI `measure_latency.py` đo đạc chính xác 4 chỉ số nhúng: độ trễ đơn dòng (µs), thông lượng (flows/s), bộ nhớ RAM Resident RSS (MB qua `psutil`), và tỷ lệ đồng thuận A/B giữa FP32 và INT8.
+  - Tuân thủ nghiêm ngặt ràng buộc kiến trúc nhúng: độ trễ đơn dòng < 1.0 ms, RAM RSS tăng thêm <= 10.0 MB, kích thước mỗi tệp mã nguồn strictly < 200 dòng.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 & 2: Gemini Code Reviewer và Senior Auditor phản biện về phòng thủ chia cho 0 trong luồng 2 gói tin, cắt cụt batch, và bọc an toàn lệnh gọi subprocess. Đặng Chí Thanh đã khắc phục tại commit `4c5efb8` và `fad1d31`.
+  - Vòng 3: Bổ sung đo đạc thông lượng pipeline động end-to-end, phân tách cấu trúc module `flow_record.py` (49 dòng) và `benchmark_reporter.py` (57 dòng) để giữ mọi tệp dưới 200 dòng, đồng thời chuẩn hóa trần Dynamic RAM SLA trong plan thành <= 10.0 MB tại commit `46b98a8` và `617ccd1`.
+  - Vòng 4 (Review Comment 7001741549): Thẩm định độc lập 3 phát hiện kỹ thuật (lỗi ép kiểu `np.asarray` làm hỏng đa hình `FlowRecord`, nguy cơ sinh `NaN` vi phạm chuẩn JSON RFC 8259, và lỗi hạ cấp số liệu 10 runs do test subprocess). Đã xử lý triệt để tại commit `8ae40ef` (đa hình `FlowRecord`, an toàn `null` JSON RFC 8259, `allow_nan=False`) và `80d7598` (khôi phục chính thức bộ số liệu 1,000 runs, cô lập test CLI vào `tmp_path`).
+  - Vòng 5 (Review Comment 7004138438): Tiếp thu và giải quyết dứt điểm 5 phát hiện kiểm toán: (1) Trạng thái PR #26 chuyển sang 🟢 Merged, số commit cập nhật chuẩn xác theo git; (2) Đồng bộ 100% số liệu đo đạc khớp tệp SSOT `empirical_benchmark_metrics.json` (FP32 raw 6.55 µs / 152,671.8 fps, INT8 raw 12.40 µs / 80,645.2 fps; Pipeline FP32 47,869.8 fps vs INT8 34,626.0 fps; Dynamic RAM RSS FP32 6.12 MB vs INT8 6.55 MB); (3) Cấu hình SessionOptions đơn luồng tuần tự trong subprocess đo RAM; (4) Tuân thủ triệt để RFC 8259 qua `math.isfinite()`, chặn sàn `NEGATIVE_FLOOR = -1.0` cho vector 13 chiều, và bọc guard NoneType cho CLI; (5) Tách `benchmark_types.py` (69 dòng) và `test_benchmark_reporter.py` (115 dòng), triệt tiêu 100% dấu chấm phẩy và giữ mọi tệp dưới 180 dòng.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Module suy luận nhúng `draft/edgeguard-app/src/engine/inference_engine.py` (176 dòng).
+  - Kiểu dữ liệu benchmark `draft/edgeguard-app/src/engine/benchmark_types.py` (69 dòng).
+  - Hạ tầng benchmark `draft/edgeguard-app/src/engine/benchmark.py` (170 dòng) và bộ xuất báo cáo `draft/edgeguard-app/src/engine/benchmark_reporter.py` (58 dòng).
+  - Tách thực thể luồng `draft/edgeguard-app/src/features/flow_record.py` (49 dòng).
+  - Công cụ dòng lệnh đo đạc `draft/edgeguard-app/scripts/measure_latency.py` (137 dòng).
+  - Bộ kiểm thử toàn diện `tests/test_inference_engine.py` (188 dòng), `tests/test_benchmark_harness.py` (116 dòng) và `tests/test_benchmark_reporter.py` (115 dòng), nâng quy mô test suite lên 88 bài test.
+  - Tệp báo cáo khoa học `empirical_benchmark_metrics.json` và `empirical_benchmark_report.md` (1,000 runs đối chứng).
+  - Đồng bộ đặc tả kiến trúc `docs/edge-nids-architecture.md` (Mục 2.3).
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Benchmark 1,000 runs đối chứng: FP32 mean 6.55 µs (152,671.8 fps) vs INT8 mean 12.40 µs (80,645.2 fps), vượt xa SLA thời gian thực (< 1,500 µs / 1.5 ms).
+  - Pipeline throughput: FP32 47,869.8 fps vs INT8 34,626.0 fps; RAM RSS delta: FP32 6.12 MB vs INT8 6.55 MB (đạt chuẩn nhúng <= 10.0 MB); Tỷ lệ đồng thuận nhãn: 99.60% (vượt tiêu chuẩn >= 98.0%).
+  - Kiểm thử tự động: 87 passed, 1 skipped (88 bài test) trên môi trường cục bộ; `verify_final.py` 7/7 tầng kiểm định đều PASSED 100%.
+  - GitHub Actions CI: Run `44479688187` đạt SUCCESS 2/2 checks (`Doc Scout & SSOT Guard` và `Gemini PR Code Review`).
+
+---
+
+### 🟡 Ngày 19/11/2026: PR #25 - Implement Desktop System Tray Guard and Real-Time NIDS Pipeline
 * **Mã PR & Issue:** PR #25 (nhánh `feat/desktop-tray-guard-integration`) - Đang mở (In Review / Sẵn sàng nghiệm thu), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 3 / Phase 06 (Desktop Tray UI Application & Pipeline Integration)
 * **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
@@ -53,7 +85,7 @@
   - Bộ kiểm thử toàn diện: `tests/test_tray_app.py`, `tests/test_tray_app_advanced.py`, `tests/test_sniffer_buffer.py`, `tests/test_sniffer_headers.py`, `tests/test_gui_app.py`, `tests/test_firewall.py`.
   - Toàn bộ 8/8 yêu cầu hành động của Review Vòng 5 đã hoàn tất, đóng gói sẵn sàng cho quyết định nghiệm thu và merge của User.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
-  - Bộ kiểm thử tự động pytest: Đạt **103/103 passed** (103 passed, 1 skipped trên tổng 104 items; 1 skipped trên môi trường thiếu CSV raw tmp/), 0 runtime error.
+  - Bộ kiểm thử tự động pytest: Đạt **121/121 passed** (121 passed, 1 skipped trên tổng 122 items; 1 skipped trên môi trường thiếu CSV raw tmp/), 0 runtime error.
   - Khởi chạy ứng dụng GUI headless: `python3 main.py --gui --simulate --duration 1.0` hoàn thành exit code 0.
   - Khởi chạy ứng dụng CLI console: `python3 main.py --cli --simulate --duration 1.0` hoàn thành exit code 0.
   - Kiểm định 7 tầng `python3 verify_final.py`: Đạt **100% CHECKS PASSED trên cả 7 tầng**.
@@ -61,6 +93,29 @@
   - Mức tiêu thụ bộ nhớ RAM: Delta RSS đạt **6.59 MB** (đáp ứng nghiêm ngặt cam kết SLA nhúng <= 10.0 MB).
   - Độ trễ phản hồi cảnh báo: Đạt **0.055 ms** (đáp ứng nghiêm ngặt cam kết SLA < 50 ms).
   - Trạng thái PR #25: Đang mở (In Review), đã xử lý dứt điểm toàn bộ 8 yêu cầu phản biện của Vòng 5.
+
+---
+
+### 🟢 Ngày 18/11/2026: PR #24 - Add PR 23 Entry to Progress Log and Sync Expected PR Count
+* **Mã PR & Issue:** PR #24 (nhánh `docs/progress-log-pr23`) - Merged 17:16:41Z (Squash and Merge, commit `83b1331`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 3 / Quản trị tài liệu tiến độ học thuật & Kiểm toán hệ thống
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Bổ sung entry chi tiết của PR #23 (Phase 04 - Lượng tử hóa INT8 động và sửa chuẩn hóa số âm) vào nhật ký tiến độ học thuật `docs/progress-log.md` theo yêu cầu trong review của anh Thanh.
+  - Đồng bộ hóa công cụ kiểm định tự động `scripts/verify_progress_log.py` để công nhận mốc 23 PRs hợp nhất.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Bùi Thị Mỷ Cẩm hoàn thiện entry PR #23 ghi nhận toàn diện 8 trường thông tin bắt buộc, đối soát chặt chẽ với báo cáo số liệu `reports/phase04_int8_quantization.json`.
+  - Cập nhật biến `EXPECTED_MERGED_PRS` trong `scripts/verify_progress_log.py` từ `range(1, 23)` lên `range(1, 24)` và bổ sung trọng số ưu tiên `23: 230` vào `PR_SAME_DAY_RANK`.
+  - Gemini PR Code Reviewer đánh giá tự động trên commit `83b1331` và đưa ra khuyến nghị APPROVE với nhận định hệ thống kiểm định SSOT Guard hoạt động chính xác.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Tệp `docs/progress-log.md` bổ sung entry PR #23 chuẩn quy cách, đảo ngược thời gian.
+  - Tệp `scripts/verify_progress_log.py` mở rộng phạm vi kiểm định lên 23 PRs.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Chạy `scripts/verify_progress_log.py`: PASSED, xác thực 23 PRs đúng thứ tự thời gian đảo ngược.
+  - Chạy bộ kiểm định 7 tầng `verify_final.py`: 100% Passed; `scripts/doc_scout.py --test`: 8/8 tests pass.
+  - Chạy `pytest` trên `main` sau merge đạt 64 passed (7 test baseline skip do thiếu PyTorch, tổng 71 khớp README).
+  - CI GitHub Actions: `Doc Scout & SSOT Guard` và `Gemini PR Code Review` đều đạt SUCCESS.
 
 ---
 
