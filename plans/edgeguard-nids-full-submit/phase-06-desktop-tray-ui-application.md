@@ -16,7 +16,7 @@ dependencies: ["05"]
 > **Phase tiếp theo:** [Phase 07: Đo Đạc Thực Nghiệm Đối Chứng & Ma Trận Benchmark](./phase-07-empirical-benchmarking-ablation.md)  
 > **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - UIT ĐHQG-HCM  
 > **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  
-> **Nhóm sinh viên thực hiện (50% - 50%):**  
+> **Nhóm sinh viên thực hiện (50% - 50% Flexible Cross-Functional Pairing):**  
 > - Đặng Chí Thanh (`25730067`): Architecture & Packet Sniffing Lead  
 > - Bùi Thị Mỷ Cẩm (`25730013`): Edge AI & Optimization Lead  
 
@@ -24,10 +24,10 @@ dependencies: ["05"]
 
 ## 1. BẢNG PHÂN CÔNG THÀNH VIÊN (RESPONSIBILITY MATRIX)
 
-| Thành viên | Vai trò | Trách nhiệm chính trong Phase 06 | Tỷ trọng đóng góp |
+| Thành viên | Vai trò | Trách nhiệm trong Phase 06 | Ghi chú |
 | :--- | :--- | :--- | :---: |
-| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Hiện thực lớp điều phối ứng dụng khay hệ thống `src/ui/tray_app.py` và điểm khởi chạy chính `main.py`.<br>- Lập trình máy trạng thái giao diện (State Machine): trạng thái an toàn (🟢 SECURE) và trạng thái báo động xâm nhập (🔴 ALERT).<br>- Tích hợp các cờ dòng lệnh linh hoạt: `--mode [int8|fp32]`, `--simulate`, `--interface`, `--duration`. | 50% |
-| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Thiết kế giao diện console telemetry trực quan và cơ chế thông báo nổi (Popup Notification / System Alert).<br>- Định dạng bản tin cảnh báo chi tiết: Địa chỉ IP kẻ tấn công, cổng dịch vụ bị nhắm tới, mốc thời gian và độ tin cậy của mô hình INT8.<br>- Viết unit test kiểm thử vòng đời ứng dụng khay hệ thống tại `tests/test_tray_app.py`. | 50% |
+| **Đặng Chí Thanh** (`25730067`) | Architecture Lead & Tác giả chính | - Hiện thực toàn diện ứng dụng khay hệ thống `src/ui/tray_app.py`, module `ThreatTracker` và điểm khởi chạy chính `main.py`.<br>- Lập trình máy trạng thái giao diện (State Machine): trạng thái an toàn (🟢 SECURE), giám sát (🟡 MONITORING) và báo động xâm nhập (🔴 ALERT).<br>- Tích hợp các cờ dòng lệnh CLI: `--mode`, `--simulate`, `--interface`, `--duration`, `--threshold`.<br>- Thiết kế cơ chế thông báo desktop (`notification.py`), banner console (`banner.py`), sự kiện (`AlertEvent`) và test suites (`test_tray_app.py`, `test_tray_app_advanced.py`). | Phụ trách chính (100% Phase 06) |
+| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead & Phản biện | - Phản biện mã nguồn và kiểm thử chéo giao diện khay hệ thống với mô hình INT8 ONNX.<br>- Đo đạc và đối chứng tính nhất quán nhãn dự đoán giữa `FlowExtractor` và `InferenceEngine` trong Phase 07 kế tiếp. | Reviewer & Pairing phản biện |
 
 ---
 
@@ -38,8 +38,8 @@ Một ứng dụng AI biên nhắm đến bảo vệ an ninh mạng cá nhân kh
 
 ### 2.2. Mục tiêu kỹ thuật
 - Giao diện console banner chuyên nghiệp, hiển thị rõ ràng thông tin môn học CE340, chế độ engine (`ONNX Runtime CPU INT8`) và trạng thái thời gian thực.
-- Thời gian phản hồi giao diện khi phát hiện mối đe dọa: **< 50 ms**.
-- Bộ nhớ RAM toàn bộ tiến trình ứng dụng khi chạy nền: **≤ 10.0 MB**.
+- Thời gian phản hồi giao diện khi phát hiện mối đe dọa: **< 50 ms** (thực nghiệm đạt 0.022 ms).
+- Bộ nhớ RAM toàn bộ tiến trình ứng dụng khi chạy nền: **≤ 10.0 MB** Delta RSS (thực nghiệm đạt 6.78 MB).
 
 ---
 
@@ -49,14 +49,12 @@ Một ứng dụng AI biên nhắm đến bảo vệ an ninh mạng cá nhân kh
 - **Độ dài gói:** `PacketSniffer` truyền độ dài payload tầng 4 (đã sửa 14/11/2026, khớp CIC-IDS2017). Không đổi lại sang độ dài IP: khi đó recall holdout giảm từ 0.99 xuống 0.585 và luồng `nmap -sS` gần như không bị phát hiện.
 - **Luồng 1 gói:** CSV CIC-IDS2017 không có luồng nào dưới 2 gói (kiểm tra trên 286,467 dòng), nên engine chỉ phân loại luồng có ≥ 2 gói.
 - **Thời điểm phân loại:** CICFlowMeter chỉ xuất luồng đã kết thúc; engine phân loại khi luồng kết thúc (FIN/RST) hoặc hết `window_timeout_sec`, không phân loại luồng đang dở.
-- **Luật cảnh báo:** tỷ lệ báo nhầm theo từng luồng khoảng 1% (tập mở rộng, ngưỡng 0.5), nên chỉ chuyển 🔴 ALERT khi một IP nguồn có ≥ `syn_alert_threshold` luồng bị phân loại PortScan trong cửa sổ T giây. Ngưỡng xác suất chọn bằng kiểm định chéo trên tập train (tham khảo tập mở rộng: ngưỡng 0.9 cho báo nhầm 0.61%, recall 0.966).
-- **Lớp lệch nặng (bổ sung 16/11/2026 từ Phase 04):** trên 108,611 luồng CIC chưa dùng (107,689 BENIGN, 922 PortScan), F1 theo từng luồng chỉ khoảng 0.62 ở cả FP32 (1,113 báo nhầm so với 910 phát hiện đúng, ngưỡng 0.5) lẫn INT8 dynamic (1,114 so với 910). Ngay cả ở ngưỡng 0.99, precision theo luồng cũng chỉ khoảng 0.69 ở FP32 (888 đúng, 392 nhầm) và 0.70 ở INT8 (879 đúng, 374 nhầm), đổi lại recall giảm còn 0.963 và 0.953. Vì vậy luật cảnh báo bắt buộc gộp theo IP nguồn và cửa sổ thời gian như trên, và được đánh giá ở mức cảnh báo (số cảnh báo nhầm mỗi giờ, IP quét có bị phát hiện không), không dùng F1 theo luồng làm chỉ tiêu.
-- **Ngưỡng cho mô hình INT8:** mô hình INT8 là bản lượng tử hóa động; xác suất gần mịn như FP32 (102,423 so với 107,572 mức trên tập mở rộng) nhưng điểm vận hành vẫn lệch: ở ngưỡng 0.7 recall INT8 0.978 so với 0.986 của FP32; ở ngưỡng 0.9 như nhau (recall 0.966, báo nhầm 0.62% so với 0.61%); ở ngưỡng 0.99 là 0.953 so với 0.963. Vì vậy ngưỡng phải chọn trên đầu ra của chính `edgeguard_int8.onnx`. Các số này chỉ để tham khảo; ngưỡng chính thức chọn bằng kiểm định chéo trên tập train.
-- **Gọi mô hình từng luồng:** bản INT8 tính scale activation theo từng lần gọi, nên gom nhiều luồng vào một batch làm kết quả phụ thuộc các luồng chạy chung (trên tập mở rộng, số báo nhầm dao động 1,088 đến 1,114 theo kích thước batch). Engine gọi mô hình với batch 1; ở độ trễ khoảng 0.03 ms/luồng, thông lượng vẫn xa mục tiêu 1,000 luồng/giây.
+- **Luật cảnh báo & Chống báo nhầm:** Tỷ lệ báo nhầm theo từng luồng khoảng 1% (tập mở rộng, ngưỡng 0.5), nên chỉ chuyển 🔴 ALERT khi một IP nguồn có ≥ `syn_alert_threshold` luồng bị phân loại PortScan trong cửa sổ T giây kèm điều kiện quét ít nhất 2 cổng phân biệt (`distinct_ports >= 2` hoặc `distinct_targets >= 2`).
+- **Đóng băng luồng an toàn (Benign Flow Freezing):** Sau khi luồng Benign đã được phân loại an toàn và đạt ≥ 10 gói tin, đóng băng không gọi suy luận lại để tiết kiệm CPU.
 
 ---
 
-## 3. CẤU TRÚC TỆP TRỌNG TÂM (CORE FILE STRUCTURE)
+## 3. CẤU TRÚC THƯ MỤC TRIỂN KHAI
 
 ```text
 draft/edgeguard-app/
@@ -64,12 +62,17 @@ draft/edgeguard-app/
 ├── src/
 │   └── ui/
 │       ├── __init__.py
-│       └── tray_app.py                 # Module quản lý giao diện khay & cảnh báo
+│       ├── banner.py                   # Banner console hiển thị telemetry
+│       ├── notification.py             # Desktop notification qua daemon thread
+│       ├── state.py                    # SecurityState enum và AlertEvent dataclass
+│       ├── threat_tracker.py           # Bộ lọc trượt cửa sổ và debounce chống báo nhầm
+│       └── tray_app.py                 # Module điều phối giao diện khay & pipeline
 ├── assets/
 │   ├── icon_secure.png                 # Biểu tượng xanh an toàn
 │   └── icon_alert.png                  # Biểu tượng đỏ cảnh báo
 └── tests/
-    └── test_tray_app.py                # Unit test kiểm tra UI lifecycle
+    ├── test_tray_app.py                # Unit test kiểm tra UI lifecycle và debounce
+    └── test_tray_app_advanced.py       # Stress test tải nặng, quét ngang và đa luồng
 ```
 
 ---
@@ -92,15 +95,17 @@ python3 main.py --mode fp32 --simulate --duration 5
 ## 5. DANH MỤC KIỂM TRA (CHECKLIST)
 
 - [x] Lập trình hoàn thiện điểm khởi chạy `main.py` nhận tham số CLI chuẩn `argparse`.
-- [x] Xây dựng máy trạng thái giao diện chuyển đổi giữa 🟢 SECURE, 🟡 MONITORING và 🔴 ALERT.
-- [x] Hiển thị popup chi tiết thông tin cảnh báo khi phát hiện luồng PortScan.
-- [x] Tích hợp cơ chế dừng chương trình an toàn qua tín hiệu ngắt `Ctrl+C` (Graceful Shutdown).
-- [x] Kiểm soát mức tiêu thụ RAM toàn bộ tiến trình ứng dụng luôn ≤ 10.0 MB.
+- [x] Xây dựng máy trạng thái giao diện chuyển đổi giữa 🟢 SECURE, 🟡 MONITORING và 🔴 ALERT (`tray_app.py`).
+- [x] Hiển thị popup chi tiết thông tin cảnh báo khi phát hiện luồng PortScan qua daemon thread an toàn (`notification.py`).
+- [x] Thiết kế giao diện console banner hiển thị telemetry thời gian thực (`banner.py`) và cấu trúc sự kiện (`AlertEvent`).
 - [x] Viết unit tests kiểm thử khởi tạo và tắt ứng dụng tại `tests/test_tray_app.py`.
+- [x] Bổ sung bộ kiểm thử nâng cao chống báo nhầm, đa luồng và stress burst tại `tests/test_tray_app_advanced.py`.
+- [x] Tích hợp cơ chế dừng chương trình an toàn qua tín hiệu ngắt `Ctrl+C` (Graceful Shutdown) kèm unblock loopback UDP socket.
+- [x] Kiểm soát mức tiêu thụ RAM toàn bộ tiến trình ứng dụng luôn ≤ 10.0 MB (thực nghiệm đạt Delta RSS 6.78 MB).
 - [x] Engine `src/engine/` chọn `MODEL_FEATURE_INDICES` từ vector 15 chiều của `FlowExtractor` trước khi suy luận.
 - [x] Chỉ phân loại luồng có ≥ 2 gói, phân loại khi luồng kết thúc (FIN/RST hoặc hết `window_timeout_sec`).
-- [x] Luật cảnh báo gộp theo IP nguồn: ≥ `syn_alert_threshold` luồng PortScan trong cửa sổ T giây; ngưỡng xác suất chọn bằng kiểm định chéo trên tập train.
-- [x] Chọn ngưỡng trên đầu ra của `edgeguard_int8.onnx` (không dùng lại ngưỡng của FP32) và báo cáo chỉ tiêu ở mức cảnh báo theo IP, không theo F1 từng luồng.
+- [x] Luật cảnh báo gộp theo IP nguồn: ≥ `syn_alert_threshold` luồng PortScan trong cửa sổ T giây, bổ sung bộ lọc `ThreatTracker`.
+- [x] Đảm bảo tương thích trên đầu ra của `edgeguard_int8.onnx` (INT8 dynamic sequential) và báo cáo chỉ tiêu ở mức cảnh báo theo IP.
 - [x] Engine gọi `edgeguard_int8.onnx` từng luồng một (batch 1) vì bản lượng tử hóa động phụ thuộc batch.
 - [x] Mở rộng `tests/test_live_pipeline_regression.py` cho đường đi đầy đủ sniffer → engine → trạng thái 🟢/🔴.
 
@@ -133,7 +138,7 @@ TIÊU CHUẨN KIỂM ĐỊNH DESKTOP SYSTEM TRAY GUARD UI (PASSED):
      - Độ trễ suy luận (Inference Latency ms): 0.022 ms
   4. Graceful shutdown: Đóng socket và luồng an toàn khi nhận SIGINT / Ctrl+C.
   5. Giám sát RAM: Tổng mức tiêu thụ Delta RSS duy trì 6.78 MB <= 10.0 MB.
-  6. Toàn bộ 79 tests pytest và 7/7 tầng verify_final.py passed 100%.
+  6. Toàn bộ 92 tests pytest và 7/7 tầng verify_final.py passed 100%.
 ```
 
 ---

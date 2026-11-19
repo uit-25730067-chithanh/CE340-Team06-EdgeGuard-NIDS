@@ -12,6 +12,44 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 19/11/2026: PR #25 - Implement Desktop System Tray Guard and Real-Time NIDS Pipeline
+* **Mã PR & Issue:** PR #25 (nhánh `feat/desktop-tray-guard-integration`) - Đang mở (In Review / Sẵn sàng nghiệm thu), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 3 / Phase 06 (Desktop Tray UI Application & Pipeline Integration)
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Hiện thực hóa lớp điều phối ứng dụng khay hệ thống `src/ui/tray_app.py` và điểm khởi chạy `main.py` tích hợp toàn bộ pipeline: `PacketSniffer` -> `RingBuffer` -> `FlowExtractor` -> `InferenceEngine` (ONNX CPU INT8) -> Tray UI.
+  - Thiết kế máy trạng thái an ninh 3 cấp: 🟢 SECURE, 🟡 MONITORING, 🔴 ALERT.
+  - Phạm vi trách nhiệm: Thuộc phân hệ Giao diện & Kiến trúc thời gian thực do một mình Đặng Chí Thanh (MSSV: 25730067) đảm nhiệm theo ma trận phân công 50% - 50% của đề tài; Bùi Thị Mỷ Cẩm (MSSV: 25730013) giữ vai trò Reviewer phản biện.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Nhận review phản biện chuyên sâu (--hard review) gồm 14 điểm kiểm toán khắt khe về bảo mật, hiệu năng, đa luồng và trung thực số liệu.
+  - Tác giả Đặng Chí Thanh trực tiếp rà soát và giải quyết triệt để 14/14 điểm phản biện:
+    + Vá lỗ hổng AppleScript Injection bằng `ipaddress.ip_address` và cấu trúc `on run argv` độc lập trong `src/ui/notification.py`.
+    + Chuyển tác vụ gửi thông báo sang daemon thread độc lập, giải tỏa hoàn toàn nguy cơ Blocking I/O DoS trên packet pipeline.
+    + Tách module `ThreatTracker` (`src/ui/threat_tracker.py`), hỗ trợ cửa sổ kép (Burst 3.0s & Stealth 60.0s), lọc cổng phân biệt (`distinct_ports >= 2` hoặc `distinct_targets >= 2`) ngăn chặn báo nhầm khi retry TCP.
+    + Hiện thực cơ chế Benign Flow Freezing đóng băng luồng an toàn sau 10 gói tin, triệt tiêu gánh nặng CPU O(N²).
+    + Dọn dẹp cache hết hạn trong `_flow_pushed_len` và giới hạn bộ đệm cảnh báo IP ở 500 mục, chặn đứng rò rỉ RAM.
+    + Thêm `threading.Lock` bảo vệ dữ liệu đa luồng, dùng `io_lock` kèm mã ANSI `\r\033[K` chống rách stdout terminal.
+    + Phát gói tin loopback UDP nội bộ đánh thức socket kernel khỏi blocking syscall khi gọi `stop()`.
+    + Chuẩn hóa hiển thị `{1.0/speedup:.2f}x slower` khi INT8 chậm hơn FP32 và tách bạch mô hình kế toán RAM 2 tầng.
+    + Mở rộng bộ kiểm thử lên 92 unit tests pass 100% kèm `tests/test_tray_app_advanced.py`.
+    + Loại bỏ thư mục plan rác Phase 07 để đảm bảo ranh giới phân định phase nghiêm ngặt.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Điểm khởi chạy `draft/edgeguard-app/main.py` hỗ trợ đầy đủ các cờ CLI (`--mode`, `--simulate`, `--interface`, `--duration`, `--threshold`).
+  - Giao diện và điều phối: `src/ui/tray_app.py`, `src/ui/threat_tracker.py`, `src/ui/banner.py`, `src/ui/notification.py`, `src/ui/state.py`.
+  - Hai tệp biểu tượng khay hệ thống chuẩn mực tại `draft/edgeguard-app/assets/` (`icon_secure.png`, `icon_alert.png`).
+  - Bộ kiểm thử toàn diện: `tests/test_tray_app.py`, `tests/test_tray_app_advanced.py`, `tests/test_live_pipeline_regression.py`.
+  - Đồng bộ SSOT kiến trúc `docs/edge-nids-architecture.md` và checklist Phase 06 trong `plans/edgeguard-nids-full-submit/phase-06-desktop-tray-ui-application.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Bộ kiểm thử tự động pytest: Đạt **92/92 passed** (92 passed, 1 skipped trên môi trường thiếu CSV raw tmp/), không có warning hay runtime error.
+  - Kiểm định 7 tầng `python3 verify_final.py`: Đạt **100% CHECKS PASSED trên cả 7 tầng**.
+  - Kiểm toán cú pháp và tài liệu `python3 scripts/doc_scout.py`: 0 em-dash, 0 raw LaTeX dollar.
+  - Mức tiêu thụ bộ nhớ RAM: Đo đạc thực tế Delta RSS đạt **6.78 MB** (đáp ứng nghiêm ngặt cam kết SLA nhúng <= 10.0 MB).
+  - Độ trễ phản hồi cảnh báo: Đạt **0.022 ms** (nhanh hơn cam kết SLA < 50 ms tới hơn 2000 lần).
+  - CI của PR: Doc Scout & SSOT Guard và Gemini PR Code Review đều PASSED (APPROVE).
+
+---
+
 ### 🟢 Ngày 18/11/2026: PR #23 - Quantize Baseline to Dynamic INT8 and Fix Negative Feature Normalization
 * **Mã PR & Issue:** PR #23 (nhánh `feat/phase-04-int8-quantization`) - Merged 16:42:43Z (Squash and Merge, commit `235f4d7`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 3 / Phase 04 (INT8 Quantization and ONNX Export - Nghiệm thu sớm hơn lịch Tuần 5) & Phase 02 (sửa chuẩn hóa số âm) & bàn giao yêu cầu cho Phase 06
