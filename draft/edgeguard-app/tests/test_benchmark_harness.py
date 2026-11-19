@@ -54,6 +54,16 @@ def test_benchmark_latency_measurement(engines, sample_vectors):
         assert key in d
         assert isinstance(d[key], (int, float))
 
+    # Defensive validation tests (BUG-03)
+    for empty_input in (np.zeros((0, 15), dtype=np.float32), []):
+        with pytest.raises(ValueError, match="test_vectors cannot be empty"):
+            BenchmarkHarness.measure_latency(eng_int8, empty_input, iterations=10)
+    for bad_iter in (0, -5):
+        with pytest.raises(ValueError, match="iterations must be positive"):
+            BenchmarkHarness.measure_latency(eng_int8, sample_vectors, iterations=bad_iter)
+    with pytest.raises(ValueError, match="warmup must be non-negative"):
+        BenchmarkHarness.measure_latency(eng_int8, sample_vectors, warmup=-1)
+
 
 def test_benchmark_pipeline_latency(engines, sample_vectors):
     """Verify dynamic pipeline latency measurement including preprocessing + inference."""
@@ -65,6 +75,16 @@ def test_benchmark_pipeline_latency(engines, sample_vectors):
     assert stats.throughput_fps > 0.0
     assert stats.median_us > 0.0
 
+    # Defensive validation tests (BUG-03)
+    for empty_input in (np.zeros((0, 15), dtype=np.float32), []):
+        with pytest.raises(ValueError, match="test_vectors cannot be empty"):
+            BenchmarkHarness.measure_pipeline_latency(eng_int8, empty_input, iterations=10)
+    for bad_iter in (0, -5):
+        with pytest.raises(ValueError, match="iterations must be positive"):
+            BenchmarkHarness.measure_pipeline_latency(eng_int8, sample_vectors, iterations=bad_iter)
+    with pytest.raises(ValueError, match="warmup must be non-negative"):
+        BenchmarkHarness.measure_pipeline_latency(eng_int8, sample_vectors, warmup=-1)
+
 
 def test_benchmark_rss_delta_measurement(engines):
     """Verify clean RAM RSS delta measurement via isolated process and error handling."""
@@ -75,6 +95,10 @@ def test_benchmark_rss_delta_measurement(engines):
 
     with pytest.raises(FileNotFoundError, match="Target model file not found"):
         BenchmarkHarness.measure_rss_delta_mb("non_existent_model_for_rss.onnx")
+
+    # Anti-silent masking test (BUG-04)
+    with pytest.raises(RuntimeError, match="Subprocess memory profiling failed"):
+        BenchmarkHarness.measure_rss_delta_mb(eng_int8.model_path, input_dim=-999)
 
 
 def test_benchmark_compare_ab(engines, sample_vectors):

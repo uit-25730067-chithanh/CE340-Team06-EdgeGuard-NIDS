@@ -79,6 +79,8 @@ class InferenceEngine:
 
     def preprocess(self, input_data: Any) -> np.ndarray:
         """Convert 15-vector, 13-vector, FlowRecord, or List[FlowRecord] into normalized float32 (N, 13) array."""
+        if input_data is None:
+            raise ValueError("input_data cannot be None.")
         if isinstance(input_data, FlowRecord):
             raw_15 = FlowExtractor.raw_features_from_record(input_data)
             arr = FlowExtractor.normalize_vector(raw_15)[:, MODEL_FEATURE_INDICES]
@@ -91,15 +93,19 @@ class InferenceEngine:
             return np.ascontiguousarray(arr, dtype=np.float32)
 
         arr = np.asarray(input_data, dtype=np.float32)
+        if arr.ndim == 0:
+            raise ValueError(f"Expected 1D or 2D array, got scalar or 0D array with shape {arr.shape}.")
         if arr.ndim == 1:
-            arr = arr.reshape(1, -1)
+            arr = arr.reshape(1, -1) if arr.size > 0 else arr.reshape(0, 0)
+        if arr.ndim != 2:
+            raise ValueError(f"Expected 2D array after reshape, got {arr.ndim}D array with shape {arr.shape}.")
+        if arr.shape[1] not in (13, 15):
+            raise ValueError(f"Expected 15 or 13 features, got shape {arr.shape}")
 
         if arr.shape[1] == 15:
             arr = FlowExtractor.normalize_vector(arr)[:, MODEL_FEATURE_INDICES]
-        elif arr.shape[1] == 13:
-            arr = np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=-1.0)
         else:
-            raise ValueError(f"Expected 15 or 13 features, got shape {arr.shape}")
+            arr = np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=-1.0)
         return np.ascontiguousarray(arr, dtype=np.float32)
 
     def predict(self, input_data: Any) -> Dict[str, Any]:

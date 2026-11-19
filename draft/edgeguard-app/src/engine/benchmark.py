@@ -14,15 +14,8 @@ from .inference_engine import InferenceEngine
 
 @dataclass
 class LatencyStats:
-    mean_us: float
-    median_us: float
-    p90_us: float
-    p95_us: float
-    p99_us: float
-    min_us: float
-    max_us: float
-    std_us: float
-    throughput_fps: float
+    mean_us: float; median_us: float; p90_us: float; p95_us: float
+    p99_us: float; min_us: float; max_us: float; std_us: float; throughput_fps: float
 
     def to_dict(self) -> Dict[str, float]:
         return asdict(self)
@@ -42,12 +35,8 @@ def _compute_latency_stats(latencies_us: List[float]) -> LatencyStats:
 
 @dataclass
 class BenchmarkResult:
-    model_name: str
-    mode: str
-    file_size_kb: float
-    latency: LatencyStats
-    rss_delta_mb: float
-    iterations: int
+    model_name: str; mode: str; file_size_kb: float
+    latency: LatencyStats; rss_delta_mb: float; iterations: int
     pipeline_latency: Optional[LatencyStats] = None
 
     def to_dict(self) -> Dict[str, Any]:
@@ -60,12 +49,9 @@ class BenchmarkResult:
 
 @dataclass
 class ComparisonResult:
-    baseline: BenchmarkResult
-    optimized: BenchmarkResult
-    speedup_ratio: float
-    size_reduction_pct: float
-    ram_reduction_mb: float
-    agreement_rate_pct: float
+    baseline: BenchmarkResult; optimized: BenchmarkResult
+    speedup_ratio: float; size_reduction_pct: float
+    ram_reduction_mb: float; agreement_rate_pct: float
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -85,8 +71,16 @@ class BenchmarkHarness:
         engine: InferenceEngine, test_vectors: np.ndarray, iterations: int = 1000, warmup: int = 100
     ) -> LatencyStats:
         """Measure raw inference latency percentiles with nanosecond resolution."""
-        arr, lats = engine.preprocess(test_vectors), []
-        n = len(arr)
+        if iterations <= 0:
+            raise ValueError(f"iterations must be positive, got {iterations}.")
+        if warmup < 0:
+            raise ValueError(f"warmup must be non-negative, got {warmup}.")
+        if test_vectors is None or (hasattr(test_vectors, "__len__") and len(test_vectors) == 0):
+            raise ValueError("test_vectors cannot be empty for latency measurement.")
+        arr = engine.preprocess(test_vectors)
+        if len(arr) == 0:
+            raise ValueError("test_vectors cannot be empty for latency measurement.")
+        n, lats = len(arr), []
         for i in range(warmup):
             engine.session.run(None, {engine.input_name: arr[i % n : (i % n) + 1]})
         for i in range(iterations):
@@ -100,9 +94,21 @@ class BenchmarkHarness:
         engine: InferenceEngine, test_vectors: np.ndarray, iterations: int = 1000, warmup: int = 100
     ) -> LatencyStats:
         """Measure end-to-end pipeline latency (preprocessing + ONNX inference) per sample."""
+        if iterations <= 0:
+            raise ValueError(f"iterations must be positive, got {iterations}.")
+        if warmup < 0:
+            raise ValueError(f"warmup must be non-negative, got {warmup}.")
+        if test_vectors is None or (hasattr(test_vectors, "__len__") and len(test_vectors) == 0):
+            raise ValueError("test_vectors cannot be empty for latency measurement.")
         arr = np.asarray(test_vectors, dtype=np.float32)
+        if arr.ndim == 0:
+            raise ValueError("test_vectors cannot be scalar for pipeline latency measurement.")
         if arr.ndim == 1:
             arr = arr.reshape(1, -1)
+        elif arr.ndim != 2:
+            raise ValueError(f"test_vectors must be 1D or 2D array, got {arr.ndim}D array")
+        if len(arr) == 0 or arr.shape[1] == 0:
+            raise ValueError("test_vectors cannot be empty for latency measurement.")
         n, lats = len(arr), []
         for i in range(warmup):
             engine.predict(arr[i % n : (i % n) + 1])
@@ -129,8 +135,8 @@ class BenchmarkHarness:
             res = subprocess.run([sys.executable, "-c", code, str(p), str(input_dim)],
                                  capture_output=True, text=True, check=True, timeout=30.0)
             return max(0.0, round(float(res.stdout.strip()), 2))
-        except (subprocess.SubprocessError, subprocess.TimeoutExpired, Exception):
-            return 0.0
+        except Exception as e:
+            raise RuntimeError(f"Subprocess memory profiling failed: {e}") from e
 
     @classmethod
     def profile_engine(
@@ -140,10 +146,14 @@ class BenchmarkHarness:
         """Profile an individual inference engine instance."""
         info = engine.get_model_info()
         pipe_lat = cls.measure_pipeline_latency(engine, test_vectors, iterations, warmup) if measure_pipeline else None
+        try:
+            rss_mb = cls.measure_rss_delta_mb(engine.model_path)
+        except RuntimeError:
+            rss_mb = float("nan")
         return BenchmarkResult(
             model_name=str(info["model_name"]), mode=str(info["mode"]), file_size_kb=float(info["size_kb"]),
             latency=cls.measure_latency(engine, test_vectors, iterations, warmup),
-            rss_delta_mb=cls.measure_rss_delta_mb(engine.model_path), iterations=iterations, pipeline_latency=pipe_lat,
+            rss_delta_mb=rss_mb, iterations=iterations, pipeline_latency=pipe_lat,
         )
 
     @classmethod

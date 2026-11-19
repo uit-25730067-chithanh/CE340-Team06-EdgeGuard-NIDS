@@ -150,7 +150,7 @@ def test_inference_engine_predict_methods(engine_int8):
 
 
 def test_inference_engine_anomaly_handling(engine_int8):
-    """Verify robust handling of NaN, Inf, and invalid dimension errors."""
+    """Verify robust handling of NaN, Inf, None, scalar, and invalid dimensions."""
     anom_15 = np.zeros(15, dtype=np.float32)
     anom_15[0], anom_15[1], anom_15[2] = np.nan, np.inf, -np.inf
     res_15 = engine_int8.predict(anom_15)
@@ -160,6 +160,16 @@ def test_inference_engine_anomaly_handling(engine_int8):
     anom_13[0], anom_13[1] = np.nan, np.inf
     res_13 = engine_int8.predict(anom_13)
     assert np.all(np.isfinite(res_13["probabilities"]))
+
+    # None, scalar (123, 0.5), 3D array, and 4D array guards (BUG-01, BUG-02)
+    with pytest.raises(ValueError, match="input_data cannot be None"):
+        engine_int8.preprocess(None)
+    for bad_scalar in (123, 0.5):
+        with pytest.raises(ValueError, match="scalar or 0D array"):
+            engine_int8.preprocess(bad_scalar)
+    for bad_nd in (np.zeros((1, 15, 2), dtype=np.float32), np.zeros((1, 15, 2, 2), dtype=np.float32)):
+        with pytest.raises(ValueError, match="Expected 2D array after reshape"):
+            engine_int8.preprocess(bad_nd)
 
     with pytest.raises(ValueError, match="Expected 15 or 13 features"):
         engine_int8.preprocess(np.zeros(10, dtype=np.float32))
