@@ -16,6 +16,7 @@ from ..state import AlertEvent, SecurityState
 from ..tray_app import TrayApp
 from .forensic_window import ForensicWindow
 from .popup_window import PopupWindow
+from .settings_window import SettingsWindow
 from .tray_icon import EdgeGuardTrayIcon
 
 
@@ -49,7 +50,8 @@ class AppController(QObject):
 
         # UI Components
         self.forensic_win = ForensicWindow()
-        self.popup = PopupWindow(firewall=self.firewall, on_open_forensics=self.open_forensics)
+        self.settings_win: Optional[SettingsWindow] = None
+        self.popup = PopupWindow(firewall=self.firewall, on_open_forensics=self.open_forensics, on_open_settings=self.open_settings)
         self.tray = EdgeGuardTrayIcon(on_toggle_popup=self.toggle_popup)
 
         # Wire Signals
@@ -57,6 +59,7 @@ class AppController(QObject):
         self.sig_state_changed.connect(self._on_state_changed)
         self.sig_flow_logged.connect(self.forensic_win.add_flow_record)
         self.tray.action_forensics.triggered.connect(self.open_forensics)
+        self.tray.action_settings.triggered.connect(self.open_settings)
         self.tray.action_quit.triggered.connect(self.stop)
         self.tray.messageClicked.connect(self.toggle_popup)
 
@@ -95,6 +98,16 @@ class AppController(QObject):
         self.forensic_win.show()
         self.forensic_win.raise_()
         self.forensic_win.activateWindow()
+
+    def open_settings(self) -> None:
+        """Open settings configuration window."""
+        if not self.settings_win:
+            self.settings_win = SettingsWindow(is_dark=self.popup.is_dark)
+        else:
+            self.settings_win.is_dark = self.popup.is_dark
+        self.settings_win.show()
+        self.settings_win.raise_()
+        self.settings_win.activateWindow()
 
     def _on_tray_alert(self, event: AlertEvent) -> None:
         """Callback from TrayApp when an intrusion event is detected."""

@@ -50,6 +50,7 @@ def test_popup_window_lifecycle_and_dimensions():
     win.toggle_guard()
     assert not win._guard_active and not win.radar.is_active and not win.radar.timer.isActive()
     assert "ĐÃ TẠM DỪNG BẢO VỆ" in win.lbl_status.text() and "Bật Bảo Vệ Ngay" in win.btn_guard.text()
+    assert "tạm dừng" in win.lbl_tagline.text().lower() and "Đã tạm dừng" in win.lbl_uptime.text()
     win.toggle_guard()
     assert win._guard_active and win.radar.is_active and win.radar.timer.isActive()
     assert "MẠNG AN TOÀN" in win.lbl_status.text()
@@ -148,24 +149,16 @@ def test_settings_window():
     assert win.chk_desktop_notify.isChecked()
 
     # 3. Theme toggling
-    win.is_dark = True
-    assert win.is_dark is True
-    win.is_dark = False
-    assert win.is_dark is False
+    win.is_dark = True; assert win.is_dark is True
+    win.is_dark = False; assert win.is_dark is False
 
     # 4. Modify settings and verify get_settings()
-    custom_cfg = {
-        "interface": "Mô phỏng (Simulation)",
-        "threshold": "Nhạy cao (2 luồng / 3s)",
-        "auto_block": False,
-        "desktop_notify": False,
-    }
+    custom_cfg = {"interface": "Mô phỏng (Simulation)", "threshold": "Nhạy cao (2 luồng / 3s)",
+                  "auto_block": False, "desktop_notify": False}
     win.set_settings(custom_cfg)
     current = win.get_settings()
-    assert current["interface"] == "Mô phỏng (Simulation)"
-    assert current["threshold"] == "Nhạy cao (2 luồng / 3s)"
-    assert current["auto_block"] is False
-    assert current["desktop_notify"] is False
+    assert current["interface"] == "Mô phỏng (Simulation)" and current["threshold"] == "Nhạy cao (2 luồng / 3s)"
+    assert current["auto_block"] is False and current["desktop_notify"] is False
 
     # 5. Save & reject actions
     win.save()
@@ -191,6 +184,11 @@ def test_app_controller_lifecycle_and_signals():
     # Emit telemetry and verify no crash
     controller._emit_telemetry()
     assert "RAM" in controller.popup.lbl_ram.text()
+
+    # Verify tray action settings opens settings window
+    controller.tray.action_settings.trigger()
+    assert controller.settings_win is not None and controller.settings_win.isVisible()
+    controller.settings_win.hide()
 
     controller.stop()
     assert controller._running is False and controller.tray_app.is_running is False

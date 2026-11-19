@@ -52,6 +52,9 @@ class EdgeGuardTrayIcon(QSystemTrayIcon):
         self.action_forensics = QAction("Xem Nhật Ký Điều Tra (Forensics)", self)
         menu.addAction(self.action_forensics)
 
+        self.action_settings = QAction("Cài Đặt Hệ Thống", self)
+        menu.addAction(self.action_settings)
+
         menu.addSeparator()
 
         self.action_toggle_guard = QAction("Dừng Giám Sát", self)

@@ -134,14 +134,18 @@ class PopupWindow(QWidget):
 
     def _update_guard_ui(self) -> None:
         suffix = "_dark" if self.is_dark else ""
-        if self._guard_active:
-            self.btn_guard.setObjectName("guardActiveBtn"); self.btn_guard.setText("Tạm Dừng Bảo Vệ")
-            self.btn_guard.setIcon(QIcon(str(self.assets_dir / f"icon_pause{suffix}.svg")))
-        else:
-            self.btn_guard.setObjectName("guardPausedBtn"); self.btn_guard.setText("Bật Bảo Vệ Ngay")
-            self.btn_guard.setIcon(QIcon(str(self.assets_dir / "icon_shield.svg")))
+        icon = f"icon_pause{suffix}.svg" if self._guard_active else "icon_shield.svg"
+        text = "Tạm Dừng Bảo Vệ" if self._guard_active else "Bật Bảo Vệ Ngay"
+        obj = "guardActiveBtn" if self._guard_active else "guardPausedBtn"
+        self.btn_guard.setObjectName(obj); self.btn_guard.setText(text)
+        self.btn_guard.setIcon(QIcon(str(self.assets_dir / icon)))
         self.btn_guard.setIconSize(QSize(14, 14))
         self.btn_guard.style().unpolish(self.btn_guard); self.btn_guard.style().polish(self.btn_guard)
+
+    def _format_uptime(self) -> str:
+        if not self._guard_active: return "Thời gian bảo vệ: Đã tạm dừng"
+        e = int(time.time() - getattr(self, "start_time", time.time()))
+        return f"Thời gian bảo vệ: {e // 3600:02d}:{(e % 3600) // 60:02d}:{e % 60:02d}"
 
     def toggle_guard(self) -> None:
         self._guard_active = not self._guard_active
@@ -150,15 +154,14 @@ class PopupWindow(QWidget):
         if not self._guard_active:
             self.lbl_status.setText("ĐÃ TẠM DỪNG BẢO VỆ")
             self.lbl_status.setStyleSheet(f"font-size: 20px; font-weight: 800; color: {colors.text_secondary};")
-            self.lbl_tagline.setText("Đã tạm dừng bảo vệ.")
+            self.lbl_tagline.setText("Lá chắn Wi-Fi công cộng đã tạm dừng.")
         else:
             self.update_security_state(self._security_state, self._last_alert_event)
-        self._update_guard_ui()
+        self.lbl_uptime.setText(self._format_uptime()); self._update_guard_ui()
         if self.on_toggle_guard: self.on_toggle_guard(self._guard_active)
 
     def update_telemetry(self, pps: float, flows: int, ram_delta_mb: float = 0.0, ram_total_mb: float = 0.0, **kwargs) -> None:
-        elapsed = int(time.time() - getattr(self, "start_time", time.time()))
-        self.lbl_uptime.setText(f"Thời gian bảo vệ: {elapsed // 3600:02d}:{(elapsed % 3600) // 60:02d}:{elapsed % 60:02d}")
+        self.lbl_uptime.setText(self._format_uptime())
         self.lbl_pkts.setText(f"{int(pps)} gói/s"); self.lbl_flows.setText(f"{flows} luồng")
         if "ram_mb" in kwargs:
             self.lbl_ram.setText(f"{kwargs['ram_mb']:.1f} MB RAM"); return
@@ -187,8 +190,8 @@ class PopupWindow(QWidget):
             self.lbl_tagline.setText("Phát hiện hành vi quét cổng nguy hiểm!"); self.threat_card.setVisible(True); self.btn_block.setVisible(True)
             if ev:
                 self.current_threat_ip = ev.src_ip; self.lbl_threat_info.setText(f"Phát hiện quét cổng từ IP: {ev.src_ip}")
-                is_blocked = self.firewall.is_blocked(ev.src_ip)
-                self.btn_block.setText("Đã Cô Lập IP (Chặn)" if is_blocked else "Chặn IP Ngay"); self.btn_block.setEnabled(not is_blocked)
+                blocked = self.firewall.is_blocked(ev.src_ip)
+                self.btn_block.setText("Đã Cô Lập IP (Chặn)" if blocked else "Chặn IP Ngay"); self.btn_block.setEnabled(not blocked)
 
     def _on_block_clicked(self) -> None:
         if self.current_threat_ip and self.firewall.block_ip(self.current_threat_ip):

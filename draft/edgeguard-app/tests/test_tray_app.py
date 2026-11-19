@@ -122,3 +122,46 @@ def test_notification_safe_from_applescript_injection():
         assert _sanitize_ip(bad) == "0.0.0.0"
     assert _sanitize_ip("  192.168.1.50  ") == "192.168.1.50"
     dispatch_desktop_notification(AlertEvent(time.time(), '10.0.0.1" inj', "192.168.1.1", [80], 1, 0.99, 5.0))
+
+
+def test_tray_app_targeted_flood_triggers_alert():
+    """Verify multiple malicious flows hitting single targeted port triggers ALERT."""
+    app = TrayApp(interface="lo0", mode="int8", threshold=3)
+    for i in range(3):
+        for p in make_sim_flow_packets("10.0.0.50", "192.168.1.100", 50000 + i, 443, is_attack=True):
+            app.sniffer.buffer.push(p)
+    app.process_pending_packets()
+    alerts = app.evaluate_flows()
+    assert len(alerts) == 1 and app.state == SecurityState.ALERT
+    assert alerts[0].src_ip == "10.0.0.50" and set(alerts[0].ports) == {443}
+
+
+def test_tray_app_flow_cache_cleanup():
+    app = TrayApp(interface="lo0", mode="int8", window_sec=0.5)
+    for p in make_sim_flow_packets("10.0.0.60", "192.168.1.100", 52000, 80, is_attack=True):
+        app.sniffer.buffer.push(p)
+    app.process_pending_packets()
+    app.evaluate_flows()
+    assert len(app.tracker._flow_pushed_len) == 1
+    app.evaluate_flows(current_time=time.time() + 2.0)
+    assert len(app.tracker._flow_pushed_len) == 0
+
+
+def test_tray_app_deadlock_free_state_change():
+    telemetry_records = []
+    app = TrayApp(interface="lo0", mode="int8", on_state_change=lambda p, c: telemetry_records.append(app.get_telemetry()))
+    app.set_state(SecurityState.MONITORING)
+    app.set_state(SecurityState.ALERT)
+    app.set_state(SecurityState.SECURE)
+    assert len(telemetry_records) == 3 and telemetry_records[1]["state"] == SecurityState.ALERT
+
+
+def test_tray_app_burst_throughput_stability():
+    app = TrayApp(interface="lo0", mode="int8", threshold=5)
+    pkts = app.sniffer.generate_simulated_packets(count=50, attack_ratio=0.5)
+    for p in pkts:
+        app.sniffer.buffer.push(p)
+    assert app.process_pending_packets() == len(pkts)
+    app.evaluate_flows()
+    assert app.get_telemetry()["packets"] == len(pkts)
+    assert app.get_telemetry()["ram_delta_mb"] <= 10.0

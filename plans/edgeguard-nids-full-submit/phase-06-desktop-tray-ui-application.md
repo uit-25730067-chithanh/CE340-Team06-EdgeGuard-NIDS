@@ -27,7 +27,7 @@ dependencies: ["05"]
 
 | Thành viên | Vai trò | Trách nhiệm trong Phase 06 | Ghi chú |
 | :--- | :--- | :--- | :---: |
-| **Đặng Chí Thanh** (`25730067`) | Architecture Lead & Tác giả chính | - Hiện thực toàn diện ứng dụng khay hệ thống `src/ui/tray_app.py`, module `ThreatTracker` và điểm khởi chạy chính `main.py`.<br>- Lập trình máy trạng thái giao diện (State Machine): trạng thái an toàn (🟢 SECURE), giám sát (🟡 MONITORING) và báo động xâm nhập (🔴 ALERT).<br>- Tích hợp các cờ dòng lệnh CLI: `--mode`, `--simulate`, `--interface`, `--duration`, `--threshold`.<br>- Thiết kế cơ chế thông báo desktop (`notification.py`), banner console (`banner.py`), sự kiện (`AlertEvent`) và test suites (`test_tray_app.py`, `test_tray_app_advanced.py`). | Phụ trách chính (100% Phase 06) |
+| **Đặng Chí Thanh** (`25730067`) | Architecture Lead & Tác giả chính | - Hiện thực toàn diện ứng dụng khay hệ thống `src/ui/tray_app.py`, module `ThreatTracker` và điểm khởi chạy chính `main.py`.<br>- Lập trình máy trạng thái giao diện (State Machine): trạng thái an toàn (🟢 SECURE), giám sát (🟡 MONITORING) và báo động xâm nhập (🔴 ALERT).<br>- Tích hợp các cờ dòng lệnh CLI: `--mode`, `--simulate`, `--interface`, `--duration`, `--threshold`.<br>- Thiết kế cơ chế thông báo desktop (`notification.py`), banner console (`banner.py`), sự kiện (`AlertEvent`) và test suites (`test_tray_app.py`, `test_tray_app.py`). | Phụ trách chính (100% Phase 06) |
 | **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead & Phản biện | - Phản biện mã nguồn và kiểm thử chéo giao diện khay hệ thống với mô hình INT8 ONNX.<br>- Đo đạc và đối chứng tính nhất quán nhãn dự đoán giữa `FlowExtractor` và `InferenceEngine` trong Phase 07 kế tiếp. | Reviewer & Pairing phản biện |
 
 ---
@@ -73,7 +73,7 @@ draft/edgeguard-app/
 │   └── icon_alert.png                  # Biểu tượng đỏ cảnh báo
 └── tests/
     ├── test_tray_app.py                # Unit test kiểm tra UI lifecycle và debounce
-    └── test_tray_app_advanced.py       # Stress test tải nặng, quét ngang và đa luồng
+    └── test_tray_app.py (tinh gon)       # Stress test tải nặng, quét ngang và đa luồng
 ```
 
 ---

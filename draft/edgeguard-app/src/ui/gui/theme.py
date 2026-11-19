@@ -130,6 +130,19 @@ def get_stylesheet(is_dark: bool) -> str:
     QCheckBox {{ color: {c.text_primary}; spacing: 8px; font-size: 12px; }}
     QCheckBox::indicator {{ width: 16px; height: 16px; border-radius: 4px; border: 1px solid {c.border}; background: {c.card_bg}; }}
     QCheckBox::indicator:checked {{ background-color: {c.accent}; border-color: {c.accent}; }}
+    QMenu {{
+        background-color: {c.card_bg}; color: {c.text_primary};
+        border: 1px solid {c.border}; border-radius: 8px; padding: 6px;
+    }}
+    QMenu::item {{
+        padding: 6px 24px 6px 12px; border-radius: 4px;
+    }}
+    QMenu::item:selected {{
+        background-color: {c.button_hover}; color: {c.text_primary};
+    }}
+    QMenu::separator {{
+        height: 1px; background-color: {c.border}; margin: 4px 6px;
+    }}
     QTableWidget {{
         background-color: {c.bg}; border: 1px solid {c.border}; border-radius: 8px; gridline-color: transparent;
         color: {c.text_primary}; selection-background-color: {item_sel}; selection-color: {c.text_primary};
