@@ -32,6 +32,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--duration", type=float, default=None, help="Thời gian chạy trước khi tự động dừng an toàn (giây)")
     parser.add_argument("--threshold", type=int, default=3, help="Ngưỡng luồng PortScan để kích hoạt ALERT")
     parser.add_argument("--window", type=float, default=3.0, help="Cửa sổ thời gian gom và đánh giá luồng (giây)")
+    parser.add_argument("--live-firewall", action="store_true", default=False, help="Kích hoạt tường lửa thực thi thật (cần root)")
     parser.add_argument("--quiet", action="store_true", help="Tắt hiển thị telemetry trực tiếp")
     return parser.parse_args()
 
@@ -45,7 +46,10 @@ def run_gui_app(args: argparse.Namespace) -> int:
     app = QApplication.instance() or QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
 
-    controller = AppController(mode=args.mode, simulate=args.simulate, interface=args.interface)
+    controller = AppController(
+        mode=args.mode, simulate=args.simulate, interface=args.interface,
+        dry_run=not getattr(args, "live_firewall", False)
+    )
     controller.start()
 
     if args.duration:
@@ -102,7 +106,7 @@ def run_cli_app(args: argparse.Namespace) -> int:
             if not args.quiet:
                 with io_lock:
                     telem = app.get_telemetry()
-                    status_str = render_status_line(app.state, telem)
+                    status_str = render_status_line(telem["state"], telem)
                     sys.stdout.write(f"\r\033[K  {status_str}")
                     sys.stdout.flush()
     finally:

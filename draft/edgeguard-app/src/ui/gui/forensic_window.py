@@ -86,7 +86,7 @@ class ForensicWindow(QDialog):
         self.table = QTableWidget(self)
         self.table.setColumnCount(len(self.COLUMNS)); self.table.setHorizontalHeaderLabels(self.COLUMNS)
         h = self.table.horizontalHeader()
-        h.setSortIndicatorShown(True); h.setSectionResizeMode(QHeaderView.ResizeToContents); h.setStretchLastSection(True)
+        h.setSortIndicatorShown(True); h.setSectionResizeMode(QHeaderView.Interactive); h.setStretchLastSection(True)
         self.table.verticalHeader().setDefaultSectionSize(32); self.table.verticalHeader().setVisible(False)
         self.table.setShowGrid(False); self.table.setAlternatingRowColors(True)
         self.table.setSelectionBehavior(QTableWidget.SelectRows); self.table.setEditTriggers(QTableWidget.NoEditTriggers); self.table.setSortingEnabled(True)
@@ -108,11 +108,9 @@ class ForensicWindow(QDialog):
         self.table.setSortingEnabled(False)
         try:
             has_filter = bool(self.txt_filter_ip.text().strip()) or (self.combo_filter.currentIndex() != 0)
-            if not has_filter:
+            if not has_filter or self._matches_filter(record):
                 self.table.insertRow(0); self._set_row_items(0, record)
                 if self.table.rowCount() > 500: self.table.removeRow(self.table.rowCount() - 1)
-            else:
-                self._apply_filter()
         finally:
             self.table.setSortingEnabled(sorting)
         self._update_stats_label()

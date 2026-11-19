@@ -107,18 +107,22 @@ class FirewallBlocker:
         return clean
 
     def _build_firewall_cmd(self, clean_ip: str, is_add: bool) -> Optional[List[str]]:
-        """Construct platform-specific firewall command for add or delete."""
+        """Construct platform-specific firewall command for add or delete supporting IPv4/IPv6."""
+        is_v6 = ":" in clean_ip
         if self.os_type == "darwin":
+            if is_v6:
+                return ["route", "add", "-inet6", clean_ip, "::1", "-blackhole"] if is_add else ["route", "delete", "-inet6", clean_ip]
             return ["route", "add", clean_ip, "127.0.0.1", "-blackhole"] if is_add else ["route", "delete", clean_ip]
         if self.os_type == "windows":
-            rule_name = f"EdgeGuard_Block_{clean_ip}"
+            rule_name = f"EdgeGuard_Block_{clean_ip.replace(':', '_')}"
             if is_add:
                 return ["netsh", "advfirewall", "firewall", "add", "rule",
                         f"name={rule_name}", "dir=in", "action=block", f"remoteip={clean_ip}"]
             return ["netsh", "advfirewall", "firewall", "delete", "rule", f"name={rule_name}"]
         if self.os_type == "linux":
+            cmd_bin = "ip6tables" if is_v6 else "iptables"
             flag = "-I" if is_add else "-D"
-            return ["iptables", flag, "INPUT", "-s", clean_ip, "-j", "DROP"]
+            return [cmd_bin, flag, "INPUT", "-s", clean_ip, "-j", "DROP"]
         return None
 
     def _exec_firewall(self, clean_ip: str, is_add: bool) -> bool:

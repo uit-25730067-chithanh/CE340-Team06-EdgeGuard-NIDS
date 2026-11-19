@@ -103,7 +103,7 @@ class ThreatTracker:
         is_targeted_flood = len(distinct_ports) == 1 and (len(distinct_flows) >= effective_threshold or total_hits >= 15)
 
         if is_portscan or is_subnet_sweep or is_targeted_flood:
-            ports = [entry[1] for entry in dq]
+            ports = sorted(list(distinct_ports))
             targets = [entry[3] for entry in dq if entry[3]]
             avg_conf = sum(entry[2] for entry in dq) / len(dq)
             self._ip_last_alert[src_ip] = now

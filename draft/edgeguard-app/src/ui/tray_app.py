@@ -31,14 +31,14 @@ class TrayApp:
         on_state_change: Optional[Callable[[SecurityState, SecurityState], None]] = None,
         on_flow: Optional[Callable[[Dict[str, Any]], None]] = None,
         eval_packet_stride: int = 5,
+        enable_os_notification: bool = True,
     ) -> None:
         self.interface, self.mode, self.simulate = interface, mode, simulate
         self.threshold, self.window_sec = max(2, int(threshold)), float(window_sec)
         self.eval_packet_stride = max(1, int(eval_packet_stride))
-        self.on_alert, self.on_state_change = on_alert, on_state_change
-        self.on_flow = on_flow
-        self._last_flow_sample_time = 0.0
-        self._flow_sample_interval_sec = 0.25
+        self.on_alert, self.on_state_change, self.on_flow = on_alert, on_state_change, on_flow
+        self.enable_os_notification, self._is_paused = enable_os_notification, False
+        self._last_flow_sample_time, self._flow_sample_interval_sec = 0.0, 0.25
         self._process = psutil.Process(os.getpid())
         self._baseline_rss = self._process.memory_info().rss
         self._lock = threading.RLock()
@@ -54,6 +54,16 @@ class TrayApp:
         self._last_alert_time, self._alert_cooldown_sec = 0.0, 3.0
         self._stats = {"packets": 0, "flows": 0, "alerts": 0, "inferences": 0, "max_latency_ms": 0.0}
 
+    @property
+    def is_paused(self) -> bool:
+        with self._lock: return self._is_paused
+
+    def pause(self) -> None:
+        with self._lock: self._is_paused = True
+
+    def resume(self) -> None:
+        with self._lock: self._is_paused = False
+
     def set_state(self, new_state: SecurityState) -> None:
         cb, prev = None, None
         with self._lock:
@@ -64,6 +74,8 @@ class TrayApp:
             cb(prev, new_state)
 
     def process_pending_packets(self) -> int:
+        with self._lock:
+            if self._is_paused: return 0
         count = 0
         while True:
             pkt = self.sniffer.buffer.pop(block=False)
@@ -73,19 +85,22 @@ class TrayApp:
             with self._lock:
                 self._stats["packets"] += 1
             self.extractor.add_packet(pkt)
-        if count > 0 and self.state == SecurityState.SECURE:
-            self.set_state(SecurityState.MONITORING)
+        with self._lock:
+            if count > 0 and self.state == SecurityState.SECURE:
+                self.set_state(SecurityState.MONITORING)
         return count
 
     def evaluate_flows(self, current_time: Optional[float] = None) -> List[AlertEvent]:
         now = current_time or time.time()
         emitted_alerts: List[AlertEvent] = []
+        with self._lock:
+            if self._is_paused: return emitted_alerts
         for key, flow in list(self.extractor.flows.items()):
             tot_pkts = flow.tot_fwd_pkts + flow.tot_bwd_pkts
-            if tot_pkts < 2:
+            is_expiring = (now - flow.last_time) >= self.extractor.timeout_sec
+            if tot_pkts < 2 and not (is_expiring and flow.syn_flag_cnt > 0):
                 continue
             last_evaluated = self.tracker._flow_pushed_len.get(key, 0)
-            is_expiring = (now - flow.last_time) >= self.extractor.timeout_sec
             should_eval = (
                 (last_evaluated == 0)
                 or (tot_pkts - last_evaluated >= self.eval_packet_stride)
@@ -117,35 +132,28 @@ class TrayApp:
                         self._stats["alerts"] += 1
                     self._last_alert_time = now
                     self.set_state(SecurityState.ALERT)
-                    if self.on_alert:
-                        self.on_alert(ev)
-                    dispatch_desktop_notification(ev)
+                    if self.on_alert: self.on_alert(ev)
+                    if self.enable_os_notification: dispatch_desktop_notification(ev)
             elif self.on_flow and (now - self._last_flow_sample_time >= self._flow_sample_interval_sec):
                 self._last_flow_sample_time = now
                 dur = max(0.0001, flow.last_time - flow.start_time)
                 tot_bytes = flow.totlen_fwd_pkts + flow.totlen_bwd_pkts
                 self.on_flow({
-                    "timestamp": now,
-                    "src_ip": flow.src_ip,
-                    "src_port": flow.src_port,
-                    "dst_ip": flow.dst_ip,
-                    "dst_port": flow.dst_port,
-                    "proto": flow.proto,
-                    "verdict": "BENIGN",
-                    "confidence": float(1.0 - prob),
-                    "flow_byts_s": round(tot_bytes / dur, 1),
-                    "syn_count": flow.syn_flag_cnt,
+                    "timestamp": now, "src_ip": flow.src_ip, "src_port": flow.src_port,
+                    "dst_ip": flow.dst_ip, "dst_port": flow.dst_port, "proto": flow.proto,
+                    "verdict": "BENIGN", "confidence": float(1.0 - prob),
+                    "flow_byts_s": round(tot_bytes / dur, 1), "syn_count": flow.syn_flag_cnt,
                 })
 
-        if self.state == SecurityState.ALERT and (now - self._last_alert_time > self._alert_cooldown_sec):
+        with self._lock: cur_st = self.state
+        if cur_st == SecurityState.ALERT and (now - self._last_alert_time > self._alert_cooldown_sec):
             self.set_state(SecurityState.MONITORING if self.extractor.active_flow_count > 0 else SecurityState.SECURE)
-        elif self.state == SecurityState.MONITORING and self.extractor.active_flow_count == 0:
+        elif cur_st == SecurityState.MONITORING and self.extractor.active_flow_count == 0:
             self.set_state(SecurityState.SECURE)
 
         self.extractor.cleanup_expired_flows(current_time=now)
         self.tracker.cleanup_expired(set(self.extractor.flows.keys()), now=now)
-        with self._lock:
-            self._stats["flows"] = self.extractor.active_flow_count
+        with self._lock: self._stats["flows"] = self.extractor.active_flow_count
         return emitted_alerts
 
     def get_telemetry(self) -> Dict[str, Any]:
@@ -158,39 +166,29 @@ class TrayApp:
             ram_mb, ram_delta_mb, cpu_pct = 0.0, 0.0, 0.0
         with self._lock:
             return {
-                "state": self.state,
-                "packets": self._stats["packets"],
-                "flows": self._stats["flows"],
-                "alerts": self._stats["alerts"],
-                "inferences": self._stats["inferences"],
-                "ram_mb": round(ram_mb, 2),
-                "ram_delta_mb": round(ram_delta_mb, 2),
-                "cpu_pct": round(cpu_pct, 1),
-                "max_latency_ms": round(self._stats["max_latency_ms"], 3),
+                "state": self.state, "packets": self._stats["packets"], "flows": self._stats["flows"],
+                "alerts": self._stats["alerts"], "inferences": self._stats["inferences"],
+                "ram_mb": round(ram_mb, 2), "ram_delta_mb": round(ram_delta_mb, 2),
+                "cpu_pct": round(cpu_pct, 1), "max_latency_ms": round(self._stats["max_latency_ms"], 3),
             }
 
     def _run_loop(self) -> None:
         while not self._stop_event.is_set():
-            self.process_pending_packets()
-            self.evaluate_flows()
+            if not self.is_paused:
+                self.process_pending_packets()
+                self.evaluate_flows()
             self._stop_event.wait(0.05)
 
     def start(self) -> None:
         if not self._running:
-            self._running = True
-            self._stop_event.clear()
-            self.sniffer.start()
+            self._running = True; self._stop_event.clear(); self.sniffer.start()
             self._worker_thread = threading.Thread(target=self._run_loop, daemon=True)
             self._worker_thread.start()
 
     def stop(self) -> None:
-        self._running = False
-        self._stop_event.set()
-        self.sniffer.stop()
+        self._running = False; self._stop_event.set(); self.sniffer.stop()
         if self._worker_thread:
-            self._worker_thread.join(timeout=2.0)
-            self._worker_thread = None
+            self._worker_thread.join(timeout=2.0); self._worker_thread = None
 
     @property
-    def is_running(self) -> bool:
-        return self._running
+    def is_running(self) -> bool: return self._running

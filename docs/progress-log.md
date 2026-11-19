@@ -54,21 +54,26 @@
   - Thiết kế máy trạng thái an ninh 3 cấp: 🟢 SECURE, 🟡 MONITORING, 🔴 ALERT.
   - Phạm vi trách nhiệm: Thuộc phân hệ Giao diện & Kiến trúc thời gian thực do một mình Đặng Chí Thanh (MSSV: 25730067) đảm nhiệm theo ma trận phân công 50% - 50% của đề tài; Bùi Thị Mỷ Cẩm (MSSV: 25730013) giữ vai trò Reviewer phản biện.
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
-  - Trải qua 5 vòng review phản biện chuyên sâu (--hard review) từ Hội đồng Kiểm toán và Gemini Reviewer:
+  - Trải qua 6 vòng review phản biện chuyên sâu (--hard review) từ Hội đồng Kiểm toán và Gemini Reviewer:
     + Vòng 1: Kiểm toán 14 điểm phản biện ban đầu về máy trạng thái, AppleScript injection và CLI daemon.
     + Vòng 2: Phát hiện các lỗ hổng an ninh hạt nhân: né tránh AI qua Benign Flow Freezing, triệt tiêu cảnh báo tấn công đơn cổng (SYN Flood/SSH brute-force), bẫy Deadlock trong `set_state`, rò rỉ bộ nhớ `packet_times`, đoạn mã UDP loopback và nguy cơ Fork Bomb DoS trong thông báo desktop.
     + Vòng 3: Phát hiện lỗi crash tại `AppController` (`TypeError`), cơ chế tường lửa giả lập khi thiếu root, ngụy tạo số liệu RAM trên GUI, rác nhị phân PNG trong Git và vi phạm trần 200 dòng mã nguồn.
     + Vòng 4: Phát hiện 7 điểm kỹ thuật then chốt: Silent Alert Loss trong `notification.py`, nguy cơ Self-DoS Gateway tại quán Wi-Fi Cafe trong `firewall_blocker.py`, báo động giả do đếm trùng luồng kéo dài trong `threat_tracker.py`, nguy cơ né tránh AI bằng gói tin đuôi (Tail-Packet Evasion) trong `tray_app.py`, đóng băng UI trong `forensic_window.py`, hiển thị RAM Telemetry gây hiểu lầm vi phạm SLA nhúng, và lệch pha số liệu kiểm thử (Doc-Drift).
     + Vòng 5: Phát hiện 8 điểm kỹ thuật trọng yếu: Silent Alerting khi chạy thật trong `notification.py`, `_exec_firewall` thiếu `timeout=2.0`, thiếu dò Default Gateway trên Windows, hiện tượng Benign Flow Starvation trên khay hệ thống, thiếu native tray warning message và popup auto-show khi bị tấn công trong `app_controller.py`, Ghost rows và CSV desync trong `forensic_window.py`, Uptime đứng yên và SLA tooltip hardcode trong `popup_window.py`, và dung lượng tệp ảnh `docs/cover.png` (1.68 MB).
-  - Tác giả Đặng Chí Thanh trực tiếp xử lý triệt để toàn bộ 8 hành động yêu cầu của Vòng 5:
-    1. Bổ sung `_is_os_notification_enabled()` kích hoạt mặc định OS notification khi chạy thật và tự động tắt khi chạy trong test suite (`pytest`), loại bỏ cảnh báo quá hạn (>5s) chống Head-of-Line blocking.
-    2. Bổ sung tham số `timeout=2.0` cho lệnh `_exec_firewall` trong `firewall_blocker.py`, ngăn chặn nguy cơ đơ luồng Qt GUI chính khi thực thi lệnh hệ thống.
-    3. Hiện thực hóa nhánh dò Default Gateway cho Windows bằng lệnh `route print 0.0.0.0` phân tích regex trong `_detect_system_protected_ips`.
-    4. Bổ sung tham số `on_flow` vào `TrayApp`, thực hiện lấy mẫu luồng Benign (tối đa 4 luồng/giây, interval 0.25s) và phát callback `self.on_flow(...)`, giải quyết dứt điểm lỗi Benign Flow Starvation trên forensic table.
-    5. Kết nối `self.tray.showMessage(...)` và tự động hiển thị/nâng cửa sổ Pop-up khi chuyển sang trạng thái `ALERT` có sự kiện trong `app_controller.py`.
-    6. Đồng bộ bảng với `flows_data` khi filter đang kích hoạt và xuất file CSV theo bộ lọc với schema cố định 10 cột chuẩn mực trong `forensic_window.py`.
-    7. Cập nhật `lbl_uptime` động dựa trên `self.start_time` và chuyển SLA tooltip RAM sang logic động (`PASSED` khi `ram_delta_mb <= 10.0`, ngược lại `EXCEEDED`).
-    8. Nén tối ưu tệp ảnh raster `docs/cover.png` bằng Pillow quantize 192 màu xuống 195 KB (giảm 88.4%), bảo vệ Git packfile.
+    + Vòng 6: Thẩm định chuyên sâu 13 điểm phản biện từ Review Vòng 6 (Review id: 5979423420). Trong đó, xác định rõ 2 điểm không hợp lệ (False Positives: AppleScript injection do đã dùng ipaddress sanitization và positional arguments `on run argv` kèm dấu `--`; Scope creep CPU benchmark do PR #26 đã merged độc lập). Tiếp thu và khắc phục triệt để 11 điểm kỹ thuật hợp lệ:
+      1. Đóng gói đầy đủ `code/main.py`, `code/run_gui.sh`, và toàn bộ 20 vector icons SVG `code/assets/` vào kịch bản nộp bài `build_submit_package.py`.
+      2. Sửa bộ lọc Layer 4 trong `verify_final.py` so sánh đường dẫn tương đối so với `BASE_DIR`, khôi phục kiểm toán 114 liên kết markdown trên 55 tệp.
+      3. Mở ngoại lệ `.gitignore` cho tệp hình ảnh biểu đồ `feature_importance_top15.png`.
+      4. Sửa lỗi số học đếm lặp 6 bài test headers trong `README.md`, đồng bộ 120 passed, 1 skipped trên 121 tests.
+      5. Hiện thực hóa chức năng Tạm dừng thực sự: thêm `pause()`, `resume()`, `@property is_paused`, và khóa giao diện không bị gói tin đè trong `popup_window.py`.
+      6. Chuyển thao tác chặn IP tường lửa sang chạy bất đồng bộ qua background thread trong `popup_window.py` tránh đơ giao diện người dùng.
+      7. Tối ưu bảng điều tra `forensic_window.py`: đổi sang `Interactive` resize và chỉ chèn dòng thỏa bộ lọc thay vì xóa dựng lại cả bảng `O(N²)`.
+      8. Neo vị trí Pop-up theo hình học khay hệ thống `tray.geometry()` trong `app_controller.py`.
+      9. Kết nối tín hiệu `settings_saved` từ `SettingsWindow` để cập nhật ngưỡng nhạy cảm và cấu hình card mạng.
+      10. Phát hiện quét cổng đơn gói (Half-Open SYN Scan) khi luồng hết hạn (`tot_pkts < 2 and is_expiring and syn_flag_cnt > 0`).
+      11. Bổ sung rate-limiting 3.0s theo IP và nới lỏng cửa sổ drop quá hạn từ 5s lên 15s trong `notification.py`, loại bỏ hoàn toàn hiện tượng Alert Starvation.
+      12. Giới hạn `packet_times: Deque[float] = deque(maxlen=64)` trong `flow_record.py`, triệt tiêu rò rỉ RAM và hạ độ phức tạp IAT về `O(1)`.
+      13. Bổ sung lệnh tường lửa IPv6 cho macOS (`route add -inet6 ... ::1 -blackhole`), Windows và Linux trong `firewall_blocker.py`.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
   - Điểm khởi chạy `draft/edgeguard-app/main.py` hỗ trợ đầy đủ cả chế độ GUI (`--gui`) và CLI (`--cli`).
   - Script khởi chạy nhanh tiện ích macOS: `run_desktop_app.sh` tại thư mục gốc và `draft/edgeguard-app/run_gui.sh`.
@@ -88,14 +93,14 @@
   - Bộ kiểm thử toàn diện: `tests/test_tray_app.py` (đã hợp nhất tinh gọn các ca kiểm thử đa luồng và burst), `tests/test_sniffer_buffer.py`, `tests/test_sniffer_headers.py`, `tests/test_gui_app.py`, `tests/test_firewall.py`.
   - Toàn bộ 8/8 yêu cầu hành động của Review Vòng 5 đã hoàn tất, đóng gói sẵn sàng cho quyết định nghiệm thu và merge của User.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
-  - Bộ kiểm thử tự động pytest: Đạt **121/121 passed** (121 passed, 1 skipped trên tổng 122 items; 1 skipped trên môi trường thiếu CSV raw tmp/), 0 runtime error.
+  - Bộ kiểm thử tự động pytest: Đạt **120 passed, 1 skipped** trên tổng 121 test items (100% tỷ lệ pass khả dụng), 0 runtime error.
   - Khởi chạy ứng dụng GUI headless: `python3 main.py --gui --simulate --duration 1.0` hoàn thành exit code 0.
   - Khởi chạy ứng dụng CLI console: `python3 main.py --cli --simulate --duration 1.0` hoàn thành exit code 0.
   - Kiểm định 7 tầng `python3 verify_final.py`: Đạt **100% CHECKS PASSED trên cả 7 tầng**.
   - Kiểm toán cú pháp và tài liệu `python3 scripts/doc_scout.py`: 0 em-dash, 0 raw LaTeX dollar.
   - Mức tiêu thụ bộ nhớ RAM: Delta RSS đạt **6.59 MB** (đáp ứng nghiêm ngặt cam kết SLA nhúng <= 10.0 MB).
   - Độ trễ phản hồi cảnh báo: Đạt **0.055 ms** (đáp ứng nghiêm ngặt cam kết SLA < 50 ms).
-  - Trạng thái PR #25: Đang mở (In Review), đã xử lý dứt điểm toàn bộ 8 yêu cầu phản biện của Vòng 5.
+  - Trạng thái PR #25: Đang mở (In Review / Sẵn sàng nghiệm thu), đã xử lý dứt điểm toàn bộ các yêu cầu phản biện của Vòng 6.
 
 ---
 

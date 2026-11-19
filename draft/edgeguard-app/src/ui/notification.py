@@ -19,6 +19,7 @@ _notification_queue: queue.Queue = queue.Queue(maxsize=100)
 _worker_started = False
 _worker_lock = threading.Lock()
 _last_dispatch_time = 0.0
+_ip_last_notified: dict = {}
 
 
 def _is_os_notification_enabled() -> bool:
@@ -66,13 +67,13 @@ def _send_os_notification(event: AlertEvent) -> None:
 
 
 def _notification_worker_loop() -> None:
-    """Background daemon worker with pacing and staleness drop to prevent HoL blocking."""
+    """Background daemon worker with pacing and bounded staleness to prevent HoL starvation."""
     global _last_dispatch_time
     while True:
         try:
             event = _notification_queue.get()
             now = time.time()
-            if now - event.timestamp > 5.0:
+            if now - event.timestamp > 15.0:
                 _notification_queue.task_done()
                 continue
             elapsed = now - _last_dispatch_time
@@ -95,9 +96,20 @@ def _ensure_worker_started() -> None:
 
 
 def dispatch_desktop_notification(event: AlertEvent) -> None:
-    """Queue desktop notification with rate-limiting and bounded buffer."""
+    """Queue desktop notification with per-IP rate-limiting to prevent alert starvation."""
     if not _is_os_notification_enabled():
         return
+    now = time.time()
+    safe_ip = _sanitize_ip(event.src_ip)
+    with _worker_lock:
+        last_t = _ip_last_notified.get(safe_ip, 0.0)
+        if now - last_t < 3.0:
+            return  # Debounce duplicate notifications for the same IP
+        _ip_last_notified[safe_ip] = now
+        if len(_ip_last_notified) > 200:
+            for k in list(_ip_last_notified.keys())[:50]:
+                _ip_last_notified.pop(k, None)
+
     _ensure_worker_started()
     try:
         _notification_queue.put_nowait(event)

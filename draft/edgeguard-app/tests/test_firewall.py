@@ -65,6 +65,13 @@ def test_macos_route_firewall_commands(mock_run):
         capture_output=True, text=True, check=False, timeout=2.0
     )
 
+    # Test IPv6 block
+    assert blocker.block_ip("2001:db8::1") is True
+    mock_run.assert_called_with(
+        ["route", "add", "-inet6", "2001:db8::1", "::1", "-blackhole"],
+        capture_output=True, text=True, check=False, timeout=2.0
+    )
+
     # Test unblock
     res_unblock = blocker.unblock_ip("172.16.0.4")
     assert res_unblock is True

@@ -154,9 +154,11 @@ def check_layer_4_markdown_links():
     audited_links = 0
     scanned_files = 0
 
-    for root, _, files in os.walk(BASE_DIR):
-        if any(part in root.split(os.sep) for part in [".git", ".venv", "venv", "__pycache__", ".pytest_cache", "tmp", "node_modules"]):
+    for root, dirs, files in os.walk(BASE_DIR):
+        rel_parts = Path(root).relative_to(BASE_DIR).parts
+        if any(p in [".git", ".venv", "venv", "__pycache__", ".pytest_cache", "tmp", "node_modules"] for p in rel_parts):
             continue
+        dirs[:] = [d for d in dirs if d not in [".git", ".venv", "venv", "__pycache__", ".pytest_cache", "tmp", "node_modules"]]
         for file in files:
             if not file.endswith(".md"):
                 continue
@@ -289,9 +291,11 @@ def check_layer_7_milestones_and_artifacts():
     all_ok = True
 
     # 1. Check Mermaid Gantt diagram syntax in all markdown files
-    for root, _, files in os.walk(BASE_DIR):
-        if any(part in root.split(os.sep) for part in [".git", ".venv", "venv", "__pycache__", ".pytest_cache", "tmp", "node_modules"]):
+    for root, dirs, files in os.walk(BASE_DIR):
+        rel_parts = Path(root).relative_to(BASE_DIR).parts
+        if any(p in [".git", ".venv", "venv", "__pycache__", ".pytest_cache", "tmp", "node_modules"] for p in rel_parts):
             continue
+        dirs[:] = [d for d in dirs if d not in [".git", ".venv", "venv", "__pycache__", ".pytest_cache", "tmp", "node_modules"]]
         for file in files:
             if not file.endswith(".md"):
                 continue

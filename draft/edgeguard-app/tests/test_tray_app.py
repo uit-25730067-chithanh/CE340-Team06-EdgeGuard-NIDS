@@ -165,3 +165,24 @@ def test_tray_app_burst_throughput_stability():
     app.evaluate_flows()
     assert app.get_telemetry()["packets"] == len(pkts)
     assert app.get_telemetry()["ram_delta_mb"] <= 10.0
+
+
+def test_tray_app_pause_resume_lifecycle():
+    app = TrayApp(interface="lo0", mode="int8")
+    assert not app.is_paused; app.pause(); assert app.is_paused
+    for p in make_sim_flow_packets("10.0.0.70", "192.168.1.100", 55000, 80, is_attack=True):
+        app.sniffer.buffer.push(p)
+    assert app.process_pending_packets() == 0 and len(app.evaluate_flows()) == 0
+    app.resume(); assert not app.is_paused
+    assert app.process_pending_packets() > 0
+
+
+def test_tray_app_single_packet_syn_scan_on_expiration():
+    app = TrayApp(interface="lo0", mode="int8", window_sec=0.2)
+    syn_pkt = {
+        "src_ip": "10.0.0.80", "dst_ip": "192.168.1.1", "src_port": 40000, "dst_port": 22,
+        "proto": "TCP", "length": 60, "timestamp": time.time() - 1.0, "tcp_flags": {"SYN": 1, "ACK": 0}
+    }
+    app.sniffer.buffer.push(syn_pkt); app.process_pending_packets()
+    app.evaluate_flows(current_time=time.time())
+    assert app.get_telemetry()["inferences"] >= 1

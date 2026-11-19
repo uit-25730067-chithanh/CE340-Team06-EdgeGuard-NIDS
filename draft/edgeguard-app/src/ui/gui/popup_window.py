@@ -1,19 +1,13 @@
-"""Modern Pop-up Utility Window for EdgeGuard NIDS.
-
-Provides frameless 340x460px dialog with upward notch arrow, animated radar hero,
-distinct guard control button, live telemetry, and one-click threat containment.
-Course: CE340 - AI for Embedded Systems, UIT.
-Lead: Dang Chi Thanh (25730067).
+"""Modern Pop-up Utility Window for EdgeGuard NIDS (CE340 - UIT Team 06).
+Frameless 340x460px dialog with notch arrow anchored to macOS tray and radar centerpiece.
 """
 
-import time
+import threading, time
 from pathlib import Path
 from typing import Callable, Optional
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QBrush, QColor, QIcon, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import (
-    QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
-)
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from ..firewall_blocker import FirewallBlocker
 from ..state import AlertEvent, SecurityState
@@ -127,9 +121,8 @@ class PopupWindow(QWidget):
     def open_settings(self) -> None:
         if self.on_open_settings: self.on_open_settings()
         else:
-            if not self._settings_win:
-                from .settings_window import SettingsWindow
-                self._settings_win = SettingsWindow(self, is_dark=self.is_dark)
+            from .settings_window import SettingsWindow
+            if not self._settings_win: self._settings_win = SettingsWindow(self, is_dark=self.is_dark)
             self._settings_win.show(); self._settings_win.raise_(); self._settings_win.activateWindow()
 
     def _update_guard_ui(self) -> None:
@@ -171,7 +164,8 @@ class PopupWindow(QWidget):
 
     def update_security_state(self, state: SecurityState, event: Optional[AlertEvent] = None) -> None:
         self._security_state, colors = state, get_colors(self.is_dark)
-        if self._guard_active: self.radar.set_security_state(state)
+        if not self._guard_active: return
+        self.radar.set_security_state(state)
         if state == SecurityState.SECURE:
             self.lbl_status.setText("MẠNG AN TOÀN")
             self.lbl_status.setStyleSheet(f"font-size: 20px; font-weight: 800; color: {colors.secure};")
@@ -194,5 +188,12 @@ class PopupWindow(QWidget):
                 self.btn_block.setText("Đã Cô Lập IP (Chặn)" if blocked else "Chặn IP Ngay"); self.btn_block.setEnabled(not blocked)
 
     def _on_block_clicked(self) -> None:
-        if self.current_threat_ip and self.firewall.block_ip(self.current_threat_ip):
-            self.btn_block.setText("Đã Cô Lập IP (Chặn)"); self.btn_block.setEnabled(False)
+        if not self.current_threat_ip: return
+        ip = self.current_threat_ip
+        if self.firewall.dry_run:
+            if self.firewall.block_ip(ip): self.btn_block.setText("Đã Cô Lập IP (Chặn)"); self.btn_block.setEnabled(False)
+            return
+        self.btn_block.setEnabled(False); self.btn_block.setText("Đang Chặn...")
+        def _worker():
+            if self.firewall.block_ip(ip): QTimer.singleShot(0, lambda: (self.btn_block.setText("Đã Cô Lập IP (Chặn)"), self.btn_block.setEnabled(False)))
+        threading.Thread(target=_worker, daemon=True).start()

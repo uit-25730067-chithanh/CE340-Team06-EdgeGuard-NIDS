@@ -72,8 +72,7 @@ draft/edgeguard-app/
 │   ├── icon_secure.png                 # Biểu tượng xanh an toàn
 │   └── icon_alert.png                  # Biểu tượng đỏ cảnh báo
 └── tests/
-    ├── test_tray_app.py                # Unit test kiểm tra UI lifecycle và debounce
-    └── test_tray_app.py (tinh gon)       # Stress test tải nặng, quét ngang và đa luồng
+    └── test_tray_app.py                # Unit test kiểm tra UI lifecycle, debounce và stress burst
 ```
 
 ---
@@ -100,7 +99,7 @@ python3 main.py --mode fp32 --simulate --duration 5
 - [x] Hiển thị popup chi tiết thông tin cảnh báo khi phát hiện luồng PortScan qua daemon thread an toàn (`notification.py`).
 - [x] Thiết kế giao diện console banner hiển thị telemetry thời gian thực (`banner.py`) và cấu trúc sự kiện (`AlertEvent`).
 - [x] Viết unit tests kiểm thử khởi tạo và tắt ứng dụng tại `tests/test_tray_app.py`.
-- [x] Bổ sung bộ kiểm thử nâng cao chống báo nhầm, đa luồng và stress burst tại `tests/test_tray_app_advanced.py`.
+- [x] Bổ sung bộ kiểm thử nâng cao chống báo nhầm, đa luồng và stress burst hợp nhất tại `tests/test_tray_app.py`.
 - [x] Tích hợp cơ chế dừng chương trình an toàn qua tín hiệu ngắt `Ctrl+C` (Graceful Shutdown) kèm unblock loopback UDP socket.
 - [x] Kiểm soát mức tiêu thụ RAM toàn bộ tiến trình ứng dụng luôn ≤ 10.0 MB (thực nghiệm đạt Delta RSS 6.78 MB).
 - [x] Engine `src/engine/` chọn `MODEL_FEATURE_INDICES` từ vector 15 chiều của `FlowExtractor` trước khi suy luận.
@@ -139,7 +138,7 @@ TIÊU CHUẨN KIỂM ĐỊNH DESKTOP SYSTEM TRAY GUARD UI (PASSED):
      - Độ trễ suy luận (Inference Latency ms): 0.022 ms
   4. Graceful shutdown: Đóng socket và luồng an toàn khi nhận SIGINT / Ctrl+C.
   5. Giám sát RAM: Tổng mức tiêu thụ Delta RSS duy trì 6.59 MB <= 10.0 MB.
-  6. Toàn bộ 104 test items pytest (103 passed, 1 skipped) và 7/7 tầng verify_final.py passed 100%.
+  6. Toàn bộ 119 test items pytest (118 passed, 1 skipped) và 7/7 tầng verify_final.py passed 100%.
 ```
 
 > 📌 **Sub-plan chi tiết triển khai GUI & Tường lửa:** [`plans/edgeguard-desktop-tray-gui/plan.md`](../edgeguard-desktop-tray-gui/plan.md) (Gồm 4 phase: Nền tảng assets/tường lửa, Tray icon & Pop-up PySide6, Forensic log & Controller, và Visual audit / Packaging).

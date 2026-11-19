@@ -24,7 +24,16 @@ class RadarWidget(QWidget):
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._advance_pulse)
-        self.timer.start(50)  # ~20 FPS low CPU overhead
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        if self.is_active and not self.timer.isActive():
+            self.timer.start(50)
+
+    def hideEvent(self, event) -> None:  # noqa: N802
+        super().hideEvent(event)
+        if self.timer.isActive():
+            self.timer.stop()
 
     def _advance_pulse(self) -> None:
         """Advance animation pulse phase."""
