@@ -4,7 +4,8 @@ Team: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
 Phase: Phase 02 (Feature Engineering & Clean Architecture Extraction)
 """
 
-from typing import List, Tuple
+from collections import deque
+from typing import Deque, Tuple
 
 FlowKey = Tuple[str, int, str, int, str]
 
@@ -43,7 +44,7 @@ class FlowRecord:
         self.tot_bwd_pkts = 0
         self.totlen_fwd_pkts = 0
         self.totlen_bwd_pkts = 0
-        self.packet_times: List[float] = []
+        self.packet_times: Deque[float] = deque(maxlen=64)
         self.syn_flag_cnt = 0
         self.ack_flag_cnt = 0
         self.init_bwd_win_byts = -1

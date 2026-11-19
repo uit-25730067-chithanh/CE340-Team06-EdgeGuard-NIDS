@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="gradSecure" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <!-- Shield Body -->
+  <path d="M64 14 L104 28 C104 72 64 114 64 114 C64 114 24 72 24 28 Z"
+        fill="url(#gradSecure)" filter="url(#shadow)" stroke="#047857" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Checkmark -->
+  <path d="M46 62 L58 74 L84 46"
+        fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

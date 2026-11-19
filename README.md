@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/Instructor-ThS.%20Phan%20%C4%90%C3%ACnh%20Duy-orange.svg" alt="Instructor" />
   <img src="https://img.shields.io/badge/Team-Thanh%20%26%20C%E1%BA%A9m-purple.svg" alt="Team" />
   <img src="https://img.shields.io/badge/Edge%20AI-ONNX%20INT8-success.svg" alt="Edge AI" />
-  <img src="https://img.shields.io/badge/Tests-87%20passed%2C%201%20skipped-brightgreen.svg" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-120%20passed%2C%201%20skipped-brightgreen.svg" alt="Tests" />
   <img src="https://img.shields.io/badge/Phases-6%2F12%20Passed-blue.svg" alt="Phases" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-lightgrey.svg" alt="License" /></a>
 </p>
@@ -48,10 +48,11 @@ Mọi đặc tả kỹ thuật, kế hoạch và giao kèo thiết kế được
 Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 📋 **Bản đồ lộ trình tổng thể:** [`plans/plan.md`](./plans/plan.md)
 * 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
-* 📅 **Tiến độ hiện tại (Ngày 19/11/2026):** Phase 00, 01, 02, 03, 04, 05 (`passed` ✅) | Tối ưu hóa Inference Engine & Benchmark Harness CPU (PR #26 `ready` 🚀) | Phase 06-11 (`in progress` 🔲)
+* 📅 **Tiến độ hiện tại (Ngày 19/11/2026):** Phase 00, 01, 02, 03, 04, 05 (`passed` ✅) | Tối ưu hóa Inference Engine & Benchmark Harness CPU (PR #26 `merged` ✅) | Phase 06 Tray Guard (PR #25 `in-review` 🟡) | Phase 07-11 (`pending` 🔲)
 * 🧮 **Phase 04 INT8 & Benchmark Harness:** Mô hình lượng tử hóa động (dynamic `QUInt8`) `edgeguard_int8.onnx` (15.61 KB, trọng số 7,868 B, giảm 3.86x trọng số và 50.69% dung lượng so với FP32), holdout đạt accuracy 98.50%, trên 108,611 luồng CIC đồng thuận nhãn 99.97% với FP32. Hạ tầng `BenchmarkHarness` đo đạc 1,000 runs độc lập xác nhận: Raw Model Latency FP32 mean 6.55 µs (152,671 fps) vs INT8 mean 12.40 µs (80,645 fps); Pipeline Throughput FP32 47,869.8 fps vs INT8 34,626.0 fps; Dynamic RAM RSS delta đơn luồng tuần tự đạt FP32 6.12 MB vs INT8 6.55 MB (đạt chuẩn nhúng <= 10.0 MB), xuất báo cáo JSON chuẩn RFC 8259.
+* 🛡️ **Phase 06 Tray Guard:** hoàn thiện ứng dụng khay hệ thống đồ họa PySide6 Desktop GUI (`src/ui/gui/`), cửa sổ Pop-up 340x460px với Radar sóng tỏa động độc bản, cửa sổ Cài Đặt Hệ Thống 380x360px, cửa sổ Forensic Log 820x500px hiển thị 15 đặc trưng & xuất CSV, module chặn tường lửa `FirewallBlocker` (macOS/Windows) với cơ chế bảo vệ Gateway/DNS, bộ vector assets SVG gốc, máy trạng thái an ninh (🟢 SECURE, 🟡 MONITORING, 🔴 ALERT) kèm trạng thái Tạm dừng bảo vệ, bộ 8 ảnh Retina 2x kiểm định toàn diện, đáp ứng nghiêm ngặt SLA RAM <= 35.0 MB và độ trễ phản hồi cảnh báo 0.022 ms (< 50 ms).
 * 🩹 **Sửa chuẩn hóa (16/11/2026):** `FlowExtractor.normalize_vector` cắt giá trị < -1 về -1 thay vì giữ nguyên số âm (10 luồng CIC lỗi từng đưa giá trị tới -1.93e8 vào mô hình). Train và holdout không có giá trị < -1, nên mô hình FP32 huấn luyện lại trùng từng byte với bản trước.
-* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 6/12 phase (Phase 00, 01, 02, 03, 04, 05) và hoàn thiện tối ưu hóa runtime CPU. Bộ kiểm thử tự động đạt **87 passed, 1 skipped (88 unit tests)** khi chạy local (18/18 test lượng tử hóa INT8, 10/10 test inference ONNX CPU, 9/9 test sniffer & ring buffer, 9/9 test flow extractor 15 chiều, 8/8 test inference engine, 9/9 test benchmark harness & RFC 8259, 3/3 test hồi quy gói tin → mô hình, 7/7 test huấn luyện baseline, 5/5 test feature ablation, 7/7 test environment, 3/3 test dataset integrity). Công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
+* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đang thẩm định và hoàn thiện 7/12 phase (Phase 00, 01, 02, 03, 04, 05 đã nghiệm thu; PR #26 đã merged; Phase 06 đang mở tại PR #25). Bộ kiểm thử tự động đạt **120 passed, 1 skipped trên tổng 121 test items (100% tỷ lệ pass khả dụng)** khi chạy local (18/18 test lượng tử hóa INT8, 10/10 test inference ONNX CPU, 8/8 test inference engine, 9/9 test benchmark harness & RFC 8259, 10/10 test tường lửa, 6/6 test headless GUI & settings controller, 15/15 test khay hệ thống TrayApp & máy trạng thái hợp nhất, 3/3 test sniffer ring buffer, 6/6 test sniffer headers, 9/9 test flow extractor 15 chiều, 4/4 test hồi quy live pipeline, 7/7 test huấn luyện baseline, 5/5 test feature ablation, 7/7 test environment, 3/3 test dataset integrity). Công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
 
 ```mermaid
 gantt
@@ -66,7 +67,7 @@ gantt
     section Sprint 3: INT8 & Live Capture
     Phase 04 - INT8 Quantization & ONNX Export            :done, p4, 2026-11-15, 2026-11-16
     Phase 05 - Scapy Sniffer & Engine (Hoàn thành sớm)    :done, p5, 2026-11-08, 2026-11-10
-    Phase 06 - Desktop System Tray App                    :p6, 2026-11-26, 2026-12-02
+    Phase 06 - Desktop System Tray App (In Review PR #25) :active, p6, 2026-11-18, 2026-11-19
     section Sprint 4: Verification & Report
     Phase 07 - Empirical Benchmarking & Ablation          :p7, 2026-12-03, 2026-12-06
     Phase 08 - Test Suite & 7-Layer Verification          :p8, 2026-12-07, 2026-12-09
@@ -79,7 +80,8 @@ gantt
 
 | PR | Tiêu đề & Nội dung trọng tâm | Trạng thái | Đóng góp kỹ thuật chính |
 | :---: | :--- | :---: | :--- |
-| **#26** | Implement Single-Thread ONNX CPU Inference Engine and Empirical Benchmark Harness | `Ready to Merge` 🚀 | Đóng gói `InferenceEngine` ONNX CPU tuần tự luồng đơn, xây dựng `BenchmarkHarness` đối chứng A/B 1,000 runs, xuất JSON chuẩn RFC 8259, 87/87 tests pass. |
+| **#25** | Implement Desktop System Tray Guard and Real-Time NIDS Pipeline | `In Review` 🟡 | Hiện thực hóa ứng dụng khay hệ thống PySide6 Desktop GUI, tích hợp toàn bộ pipeline thời gian thực, máy trạng thái 3 cấp, bộ lọc debounce và module tường lửa, 118/118 tests pass. |
+| **#26** | Implement Single-Thread ONNX CPU Inference Engine and Empirical Benchmark Harness | `Merged` ✅ | Đóng gói `InferenceEngine` ONNX CPU tuần tự luồng đơn, xây dựng `BenchmarkHarness` đối chứng A/B 1,000 runs, xuất JSON chuẩn RFC 8259, 87/87 tests pass. |
 | **#24** | Add PR 23 Entry to Progress Log and Sync Expected PR Count | `Merged` ✅ | Bổ sung entry PR #23 vào nhật ký tiến độ học thuật và đồng bộ script kiểm định tự động `verify_progress_log.py` lên mốc 23 PRs. |
 | **#23** | Quantize Baseline to Dynamic INT8 and Fix Negative Feature Normalization | `Merged` ✅ | Lượng tử hóa mô hình sang INT8 dynamic ONNX (`edgeguard_int8.onnx`, 15.61 KB, giảm 50.69% ROM), sửa chuẩn hóa số âm, nghiệm thu Phase 04. |
 | **#22** | Standardize Progress Log Schema and Implement Dedicated Verification Suite | `Merged` ✅ | Chuyển đổi toàn diện nhật ký tiến độ sang mô hình Event Log đảo ngược thời gian và xây dựng script kiểm định `verify_progress_log.py`. |
@@ -149,11 +151,11 @@ pytest
 python3 scripts/measure_latency.py
 ```
 
-### 4. Chạy Thử Ứng Dụng Desktop EdgeGuard (Chế Độ Mô Phỏng 0 VNĐ - Kế Hoạch Sprint 3)
+### 4. Chạy Thử Ứng Dụng Desktop EdgeGuard (Chế Độ Mô Phỏng 0 VNĐ - Sprint 3)
 ```bash
-# Lệnh chạy ứng dụng (sẽ sẵn sàng sau khi hoàn thiện Phase 06 trong Sprint 3)
+# Lệnh chạy ứng dụng khay hệ thống thời gian thực (đã hoàn thiện ở Phase 06)
 cd draft/edgeguard-app
-python3 main.py --mode int8 --simulate
+python3 main.py --mode int8 --simulate --duration 5
 ```
 
 ### 5. Kiểm Định 7 Tầng Toàn Diện & Đóng Gói Nghiệm Thu

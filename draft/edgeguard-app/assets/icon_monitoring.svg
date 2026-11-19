@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="gradMon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <filter id="shadowMon" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <!-- Shield Body -->
+  <path d="M64 14 L104 28 C104 72 64 114 64 114 C64 114 24 72 24 28 Z"
+        fill="url(#gradMon)" filter="url(#shadowMon)" stroke="#B45309" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Radar Wave Arcs -->
+  <circle cx="64" cy="64" r="8" fill="#FFFFFF"/>
+  <path d="M50 50 A 20 20 0 0 1 78 50"
+        fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+  <path d="M40 40 A 34 34 0 0 1 88 40"
+        fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+</svg>

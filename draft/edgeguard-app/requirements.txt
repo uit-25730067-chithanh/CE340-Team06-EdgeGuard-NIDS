@@ -20,5 +20,8 @@ pandas>=2.0.0                   # Tabular network flow dataset inspection & prep
 # System Diagnostics & Resource Monitoring (Phase 06, Phase 07)
 psutil>=5.9.0                   # CPU load, resident memory (RAM MB) & network interface auditing
 
+# Desktop GUI & System Tray Application (Phase 06)
+PySide6-Essentials>=6.5.0        # Qt6 GUI framework (QtCore, QtGui, QtWidgets) for System Tray & Popups
+
 # Automated Testing & Quality Assurance (Phase 00, Phase 08)
 pytest>=7.0.0                   # Unit, integration & regression test framework

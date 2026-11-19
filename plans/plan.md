@@ -20,6 +20,7 @@ Toàn bộ 12 phase triển khai, tiêu chí nghiệm thu (Gate), phân công ch
 
 ## 🔗 Tài Liệu Tham Chiếu
 
+- 🛡️ **Sub-plan chi tiết Phase 06:** [plans/edgeguard-desktop-tray-gui/plan.md](./edgeguard-desktop-tray-gui/plan.md) (Kế hoạch phân rã 4 phase GUI PySide6 & Tường lửa)
 - 📐 **Kiến trúc hệ thống:** [docs/edge-nids-architecture.md](../docs/edge-nids-architecture.md)
 - 📜 **Bản thuyết minh đề tài:** [docs/topic-proposal.md](../docs/topic-proposal.md)
 - 📅 **Nhật ký tiến độ:** [docs/progress-log.md](../docs/progress-log.md)

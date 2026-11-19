@@ -48,10 +48,10 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
   - Địa chỉ IP nguồn (`src_ip`) và IP đích (`dst_ip`).
   - Cổng nguồn (`src_port`) và cổng đích (`dst_port`).
   - Giao thức mạng (`TCP` / `UDP`).
-  - Độ dài gói tin (`length`) và mốc thời gian (`timestamp`).
+  - Độ dài tải trọng tầng 4 (`PacketSniffer.l4_payload_len`, không tính header IP/TCP/UDP và byte đệm Ethernet) và mốc thời gian (`timestamp`). Phương thức này bóc tách chính xác tải trọng tầng 4, loại bỏ hoàn toàn header IP/TCP/UDP và padding Ethernet nhằm đồng bộ với đặc tả chuẩn CIC-IDS2017 (CICFlowMeter).
   - Cờ TCP (`SYN`, `ACK`, `FIN`, `RST`) và kích thước cửa sổ nhận (`tcp_window`).
   - Độ trễ bóc tách header: < 0.10 ms/gói tin (thực nghiệm đạt ~0.006 ms/gói tin).
-- **Cơ chế mô phỏng không đặc quyền (Zero-Privilege Simulation):** Tích hợp bộ phát luồng gói tin mô phỏng `simulate_traffic_stream` và `simulate_attack_stream` giúp kiểm thử tự động tại bàn mà không yêu cầu quyền root/admin (`sudo`).
+- **Cơ chế mô phỏng không đặc quyền (Zero-Privilege Simulation):** Tích hợp bộ phát luồng gói tin mô phỏng `simulate_traffic_stream`, `simulate_attack_stream` và `generate_simulated_packets` giúp kiểm thử tự động tại bàn mà không yêu cầu quyền root/admin (`sudo`). Phát luồng gói tin 2 chiều đối xứng (SYN probe + RST/ACK reply cho PortScan; Client request + Server reply cho Benign) đảm bảo luồng mạng đạt tối thiểu 2 gói tin để FlowExtractor trích xuất đầy đủ 15 đặc trưng luồng trước khi đưa vào mô hình học sâu.
 
 ### 2.2. Module Quản Lý Luồng & Trích Xuất Đặc Trưng (Flow Extractor)
 - **Vị trí file:** `draft/edgeguard-app/src/features/flow_extractor.py`
@@ -93,11 +93,28 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
   - **Kiểm soát dữ liệu nhiễu streaming:** Đã kiểm chứng chuẩn hóa an toàn qua `FlowExtractor.normalize_vector` trước khi suy luận nhằm lọc triệt để `NaN`, `±Inf` và giá trị ngoại lai cực lớn (kiểm thử trong `tests/test_inference.py`).
   - **Quản lý vòng đời phiên suy luận (Lifecycle Management):** Khởi tạo `onnxruntime.InferenceSession` một lần duy nhất tại hàm khởi tạo dịch vụ hoặc luồng Consumer để tránh cấp phát lại bộ nhớ, duy trì dung lượng RAM thường trực < 10.0 MB.
 
-### 2.4. Giao Diện Khay Hệ Thống (Desktop Tray Guard UI)
-- **Vị trí file:** `draft/edgeguard-app/src/ui/tray_app.py`
-- **Trạng thái:**
-  - 🟢 **SECURE:** Khi lưu lượng bình thường (duyệt web, DNS, HTTPS).
-  - 🚨 **ALERT:** Khi phát hiện luồng có dấu hiệu Port Scan / DoS (tự động hiện popup chi tiết IP kẻ tấn công, cổng đích bị nhắm đến, độ tin cậy của mô hình).
+### 2.4. Giao Diện Khay Hệ Thống & Máy Trạng Thái An Ninh (Desktop Tray Guard UI)
+- **Vị trí file:** `draft/edgeguard-app/src/ui/tray_app.py`, `state.py`, `banner.py`, `notification.py` và điểm khởi chạy `draft/edgeguard-app/main.py`.
+- **Máy trạng thái an ninh 3 cấp độ (Security State Machine):**
+  - 🟢 **SECURE:** Lưu lượng mạng bình thường, an toàn (duyệt web, DNS, HTTPS).
+  - 🟡 **MONITORING:** Đang lắng nghe gói tin trên card mạng, trích xuất đặc trưng luồng và gom cửa sổ giám sát.
+  - 🔴 **ALERT:** Phát hiện hành vi xâm nhập hoặc quét cổng vượt ngưỡng rủi ro (kích hoạt cảnh báo console telemetry và desktop notification).
+- **Bộ lọc Debounce, Rule-based Gate & Tối ưu Biên:**
+  - Không kích hoạt cảnh báo chỉ dựa trên 1 luồng đơn lẻ (triệt tiêu 1.03% False Positive tự nhiên của mô hình học sâu).
+  - Lọc cổng phân biệt (Port Deduplication): Yêu cầu tối thiểu 2 cổng đích phân biệt (hoặc 2 máy trạm đích trong subnet sweep) để loại trừ các kết nối thử lại (retry) tới cùng 1 cổng web HTTPS/DNS.
+  - Hỗ trợ kiến trúc Dual-Window: Cửa sổ ngắn `window_sec` (3.0s) phát hiện thám sát dồn dập (Burst Reconnaissance) và lộ trình cửa sổ dài (Stealth Reconnaissance) cho quét cổng chậm.
+  - Đóng băng luồng an toàn (Benign Flow Freezing): Tự động ngừng tái suy luận trên các kết nối Benign đã tích lũy ≥ 10 gói tin, triệt tiêu gánh nặng CPU O(N²) trên các luồng truyền tải dữ liệu lớn.
+  - Thu hồi bộ nhớ chủ động: Dọn dẹp đồng bộ bộ nhớ đệm `_flow_pushed_len` và giới hạn lịch sử IP, đảm bảo RAM NIDS Dynamic Delta RSS luôn ≤ 10.0 MB.
+  - Bắn thông báo nổi bất đồng bộ: Thực thi qua daemon thread độc lập và khử khuẩn địa chỉ IP bằng `ipaddress` nhằm chống tấn công chèn lệnh (Command Injection).
+- **Tích hợp Pipeline trọn gói (End-to-End Pipeline):**
+  `PacketSniffer` (Scapy/Socket) -> `RingBuffer` (Drop-Oldest maxsize=1000) -> `FlowExtractor` (15 đặc trưng) -> `normalize_vector` (13 chiều chọn lọc) -> `InferenceEngine` (ONNX Runtime CPU INT8/FP32) -> `TrayApp` (State Machine & Notification).
+- **Hỗ trợ tham số dòng lệnh CLI (`main.py`):**
+  - `--mode [int8|fp32]`: Chọn loại mô hình lượng tử hóa INT8 hoặc FP32 gốc.
+  - `--simulate`: Chế độ mô phỏng lưu lượng phát lại (không yêu cầu quyền root raw socket).
+  - `--interface <name>`: Chọn card mạng Wi-Fi thực tế để lắng nghe.
+  - `--duration <sec>`: Thời gian chạy giám sát trước khi tự động dừng an toàn.
+  - `--threshold <int>`: Ngưỡng luồng tấn công kích hoạt cảnh báo debounce.
+  - `--window <float>`: Cửa sổ thời gian gom luồng cảnh báo.
 
 ---
 
@@ -116,4 +133,5 @@ Bảng đối chứng A/B giữa Baseline FP32 (Phase 03) và INT8 dynamic `QUIn
 | **Mức tải CPU (CPU Load)** | Dự kiến < 5.0% | Mục tiêu < 1.5% | **< 1.5%** | [TBD - Phase 07] |
 
 > [!NOTE]
-> Số liệu FP32 và INT8 ở bảng trên lấy từ `draft/edgeguard-app/reports/phase04_int8_quantization.json` (độ trễ đo xen kẽ 5,000 lượt trong cùng một lần chạy). Với mô hình 7,602 tham số, lợi ích đo được của INT8 là dung lượng trọng số, không phải tốc độ. Toàn bộ phép đo tài nguyên hệ thống hoàn chỉnh sẽ được thực thi bằng `scripts/measure_latency.py` trong Phase 07. Tuyệt đối tuân thủ chính sách Zero-Synthetic Benchmark của môn học CE340.
+> - Chuẩn hóa tiền xử lý: `PacketSniffer.l4_payload_len` bóc tách tải trọng tầng 4 (loại bỏ header IP/TCP/UDP và Ethernet padding) để đồng bộ tuyệt đối với đặc tả trích xuất CIC-IDS2017.
+> - Số liệu FP32 và INT8 ở bảng trên lấy từ `draft/edgeguard-app/reports/phase04_int8_quantization.json` (độ trễ đo xen kẽ 5,000 lượt trong cùng một lần chạy). Với mô hình 7,602 tham số, lợi ích đo được của INT8 là dung lượng trọng số, không phải tốc độ. Toàn bộ phép đo tài nguyên hệ thống hoàn chỉnh sẽ được thực thi bằng `scripts/measure_latency.py` trong Phase 07. Tuyệt đối tuân thủ chính sách Zero-Synthetic Benchmark của môn học CE340.

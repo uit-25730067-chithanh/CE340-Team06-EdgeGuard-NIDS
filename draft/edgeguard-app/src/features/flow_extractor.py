@@ -1,11 +1,12 @@
 """
 EdgeGuard NIDS - 15-Dimensional Flow Feature Extractor & On-Device Log1p Scaler.
 Course: Trí tuệ nhân tạo cho hệ thống nhúng (CE340) - ThS. Phan Đình Duy
-Team: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
+Team: Đặng Chí Thanh (25730067) - Phase 02
 Phase: Phase 02 (Feature Engineering & On-Device Normalization)
 """
 
-from typing import Dict, List, Optional, Tuple
+from collections import deque
+from typing import Deque, Dict, List, Optional, Tuple
 import numpy as np
 
 try:
@@ -96,7 +97,7 @@ class FlowExtractor:
         byts_s = (fwd_len + bwd_len) / duration_sec if duration_sec > 1e-7 else 0.0
         pkts_s = (fwd_pkts + bwd_pkts) / duration_sec if duration_sec > 1e-7 else 0.0
 
-        times = flow.packet_times
+        times = list(flow.packet_times)
         if len(times) > 1:
             iats = [(times[i] - times[i - 1]) * 1e6 for i in range(1, len(times))]
             iat_mean = sum(iats) / len(iats)

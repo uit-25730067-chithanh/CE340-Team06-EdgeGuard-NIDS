@@ -24,19 +24,16 @@ EXCLUDED_FILES = {".DS_Store", "*.pyc", "*.tmp", "*.log"}
 
 
 def calculate_sha256(filepath: Path) -> str:
-    sha256 = hashlib.sha256()
+    sha = hashlib.sha256()
     with open(filepath, "rb") as f:
-        for chunk in iter(lambda: f.read(8192), b""):
-            sha256.update(chunk)
-    return sha256.hexdigest()
+        for chunk in iter(lambda: f.read(8192), b""): sha.update(chunk)
+    return sha.hexdigest()
 
 
 def copy_if_exists(src: Path, dest: Path) -> bool:
     """Copy file if genuine source exists. Never generate dummy/stub files."""
     if src.is_file():
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dest)
-        return True
+        dest.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src, dest); return True
     return False
 
 
@@ -132,6 +129,9 @@ def assemble_code_and_submit(code_out: Path, submit_file: Path) -> None:
             print(f"  [INFO] Skipping code/models/{fname} (pending training/export)")
 
     copy_filtered_dir(app_dir / "src", code_out / "src")
+    copy_filtered_dir(app_dir / "assets", code_out / "assets")
+    copy_if_exists(app_dir / "main.py", code_out / "main.py")
+    copy_if_exists(app_dir / "run_gui.sh", code_out / "run_gui.sh")
     req_src = app_dir / "requirements.txt" if (app_dir / "requirements.txt").exists() else ROOT_DIR / "requirements.txt"
     if copy_if_exists(req_src, code_out / "requirements.txt"):
         print("  [+] Bundled code/requirements.txt")
@@ -181,14 +181,9 @@ def build_package() -> int:
                 zf.write(fp, arc_name)
                 total_files += 1
 
-    if TARGET_DIR.exists():
-        shutil.rmtree(TARGET_DIR)
-
+    if TARGET_DIR.exists(): shutil.rmtree(TARGET_DIR)
     size_mb = ZIP_OUTPUT.stat().st_size / (1024 * 1024)
-    sha256_hash = calculate_sha256(ZIP_OUTPUT)
-    print(f"[+] Successfully bundled {total_files} files into: {ZIP_OUTPUT}")
-    print(f"[+] Archive Size: {size_mb:.2f} MB")
-    print(f"[+] SHA-256: {sha256_hash}")
+    print(f"[+] Bundled {total_files} files -> {ZIP_OUTPUT} ({size_mb:.2f} MB, SHA-256: {calculate_sha256(ZIP_OUTPUT)})")
 
     if size_mb > 50.0:
         print(f"[!] ERROR: Package size exceeds 50MB ({size_mb:.2f} MB)")
