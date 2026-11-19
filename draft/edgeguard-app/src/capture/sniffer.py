@@ -1,8 +1,5 @@
-"""
-EdgeGuard NIDS - Scapy Packet Sniffer & Asynchronous Capture Engine.
-Course: Trí tuệ nhân tạo cho hệ thống nhúng (CE340) - ThS. Phan Đình Duy
-Team: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
-Phase: Phase 05 (Packet Sniffer & Zero-Privilege Simulation)
+"""EdgeGuard NIDS - Scapy Packet Sniffer & Capture Engine.
+CE340: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013) - Phase 05
 """
 
 import threading
@@ -19,10 +16,7 @@ except ImportError:
 try:
     from src.capture.buffer import PacketBuffer
 except ImportError:
-    try:
-        from .buffer import PacketBuffer
-    except ImportError:
-        from buffer import PacketBuffer
+    from .buffer import PacketBuffer
 
 
 class PacketSniffer:
@@ -47,12 +41,7 @@ class PacketSniffer:
 
     @staticmethod
     def l4_payload_len(ip: Any, l4: Any, l4_header_len: Optional[int] = None) -> int:
-        """Return transport-layer payload bytes, excluding IP/TCP/UDP headers and Ethernet padding.
-
-        This matches CICFlowMeter's "Total Length of Fwd/Bwd Packets" in CIC-IDS2017 (payload bytes,
-        e.g. 0 for a bare SYN), which the model was trained on. Passing the IP total length instead
-        shifts 5 of the 13 model features and drops PortScan recall on the holdout from 0.99 to 0.585.
-        """
+        """Return L4 payload bytes excluding IP/TCP/UDP headers and padding (CIC-IDS2017)."""
         if l4_header_len is None:
             dataofs = getattr(l4, "dataofs", None)
             if dataofs:
@@ -178,8 +167,17 @@ class PacketSniffer:
             self._sim_thread.join(timeout=2.0)
             self._sim_thread = None
         if self._sniffer is not None and getattr(self._sniffer, "running", False):
-            self._sniffer.stop()
-            self._sniffer.join(timeout=2.0)
+            try:
+                self._sniffer.stop()
+            except Exception:
+                pass
+            # Unblock kernel socket select/recv if idling on quiet interface
+            try:
+                import socket
+                socket.socket(socket.AF_INET, socket.SOCK_DGRAM).sendto(b"\x00", ("127.0.0.1", 9))
+            except Exception:
+                pass
+            self._sniffer.join(timeout=1.0)
             self._sniffer = None
 
     def get_stats(self) -> Dict[str, Any]:

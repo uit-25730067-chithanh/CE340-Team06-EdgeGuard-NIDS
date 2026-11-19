@@ -56,13 +56,17 @@ class AlertEvent:
     confidence: float = 0.0
     latency_ms: float = 0.0
     protocol: str = "TCP"
+    target_ips: List[str] = field(default_factory=list)
 
     def summary(self) -> str:
         ports_str = ", ".join(str(p) for p in sorted(set(self.ports))[:8])
         if len(self.ports) > 8:
             ports_str += f", ... (+{len(self.ports) - 8} ports)"
+        target_str = self.dst_ip
+        if len(self.target_ips) > 1:
+            target_str = f"{self.dst_ip} (+{len(self.target_ips) - 1} targets)"
         return (
-            f"[ALERT] Attacker: {self.src_ip} -> Target: {self.dst_ip} | "
+            f"[ALERT] Attacker: {self.src_ip} -> Target: {target_str} | "
             f"Flows: {self.flow_count} | Ports: [{ports_str}] | "
             f"Confidence: {self.confidence * 100:.1f}% | Latency: {self.latency_ms:.3f} ms"
         )

@@ -48,7 +48,7 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
   - Địa chỉ IP nguồn (`src_ip`) và IP đích (`dst_ip`).
   - Cổng nguồn (`src_port`) và cổng đích (`dst_port`).
   - Giao thức mạng (`TCP` / `UDP`).
-  - Độ dài gói tin (`length`) và mốc thời gian (`timestamp`).
+  - Độ dài tải trọng tầng 4 (`PacketSniffer.l4_payload_len`, không tính header IP/TCP/UDP và byte đệm Ethernet) và mốc thời gian (`timestamp`).
   - Cờ TCP (`SYN`, `ACK`, `FIN`, `RST`) và kích thước cửa sổ nhận (`tcp_window`).
   - Độ trễ bóc tách header: < 0.10 ms/gói tin (thực nghiệm đạt ~0.006 ms/gói tin).
 - **Cơ chế mô phỏng không đặc quyền (Zero-Privilege Simulation):** Tích hợp bộ phát luồng gói tin mô phỏng `simulate_traffic_stream`, `simulate_attack_stream` và `generate_simulated_packets` giúp kiểm thử tự động tại bàn mà không yêu cầu quyền root/admin (`sudo`). Phát luồng gói tin 2 chiều đối xứng (SYN probe + RST/ACK reply cho PortScan; Client request + Server reply cho Benign) đảm bảo luồng mạng đạt tối thiểu 2 gói tin để FlowExtractor trích xuất đầy đủ 15 đặc trưng luồng trước khi đưa vào mô hình học sâu.
@@ -97,10 +97,13 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
   - 🟢 **SECURE:** Lưu lượng mạng bình thường, an toàn (duyệt web, DNS, HTTPS).
   - 🟡 **MONITORING:** Đang lắng nghe gói tin trên card mạng, trích xuất đặc trưng luồng và gom cửa sổ giám sát.
   - 🔴 **ALERT:** Phát hiện hành vi xâm nhập hoặc quét cổng vượt ngưỡng rủi ro (kích hoạt cảnh báo console telemetry và desktop notification).
-- **Bộ lọc Debounce & Rule-based Gate (Chống cảnh báo nhầm):**
+- **Bộ lọc Debounce, Rule-based Gate & Tối ưu Biên:**
   - Không kích hoạt cảnh báo chỉ dựa trên 1 luồng đơn lẻ (triệt tiêu 1.03% False Positive tự nhiên của mô hình học sâu).
-  - Yêu cầu một địa chỉ IP nguồn phải tích lũy tối thiểu `syn_alert_threshold` (mặc định ≥ 3) luồng bị phân loại là PortScan trong cửa sổ trượt thời gian `window_sec` (3.0s).
-  - Chỉ phân loại các luồng kết thúc (có cờ FIN/RST) hoặc hết thời gian chờ `window_timeout_sec` (có ≥ 2 gói tin), loại bỏ các luồng 1 gói tin dở dang.
+  - Lọc cổng phân biệt (Port Deduplication): Yêu cầu tối thiểu 2 cổng đích phân biệt (hoặc 2 máy trạm đích trong subnet sweep) để loại trừ các kết nối thử lại (retry) tới cùng 1 cổng web HTTPS/DNS.
+  - Hỗ trợ kiến trúc Dual-Window: Cửa sổ ngắn `window_sec` (3.0s) phát hiện thám sát dồn dập (Burst Reconnaissance) và lộ trình cửa sổ dài (Stealth Reconnaissance) cho quét cổng chậm.
+  - Đóng băng luồng an toàn (Benign Flow Freezing): Tự động ngừng tái suy luận trên các kết nối Benign đã tích lũy ≥ 10 gói tin, triệt tiêu gánh nặng CPU O(N²) trên các luồng truyền tải dữ liệu lớn.
+  - Thu hồi bộ nhớ chủ động: Dọn dẹp đồng bộ bộ nhớ đệm `_flow_pushed_len` và giới hạn lịch sử IP, đảm bảo RAM NIDS Dynamic Delta RSS luôn ≤ 10.0 MB.
+  - Bắn thông báo nổi bất đồng bộ: Thực thi qua daemon thread độc lập và khử khuẩn địa chỉ IP bằng `ipaddress` nhằm chống tấn công chèn lệnh (Command Injection).
 - **Tích hợp Pipeline trọn gói (End-to-End Pipeline):**
   `PacketSniffer` (Scapy/Socket) -> `RingBuffer` (Drop-Oldest maxsize=1000) -> `FlowExtractor` (15 đặc trưng) -> `normalize_vector` (13 chiều chọn lọc) -> `InferenceEngine` (ONNX Runtime CPU INT8/FP32) -> `TrayApp` (State Machine & Notification).
 - **Hỗ trợ tham số dòng lệnh CLI (`main.py`):**

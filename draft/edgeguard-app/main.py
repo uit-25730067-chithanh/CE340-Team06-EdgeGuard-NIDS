@@ -74,8 +74,13 @@ def main() -> int:
     signal.signal(signal.SIGINT, handle_signal)
     signal.signal(signal.SIGTERM, handle_signal)
 
+    io_lock = threading.Lock()
+
     def on_alert_handler(event: AlertEvent) -> None:
-        print("\n" + render_alert_box(event))
+        with io_lock:
+            sys.stdout.write("\r\033[K")
+            sys.stdout.write(render_alert_box(event) + "\n")
+            sys.stdout.flush()
 
     app = TrayApp(
         interface=args.interface,
@@ -108,10 +113,11 @@ def main() -> int:
                 break
             time.sleep(0.1)
             if not args.quiet:
-                telem = app.get_telemetry()
-                status_str = render_status_line(app.state, telem)
-                sys.stdout.write(f"\r  {status_str}")
-                sys.stdout.flush()
+                with io_lock:
+                    telem = app.get_telemetry()
+                    status_str = render_status_line(app.state, telem)
+                    sys.stdout.write(f"\r\033[K  {status_str}")
+                    sys.stdout.flush()
     finally:
         if not args.quiet:
             sys.stdout.write("\n")
