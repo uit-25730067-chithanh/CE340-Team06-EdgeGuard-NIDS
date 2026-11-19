@@ -29,7 +29,15 @@ def _sanitize_ip(ip_str: str) -> str:
 
 
 def _send_os_notification(event: AlertEvent) -> None:
-    """Execute native OS notification command."""
+    """Execute native OS notification command.
+
+    Silenced by default to prevent OS desktop notification spam.
+    Set EDGEGUARD_ENABLE_OS_NOTIFICATION=1 to enable real OS popups.
+    """
+    if os.environ.get("EDGEGUARD_ENABLE_OS_NOTIFICATION", "0") != "1":
+        logger.debug("Desktop notification silenced by default.")
+        return
+
     try:
         sys_name = platform.system()
         safe_ip = _sanitize_ip(event.src_ip)
@@ -76,7 +84,13 @@ def _ensure_worker_started() -> None:
 
 
 def dispatch_desktop_notification(event: AlertEvent) -> None:
-    """Queue desktop notification with rate-limiting and bounded buffer."""
+    """Queue desktop notification with rate-limiting and bounded buffer.
+
+    Silenced by default to prevent OS notification spam. Set
+    EDGEGUARD_ENABLE_OS_NOTIFICATION=1 to enable.
+    """
+    if os.environ.get("EDGEGUARD_ENABLE_OS_NOTIFICATION", "0") != "1":
+        return
     _ensure_worker_started()
     try:
         _notification_queue.put_nowait(event)
