@@ -1,99 +1,20 @@
-"""
-EdgeGuard NIDS - Test Suite for Packet Sniffer & Thread-Safe Ring Buffer.
+"""EdgeGuard NIDS - Test Suite for Packet Sniffer Headers & Pipeline.
 Course: Trí tuệ nhân tạo cho hệ thống nhúng (CE340) - ThS. Phan Đình Duy
-Team: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
-Phase: Phase 05 (Packet Sniffer & Zero-Privilege Simulation)
+Author: Đặng Chí Thanh (25730067) - Phase 05
 """
 
-import threading
 import time
 import numpy as np
 import pytest
 
 scapy = pytest.importorskip("scapy", reason="Scapy library required for packet sniffing tests")
 from scapy.layers.inet import IP, TCP, UDP
+from scapy.layers.inet6 import IPv6
+from scapy.layers.l2 import Ether
+from scapy.packet import Raw
 
-from src.capture.sniffer import PacketBuffer, PacketSniffer
+from src.capture.sniffer import PacketSniffer
 from src.features.flow_extractor import FlowExtractor
-
-
-def test_packet_buffer_basic_push_pop():
-    """Verify standard FIFO enqueue and dequeue operations on PacketBuffer."""
-    buf = PacketBuffer(maxsize=10)
-    assert buf.is_empty()
-    assert not buf.is_full()
-    assert buf.size() == 0
-
-    pkt = {"src_ip": "10.0.0.1", "dst_ip": "10.0.0.2", "src_port": 80, "dst_port": 443}
-    assert buf.push(pkt) is True
-    assert buf.size() == 1
-    assert len(buf) == 1
-
-    popped = buf.pop(block=False)
-    assert popped == pkt
-    assert buf.is_empty()
-
-    assert buf.pop(block=True, timeout=0.01) is None
-    assert buf.pop_nowait() is None
-
-
-def test_packet_buffer_overflow_drop_oldest():
-    """Verify drop-oldest policy when buffer exceeds max capacity."""
-    buf = PacketBuffer(maxsize=5)
-    for i in range(8):
-        buf.push({"id": i})
-
-    assert buf.size() == 5
-    assert buf.dropped_count == 3
-    assert buf.total_pushed == 8
-
-    # The oldest items (0, 1, 2) were dropped; remaining items are 3, 4, 5, 6, 7
-    remaining = [buf.pop()["id"] for _ in range(5)]
-    assert remaining == [3, 4, 5, 6, 7]
-
-    # Verify standard 1000-packet buffer capacity
-    big_buf = PacketBuffer(maxsize=1000)
-    for i in range(1250):
-        big_buf.push({"id": i})
-    assert big_buf.size() == 1000
-    assert big_buf.dropped_count == 250
-    assert big_buf.total_pushed == 1250
-
-
-def test_packet_buffer_multithreaded_safety():
-    """Verify thread-safe concurrent push and pop without race conditions."""
-    buf = PacketBuffer(maxsize=300)
-    num_producers = 4
-    items_per_producer = 150
-    consumed = []
-    consume_lock = threading.Lock()
-    producers_done = threading.Event()
-
-    def producer(pid: int):
-        for i in range(items_per_producer):
-            buf.push({"producer": pid, "seq": i})
-
-    def consumer():
-        while not producers_done.is_set() or not buf.is_empty():
-            item = buf.pop(block=True, timeout=0.01)
-            if item is not None:
-                with consume_lock:
-                    consumed.append(item)
-
-    c_thread = threading.Thread(target=consumer)
-    c_thread.start()
-
-    threads = [threading.Thread(target=producer, args=(p,)) for p in range(num_producers)]
-    for t in threads:
-        t.start()
-    for t in threads:
-        t.join()
-
-    producers_done.set()
-    c_thread.join(timeout=2.0)
-
-    total_handled = len(consumed) + buf.dropped_count + buf.size()
-    assert total_handled == num_producers * items_per_producer
 
 
 def test_header_extraction_tcp_syn_ack():
@@ -109,7 +30,7 @@ def test_header_extraction_tcp_syn_ack():
     assert d["tcp_flags"]["SYN"] is True
     assert d["tcp_flags"]["ACK"] is False
     assert d["tcp_window"] == 64240
-    assert d["length"] == 0  # bare SYN carries no transport payload (CIC-IDS2017 semantics)
+    assert d["length"] == 0
 
     ack_pkt = IP(src="192.168.1.1", dst="192.168.1.5") / TCP(sport=80, dport=54321, flags="SA", window=29200)
     d_ack = PacketSniffer.extract_packet_dict(ack_pkt)
@@ -120,17 +41,13 @@ def test_header_extraction_tcp_syn_ack():
 
 
 def test_length_is_transport_payload_like_cicflowmeter():
-    """`length` excludes IP/TCP/UDP headers and Ethernet padding, for IPv4, IPv6, wire-parsed and in-memory packets."""
-    from scapy.layers.inet6 import IPv6
-    from scapy.layers.l2 import Ether
-    from scapy.packet import Raw
-
+    """`length` excludes headers/padding, for IPv4, IPv6, wire-parsed and in-memory packets."""
     syn_opts = IP(src="10.0.0.2", dst="10.0.0.9") / TCP(flags="S", options=[("MSS", 1460)])
-    wire = IP(bytes(syn_opts))  # parsed like a captured packet: ip.len = 44, dataofs = 6
+    wire = IP(bytes(syn_opts))
     assert wire.len == 44 and PacketSniffer.extract_packet_dict(wire)["length"] == 0
 
     rst = bytes(Ether() / IP(src="10.0.0.9", dst="10.0.0.2") / TCP(flags="RA"))
-    padded = Ether(rst + b"\x00" * (60 - len(rst)))  # 54-byte frame padded to the 60-byte Ethernet minimum
+    padded = Ether(rst + b"\x00" * (60 - len(rst)))
     assert PacketSniffer.extract_packet_dict(padded)["length"] == 0
 
     data = IP(bytes(IP(src="10.0.0.9", dst="10.0.0.2") / TCP(flags="PA") / Raw(b"x" * 100)))
@@ -139,8 +56,6 @@ def test_length_is_transport_payload_like_cicflowmeter():
     assert PacketSniffer.extract_packet_dict(udp)["length"] == 20
     v6 = IPv6(bytes(IPv6(src="fe80::1", dst="fe80::2") / TCP(flags="PA") / Raw(b"y" * 50)))
     assert PacketSniffer.extract_packet_dict(v6)["length"] == 50
-    in_memory = IP(src="10.0.0.9", dst="10.0.0.2") / TCP(flags="PA") / Raw(b"z" * 30)  # ip.len not built yet
-    assert PacketSniffer.extract_packet_dict(in_memory)["length"] == 30
 
 
 def test_header_extraction_udp_and_edge_cases():

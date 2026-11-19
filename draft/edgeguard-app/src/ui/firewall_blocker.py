@@ -15,6 +15,11 @@ from typing import List, Set
 
 logger = logging.getLogger("EdgeGuard.Firewall")
 
+DEFAULT_PROTECTED_IPS: Set[str] = {
+    "192.168.1.1",
+    "8.8.8.8", "8.8.4.4", "1.1.1.1", "1.0.0.1", "9.9.9.9",
+}
+
 
 class FirewallBlocker:
     """Manages system firewall rules to isolate malicious IPs."""
@@ -41,15 +46,20 @@ class FirewallBlocker:
 
     @staticmethod
     def validate_ip(ip: str) -> str:
-        """Validate and canonicalize IP string to prevent command injection."""
+        """Validate, canonicalize, and protect essential gateway and DNS IPs."""
         try:
             addr = ipaddress.ip_address(ip.strip())
         except ValueError as e:
             raise ValueError(f"Invalid IP address format: {ip}") from e
 
+        clean = str(addr)
         if addr.is_loopback or addr.is_unspecified:
             raise ValueError(f"Blocking loopback/unspecified IP is prohibited: {ip}")
-        return str(addr)
+        if addr.is_multicast or addr.is_reserved:
+            raise ValueError(f"Blocking multicast/reserved IP is prohibited: {ip}")
+        if clean in DEFAULT_PROTECTED_IPS:
+            raise ValueError(f"Blocking essential gateway or DNS resolver is prohibited: {clean}")
+        return clean
 
     def block_ip(self, ip: str) -> bool:
         """Block incoming/outgoing traffic from given IP address."""
@@ -57,9 +67,12 @@ class FirewallBlocker:
         if clean_ip in self._blocked_ips:
             return True
 
-        if self.dry_run or not self._is_privileged:
-            logger.info("Firewall block simulated for %s (dry_run=%s, privileged=%s)",
-                        clean_ip, self.dry_run, self._is_privileged)
+        if not self._is_privileged and not self.dry_run:
+            logger.error("Firewall block failed for %s: root/admin privileges required", clean_ip)
+            return False
+
+        if self.dry_run:
+            logger.info("Firewall block simulated for %s (dry_run=True)", clean_ip)
             self._blocked_ips.add(clean_ip)
             return True
 
@@ -98,7 +111,11 @@ class FirewallBlocker:
         if clean_ip not in self._blocked_ips:
             return True
 
-        if self.dry_run or not self._is_privileged:
+        if not self._is_privileged and not self.dry_run:
+            logger.error("Firewall unblock failed for %s: root/admin privileges required", clean_ip)
+            return False
+
+        if self.dry_run:
             self._blocked_ips.discard(clean_ip)
             return True
 

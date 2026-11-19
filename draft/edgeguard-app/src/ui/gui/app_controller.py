@@ -6,7 +6,6 @@ Course: CE340 - AI for Embedded Systems, UIT.
 Lead: Dang Chi Thanh (25730067).
 """
 
-import threading
 import time
 from typing import Any, Dict, Optional
 from PySide6.QtCore import QObject, QTimer, Signal
@@ -14,7 +13,7 @@ from PySide6.QtWidgets import QApplication
 
 from ..firewall_blocker import FirewallBlocker
 from ..state import AlertEvent, SecurityState
-from ..threat_tracker import ThreatTracker
+from ..tray_app import TrayApp
 from .forensic_window import ForensicWindow
 from .popup_window import PopupWindow
 from .tray_icon import EdgeGuardTrayIcon
@@ -31,11 +30,21 @@ class AppController(QObject):
         super().__init__()
         self.mode = mode
         self.simulate = simulate
-        self.interface = interface
+        self.interface = interface or "en0"
         self._running = False
+        self._last_pkt_count = 0
+        self._last_time = time.time()
 
         self.firewall = FirewallBlocker(dry_run=True)
-        self.threat_tracker = ThreatTracker(syn_alert_threshold=3, window_timeout_sec=3.0)
+        self.tray_app = TrayApp(
+            interface=self.interface,
+            mode=self.mode,
+            simulate=self.simulate,
+            threshold=3,
+            window_sec=3.0,
+            on_alert=self._on_tray_alert,
+            on_state_change=self._on_tray_state_change,
+        )
 
         # UI Components
         self.forensic_win = ForensicWindow()
@@ -53,23 +62,18 @@ class AppController(QObject):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._emit_telemetry)
 
-        self._worker_thread: Optional[threading.Thread] = None
-
     def start(self) -> None:
-        """Launch background worker and show system tray icon."""
+        """Launch background NIDS pipeline and show system tray icon."""
         self._running = True
         self.tray.show()
         self.timer.start(500)
-
-        self._worker_thread = threading.Thread(target=self._pipeline_loop, daemon=True)
-        self._worker_thread.start()
+        self.tray_app.start()
 
     def stop(self) -> None:
         """Gracefully terminate background workers and exit application."""
         self._running = False
         self.timer.stop()
-        if self._worker_thread and self._worker_thread.is_alive():
-            self._worker_thread.join(timeout=1.0)
+        self.tray_app.stop()
         self.firewall.clear_all()
         app = QApplication.instance()
         if app:
@@ -90,21 +94,42 @@ class AppController(QObject):
         self.forensic_win.raise_()
         self.forensic_win.activateWindow()
 
+    def _on_tray_alert(self, event: AlertEvent) -> None:
+        """Callback from TrayApp when an intrusion event is detected."""
+        self.sig_state_changed.emit(SecurityState.ALERT, event)
+        record = {
+            "timestamp": event.timestamp,
+            "src_ip": event.src_ip,
+            "src_port": 0,
+            "dst_ip": event.dst_ip,
+            "dst_port": event.ports[0] if event.ports else 0,
+            "proto": "TCP",
+            "verdict": "PORTSCAN",
+            "confidence": float(event.confidence),
+            "flow_byts_s": 0.0,
+            "syn_count": 1,
+        }
+        self.sig_flow_logged.emit(record)
+
+    def _on_tray_state_change(self, prev: SecurityState, new_state: SecurityState) -> None:
+        """Callback from TrayApp when security state changes."""
+        self.sig_state_changed.emit(new_state, None)
+
     def _on_state_changed(self, state: SecurityState, event: Optional[AlertEvent]) -> None:
         """Handle state change across popup and tray icon."""
         self.popup.update_security_state(state, event)
-        self.tray.set_security_state(state, threat_count=self.threat_tracker.total_threats)
+        self.tray.set_security_state(state, threat_count=self.tray_app.tracker.total_threats)
 
     def _emit_telemetry(self) -> None:
-        """Emit periodic system resource metrics to UI."""
-        active_flows = len(self.threat_tracker.active_threats)
-        # Low-overhead estimate for RAM delta
-        self.sig_telemetry.emit(85.0, active_flows, 7.4)
+        """Emit periodic system resource metrics to UI based on real process telemetry."""
+        telemetry = self.tray_app.get_telemetry()
+        now = time.time()
+        dt = max(0.001, now - self._last_time)
+        curr_pkts = telemetry.get("packets", 0)
+        pps = max(0.0, (curr_pkts - self._last_pkt_count) / dt)
+        self._last_pkt_count = curr_pkts
+        self._last_time = now
 
-    def _pipeline_loop(self) -> None:
-        """Background thread executing flow evaluation."""
-        while self._running:
-            time.sleep(0.5)
-            # Check expired threats
-            new_state = self.threat_tracker.evaluate_state()
-            self.sig_state_changed.emit(new_state, None)
+        flows = telemetry.get("flows", 0)
+        ram_mb = telemetry.get("ram_mb", 0.0)
+        self.sig_telemetry.emit(pps, flows, ram_mb)

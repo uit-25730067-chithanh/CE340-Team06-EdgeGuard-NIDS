@@ -1,5 +1,5 @@
 """EdgeGuard NIDS - Scapy Packet Sniffer & Capture Engine.
-CE340: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013) - Phase 05
+CE340: Đặng Chí Thanh (25730067) - Phase 05
 """
 
 import threading, time
@@ -152,12 +152,6 @@ class PacketSniffer:
         if self._sniffer is not None and getattr(self._sniffer, "running", False):
             try:
                 self._sniffer.stop()
-            except Exception:
-                pass
-            # Unblock kernel socket select/recv if idling on quiet interface
-            try:
-                import socket
-                socket.socket(socket.AF_INET, socket.SOCK_DGRAM).sendto(b"\x00", ("127.0.0.1", 9))
             except Exception:
                 pass
             self._sniffer.join(timeout=1.0)

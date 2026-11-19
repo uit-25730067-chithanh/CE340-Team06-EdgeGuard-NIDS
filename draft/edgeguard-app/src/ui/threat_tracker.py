@@ -1,5 +1,5 @@
 """EdgeGuard NIDS - Threat Tracker & Flow Debounce State Engine.
-CE340: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013) - Phase 06
+CE340: Đặng Chí Thanh (25730067) - Phase 06
 """
 
 from collections import defaultdict, deque
@@ -16,39 +16,71 @@ class AlertResult(tuple):
         obj.targets = targets or []
         return obj
 
+    @property
+    def triggered(self) -> bool:
+        return bool(self[0])
+
+    @property
+    def ports(self) -> List[int]:
+        return self[1]
+
+    @property
+    def confidence(self) -> float:
+        return float(self[2])
+
+    @property
+    def is_portscan(self) -> bool:
+        return len(set(self.ports)) >= 2
+
+    @property
+    def is_targeted(self) -> bool:
+        return len(set(self.ports)) == 1
+
 
 class ThreatTracker:
-    """Manages threat sliding windows, port deduplication, and benign flow freezing."""
+    """Manages threat sliding windows, port deduplication, and multi-pattern threat tracking."""
 
-    def __init__(self, window_sec: float = 3.0) -> None:
-        self.window_sec = float(window_sec)
+    def __init__(
+        self,
+        window_sec: float = 3.0,
+        syn_alert_threshold: int = 3,
+        window_timeout_sec: Optional[float] = None,
+    ) -> None:
+        self.window_sec = float(window_timeout_sec if window_timeout_sec is not None else window_sec)
+        self.threshold = int(syn_alert_threshold)
         self._threat_window: Dict[str, Deque[Tuple[float, int, float, str]]] = defaultdict(
             lambda: deque(maxlen=50)
         )
         self._flow_pushed_len: Dict[FlowKey, int] = {}
-        self._benign_frozen: Set[FlowKey] = set()
         self._ip_last_alert: Dict[str, float] = {}
+        self._total_threats_count: int = 0
 
-    def is_benign_frozen(self, key: FlowKey, tot_pkts: int) -> bool:
-        """Check if a benign flow is frozen to prevent redundant inference CPU burn."""
-        return key in self._benign_frozen
+    @property
+    def total_threats(self) -> int:
+        """Return cumulative count of detected threats."""
+        return self._total_threats_count
 
-    def mark_benign(self, key: FlowKey, tot_pkts: int) -> None:
-        """Freeze benign flow once it reaches 10 packets to save inference resources."""
-        if tot_pkts >= 10:
-            self._benign_frozen.add(key)
+    @property
+    def active_threats(self) -> List[Tuple[str, int]]:
+        """Return list of active (src_ip, dst_port) entries in current sliding window."""
+        res = []
+        for ip, dq in self._threat_window.items():
+            for _, port, _, _ in dq:
+                res.append((ip, port))
+        return res
 
     def record_threat(self, now: float, src_ip: str, dst_port: int, prob: float, dst_ip: str = "") -> None:
         """Append detected attack flow to the threat sliding window of source IP."""
         dq = self._threat_window[src_ip]
         dq.append((now, dst_port, prob, dst_ip))
+        self._total_threats_count += 1
         while dq and (now - dq[0][0] > self.window_sec):
             dq.popleft()
 
     def check_alert_condition(
         self, src_ip: str, threshold: int, cooldown_sec: float, now: float
     ) -> AlertResult:
-        """Verify alert trigger: count >= threshold, distinct ports/targets >= 2, outside cooldown."""
+        """Verify alert trigger for PortScan, Subnet Sweep, and Targeted Floods/Brute-force."""
         dq = self._threat_window[src_ip]
         while dq and (now - dq[0][0] > self.window_sec):
             dq.popleft()
@@ -57,9 +89,10 @@ class ThreatTracker:
         if now - last_alert < cooldown_sec:
             return AlertResult(False, [], 0.0)
 
-        ports = [p for _, p, _, _ in dq]
-        targets = [dst for _, _, _, dst in dq if dst]
-        if len(dq) >= threshold and (len(set(ports)) >= 2 or len(set(targets)) >= 2):
+        effective_threshold = max(2, threshold)
+        if len(dq) >= effective_threshold:
+            ports = [p for _, p, _, _ in dq]
+            targets = [dst for _, _, _, dst in dq if dst]
             avg_conf = sum(c for _, _, c, _ in dq) / len(dq)
             self._ip_last_alert[src_ip] = now
             res_targets = sorted(list(set(targets))) if targets else []
@@ -67,12 +100,25 @@ class ThreatTracker:
             return AlertResult(True, ports, avg_conf, targets=res_targets)
         return AlertResult(False, [], 0.0)
 
+    def evaluate_state(self, now: Optional[float] = None) -> str:
+        """Evaluate coarse security status from threat window (SECURE, MONITORING, ALERT)."""
+        import time
+        from .state import SecurityState
+        t = now or time.time()
+        for ip, dq in list(self._threat_window.items()):
+            while dq and (t - dq[0][0] > self.window_sec):
+                dq.popleft()
+            if len(dq) >= self.threshold:
+                return SecurityState.ALERT
+            if len(dq) > 0:
+                return SecurityState.MONITORING
+        return SecurityState.SECURE
+
     def cleanup_expired(self, active_keys: Set[FlowKey], now: float, max_age_sec: float = 60.0) -> None:
         """Purge tracking data for terminated flows and stale alert records."""
         for k in list(self._flow_pushed_len.keys()):
             if k not in active_keys:
                 del self._flow_pushed_len[k]
-        self._benign_frozen.intersection_update(active_keys)
 
         for ip in list(self._ip_last_alert.keys()):
             if now - self._ip_last_alert[ip] > max_age_sec:

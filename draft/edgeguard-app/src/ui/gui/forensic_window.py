@@ -105,15 +105,21 @@ class ForensicWindow(QDialog):
         self.table.setRowCount(len(filtered))
         for row_idx, r in enumerate(filtered):
             t_str = time.strftime("%H:%M:%S", time.localtime(r.get("timestamp", time.time())))
+            conf_val = r.get("confidence", 0.0)
+            conf_str = f"{conf_val * 100:.1f}%" if isinstance(conf_val, (int, float)) else str(conf_val)
+            byts_val = r.get("flow_byts_s") if r.get("flow_byts_s") is not None else r.get("byts_s", 0.0)
+            byts_str = f"{byts_val:.1f}" if isinstance(byts_val, (int, float)) else str(byts_val)
+            syn_val = r.get("syn_count") if r.get("syn_count") is not None else r.get("syn", 0)
+
             items = [
                 t_str,
                 f"{r.get('src_ip')}:{r.get('src_port')}",
                 f"{r.get('dst_ip')}:{r.get('dst_port')}",
                 str(r.get("proto", "TCP")),
                 str(r.get("verdict", "BENIGN")),
-                f"{r.get('confidence', 0.0) * 100:.1f}%",
-                f"{r.get('flow_byts_s', 0.0):.1f}",
-                str(r.get("syn_count", 0)),
+                conf_str,
+                byts_str,
+                str(syn_val),
             ]
             for col_idx, text in enumerate(items):
                 item = QTableWidgetItem(text)

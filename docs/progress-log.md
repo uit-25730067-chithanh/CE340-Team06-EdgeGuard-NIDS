@@ -22,31 +22,36 @@
   - Thiết kế máy trạng thái an ninh 3 cấp: 🟢 SECURE, 🟡 MONITORING, 🔴 ALERT.
   - Phạm vi trách nhiệm: Thuộc phân hệ Giao diện & Kiến trúc thời gian thực do một mình Đặng Chí Thanh (MSSV: 25730067) đảm nhiệm theo ma trận phân công 50% - 50% của đề tài; Bùi Thị Mỷ Cẩm (MSSV: 25730013) giữ vai trò Reviewer phản biện.
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
-  - Nhận review phản biện chuyên sâu (--hard review) gồm 14 điểm kiểm toán khắt khe về bảo mật, hiệu năng, đa luồng và trung thực số liệu.
-  - Tác giả Đặng Chí Thanh trực tiếp rà soát và giải quyết triệt để 14/14 điểm phản biện:
-    + Vá lỗ hổng AppleScript Injection bằng `ipaddress.ip_address` và cấu trúc `on run argv` độc lập trong `src/ui/notification.py`.
-    + Chuyển tác vụ gửi thông báo sang daemon thread độc lập, giải tỏa hoàn toàn nguy cơ Blocking I/O DoS trên packet pipeline.
-    + Tách module `ThreatTracker` (`src/ui/threat_tracker.py`), hỗ trợ cửa sổ kép (Burst 3.0s & Stealth 60.0s), lọc cổng phân biệt (`distinct_ports >= 2` hoặc `distinct_targets >= 2`) ngăn chặn báo nhầm khi retry TCP.
-    + Hiện thực cơ chế Benign Flow Freezing đóng băng luồng an toàn sau 10 gói tin, triệt tiêu gánh nặng CPU O(N²).
-    + Dọn dẹp cache hết hạn trong `_flow_pushed_len` và giới hạn bộ đệm cảnh báo IP ở 500 mục, chặn đứng rò rỉ RAM.
-    + Thêm `threading.Lock` bảo vệ dữ liệu đa luồng, dùng `io_lock` kèm mã ANSI `\r\033[K` chống rách stdout terminal.
-    + Phát gói tin loopback UDP nội bộ đánh thức socket kernel khỏi blocking syscall khi gọi `stop()`.
-    + Chuẩn hóa hiển thị `{1.0/speedup:.2f}x slower` khi INT8 chậm hơn FP32 và tách bạch mô hình kế toán RAM 2 tầng.
-    + Mở rộng bộ kiểm thử lên 92 unit tests pass 100% kèm `tests/test_tray_app_advanced.py`.
-    + Loại bỏ thư mục plan rác Phase 07 để đảm bảo ranh giới phân định phase nghiêm ngặt.
+  - Trải qua 3 vòng review phản biện chuyên sâu (--hard review) từ Hội đồng Kiểm toán và Gemini Reviewer:
+    + Vòng 1: Kiểm toán 14 điểm phản biện ban đầu về máy trạng thái, AppleScript injection và CLI daemon.
+    + Vòng 2: Phát hiện các lỗ hổng an ninh hạt nhân: né tránh AI qua Benign Flow Freezing, triệt tiêu cảnh báo tấn công đơn cổng (SYN Flood/SSH brute-force), bẫy Deadlock trong `set_state`, rò rỉ bộ nhớ `packet_times`, đoạn mã UDP loopback và nguy cơ Fork Bomb DoS trong thông báo desktop.
+    + Vòng 3: Phát hiện lỗi crash tại `AppController` (`TypeError`), cơ chế tường lửa giả lập khi thiếu root, ngụy tạo số liệu RAM trên GUI, rác nhị phân PNG trong Git và vi phạm trần 200 dòng mã nguồn.
+  - Tác giả Đặng Chí Thanh trực tiếp xử lý triệt để toàn bộ 9 hành động yêu cầu của Vòng 3:
+    1. Xóa bỏ hoàn toàn cơ chế `_benign_frozen`, áp dụng cơ chế đánh giá theo bước trượt số gói tin (`eval_packet_stride = 5`) chống kỹ thuật Session Splicing và Benign Padding.
+    2. Tái cấu trúc logic cảnh báo tại `ThreatTracker.check_alert_condition`, hỗ trợ đầy đủ cả tấn công quét đa cổng (PortScan), đa đích (Subnet Sweep) và tấn công đơn cổng trọng yếu (SYN Flood, SSH brute-force).
+    3. Nâng cấp khóa sang `threading.RLock()` và đưa lệnh gọi callback `on_state_change` ra ngoài khối khóa, giải quyết dứt điểm bẫy Deadlock.
+    4. Giới hạn danh sách `packet_times` trong `FlowRecord` bằng `collections.deque(maxlen=50)` chặn đứng rò rỉ RAM và bùng nổ thời gian tính IAT.
+    5. Loại bỏ đoạn mã gửi UDP socket loopback giả tạo trong `sniffer.py`, dùng timeout socket tường minh.
+    6. Bổ sung `queue.Queue` và một daemon worker duy nhất với Global Rate Limiter trong `notification.py` triệt tiêu nguy cơ Fork Bomb DoS.
+    7. Kết nối thực sự `AppController` với pipeline `TrayApp`, đo RAM thực tế qua `psutil`, xóa bỏ hoàn toàn số liệu hardcode 7.4 MB.
+    8. Xử lý phân quyền trong `FirewallBlocker` (trả về `False` khi thiếu root), bổ sung danh sách bảo vệ Default Gateway và DNS chống tự cô lập mạng.
+    9. Xóa bỏ 23 tệp PNG nhị phân dư thừa khỏi Git tracking; phân rã `test_sniffer.py` thành `test_sniffer_buffer.py` (88 dòng) và `test_sniffer_headers.py` (126 dòng); phân rã `test_tray_app.py` (124 dòng) và `test_tray_app_advanced.py` (118 dòng).
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
-  - Điểm khởi chạy `draft/edgeguard-app/main.py` hỗ trợ đầy đủ các cờ CLI (`--mode`, `--simulate`, `--interface`, `--duration`, `--threshold`).
-  - Giao diện và điều phối: `src/ui/tray_app.py`, `src/ui/threat_tracker.py`, `src/ui/banner.py`, `src/ui/notification.py`, `src/ui/state.py`.
-  - Hai tệp biểu tượng khay hệ thống chuẩn mực tại `draft/edgeguard-app/assets/` (`icon_secure.png`, `icon_alert.png`).
-  - Bộ kiểm thử toàn diện: `tests/test_tray_app.py`, `tests/test_tray_app_advanced.py`, `tests/test_live_pipeline_regression.py`.
-  - Đồng bộ SSOT kiến trúc `docs/edge-nids-architecture.md` và checklist Phase 06 trong `plans/edgeguard-nids-full-submit/phase-06-desktop-tray-ui-application.md`.
+  - Điểm khởi chạy `draft/edgeguard-app/main.py` hỗ trợ đầy đủ cả chế độ GUI (`--gui`) và CLI (`--cli`).
+  - Giao diện đồ họa PySide6: `src/ui/gui/popup_window.py`, `src/ui/gui/forensic_window.py`, `src/ui/gui/tray_icon.py`, `src/ui/gui/app_controller.py`.
+  - Bộ vector assets SVG chuẩn mực tại `draft/edgeguard-app/assets/` (`icon_secure.svg`, `icon_monitoring.svg`, `icon_alert.svg`).
+  - Module an ninh mạng & tường lửa: `src/ui/firewall_blocker.py`, `src/ui/tray_app.py`, `src/ui/threat_tracker.py`, `src/ui/notification.py`.
+  - Bộ kiểm thử toàn diện: `tests/test_tray_app.py`, `tests/test_tray_app_advanced.py`, `tests/test_sniffer_buffer.py`, `tests/test_sniffer_headers.py`, `tests/test_gui_app.py`, `tests/test_firewall.py`.
+  - Toàn bộ 9/9 yêu cầu hành động của Review Vòng 3 đã hoàn tất, đóng gói sẵn sàng cho quyết định nghiệm thu và merge của User.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
-  - Bộ kiểm thử tự động pytest: Đạt **92/92 passed** (92 passed, 1 skipped trên môi trường thiếu CSV raw tmp/), không có warning hay runtime error.
+  - Bộ kiểm thử tự động pytest: Đạt **99/99 passed** (99 passed, 1 skipped trên môi trường thiếu CSV raw tmp/), 0 runtime error.
+  - Khởi chạy ứng dụng GUI headless: `python3 main.py --gui --simulate --duration 1.0` hoàn thành exit code 0.
+  - Khởi chạy ứng dụng CLI console: `python3 main.py --cli --simulate --duration 1.0` hoàn thành exit code 0.
   - Kiểm định 7 tầng `python3 verify_final.py`: Đạt **100% CHECKS PASSED trên cả 7 tầng**.
   - Kiểm toán cú pháp và tài liệu `python3 scripts/doc_scout.py`: 0 em-dash, 0 raw LaTeX dollar.
-  - Mức tiêu thụ bộ nhớ RAM: Đo đạc thực tế Delta RSS đạt **6.78 MB** (đáp ứng nghiêm ngặt cam kết SLA nhúng <= 10.0 MB).
-  - Độ trễ phản hồi cảnh báo: Đạt **0.022 ms** (nhanh hơn cam kết SLA < 50 ms tới hơn 2000 lần).
-  - CI của PR: Doc Scout & SSOT Guard và Gemini PR Code Review đều PASSED (APPROVE).
+  - Mức tiêu thụ bộ nhớ RAM: Delta RSS đạt **6.55 MB** (đáp ứng nghiêm ngặt cam kết SLA nhúng <= 10.0 MB).
+  - Độ trễ phản hồi cảnh báo: Đạt **0.057 ms** (đáp ứng nghiêm ngặt cam kết SLA < 50 ms).
+  - Trạng thái PR #25: Đang mở (In Review), chờ phản hồi nghiệm thu sau khi giải quyết trọn vẹn 9 điểm yêu cầu.
 
 ---
 

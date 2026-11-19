@@ -1,7 +1,5 @@
 """Automated headless GUI tests for EdgeGuard NIDS PySide6 components.
-
-Tests popup window sizing, theme toggling, telemetry updates, firewall integration,
-and forensic log filtering in offscreen mode.
+Tests popup window, theme toggling, telemetry updates, firewall, and forensics.
 Course: CE340 - AI for Embedded Systems, UIT.
 Lead: Dang Chi Thanh (25730067).
 """
@@ -23,6 +21,7 @@ except (ImportError, OSError) as e:
     pytest.skip(f"PySide6 GUI runtime not available on this platform ({e})", allow_module_level=True)
 
 from src.ui.firewall_blocker import FirewallBlocker
+from src.ui.gui.app_controller import AppController
 from src.ui.gui.forensic_window import ForensicWindow
 from src.ui.gui.popup_window import PopupWindow
 from src.ui.gui.theme import DARK_THEME, LIGHT_THEME, get_colors
@@ -152,3 +151,29 @@ def test_forensic_window_filtering_and_csv_export(tmp_path: Path):
     # Clear logs
     forensic.clear_logs()
     assert forensic.table.rowCount() == 0
+
+
+def test_app_controller_lifecycle_and_signals():
+    """Verify AppController initializes TrayApp pipeline, starts, emits telemetry, and stops cleanly."""
+    controller = AppController(mode="int8", simulate=True)
+    assert controller.tray_app is not None
+    assert not controller.tray.icon().isNull()
+
+    controller.start()
+    assert controller._running is True
+    assert controller.tray_app.is_running is True
+
+    # Simulate alert event propagation to ForensicWindow and PopupWindow
+    ev = AlertEvent(time.time(), "192.168.1.99", "192.168.1.1", [80, 443], 2, 0.98, 12.0)
+    controller._on_tray_alert(ev)
+    assert len(controller.forensic_win.flows_data) == 1
+    assert controller.forensic_win.flows_data[0]["verdict"] == "PORTSCAN"
+
+    # Emit telemetry and verify no crash
+    controller._emit_telemetry()
+    assert "RAM" in controller.popup.lbl_ram.text()
+
+    controller.stop()
+    assert controller._running is False
+    assert controller.tray_app.is_running is False
+

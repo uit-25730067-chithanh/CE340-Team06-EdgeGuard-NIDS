@@ -1,8 +1,10 @@
 """EdgeGuard NIDS - Desktop System Tray Guard & Pipeline Coordinator.
-CE340: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013) - Phase 06
+CE340: Đặng Chí Thanh (25730067) - Phase 06
 """
 
-import os, threading, time
+import os
+import threading
+import time
 from typing import Any, Callable, Dict, List, Optional
 import psutil
 
@@ -18,21 +20,29 @@ class TrayApp:
     """Orchestrates packet sniffing, flow extraction, ONNX inference and security state transitions."""
 
     def __init__(
-        self, interface: str = "en0", mode: str = "int8", simulate: bool = False,
-        threshold: int = 3, window_sec: float = 3.0, model_path: Optional[str] = None,
+        self,
+        interface: str = "en0",
+        mode: str = "int8",
+        simulate: bool = False,
+        threshold: int = 3,
+        window_sec: float = 3.0,
+        model_path: Optional[str] = None,
         on_alert: Optional[Callable[[AlertEvent], None]] = None,
         on_state_change: Optional[Callable[[SecurityState, SecurityState], None]] = None,
+        eval_packet_stride: int = 5,
     ) -> None:
         self.interface, self.mode, self.simulate = interface, mode, simulate
         self.threshold, self.window_sec = max(2, int(threshold)), float(window_sec)
+        self.eval_packet_stride = max(1, int(eval_packet_stride))
         self.on_alert, self.on_state_change = on_alert, on_state_change
         self._process = psutil.Process(os.getpid())
-        self._baseline_rss, self._lock = self._process.memory_info().rss, threading.Lock()
+        self._baseline_rss = self._process.memory_info().rss
+        self._lock = threading.RLock()
         self.state = SecurityState.SECURE
         self.sniffer = PacketSniffer(interface=interface, simulate=simulate)
         self.extractor = FlowExtractor(timeout_sec=self.window_sec)
         self.engine = InferenceEngine(model_path=model_path, mode=mode)
-        self.tracker = ThreatTracker(window_sec=self.window_sec)
+        self.tracker = ThreatTracker(window_sec=self.window_sec, syn_alert_threshold=self.threshold)
         self.debounce_gate = self.tracker
         self._flow_pushed_len = self.tracker._flow_pushed_len
         self._running, self._stop_event = False, threading.Event()
@@ -41,11 +51,13 @@ class TrayApp:
         self._stats = {"packets": 0, "flows": 0, "alerts": 0, "inferences": 0, "max_latency_ms": 0.0}
 
     def set_state(self, new_state: SecurityState) -> None:
+        cb, prev = None, None
         with self._lock:
             if new_state != self.state:
                 prev, self.state = self.state, new_state
-                if self.on_state_change:
-                    self.on_state_change(prev, new_state)
+                cb = self.on_state_change
+        if cb and prev is not None:
+            cb(prev, new_state)
 
     def process_pending_packets(self) -> int:
         count = 0
@@ -66,9 +78,10 @@ class TrayApp:
         emitted_alerts: List[AlertEvent] = []
         for key, flow in list(self.extractor.flows.items()):
             tot_pkts = flow.tot_fwd_pkts + flow.tot_bwd_pkts
-            if tot_pkts < 2 or self.tracker.is_benign_frozen(key, tot_pkts):
+            if tot_pkts < 2:
                 continue
-            if tot_pkts == self.tracker._flow_pushed_len.get(key, 0):
+            last_evaluated = self.tracker._flow_pushed_len.get(key, 0)
+            if last_evaluated > 0 and (tot_pkts - last_evaluated) < self.eval_packet_stride:
                 continue
 
             t_detect = time.perf_counter()
@@ -85,11 +98,10 @@ class TrayApp:
                 res = self.tracker.check_alert_condition(
                     flow.src_ip, self.threshold, self._alert_cooldown_sec, now
                 )
-                if res[0]:
-                    alert, ports, conf = res
+                if res.triggered:
                     targets = getattr(res, "targets", []) or [flow.dst_ip]
                     resp_ms = (time.perf_counter() - t_detect) * 1000.0 + latency_ms
-                    ev = AlertEvent(now, flow.src_ip, targets[0], ports, len(ports), conf, resp_ms, target_ips=targets)
+                    ev = AlertEvent(now, flow.src_ip, targets[0], res.ports, len(res.ports), res.confidence, resp_ms, target_ips=targets)
                     emitted_alerts.append(ev)
                     with self._lock:
                         self._stats["alerts"] += 1
@@ -98,8 +110,6 @@ class TrayApp:
                     if self.on_alert:
                         self.on_alert(ev)
                     dispatch_desktop_notification(ev)
-            else:
-                self.tracker.mark_benign(key, tot_pkts)
 
         if self.state == SecurityState.ALERT and (now - self._last_alert_time > self._alert_cooldown_sec):
             self.set_state(SecurityState.MONITORING if self.extractor.active_flow_count > 0 else SecurityState.SECURE)
@@ -115,16 +125,22 @@ class TrayApp:
     def get_telemetry(self) -> Dict[str, Any]:
         try:
             curr_rss = self._process.memory_info().rss
-            ram_mb, ram_delta_mb = curr_rss / 1048576, max(0.0, (curr_rss - self._baseline_rss) / 1048576)
+            ram_mb = curr_rss / 1048576
+            ram_delta_mb = max(0.0, (curr_rss - self._baseline_rss) / 1048576)
             cpu_pct = self._process.cpu_percent(interval=None)
         except Exception:
             ram_mb, ram_delta_mb, cpu_pct = 0.0, 0.0, 0.0
         with self._lock:
             return {
-                "state": self.state, "packets": self._stats["packets"], "flows": self._stats["flows"],
-                "alerts": self._stats["alerts"], "inferences": self._stats["inferences"],
-                "ram_mb": round(ram_mb, 2), "ram_delta_mb": round(ram_delta_mb, 2),
-                "cpu_pct": round(cpu_pct, 1), "max_latency_ms": round(self._stats["max_latency_ms"], 3),
+                "state": self.state,
+                "packets": self._stats["packets"],
+                "flows": self._stats["flows"],
+                "alerts": self._stats["alerts"],
+                "inferences": self._stats["inferences"],
+                "ram_mb": round(ram_mb, 2),
+                "ram_delta_mb": round(ram_delta_mb, 2),
+                "cpu_pct": round(cpu_pct, 1),
+                "max_latency_ms": round(self._stats["max_latency_ms"], 3),
             }
 
     def _run_loop(self) -> None:

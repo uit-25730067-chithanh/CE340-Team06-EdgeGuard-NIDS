@@ -17,15 +17,22 @@ from ..state import SecurityState
 class EdgeGuardTrayIcon(QSystemTrayIcon):
     """System tray icon with stateful icons and interactive context menu."""
 
+    def _load_icon(self, base_name: str) -> QIcon:
+        for ext in (".svg", ".png"):
+            p = self.assets_dir / f"{base_name}{ext}"
+            if p.exists():
+                return QIcon(str(p))
+        return QIcon()
+
     def __init__(self, parent=None, on_toggle_popup: Optional[Callable[[], None]] = None):
         super().__init__(parent)
         self.on_toggle_popup = on_toggle_popup
-        self.assets_dir = Path(__file__).resolve().parent.parent.parent / "assets"
+        self.assets_dir = Path(__file__).resolve().parents[3] / "assets"
 
         self._icons = {
-            SecurityState.SECURE: QIcon(str(self.assets_dir / "icon_secure.png")),
-            SecurityState.MONITORING: QIcon(str(self.assets_dir / "icon_monitoring.png")),
-            SecurityState.ALERT: QIcon(str(self.assets_dir / "icon_alert.png")),
+            SecurityState.SECURE: self._load_icon("icon_secure"),
+            SecurityState.MONITORING: self._load_icon("icon_monitoring"),
+            SecurityState.ALERT: self._load_icon("icon_alert"),
         }
 
         self.setIcon(self._icons[SecurityState.SECURE])

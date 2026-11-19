@@ -1,16 +1,23 @@
 """EdgeGuard NIDS - Desktop Notification Dispatcher.
-CE340: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013) - Phase 06
+CE340: Đặng Chí Thanh (25730067) - Phase 06
 """
 
 import ipaddress
 import logging
 import os
 import platform
+import queue
 import subprocess
 import threading
+import time
 from .state import AlertEvent
 
 logger = logging.getLogger("edgeguard.notification")
+
+_notification_queue: queue.Queue = queue.Queue(maxsize=100)
+_worker_started = False
+_worker_lock = threading.Lock()
+_last_dispatch_time = 0.0
 
 
 def _sanitize_ip(ip_str: str) -> str:
@@ -21,8 +28,8 @@ def _sanitize_ip(ip_str: str) -> str:
         return "0.0.0.0"
 
 
-def _dispatch_worker(event: AlertEvent) -> None:
-    """Worker executing native OS notification in background thread."""
+def _send_os_notification(event: AlertEvent) -> None:
+    """Execute native OS notification command."""
     try:
         sys_name = platform.system()
         safe_ip = _sanitize_ip(event.src_ip)
@@ -44,6 +51,34 @@ def _dispatch_worker(event: AlertEvent) -> None:
         logger.debug("Failed to dispatch desktop notification: %s", exc)
 
 
+def _notification_worker_loop() -> None:
+    """Single background daemon worker with global rate limiter to prevent Fork Bomb DoS."""
+    global _last_dispatch_time
+    while True:
+        try:
+            event = _notification_queue.get()
+            now = time.time()
+            if now - _last_dispatch_time >= 1.0:
+                _send_os_notification(event)
+                _last_dispatch_time = now
+            _notification_queue.task_done()
+        except Exception:
+            pass
+
+
+def _ensure_worker_started() -> None:
+    global _worker_started
+    with _worker_lock:
+        if not _worker_started:
+            worker = threading.Thread(target=_notification_worker_loop, daemon=True)
+            worker.start()
+            _worker_started = True
+
+
 def dispatch_desktop_notification(event: AlertEvent) -> None:
-    """Deliver native desktop notification asynchronously without blocking packet pipeline."""
-    threading.Thread(target=_dispatch_worker, args=(event,), daemon=True).start()
+    """Queue desktop notification with rate-limiting and bounded buffer."""
+    _ensure_worker_started()
+    try:
+        _notification_queue.put_nowait(event)
+    except queue.Full:
+        logger.debug("Notification queue full, dropping alert notification.")

@@ -112,3 +112,20 @@ def test_clear_all_blocks():
     cleared = blocker.clear_all()
     assert cleared == 2
     assert len(blocker.get_blocked_ips()) == 0
+
+
+def test_firewall_unprivileged_returns_false():
+    """Verify unprivileged user running non-dry-run returns False without pretending success."""
+    blocker = FirewallBlocker(dry_run=False)
+    blocker._is_privileged = False
+    assert blocker.block_ip("10.0.0.99") is False
+    assert not blocker.is_blocked("10.0.0.99")
+
+
+def test_firewall_gateway_and_dns_whitelist_protection():
+    """Verify attempting to block gateway or DNS is strictly prohibited to prevent self-DoS."""
+    with pytest.raises(ValueError, match="Blocking essential gateway or DNS resolver"):
+        FirewallBlocker.validate_ip("192.168.1.1")
+    with pytest.raises(ValueError, match="Blocking essential gateway or DNS resolver"):
+        FirewallBlocker.validate_ip("8.8.8.8")
+
