@@ -81,7 +81,7 @@ def test_inference_engine_input_polymorphism(engine_int8):
 
 
 def test_inference_engine_batch_guard_and_record_list(engine_int8):
-    """Verify batch guards reject batch > 1 in predict/predict_flow and predict_batch accepts List[FlowRecord]."""
+    """Verify batch guards reject batch != 1 in single predict and accept List[FlowRecord] in batch."""
     # 1. Reject batch > 1 in single predict methods
     batch_vec = np.zeros((3, 15), dtype=np.float32)
     with pytest.raises(ValueError, match="predict\\(\\) only accepts single flow"):
@@ -89,7 +89,16 @@ def test_inference_engine_batch_guard_and_record_list(engine_int8):
     with pytest.raises(ValueError, match="predict_flow\\(\\) only accepts single flow"):
         engine_int8.predict_flow(batch_vec)
 
-    # 2. Accept List[FlowRecord] in predict_batch (API-01)
+    # 2. Reject empty batch (shape[0] == 0) in all methods
+    empty_vec = np.zeros((0, 15), dtype=np.float32)
+    with pytest.raises(ValueError, match="predict\\(\\) only accepts single flow"):
+        engine_int8.predict(empty_vec)
+    with pytest.raises(ValueError, match="predict_flow\\(\\) only accepts single flow"):
+        engine_int8.predict_flow(empty_vec)
+    with pytest.raises(ValueError, match="predict_batch\\(\\) requires non-empty batch data"):
+        engine_int8.predict_batch(empty_vec)
+
+    # 3. Accept List[FlowRecord] in predict_batch (API-01)
     f1 = FlowRecord("10.0.0.1", 1234, "10.0.0.2", 80, "TCP", 1.0)
     f1.packet_times = [1.0, 1.01]
     f2 = FlowRecord("10.0.0.2", 80, "10.0.0.1", 1234, "TCP", 1.01)
@@ -142,22 +151,16 @@ def test_inference_engine_predict_methods(engine_int8):
 
 def test_inference_engine_anomaly_handling(engine_int8):
     """Verify robust handling of NaN, Inf, and invalid dimension errors."""
-    # NaN and Inf in 15-D vector
     anom_15 = np.zeros(15, dtype=np.float32)
-    anom_15[0] = np.nan
-    anom_15[1] = np.inf
-    anom_15[2] = -np.inf
+    anom_15[0], anom_15[1], anom_15[2] = np.nan, np.inf, -np.inf
     res_15 = engine_int8.predict(anom_15)
     assert np.all(np.isfinite(res_15["probabilities"]))
 
-    # NaN and Inf in 13-D vector
     anom_13 = np.zeros(13, dtype=np.float32)
-    anom_13[0] = np.nan
-    anom_13[1] = np.inf
+    anom_13[0], anom_13[1] = np.nan, np.inf
     res_13 = engine_int8.predict(anom_13)
     assert np.all(np.isfinite(res_13["probabilities"]))
 
-    # Dimension mismatch (e.g. 10 features instead of 13 or 15)
     with pytest.raises(ValueError, match="Expected 15 or 13 features"):
         engine_int8.preprocess(np.zeros(10, dtype=np.float32))
 
@@ -168,13 +171,8 @@ def test_inference_engine_latency_sla(engine_int8):
     for _ in range(10):
         engine_int8.predict(vec)
 
-    latencies = []
-    for _ in range(50):
-        res = engine_int8.predict(vec)
-        latencies.append(res["latency_us"])
-
-    avg_lat_us = np.mean(latencies)
-    avg_lat_ms = avg_lat_us / 1000.0
+    latencies = [engine_int8.predict(vec)["latency_us"] for _ in range(50)]
+    avg_lat_ms = float(np.mean(latencies)) / 1000.0
     max_allowed_ms = TARGET_METRICS.get("MAX_INFERENCE_LATENCY_MS", 1.5)
     assert avg_lat_ms < 1.0, f"Average latency {avg_lat_ms:.3f} ms exceeds 1.0 ms SLA!"
     assert avg_lat_ms < max_allowed_ms

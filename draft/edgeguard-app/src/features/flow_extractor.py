@@ -10,40 +10,14 @@ import numpy as np
 
 try:
     from src.config import EdgeGuardConfig, FEATURE_NAMES_15
+    from src.features.flow_record import FlowKey, FlowRecord, NEGATIVE_FLOOR
 except ImportError:
     try:
         from ..config import EdgeGuardConfig, FEATURE_NAMES_15
+        from .flow_record import FlowKey, FlowRecord, NEGATIVE_FLOOR
     except ImportError:
         from config import EdgeGuardConfig, FEATURE_NAMES_15
-
-FlowKey = Tuple[str, int, str, int, str]
-# Giá trị âm hợp lệ duy nhất là -1 (init_bwd_win_byts chưa thấy cửa sổ TCP chiều về). Giá trị < -1 là lỗi đo
-# (CIC-IDS2017 có Flow Duration, Flow Bytes/s âm tới -1.93e8) nên bị cắt về -1, cùng mức với -inf.
-NEGATIVE_FLOOR: float = -1.0
-
-
-class FlowRecord:
-    """Lightweight bidirectional flow record with __slots__ for edge CPU performance."""
-
-    __slots__ = (
-        "src_ip", "src_port", "dst_ip", "dst_port", "proto",
-        "start_time", "last_time", "tot_fwd_pkts", "tot_bwd_pkts",
-        "totlen_fwd_pkts", "totlen_bwd_pkts", "packet_times",
-        "syn_flag_cnt", "ack_flag_cnt", "init_bwd_win_byts",
-    )
-
-    def __init__(self, src_ip: str, src_port: int, dst_ip: str, dst_port: int, proto: str, start_time: float):
-        self.src_ip, self.src_port, self.dst_ip, self.dst_port, self.proto = src_ip, src_port, dst_ip, dst_port, proto
-        self.start_time = start_time
-        self.last_time = start_time
-        self.tot_fwd_pkts = 0
-        self.tot_bwd_pkts = 0
-        self.totlen_fwd_pkts = 0
-        self.totlen_bwd_pkts = 0
-        self.packet_times: List[float] = []
-        self.syn_flag_cnt = 0
-        self.ack_flag_cnt = 0
-        self.init_bwd_win_byts = -1
+        from flow_record import FlowKey, FlowRecord, NEGATIVE_FLOOR
 
 
 class FlowExtractor:

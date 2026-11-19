@@ -68,7 +68,7 @@ def load_test_data(dataset_path: Path, sample_size: int = 1000) -> np.ndarray:
 
 
 def print_comparison_table(comp) -> None:
-    """Print ASCII comparison table to stdout."""
+    """Print ASCII comparison table to stdout with dynamic pipeline throughput."""
     b, o = comp.baseline, comp.optimized
     sep = "+" + "-" * 26 + "+" + "-" * 22 + "+" + "-" * 22 + "+" + "-" * 17 + "+"
     print("\n" + "=" * 91)
@@ -77,6 +77,9 @@ def print_comparison_table(comp) -> None:
     print(f"| {'Metric':<24} | {'Baseline (FP32)':<20} | {'Optimized (INT8)':<20} | {'Impact / Delta':<15} |")
     print(sep)
     med_ratio = b.latency.median_us / max(0.001, o.latency.median_us)
+    b_pipe = f"{b.pipeline_latency.throughput_fps:,.1f} fps" if b.pipeline_latency else "-"
+    o_pipe = f"{o.pipeline_latency.throughput_fps:,.1f} fps" if o.pipeline_latency else "-"
+    pipe_diff = f"{o.pipeline_latency.throughput_fps - b.pipeline_latency.throughput_fps:+,.1f}" if (b.pipeline_latency and o.pipeline_latency) else "-"
     rows = [
         ("Model Size (KB)", f"{b.file_size_kb:.2f} KB", f"{o.file_size_kb:.2f} KB", f"-{comp.size_reduction_pct:.2f}%"),
         ("Mean Latency (us)", f"{b.latency.mean_us:.2f} us", f"{o.latency.mean_us:.2f} us", f"{comp.speedup_ratio:.2f}x"),
@@ -85,7 +88,7 @@ def print_comparison_table(comp) -> None:
         ("P95 Latency (us)", f"{b.latency.p95_us:.2f} us", f"{o.latency.p95_us:.2f} us", "-"),
         ("P99 Latency (us)", f"{b.latency.p99_us:.2f} us", f"{o.latency.p99_us:.2f} us", "-"),
         ("Raw Throughput", f"{b.latency.throughput_fps:,.1f} fps", f"{o.latency.throughput_fps:,.1f} fps", f"{o.latency.throughput_fps - b.latency.throughput_fps:+,.1f}"),
-        ("Pipeline Throughput", "~23,800 fps", "~24,700 fps", "End-to-End log1p"),
+        ("Pipeline Throughput", b_pipe, o_pipe, pipe_diff),
         ("Dynamic RAM RSS", f"{b.rss_delta_mb:.2f} MB", f"{o.rss_delta_mb:.2f} MB", f"Delta: {comp.ram_reduction_mb:.2f} MB"),
         ("Agreement Rate", "-", f"{comp.agreement_rate_pct:.2f}%", "PASSED" if comp.agreement_rate_pct >= 98.0 else "REVIEW"),
     ]
@@ -119,8 +122,9 @@ def main() -> int:
             eng, test_vectors, iterations=args.iterations, warmup=args.warmup
         )
         lat = res.latency
+        pipe = f", Pipeline={res.pipeline_latency.throughput_fps:,.1f} fps" if res.pipeline_latency else ""
         print(f"\nModel: {res.model_name} ({res.mode.upper()}) | Size: {res.file_size_kb:.2f} KB | RSS: {res.rss_delta_mb:.2f} MB")
-        print(f"Latency: Mean={lat.mean_us:.2f}us, P95={lat.p95_us:.2f}us, Throughput={lat.throughput_fps:,.1f} fps")
+        print(f"Latency: Mean={lat.mean_us:.2f}us, P95={lat.p95_us:.2f}us, Raw Throughput={lat.throughput_fps:,.1f} fps{pipe}")
     return 0
 
 

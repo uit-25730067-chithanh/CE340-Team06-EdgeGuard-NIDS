@@ -105,7 +105,7 @@ class InferenceEngine:
     def predict(self, input_data: Any) -> Dict[str, Any]:
         """Perform inference on single flow and return structured classification packet."""
         x = self.preprocess(input_data)
-        if x.shape[0] > 1:
+        if x.shape[0] != 1:
             raise ValueError(
                 f"predict() only accepts single flow vector of shape (1, 15) or (15,). For batches, use predict_batch(). (Got batch size {x.shape[0]})"
             )
@@ -128,7 +128,7 @@ class InferenceEngine:
     def predict_flow(self, flow_input: Any) -> Tuple[int, float, float]:
         """Classify single flow. Returns (label, portscan_probability, latency_ms)."""
         x = self.preprocess(flow_input)
-        if x.shape[0] > 1:
+        if x.shape[0] != 1:
             raise ValueError(
                 f"predict_flow() only accepts single flow vector of shape (1, 15) or (15,). For batches, use predict_batch(). (Got batch size {x.shape[0]})"
             )
@@ -144,6 +144,8 @@ class InferenceEngine:
     def predict_batch(self, batch_data: Any) -> Tuple[np.ndarray, np.ndarray, float]:
         """Classify batch of flows. Returns (labels, portscan_probabilities, latency_ms)."""
         x = self.preprocess(batch_data)
+        if x.shape[0] == 0:
+            raise ValueError("predict_batch() requires non-empty batch data (received 0 samples).")
         t0 = time.perf_counter_ns()
         raw_out = self.session.run(None, {self.input_name: x})[0]
         latency_ms = (time.perf_counter_ns() - t0) / 1_000_000.0

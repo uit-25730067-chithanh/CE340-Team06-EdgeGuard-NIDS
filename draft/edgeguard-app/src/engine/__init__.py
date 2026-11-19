@@ -10,11 +10,13 @@ from .benchmark import (
     ComparisonResult,
     LatencyStats,
 )
+from .benchmark_reporter import BenchmarkReporter
 from .inference_engine import InferenceEngine
 
 __all__ = [
     "InferenceEngine",
     "BenchmarkHarness",
+    "BenchmarkReporter",
     "BenchmarkResult",
     "ComparisonResult",
     "LatencyStats",

@@ -45,19 +45,25 @@ def test_benchmark_latency_measurement(engines, sample_vectors):
     stats = BenchmarkHarness.measure_latency(
         eng_int8, sample_vectors, iterations=50, warmup=10
     )
-
-    # Meaningful empirical checks (Anti-"True === True" tautology)
     assert 0.0 < stats.mean_us < 1000.0, f"Mean latency {stats.mean_us}us exceeds SLA"
     assert stats.p95_us < 1500.0, f"P95 latency {stats.p95_us}us exceeds SLA"
     assert np.isclose(stats.throughput_fps, 1_000_000.0 / stats.mean_us, atol=0.5)
 
     d = stats.to_dict()
-    for key in (
-        "mean_us", "median_us", "p90_us", "p95_us", "p99_us",
-        "min_us", "max_us", "std_us", "throughput_fps",
-    ):
+    for key in ("mean_us", "median_us", "p90_us", "p95_us", "p99_us", "min_us", "max_us", "std_us", "throughput_fps"):
         assert key in d
         assert isinstance(d[key], (int, float))
+
+
+def test_benchmark_pipeline_latency(engines, sample_vectors):
+    """Verify dynamic pipeline latency measurement including preprocessing + inference."""
+    _, eng_int8 = engines
+    stats = BenchmarkHarness.measure_pipeline_latency(
+        eng_int8, sample_vectors, iterations=30, warmup=5
+    )
+    assert 0.0 < stats.mean_us < 2000.0
+    assert stats.throughput_fps > 0.0
+    assert stats.median_us > 0.0
 
 
 def test_benchmark_rss_delta_measurement(engines):
@@ -67,7 +73,6 @@ def test_benchmark_rss_delta_measurement(engines):
     assert isinstance(rss_mb, float)
     assert 0.0 <= rss_mb <= 50.0
 
-    # Verify FileNotFoundError when non-existent model path is passed
     with pytest.raises(FileNotFoundError, match="Target model file not found"):
         BenchmarkHarness.measure_rss_delta_mb("non_existent_model_for_rss.onnx")
 
@@ -78,17 +83,16 @@ def test_benchmark_compare_ab(engines, sample_vectors):
     comp = BenchmarkHarness.compare_ab(
         eng_fp32, eng_int8, sample_vectors, iterations=25, warmup=5
     )
-
     assert comp.agreement_rate_pct >= 98.0
     assert comp.speedup_ratio > 0.0
     assert comp.size_reduction_pct > 0.0
     assert comp.baseline.file_size_kb > comp.optimized.file_size_kb
+    assert comp.baseline.pipeline_latency is not None
+    assert comp.optimized.pipeline_latency is not None
 
     comp_dict = comp.to_dict()
-    assert "baseline" in comp_dict
-    assert "optimized" in comp_dict
-    assert "speedup_ratio" in comp_dict
-    assert "agreement_rate_pct" in comp_dict
+    assert "baseline" in comp_dict and "optimized" in comp_dict
+    assert "speedup_ratio" in comp_dict and "agreement_rate_pct" in comp_dict
 
 
 def test_benchmark_export_json_and_markdown(engines, sample_vectors, tmp_path):
@@ -97,7 +101,6 @@ def test_benchmark_export_json_and_markdown(engines, sample_vectors, tmp_path):
     comp = BenchmarkHarness.compare_ab(
         eng_fp32, eng_int8, sample_vectors, iterations=10, warmup=2
     )
-
     json_path = tmp_path / "benchmark_test.json"
     md_path = tmp_path / "benchmark_test.md"
 
@@ -124,11 +127,8 @@ def test_cli_measure_latency_subprocess_ab(tmp_path):
 
     cmd = [
         sys.executable, str(CLI_SCRIPT),
-        "--iterations", "5",
-        "--warmup", "2",
-        "--mode", "both",
-        "--output-json", str(json_path),
-        "--output-md", str(md_path),
+        "--iterations", "5", "--warmup", "2", "--mode", "both",
+        "--output-json", str(json_path), "--output-md", str(md_path),
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True, check=True)
     assert proc.returncode == 0
@@ -139,14 +139,7 @@ def test_cli_measure_latency_subprocess_ab(tmp_path):
 
 def test_cli_measure_latency_subprocess_single_mode():
     """Verify measure_latency.py CLI execution for standalone INT8 mode."""
-    cmd = [
-        sys.executable, str(CLI_SCRIPT),
-        "--iterations", "5",
-        "--warmup", "2",
-        "--mode", "int8",
-    ]
+    cmd = [sys.executable, str(CLI_SCRIPT), "--iterations", "5", "--warmup", "2", "--mode", "int8"]
     proc = subprocess.run(cmd, capture_output=True, text=True, check=True)
     assert proc.returncode == 0
-    assert "Model:" in proc.stdout
-    assert "INT8" in proc.stdout
-    assert "Latency:" in proc.stdout
+    assert "Model:" in proc.stdout and "INT8" in proc.stdout and "Latency:" in proc.stdout
