@@ -8,14 +8,13 @@ Lead: Dang Chi Thanh (25730067).
 
 import csv
 import time
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox, QDialog, QFileDialog, QHBoxLayout, QHeaderView,
     QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout
 )
-
-from .theme import get_stylesheet
+from .theme import get_stylesheet, is_system_dark_mode
 
 
 class SortableItem(QTableWidgetItem):
@@ -35,17 +34,23 @@ class SortableItem(QTableWidgetItem):
 class ForensicWindow(QDialog):
     """Forensic investigation table displaying 15-D network flows and AI predictions."""
 
-    COLUMNS = ["Timestamp", "Source", "Destination", "Proto", "Verdict", "Confidence", "Flow Bytes/s", "SYN"]
+    COLUMNS = ["Thời Gian", "Nguồn (IP:Cổng)", "Đích (IP:Cổng)", "Giao Thức", "Kết Luận", "Độ Tin Cậy", "Lưu Lượng (B/s)", "Cờ SYN"]
 
-    def __init__(self, parent=None, is_dark: bool = False):
+    def __init__(self, parent=None, is_dark: Optional[bool] = None):
         super().__init__(parent)
-        self.is_dark = is_dark
+        self.is_dark = is_system_dark_mode() if is_dark is None else is_dark
         self.flows_data: List[Dict[str, Any]] = []
 
-        self.setWindowTitle("EdgeGuard NIDS - Forensic Flow Inspector")
+        self.setWindowTitle("EdgeGuard NIDS - Nhật Ký Điều Tra & Pháp Y Mạng")
         self.resize(760, 480)
         self.setMinimumSize(740, 440)
         self._build_ui()
+        self.setStyleSheet(get_stylesheet(self.is_dark))
+
+    def showEvent(self, event) -> None:
+        """Sync theme with OS upon opening."""
+        super().showEvent(event)
+        self.is_dark = is_system_dark_mode()
         self.setStyleSheet(get_stylesheet(self.is_dark))
 
     def _build_ui(self) -> None:
@@ -57,21 +62,19 @@ class ForensicWindow(QDialog):
         # Top Controls Bar
         top_bar = QHBoxLayout()
         self.txt_filter_ip = QLineEdit(self)
-        self.txt_filter_ip.setPlaceholderText("Filter IP, Port, Proto...")
+        self.txt_filter_ip.setPlaceholderText("Lọc theo IP, Cổng, Giao thức...")
         self.txt_filter_ip.textChanged.connect(self._apply_filter)
         self.combo_filter = QComboBox(self)
-        self.combo_filter.addItems(["All Verdicts", "Threats Only", "Benign Only"])
+        self.combo_filter.addItems(["Tất cả kết luận", "Chỉ mối đe dọa (PortScan)", "Chỉ luồng an toàn (Benign)"])
         self.combo_filter.currentIndexChanged.connect(self._apply_filter)
-        self.btn_export = QPushButton("Export CSV", self)
+        self.btn_export = QPushButton("Xuất Báo Cáo CSV", self)
         self.btn_export.clicked.connect(self.export_csv)
-        self.btn_clear = QPushButton("Clear", self)
+        self.btn_clear = QPushButton("Xóa Nhật Ký", self)
         self.btn_clear.clicked.connect(self.clear_logs)
 
-        for w in (self.txt_filter_ip, self.combo_filter):
-            top_bar.addWidget(w)
+        for w in (self.txt_filter_ip, self.combo_filter): top_bar.addWidget(w)
         top_bar.addStretch()
-        for w in (self.btn_export, self.btn_clear):
-            top_bar.addWidget(w)
+        for w in (self.btn_export, self.btn_clear): top_bar.addWidget(w)
         layout.addLayout(top_bar)
 
         # Flow Records Table
@@ -81,14 +84,14 @@ class ForensicWindow(QDialog):
         header = self.table.horizontalHeader()
         header.setSortIndicatorShown(True)
         header.setSectionResizeMode(QHeaderView.ResizeToContents)
-        header.setSectionResizeMode(1, QHeaderView.Stretch)
-        header.setSectionResizeMode(2, QHeaderView.Stretch)
+        for col in (1, 2):
+            header.setSectionResizeMode(col, QHeaderView.Stretch)
         self.table.setSelectionBehavior(QTableWidget.SelectRows)
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.table.setSortingEnabled(True)
         layout.addWidget(self.table)
 
-        self.lbl_stats = QLabel("Total captured flows: 0 | Displayed: 0", self)
+        self.lbl_stats = QLabel("Tổng số luồng ghi nhận: 0 | Đang hiển thị: 0", self)
         self.lbl_stats.setObjectName("subtitleLabel")
         layout.addWidget(self.lbl_stats)
 
@@ -111,7 +114,6 @@ class ForensicWindow(QDialog):
                 self._apply_filter()
         finally:
             self.table.setSortingEnabled(sorting)
-
         self._update_stats_label()
 
     def _matches_filter(self, record: Dict[str, Any]) -> bool:
@@ -121,13 +123,13 @@ class ForensicWindow(QDialog):
         src = f"{record.get('src_ip', '')}:{record.get('src_port', '')}".lower()
         dst = f"{record.get('dst_ip', '')}:{record.get('dst_port', '')}".lower()
         proto = str(record.get("proto", "")).lower()
-        verdict = str(record.get("verdict", "BENIGN"))
+        raw_verdict = str(record.get("verdict", "BENIGN")).upper()
 
         if q and (q not in src and q not in dst and q not in proto):
             return False
-        if vf == "Threats Only" and verdict != "PORTSCAN":
+        if vf in ("Chỉ mối đe dọa (PortScan)", "Threats Only") and raw_verdict != "PORTSCAN":
             return False
-        if vf == "Benign Only" and verdict != "BENIGN":
+        if vf in ("Chỉ luồng an toàn (Benign)", "Benign Only") and raw_verdict != "BENIGN":
             return False
         return True
 
@@ -138,12 +140,13 @@ class ForensicWindow(QDialog):
         conf_val = float(r.get("confidence", 0.0))
         byts_val = float(r.get("flow_byts_s") if r.get("flow_byts_s") is not None else r.get("byts_s", 0.0))
         syn_val = int(r.get("syn_count") if r.get("syn_count") is not None else r.get("syn", 0))
+        display_verdict = "QUÉT CỔNG (PortScan)" if r.get("verdict") == "PORTSCAN" else "AN TOÀN (Benign)"
 
         cell_defs = [
             (t_str, t_val), (f"{r.get('src_ip')}:{r.get('src_port')}", str(r.get("src_ip"))),
             (f"{r.get('dst_ip')}:{r.get('dst_port')}", str(r.get("dst_ip"))),
             (str(r.get("proto", "TCP")), str(r.get("proto", "TCP"))),
-            (str(r.get("verdict", "BENIGN")), str(r.get("verdict", "BENIGN"))),
+            (display_verdict, str(r.get("verdict", "BENIGN"))),
             (f"{conf_val * 100:.1f}%", conf_val), (f"{byts_val:.1f}", byts_val), (str(syn_val), syn_val)
         ]
         for col_idx, (text, sort_key) in enumerate(cell_defs):
@@ -169,20 +172,17 @@ class ForensicWindow(QDialog):
 
     def _update_stats_label(self) -> None:
         """Refresh summary label at footer."""
-        self.lbl_stats.setText(f"Total captured flows: {len(self.flows_data)} | Displayed: {self.table.rowCount()}")
+        self.lbl_stats.setText(f"Tổng số luồng ghi nhận: {len(self.flows_data)} | Đang hiển thị: {self.table.rowCount()}")
 
     def export_csv(self, target_path: str = "") -> str:
         """Export current forensic history to a CSV file."""
         if not target_path:
-            target_path, _ = QFileDialog.getSaveFileName(self, "Export Forensics", "edgeguard_forensics.csv", "CSV Files (*.csv)")
+            target_path, _ = QFileDialog.getSaveFileName(self, "Xuất Báo Cáo CSV", "edgeguard_forensics.csv", "Tệp CSV (*.csv)")
         if not target_path:
             return ""
 
         export_data = [r for r in self.flows_data if self._matches_filter(r)]
-        fieldnames = [
-            "timestamp", "src_ip", "src_port", "dst_ip", "dst_port",
-            "proto", "verdict", "confidence", "flow_byts_s", "syn_count"
-        ]
+        fieldnames = ["timestamp", "src_ip", "src_port", "dst_ip", "dst_port", "proto", "verdict", "confidence", "flow_byts_s", "syn_count"]
         with open(target_path, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
             writer.writeheader()
@@ -194,4 +194,4 @@ class ForensicWindow(QDialog):
         """Clear all stored flow logs."""
         self.flows_data.clear()
         self.table.setRowCount(0)
-        self.lbl_stats.setText("Total captured flows: 0 | Displayed: 0")
+        self._update_stats_label()

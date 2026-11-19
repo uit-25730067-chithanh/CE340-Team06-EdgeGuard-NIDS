@@ -64,13 +64,13 @@ def test_popup_telemetry_and_security_state_transitions():
 
     # 1. Telemetry update
     win.update_telemetry(pps=250.0, flows=42, ram_mb=8.4)
-    assert "250 pkt/s" in win.lbl_pkts.text()
+    assert "250 gói/s" in win.lbl_pkts.text()
     assert "42" in win.lbl_flows.text()
     assert "8.4 MB" in win.lbl_ram.text()
 
     # 2. Monitoring transition
     win.update_security_state(SecurityState.MONITORING)
-    assert "MONITORING FLOWS" in win.lbl_status.text()
+    assert "ĐANG GIÁM SÁT LUỒNG" in win.lbl_status.text()
     assert not win.btn_block.isVisible()
 
     # 3. Alert transition with threat event
@@ -83,14 +83,14 @@ def test_popup_telemetry_and_security_state_transitions():
         confidence=0.992
     )
     win.update_security_state(SecurityState.ALERT, event)
-    assert "PORT SCAN DETECTED" in win.lbl_status.text()
+    assert "CẢNH BÁO XÂM NHẬP!" in win.lbl_status.text()
     assert win.btn_block.isVisible()
     assert "192.168.1.188" in win.lbl_threat_info.text()
 
     # 4. Trigger one-click firewall isolation
     win._on_block_clicked()
     assert firewall.is_blocked("192.168.1.188")
-    assert win.btn_block.text() == "IP Isolated (Blocked)"
+    assert win.btn_block.text() == "Đã Cô Lập IP (Chặn)"
     assert not win.btn_block.isEnabled()
     win.hide()
 
@@ -136,10 +136,10 @@ def test_forensic_window_filtering_and_csv_export(tmp_path: Path):
     forensic.txt_filter_ip.setText("")
     assert forensic.table.rowCount() == 2
 
-    # Filter by verdict: Threats Only
-    forensic.combo_filter.setCurrentText("Threats Only")
+    # Filter by verdict: Chỉ mối đe dọa (PortScan)
+    forensic.combo_filter.setCurrentText("Chỉ mối đe dọa (PortScan)")
     assert forensic.table.rowCount() == 1
-    assert forensic.table.item(0, 4).text() == "PORTSCAN"
+    assert "QUÉT CỔNG" in forensic.table.item(0, 4).text()
 
     # Export CSV
     export_file = tmp_path / "forensics_test.csv"

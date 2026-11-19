@@ -126,10 +126,9 @@ class AppController(QObject):
         self.popup.update_security_state(state, event)
         self.tray.set_security_state(state, threat_count=self.tray_app.tracker.total_threats)
         if state == SecurityState.ALERT and event:
-            ports_desc = f"{len(event.ports)} ports" if event.ports else "multiple ports"
             self.tray.showMessage(
-                "EdgeGuard NIDS",
-                f"Phát hiện quét cổng từ {event.src_ip} ({ports_desc})!",
+                "[EdgeGuard] Phát hiện quét cổng",
+                f"Phát hiện hành vi quét cổng từ IP {event.src_ip} ({int(event.flow_count)} luồng bất thường)",
                 QSystemTrayIcon.MessageIcon.Warning,
                 3000,
             )

@@ -36,35 +36,39 @@ class EdgeGuardTrayIcon(QSystemTrayIcon):
         }
 
         self.setIcon(self._icons[SecurityState.SECURE])
-        self.setToolTip("EdgeGuard NIDS: Secure (0 threats)")
+        self.setToolTip("EdgeGuard NIDS - Bảo Vệ Wi-Fi")
         self._build_context_menu()
-
         self.activated.connect(self._on_tray_activated)
 
     def _build_context_menu(self) -> None:
         """Construct system tray right-click menu."""
         menu = QMenu()
 
-        self.action_open = QAction("Open Guard", self)
+        self.action_open = QAction("Mở Cửa Sổ Radar", self)
         if self.on_toggle_popup:
             self.action_open.triggered.connect(self.on_toggle_popup)
         menu.addAction(self.action_open)
 
-        self.action_forensics = QAction("Forensic Logs...", self)
+        self.action_forensics = QAction("Xem Nhật Ký Điều Tra (Forensics)", self)
         menu.addAction(self.action_forensics)
 
         menu.addSeparator()
 
-        self.action_toggle_guard = QAction("Pause Monitoring", self)
+        self.action_toggle_guard = QAction("Dừng Giám Sát", self)
         self.action_toggle_guard.setCheckable(True)
+        self.action_toggle_guard.toggled.connect(self._on_toggle_guard)
         menu.addAction(self.action_toggle_guard)
 
         menu.addSeparator()
 
-        self.action_quit = QAction("Quit EdgeGuard", self)
+        self.action_quit = QAction("Thoát Ứng Dụng", self)
         menu.addAction(self.action_quit)
 
         self.setContextMenu(menu)
+
+    def _on_toggle_guard(self, checked: bool) -> None:
+        """Toggle menu action label between Pause and Resume."""
+        self.action_toggle_guard.setText("Tiếp Tục Giám Sát" if checked else "Dừng Giám Sát")
 
     def _on_tray_activated(self, reason: QSystemTrayIcon.ActivationReason) -> None:
         """Handle single-click or double-click to toggle the popup window."""
@@ -78,8 +82,8 @@ class EdgeGuardTrayIcon(QSystemTrayIcon):
         self.setIcon(icon)
 
         state_names = {
-            SecurityState.SECURE: "Secure (Protected)",
-            SecurityState.MONITORING: "Monitoring (Active Sweep)",
-            SecurityState.ALERT: f"ALERT: {threat_count} Threats Detected!",
+            SecurityState.SECURE: "Mạng An Toàn",
+            SecurityState.MONITORING: "Đang Giám Sát",
+            SecurityState.ALERT: f"CẢNH BÁO: {threat_count} Mối Đe Dọa!",
         }
-        self.setToolTip(f"EdgeGuard NIDS: {state_names.get(state, 'Active')}")
+        self.setToolTip(f"EdgeGuard NIDS - {state_names.get(state, 'Bảo Vệ Wi-Fi')}")

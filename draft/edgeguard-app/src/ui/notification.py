@@ -47,8 +47,8 @@ def _send_os_notification(event: AlertEvent) -> None:
     try:
         sys_name = platform.system()
         safe_ip = _sanitize_ip(event.src_ip)
-        msg = f"Quét cổng từ {safe_ip} ({int(event.flow_count)} luồng)"
-        title = "EdgeGuard NIDS"
+        msg = f"Phát hiện hành vi quét cổng từ IP {safe_ip} ({int(event.flow_count)} luồng bất thường)"
+        title = "[EdgeGuard] Phát hiện quét cổng"
 
         if sys_name == "Darwin":
             script = (
