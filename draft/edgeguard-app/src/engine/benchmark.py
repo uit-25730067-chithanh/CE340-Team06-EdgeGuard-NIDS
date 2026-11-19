@@ -1,17 +1,11 @@
 """EdgeGuard NIDS - CPU Runtime Benchmark and A/B Testing Harness.
-Course: Trí tuệ nhân tạo cho hệ thống nhúng (CE340) - ThS. Phan Đình Duy
-Team: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
-Phase: Phase 02 (Benchmark Harness & Empirical Metrics)
+CE340: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013) - Phase 02
 """
 
-import json
-import subprocess
-import sys
-import time
+import json, subprocess, sys, time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Union
-
 import numpy as np
 
 from .inference_engine import InferenceEngine
@@ -150,7 +144,6 @@ class BenchmarkHarness:
 
     @staticmethod
     def export_json(comp: ComparisonResult, path: Union[str, Path]) -> None:
-        """Export structured benchmark results to JSON file."""
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
         with open(target, "w", encoding="utf-8") as f:
@@ -158,7 +151,7 @@ class BenchmarkHarness:
 
     @staticmethod
     def export_markdown(comp: ComparisonResult, path: Union[str, Path]) -> None:
-        """Export publication-grade benchmark report to Markdown."""
+        """Export publication-grade benchmark report with two-tier memory breakdown."""
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
         b, o = comp.baseline, comp.optimized
