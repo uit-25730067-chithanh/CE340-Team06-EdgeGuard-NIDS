@@ -1,5 +1,5 @@
 """Automated headless GUI tests for EdgeGuard NIDS PySide6 components.
-Tests popup window, theme toggling, telemetry updates, firewall, and forensics.
+Tests popup window, theme toggling, telemetry updates, firewall, forensics, and settings.
 Course: CE340 - AI for Embedded Systems, UIT.
 Lead: Dang Chi Thanh (25730067).
 """
@@ -10,12 +10,10 @@ import time
 from pathlib import Path
 import pytest
 
-# Ensure offscreen Qt platform for CI/headless runners
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 
 try:
     from PySide6.QtWidgets import QApplication
-    # Singleton Qt application
     app = QApplication.instance() or QApplication(sys.argv)
 except (ImportError, OSError) as e:
     pytest.skip(f"PySide6 GUI runtime not available on this platform ({e})", allow_module_level=True)
@@ -24,6 +22,7 @@ from src.ui.firewall_blocker import FirewallBlocker
 from src.ui.gui.app_controller import AppController
 from src.ui.gui.forensic_window import ForensicWindow
 from src.ui.gui.popup_window import PopupWindow
+from src.ui.gui.settings_window import SettingsWindow
 from src.ui.gui.theme import DARK_THEME, LIGHT_THEME, get_colors
 from src.ui.state import AlertEvent, SecurityState
 
@@ -32,27 +31,29 @@ def test_theme_tokens():
     """Verify color token contracts for Light and Dark modes."""
     light = get_colors(False)
     dark = get_colors(True)
-
-    assert light.bg == "#FFFFFF"
-    assert dark.bg == "#0F172A"
-    assert light.secure == "#10B981"
-    assert dark.alert == "#EF4444"
+    assert light.bg == "#FFFFFF" and dark.bg == "#0F172A"
+    assert light.secure == "#10B981" and dark.alert == "#EF4444"
 
 
 def test_popup_window_lifecycle_and_dimensions():
-    """Verify popup dimensions, frameless attributes, and theme toggle."""
+    """Verify popup dimensions, frameless attributes, theme toggle, and guard control."""
     win = PopupWindow()
     win.show()
-
-    assert win.width() == 340
-    assert win.height() == 460
+    assert win.width() == 340 and win.height() == 460
     assert not win.is_dark
+    win.toggle_theme(); assert win.is_dark
+    win.toggle_theme(); assert not win.is_dark
 
-    # Toggle theme
-    win.toggle_theme()
-    assert win.is_dark
-    win.toggle_theme()
-    assert not win.is_dark
+    # Guard toggle and animated radar set_active verification
+    assert win._guard_active and win.radar.is_active and win.radar.timer.isActive()
+    assert "Tạm Dừng Bảo Vệ" in win.btn_guard.text()
+    win.toggle_guard()
+    assert not win._guard_active and not win.radar.is_active and not win.radar.timer.isActive()
+    assert "ĐÃ TẠM DỪNG BẢO VỆ" in win.lbl_status.text() and "Bật Bảo Vệ Ngay" in win.btn_guard.text()
+    win.toggle_guard()
+    assert win._guard_active and win.radar.is_active and win.radar.timer.isActive()
+    assert "MẠNG AN TOÀN" in win.lbl_status.text()
+    assert win.btn_settings is not None and win.btn_settings.toolTip() == "Cài Đặt Hệ Thống"
     win.hide()
 
 
@@ -75,12 +76,8 @@ def test_popup_telemetry_and_security_state_transitions():
 
     # 3. Alert transition with threat event
     event = AlertEvent(
-        timestamp=time.time(),
-        src_ip="192.168.1.188",
-        dst_ip="192.168.1.1",
-        ports=[22, 80, 443, 8080],
-        flow_count=4,
-        confidence=0.992
+        timestamp=time.time(), src_ip="192.168.1.188", dst_ip="192.168.1.1",
+        ports=[22, 80, 443, 8080], flow_count=4, confidence=0.992
     )
     win.update_security_state(SecurityState.ALERT, event)
     assert "CẢNH BÁO XÂM NHẬP!" in win.lbl_status.text()
@@ -98,30 +95,15 @@ def test_popup_telemetry_and_security_state_transitions():
 def test_forensic_window_filtering_and_csv_export(tmp_path: Path):
     """Verify forensic log insertion, query filtering, and CSV export."""
     forensic = ForensicWindow(is_dark=False)
-
     record_normal = {
-        "timestamp": time.time(),
-        "src_ip": "10.0.0.5",
-        "src_port": 54321,
-        "dst_ip": "10.0.0.1",
-        "dst_port": 443,
-        "proto": "TCP",
-        "verdict": "BENIGN",
-        "confidence": 0.005,
-        "flow_byts_s": 1250.0,
-        "syn_count": 1,
+        "timestamp": time.time(), "src_ip": "10.0.0.5", "src_port": 54321,
+        "dst_ip": "10.0.0.1", "dst_port": 443, "proto": "TCP",
+        "verdict": "BENIGN", "confidence": 0.005, "flow_byts_s": 1250.0, "syn_count": 1
     }
     record_attack = {
-        "timestamp": time.time(),
-        "src_ip": "192.168.1.99",
-        "src_port": 49152,
-        "dst_ip": "192.168.1.1",
-        "dst_port": 80,
-        "proto": "TCP",
-        "verdict": "PORTSCAN",
-        "confidence": 0.985,
-        "flow_byts_s": 0.0,
-        "syn_count": 4,
+        "timestamp": time.time(), "src_ip": "192.168.1.99", "src_port": 49152,
+        "dst_ip": "192.168.1.1", "dst_port": 80, "proto": "TCP",
+        "verdict": "PORTSCAN", "confidence": 0.985, "flow_byts_s": 0.0, "syn_count": 4
     }
 
     forensic.add_flow_record(record_normal)
@@ -131,8 +113,6 @@ def test_forensic_window_filtering_and_csv_export(tmp_path: Path):
     # Filter by IP
     forensic.txt_filter_ip.setText("192.168.1.99")
     assert forensic.table.rowCount() == 1
-
-    # Clear filter
     forensic.txt_filter_ip.setText("")
     assert forensic.table.rowCount() == 2
 
@@ -141,16 +121,56 @@ def test_forensic_window_filtering_and_csv_export(tmp_path: Path):
     assert forensic.table.rowCount() == 1
     assert "QUÉT CỔNG" in forensic.table.item(0, 4).text()
 
-    # Export CSV
+    # Export CSV & clear
     export_file = tmp_path / "forensics_test.csv"
-    saved = forensic.export_csv(str(export_file))
-    assert saved == str(export_file)
-    assert export_file.exists()
-    assert "PORTSCAN" in export_file.read_text(encoding="utf-8")
-
-    # Clear logs
+    assert forensic.export_csv(str(export_file)) == str(export_file)
+    assert export_file.exists() and "PORTSCAN" in export_file.read_text(encoding="utf-8")
     forensic.clear_logs()
     assert forensic.table.rowCount() == 0
+
+
+def test_settings_window():
+    """Verify SettingsWindow initialization, fields, theme sync, and save/reject actions."""
+    saved_payload = {}
+    win = SettingsWindow(is_dark=False, on_save=lambda d: saved_payload.update(d))
+    win.show()
+
+    # 1. Dimensions and title
+    assert win.width() == 380 and win.height() == 360
+    assert "Cài Đặt Hệ Thống" in win.windowTitle()
+
+    # 2. Options and default state
+    assert win.combo_interface.count() == 3
+    assert win.combo_interface.itemText(0) == "en0 (Wi-Fi Cục Bộ)"
+    assert win.combo_threshold.count() == 3
+    assert win.combo_threshold.itemText(0) == "Tiêu chuẩn (3 luồng / 3s)"
+    assert win.chk_auto_block.isChecked()
+    assert win.chk_desktop_notify.isChecked()
+
+    # 3. Theme toggling
+    win.is_dark = True
+    assert win.is_dark is True
+    win.is_dark = False
+    assert win.is_dark is False
+
+    # 4. Modify settings and verify get_settings()
+    custom_cfg = {
+        "interface": "Mô phỏng (Simulation)",
+        "threshold": "Nhạy cao (2 luồng / 3s)",
+        "auto_block": False,
+        "desktop_notify": False,
+    }
+    win.set_settings(custom_cfg)
+    current = win.get_settings()
+    assert current["interface"] == "Mô phỏng (Simulation)"
+    assert current["threshold"] == "Nhạy cao (2 luồng / 3s)"
+    assert current["auto_block"] is False
+    assert current["desktop_notify"] is False
+
+    # 5. Save & reject actions
+    win.save()
+    assert saved_payload["interface"] == "Mô phỏng (Simulation)" and saved_payload["auto_block"] is False
+    win.reject(); win.hide()
 
 
 def test_app_controller_lifecycle_and_signals():
@@ -160,8 +180,7 @@ def test_app_controller_lifecycle_and_signals():
     assert not controller.tray.icon().isNull()
 
     controller.start()
-    assert controller._running is True
-    assert controller.tray_app.is_running is True
+    assert controller._running is True and controller.tray_app.is_running is True
 
     # Simulate alert event propagation to ForensicWindow and PopupWindow
     ev = AlertEvent(time.time(), "192.168.1.99", "192.168.1.1", [80, 443], 2, 0.98, 12.0)
@@ -174,6 +193,4 @@ def test_app_controller_lifecycle_and_signals():
     assert "RAM" in controller.popup.lbl_ram.text()
 
     controller.stop()
-    assert controller._running is False
-    assert controller.tray_app.is_running is False
-
+    assert controller._running is False and controller.tray_app.is_running is False

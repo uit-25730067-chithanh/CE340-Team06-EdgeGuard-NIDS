@@ -105,6 +105,16 @@ def get_stylesheet(is_dark: bool) -> str:
         background-color: {c.alert}; color: #FFFFFF; border: none; border-radius: 8px; font-weight: 600; padding: 6px 14px;
     }}
     QPushButton#dangerButton:hover {{ background-color: #DC2626; }}
+    QPushButton#guardActiveBtn {{
+        background-color: transparent; border: 1.5px solid {c.border}; border-radius: 16px;
+        padding: 5px 16px; font-weight: 600; font-size: 12px; color: {c.text_primary};
+    }}
+    QPushButton#guardActiveBtn:hover {{ background-color: {c.button_bg}; border-color: {c.text_secondary}; }}
+    QPushButton#guardPausedBtn {{
+        background-color: {c.accent}; border: 1.5px solid {c.accent}; border-radius: 16px;
+        padding: 5px 16px; font-weight: 600; font-size: 12px; color: #FFFFFF;
+    }}
+    QPushButton#guardPausedBtn:hover {{ background-color: #E05413; }}
     QLabel#titleLabel {{ font-size: 15px; font-weight: 700; color: {c.text_primary}; }}
     QLabel#subtitleLabel {{ font-size: 11px; color: {c.text_secondary}; }}
     QLineEdit, QComboBox {{
@@ -117,6 +127,9 @@ def get_stylesheet(is_dark: bool) -> str:
         background-color: {c.card_bg}; color: {c.text_primary}; selection-background-color: {c.accent};
         selection-color: #FFFFFF; border: 1px solid {c.border}; border-radius: 6px; padding: 4px;
     }}
+    QCheckBox {{ color: {c.text_primary}; spacing: 8px; font-size: 12px; }}
+    QCheckBox::indicator {{ width: 16px; height: 16px; border-radius: 4px; border: 1px solid {c.border}; background: {c.card_bg}; }}
+    QCheckBox::indicator:checked {{ background-color: {c.accent}; border-color: {c.accent}; }}
     QTableWidget {{
         background-color: {c.bg}; border: 1px solid {c.border}; border-radius: 8px; gridline-color: transparent;
         color: {c.text_primary}; selection-background-color: {item_sel}; selection-color: {c.text_primary};

@@ -21,7 +21,8 @@ TRAY_SIZES = [16, 22, 32, 64, 128]
 UI_ICONS = [
     "forensics", "forensics_dark", "close", "close_dark",
     "export", "export_dark", "trash", "trash_dark",
-    "dot_secure", "dot_monitoring", "dot_alert"
+    "settings", "settings_dark", "shield", "shield_dark",
+    "pause", "pause_dark", "dot_secure", "dot_monitoring", "dot_alert"
 ]
 UI_SIZES = [16, 24, 32]
 
