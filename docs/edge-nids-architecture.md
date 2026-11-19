@@ -48,7 +48,7 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
   - Địa chỉ IP nguồn (`src_ip`) và IP đích (`dst_ip`).
   - Cổng nguồn (`src_port`) và cổng đích (`dst_port`).
   - Giao thức mạng (`TCP` / `UDP`).
-  - Độ dài tải trọng tầng 4 (`PacketSniffer.l4_payload_len`, không tính header IP/TCP/UDP và byte đệm Ethernet) và mốc thời gian (`timestamp`).
+  - Độ dài tải trọng tầng 4 (`PacketSniffer.l4_payload_len`, không tính header IP/TCP/UDP và byte đệm Ethernet) và mốc thời gian (`timestamp`). Phương thức này bóc tách chính xác tải trọng tầng 4, loại bỏ hoàn toàn header IP/TCP/UDP và padding Ethernet nhằm đồng bộ với đặc tả chuẩn CIC-IDS2017 (CICFlowMeter).
   - Cờ TCP (`SYN`, `ACK`, `FIN`, `RST`) và kích thước cửa sổ nhận (`tcp_window`).
   - Độ trễ bóc tách header: < 0.10 ms/gói tin (thực nghiệm đạt ~0.006 ms/gói tin).
 - **Cơ chế mô phỏng không đặc quyền (Zero-Privilege Simulation):** Tích hợp bộ phát luồng gói tin mô phỏng `simulate_traffic_stream`, `simulate_attack_stream` và `generate_simulated_packets` giúp kiểm thử tự động tại bàn mà không yêu cầu quyền root/admin (`sudo`). Phát luồng gói tin 2 chiều đối xứng (SYN probe + RST/ACK reply cho PortScan; Client request + Server reply cho Benign) đảm bảo luồng mạng đạt tối thiểu 2 gói tin để FlowExtractor trích xuất đầy đủ 15 đặc trưng luồng trước khi đưa vào mô hình học sâu.
@@ -131,4 +131,5 @@ Bảng đối chứng A/B giữa Baseline FP32 (Phase 03) và INT8 dynamic `QUIn
 | **Mức tải CPU (CPU Load)** | Dự kiến < 5.0% | Mục tiêu < 1.5% | **< 1.5%** | [TBD - Phase 07] |
 
 > [!NOTE]
-> Số liệu FP32 và INT8 ở bảng trên lấy từ `draft/edgeguard-app/reports/phase04_int8_quantization.json` (độ trễ đo xen kẽ 5,000 lượt trong cùng một lần chạy). Với mô hình 7,602 tham số, lợi ích đo được của INT8 là dung lượng trọng số, không phải tốc độ. Toàn bộ phép đo tài nguyên hệ thống hoàn chỉnh sẽ được thực thi bằng `scripts/measure_latency.py` trong Phase 07. Tuyệt đối tuân thủ chính sách Zero-Synthetic Benchmark của môn học CE340.
+> - Chuẩn hóa tiền xử lý: `PacketSniffer.l4_payload_len` bóc tách tải trọng tầng 4 (loại bỏ header IP/TCP/UDP và Ethernet padding) để đồng bộ tuyệt đối với đặc tả trích xuất CIC-IDS2017.
+> - Số liệu FP32 và INT8 ở bảng trên lấy từ `draft/edgeguard-app/reports/phase04_int8_quantization.json` (độ trễ đo xen kẽ 5,000 lượt trong cùng một lần chạy). Với mô hình 7,602 tham số, lợi ích đo được của INT8 là dung lượng trọng số, không phải tốc độ. Toàn bộ phép đo tài nguyên hệ thống hoàn chỉnh sẽ được thực thi bằng `scripts/measure_latency.py` trong Phase 07. Tuyệt đối tuân thủ chính sách Zero-Synthetic Benchmark của môn học CE340.
