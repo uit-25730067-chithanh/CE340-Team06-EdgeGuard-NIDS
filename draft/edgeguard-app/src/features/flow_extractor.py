@@ -106,9 +106,9 @@ class FlowExtractor:
             flow.ack_flag_cnt += 1
         return (flow.src_ip, flow.src_port, flow.dst_ip, flow.dst_port, flow.proto)
 
-    def extract_raw_features(self, *args, **kwargs) -> np.ndarray:
-        """Extract raw 15-D feature vector matching FEATURE_NAMES_15 order."""
-        flow = self._lookup_flow(*args, **kwargs)
+    @staticmethod
+    def raw_features_from_record(flow: Optional[FlowRecord]) -> np.ndarray:
+        """Extract raw 15-D feature vector directly from a FlowRecord instance with zero division guard."""
         if flow is None or not flow.packet_times:
             return np.array([0.0] * 14 + [-1.0], dtype=np.float32).reshape(1, 15)
 
@@ -130,8 +130,6 @@ class FlowExtractor:
         else:
             iat_mean, iat_std = 0.0, 0.0
 
-        # CICFlowMeter uses integer division (matches floor(bwd/fwd) on 100% of the CIC-IDS2017 rows we use);
-        # a float ratio changes 186/400 holdout rows and drops PortScan recall from 0.99 to 0.96.
         down_up = float(int(bwd_pkts) // int(fwd_pkts)) if fwd_pkts > 0 else 0.0
 
         raw = [
@@ -140,6 +138,13 @@ class FlowExtractor:
             float(flow.syn_flag_cnt), float(flow.ack_flag_cnt), down_up, float(flow.init_bwd_win_byts)
         ]
         return np.array(raw, dtype=np.float32).reshape(1, 15)
+
+    def extract_raw_features(self, *args, **kwargs) -> np.ndarray:
+        """Extract raw 15-D feature vector matching FEATURE_NAMES_15 order."""
+        if args and isinstance(args[0], FlowRecord):
+            return self.raw_features_from_record(args[0])
+        flow = self._lookup_flow(*args, **kwargs)
+        return self.raw_features_from_record(flow)
 
     def extract_feature_vector(self, *args, normalize: bool = True, **kwargs) -> np.ndarray:
         """Extract 15-D feature vector (1, 15) with on-device log1p scaling by default."""

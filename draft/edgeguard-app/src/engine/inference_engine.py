@@ -27,32 +27,6 @@ except ImportError:
         from flow_extractor import FlowExtractor, FlowRecord
 
 
-def _extract_from_flow_record(flow: FlowRecord) -> np.ndarray:
-    """Extract 15-D raw feature vector directly from a FlowRecord instance."""
-    dur_sec = max(0.0, flow.last_time - flow.start_time)
-    dur_us = dur_sec * 1e6
-    fwd_pkts, bwd_pkts = float(flow.tot_fwd_pkts), float(flow.tot_bwd_pkts)
-    fwd_len, bwd_len = float(flow.totlen_fwd_pkts), float(flow.totlen_bwd_pkts)
-    fwd_mean = (fwd_len / fwd_pkts) if fwd_pkts > 0 else 0.0
-    bwd_mean = (bwd_len / bwd_pkts) if bwd_pkts > 0 else 0.0
-    byts_s = (fwd_len + bwd_len) / dur_sec if dur_sec > 1e-7 else 0.0
-    pkts_s = (fwd_pkts + bwd_pkts) / dur_sec if dur_sec > 1e-7 else 0.0
-    times = flow.packet_times
-    if len(times) > 1:
-        iats = [(times[i] - times[i - 1]) * 1e6 for i in range(1, len(times))]
-        iat_mean = sum(iats) / len(iats)
-        iat_std = (sum((x - iat_mean) ** 2 for x in iats) / (len(iats) - 1)) ** 0.5
-    else:
-        iat_mean, iat_std = 0.0, 0.0
-    down_up = float(int(bwd_pkts) // int(fwd_pkts)) if fwd_pkts > 0 else 0.0
-    raw = [
-        dur_us, fwd_pkts, bwd_pkts, fwd_len, bwd_len,
-        fwd_mean, bwd_mean, byts_s, pkts_s, iat_mean, iat_std,
-        float(flow.syn_flag_cnt), float(flow.ack_flag_cnt), down_up, float(flow.init_bwd_win_byts),
-    ]
-    return np.array(raw, dtype=np.float32).reshape(1, 15)
-
-
 class InferenceEngine:
     """Edge AI ONNX CPU Inference Engine for real-time network flow classification."""
 
@@ -104,9 +78,15 @@ class InferenceEngine:
         self.input_name = self.session.get_inputs()[0].name
 
     def preprocess(self, input_data: Any) -> np.ndarray:
-        """Convert 15-vector, 13-vector, or FlowRecord into normalized float32 (N, 13) array."""
+        """Convert 15-vector, 13-vector, FlowRecord, or List[FlowRecord] into normalized float32 (N, 13) array."""
         if isinstance(input_data, FlowRecord):
-            raw_15 = _extract_from_flow_record(input_data)
+            raw_15 = FlowExtractor.raw_features_from_record(input_data)
+            arr = FlowExtractor.normalize_vector(raw_15)[:, MODEL_FEATURE_INDICES]
+            return np.ascontiguousarray(arr, dtype=np.float32)
+
+        if isinstance(input_data, (list, tuple)) and len(input_data) > 0 and isinstance(input_data[0], FlowRecord):
+            raw_rows = [FlowExtractor.raw_features_from_record(f) for f in input_data]
+            raw_15 = np.vstack(raw_rows)
             arr = FlowExtractor.normalize_vector(raw_15)[:, MODEL_FEATURE_INDICES]
             return np.ascontiguousarray(arr, dtype=np.float32)
 
@@ -123,8 +103,12 @@ class InferenceEngine:
         return np.ascontiguousarray(arr, dtype=np.float32)
 
     def predict(self, input_data: Any) -> Dict[str, Any]:
-        """Perform inference on input data and return structured classification packet."""
+        """Perform inference on single flow and return structured classification packet."""
         x = self.preprocess(input_data)
+        if x.shape[0] > 1:
+            raise ValueError(
+                f"predict() only accepts single flow vector of shape (1, 15) or (15,). For batches, use predict_batch(). (Got batch size {x.shape[0]})"
+            )
         t0 = time.perf_counter_ns()
         raw_out = self.session.run(None, {self.input_name: x})[0]
         latency_us = (time.perf_counter_ns() - t0) / 1000.0
@@ -144,6 +128,10 @@ class InferenceEngine:
     def predict_flow(self, flow_input: Any) -> Tuple[int, float, float]:
         """Classify single flow. Returns (label, portscan_probability, latency_ms)."""
         x = self.preprocess(flow_input)
+        if x.shape[0] > 1:
+            raise ValueError(
+                f"predict_flow() only accepts single flow vector of shape (1, 15) or (15,). For batches, use predict_batch(). (Got batch size {x.shape[0]})"
+            )
         t0 = time.perf_counter_ns()
         raw_out = self.session.run(None, {self.input_name: x})[0]
         latency_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
