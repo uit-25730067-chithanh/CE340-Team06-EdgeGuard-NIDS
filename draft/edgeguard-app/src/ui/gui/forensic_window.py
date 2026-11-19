@@ -8,8 +8,10 @@ Lead: Dang Chi Thanh (25730067).
 
 import csv
 import time
+from pathlib import Path
 from typing import Any, Dict, List, Optional
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QComboBox, QDialog, QFileDialog, QHBoxLayout, QHeaderView,
     QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout
@@ -40,7 +42,6 @@ class ForensicWindow(QDialog):
         super().__init__(parent)
         self.is_dark = is_system_dark_mode() if is_dark is None else is_dark
         self.flows_data: List[Dict[str, Any]] = []
-
         self.setWindowTitle("EdgeGuard NIDS - Nhật Ký Điều Tra & Pháp Y Mạng")
         self.resize(760, 480)
         self.setMinimumSize(740, 440)
@@ -67,9 +68,14 @@ class ForensicWindow(QDialog):
         self.combo_filter = QComboBox(self)
         self.combo_filter.addItems(["Tất cả kết luận", "Chỉ mối đe dọa (PortScan)", "Chỉ luồng an toàn (Benign)"])
         self.combo_filter.currentIndexChanged.connect(self._apply_filter)
-        self.btn_export = QPushButton("Xuất Báo Cáo CSV", self)
+
+        assets_dir = Path(__file__).resolve().parents[3] / "assets"
+        self.btn_export, self.btn_clear = QPushButton("Xuất Báo Cáo CSV", self), QPushButton("Xóa Nhật Ký", self)
+        self.btn_export.setIcon(QIcon(str(assets_dir / "icon_export.svg")))
+        self.btn_export.setIconSize(QSize(16, 16))
         self.btn_export.clicked.connect(self.export_csv)
-        self.btn_clear = QPushButton("Xóa Nhật Ký", self)
+        self.btn_clear.setIcon(QIcon(str(assets_dir / "icon_trash.svg")))
+        self.btn_clear.setIconSize(QSize(16, 16))
         self.btn_clear.clicked.connect(self.clear_logs)
 
         for w in (self.txt_filter_ip, self.combo_filter): top_bar.addWidget(w)
@@ -84,8 +90,7 @@ class ForensicWindow(QDialog):
         header = self.table.horizontalHeader()
         header.setSortIndicatorShown(True)
         header.setSectionResizeMode(QHeaderView.ResizeToContents)
-        for col in (1, 2):
-            header.setSectionResizeMode(col, QHeaderView.Stretch)
+        for col in (1, 2): header.setSectionResizeMode(col, QHeaderView.Stretch)
         self.table.setSelectionBehavior(QTableWidget.SelectRows)
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.table.setSortingEnabled(True)
@@ -122,15 +127,10 @@ class ForensicWindow(QDialog):
         vf = self.combo_filter.currentText()
         src = f"{record.get('src_ip', '')}:{record.get('src_port', '')}".lower()
         dst = f"{record.get('dst_ip', '')}:{record.get('dst_port', '')}".lower()
-        proto = str(record.get("proto", "")).lower()
-        raw_verdict = str(record.get("verdict", "BENIGN")).upper()
-
-        if q and (q not in src and q not in dst and q not in proto):
-            return False
-        if vf in ("Chỉ mối đe dọa (PortScan)", "Threats Only") and raw_verdict != "PORTSCAN":
-            return False
-        if vf in ("Chỉ luồng an toàn (Benign)", "Benign Only") and raw_verdict != "BENIGN":
-            return False
+        proto, raw_verdict = str(record.get("proto", "")).lower(), str(record.get("verdict", "BENIGN")).upper()
+        if q and (q not in src and q not in dst and q not in proto): return False
+        if vf in ("Chỉ mối đe dọa (PortScan)", "Threats Only") and raw_verdict != "PORTSCAN": return False
+        if vf in ("Chỉ luồng an toàn (Benign)", "Benign Only") and raw_verdict != "BENIGN": return False
         return True
 
     def _set_row_items(self, row_idx: int, r: Dict[str, Any]) -> None:
@@ -186,8 +186,7 @@ class ForensicWindow(QDialog):
         with open(target_path, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
             writer.writeheader()
-            for r in export_data:
-                writer.writerow(r)
+            writer.writerows(export_data)
         return target_path
 
     def clear_logs(self) -> None:

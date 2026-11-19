@@ -114,12 +114,20 @@ def get_stylesheet(is_dark: bool) -> str:
         background-color: {c.button_bg};
         border: 1px solid {c.border};
         border-radius: 6px;
-        padding: 0px;
-        font-size: 14px;
+        padding: 4px;
         min-width: 28px;
         min-height: 28px;
+        max-width: 28px;
+        max-height: 28px;
+        outline: none;
     }}
-    QPushButton#iconBtn:hover {{ background-color: {c.button_hover}; }}
+    QPushButton#iconBtn:hover {{
+        background-color: {c.button_hover};
+        border-color: {c.accent};
+    }}
+    QPushButton#iconBtn:pressed {{
+        background-color: {c.border};
+    }}
     QPushButton#dangerButton {{
         background-color: {c.alert};
         color: #FFFFFF;
