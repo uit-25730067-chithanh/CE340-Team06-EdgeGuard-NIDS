@@ -6,6 +6,7 @@ Course: CE340 - AI for Embedded Systems, UIT.
 Lead: Dang Chi Thanh (25730067).
 """
 
+import time
 from typing import Callable, Optional
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -27,6 +28,7 @@ class PopupWindow(QWidget):
         self.on_open_forensics = on_open_forensics
         self.is_dark = False
         self.current_threat_ip: Optional[str] = None
+        self.start_time = time.time()
 
         self.setFixedSize(340, 460)
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Popup | Qt.WindowStaysOnTopHint)
@@ -59,19 +61,15 @@ class PopupWindow(QWidget):
         header.addStretch()
 
         self.btn_theme = QPushButton("🌓", self.frame)
-        self.btn_theme.setFixedSize(28, 28)
-        self.btn_theme.clicked.connect(self.toggle_theme)
-
         self.btn_forensics = QPushButton("📊", self.frame)
-        self.btn_forensics.setFixedSize(28, 28)
+        self.btn_close = QPushButton("✕", self.frame)
+        self.btn_theme.clicked.connect(self.toggle_theme)
         if self.on_open_forensics:
             self.btn_forensics.clicked.connect(self.on_open_forensics)
-
-        self.btn_close = QPushButton("✕", self.frame)
-        self.btn_close.setFixedSize(28, 28)
         self.btn_close.clicked.connect(self.hide)
 
         for btn in (self.btn_theme, self.btn_forensics, self.btn_close):
+            btn.setFixedSize(28, 28)
             header.addWidget(btn)
         frame_layout.addLayout(header)
 
@@ -79,11 +77,10 @@ class PopupWindow(QWidget):
         radar_box = QVBoxLayout()
         radar_box.setAlignment(Qt.AlignCenter)
         self.radar = RadarWidget(self.frame)
-        radar_box.addWidget(self.radar, alignment=Qt.AlignCenter)
-
         self.lbl_status = QLabel("NETWORK SECURE", self.frame)
         self.lbl_status.setAlignment(Qt.AlignCenter)
         self.lbl_status.setStyleSheet("font-weight: 700; font-size: 13px; color: #10B981;")
+        radar_box.addWidget(self.radar, alignment=Qt.AlignCenter)
         radar_box.addWidget(self.lbl_status)
         frame_layout.addLayout(radar_box)
 
@@ -109,20 +106,20 @@ class PopupWindow(QWidget):
         threat_layout.setContentsMargins(8, 8, 8, 8)
         self.lbl_threat_info = QLabel("No active intrusion threats detected.", self.threat_card)
         self.lbl_threat_info.setWordWrap(True)
-        threat_layout.addWidget(self.lbl_threat_info)
         self.btn_block = QPushButton("Block IP Now", self.threat_card)
         self.btn_block.setObjectName("dangerButton")
         self.btn_block.setVisible(False)
         self.btn_block.clicked.connect(self._on_block_clicked)
-        threat_layout.addWidget(self.btn_block)
+        for w in (self.lbl_threat_info, self.btn_block):
+            threat_layout.addWidget(w)
         frame_layout.addWidget(self.threat_card)
 
         # 5. Footer
         footer = QHBoxLayout()
         self.lbl_uptime = QLabel("Uptime: 00:00:00", self.frame)
-        self.lbl_uptime.setObjectName("subtitleLabel")
         self.lbl_guard_mode = QLabel("Protected", self.frame)
-        self.lbl_guard_mode.setObjectName("subtitleLabel")
+        for lbl in (self.lbl_uptime, self.lbl_guard_mode):
+            lbl.setObjectName("subtitleLabel")
         footer.addWidget(self.lbl_uptime)
         footer.addStretch()
         footer.addWidget(self.lbl_guard_mode)
@@ -142,6 +139,12 @@ class PopupWindow(QWidget):
 
     def update_telemetry(self, pps: float, flows: int, ram_delta_mb: float = 0.0, ram_total_mb: float = 0.0, **kwargs) -> None:
         """Refresh hardware and network telemetry numbers with clear SLA distinction."""
+        elapsed = int(time.time() - getattr(self, "start_time", time.time()))
+        h = elapsed // 3600
+        m = (elapsed % 3600) // 60
+        s = elapsed % 60
+        self.lbl_uptime.setText(f"Uptime: {h:02d}:{m:02d}:{s:02d}")
+
         if "ram_mb" in kwargs:
             ram_val = kwargs["ram_mb"]
             self.lbl_pkts.setText(f"{int(pps)} pkt/s\nSpeed")
@@ -152,8 +155,9 @@ class PopupWindow(QWidget):
         self.lbl_pkts.setText(f"{int(pps)} pkt/s\nSpeed")
         self.lbl_flows.setText(f"{flows}\nFlows")
         self.lbl_ram.setText(f"+{ram_delta_mb:.1f} MB\nΔRAM")
+        sla_tag = "PASSED" if ram_delta_mb <= 10.0 else "EXCEEDED"
         self.lbl_ram.setToolTip(
-            f"NIDS Delta RAM: {ram_delta_mb:.2f} MB (SLA ≤ 10.0 MB: PASSED)\n"
+            f"NIDS Delta RAM: {ram_delta_mb:.2f} MB (SLA ≤ 10.0 MB: {sla_tag})\n"
             f"Total Process RSS (Python + Qt): {ram_total_mb:.1f} MB"
         )
 

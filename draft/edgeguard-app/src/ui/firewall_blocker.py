@@ -18,8 +18,7 @@ from typing import List, Optional, Set
 logger = logging.getLogger("EdgeGuard.Firewall")
 
 DEFAULT_PROTECTED_IPS: Set[str] = {
-    "192.168.1.1",
-    "8.8.8.8", "8.8.4.4", "1.1.1.1", "1.0.0.1", "9.9.9.9",
+    "192.168.1.1", "8.8.8.8", "8.8.4.4", "1.1.1.1", "1.0.0.1", "9.9.9.9",
 }
 
 
@@ -52,6 +51,10 @@ def _detect_system_protected_ips() -> Set[str]:
             m = re.search(r"default via (\S+)", out)
             if m:
                 protected.add(m.group(1).strip())
+        elif sys_name == "windows":
+            out = subprocess.run(["route", "print", "0.0.0.0"], capture_output=True, text=True, timeout=1.0).stdout
+            for gw in re.findall(r"0\.0\.0\.0\s+0\.0\.0\.0\s+(\d{1,3}(?:\.\d{1,3}){3})", out):
+                protected.add(gw.strip())
     except Exception:
         pass
     return {ip for ip in protected if ip}
@@ -59,6 +62,8 @@ def _detect_system_protected_ips() -> Set[str]:
 
 class FirewallBlocker:
     """Manages system firewall rules to isolate malicious IPs."""
+
+    _detect_system_protected_ips = staticmethod(_detect_system_protected_ips)
 
     def __init__(self, dry_run: bool = False, protected_ips: Optional[Set[str]] = None):
         self.dry_run = dry_run
@@ -117,13 +122,13 @@ class FirewallBlocker:
         return None
 
     def _exec_firewall(self, clean_ip: str, is_add: bool) -> bool:
-        """Execute system command for firewall modification."""
+        """Execute system command for firewall modification with timeout protection."""
         cmd = self._build_firewall_cmd(clean_ip, is_add)
         if not cmd:
             logger.warning("Unsupported OS for firewall: %s", self.os_type)
             return False
         try:
-            res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            res = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=2.0)
             return res.returncode == 0
         except Exception as exc:
             logger.error("Failed to execute firewall command for %s: %s", clean_ip, exc)
@@ -180,8 +185,4 @@ class FirewallBlocker:
 
     def clear_all(self) -> int:
         """Remove all active blocks."""
-        count = 0
-        for ip in list(self._blocked_ips):
-            if self.unblock_ip(ip):
-                count += 1
-        return count
+        return sum(1 for ip in list(self._blocked_ips) if self.unblock_ip(ip))

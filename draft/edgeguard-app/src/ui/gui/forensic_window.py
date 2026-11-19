@@ -82,12 +82,14 @@ class ForensicWindow(QDialog):
         if len(self.flows_data) > 500:
             self.flows_data.pop(0)
 
-        # O(1) incremental insertion if record matches active query
-        if self._matches_filter(record):
+        has_filter = bool(self.txt_filter_ip.text().strip()) or (self.combo_filter.currentIndex() != 0)
+        if not has_filter:
             self.table.insertRow(0)
             self._set_row_items(0, record)
             if self.table.rowCount() > 500:
                 self.table.removeRow(self.table.rowCount() - 1)
+        else:
+            self._apply_filter()
 
         self._update_stats_label()
 
@@ -152,10 +154,15 @@ class ForensicWindow(QDialog):
         if not target_path:
             return ""
 
+        export_data = [r for r in self.flows_data if self._matches_filter(r)]
+        fieldnames = [
+            "timestamp", "src_ip", "src_port", "dst_ip", "dst_port",
+            "proto", "verdict", "confidence", "flow_byts_s", "syn_count"
+        ]
         with open(target_path, "w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=list(self.flows_data[0].keys()) if self.flows_data else self.COLUMNS)
+            writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
             writer.writeheader()
-            for r in self.flows_data:
+            for r in export_data:
                 writer.writerow(r)
         return target_path
 

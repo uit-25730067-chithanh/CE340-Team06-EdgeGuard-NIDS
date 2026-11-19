@@ -22,35 +22,37 @@
   - Thiết kế máy trạng thái an ninh 3 cấp: 🟢 SECURE, 🟡 MONITORING, 🔴 ALERT.
   - Phạm vi trách nhiệm: Thuộc phân hệ Giao diện & Kiến trúc thời gian thực do một mình Đặng Chí Thanh (MSSV: 25730067) đảm nhiệm theo ma trận phân công 50% - 50% của đề tài; Bùi Thị Mỷ Cẩm (MSSV: 25730013) giữ vai trò Reviewer phản biện.
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
-  - Trải qua 4 vòng review phản biện chuyên sâu (--hard review) từ Hội đồng Kiểm toán và Gemini Reviewer:
+  - Trải qua 5 vòng review phản biện chuyên sâu (--hard review) từ Hội đồng Kiểm toán và Gemini Reviewer:
     + Vòng 1: Kiểm toán 14 điểm phản biện ban đầu về máy trạng thái, AppleScript injection và CLI daemon.
     + Vòng 2: Phát hiện các lỗ hổng an ninh hạt nhân: né tránh AI qua Benign Flow Freezing, triệt tiêu cảnh báo tấn công đơn cổng (SYN Flood/SSH brute-force), bẫy Deadlock trong `set_state`, rò rỉ bộ nhớ `packet_times`, đoạn mã UDP loopback và nguy cơ Fork Bomb DoS trong thông báo desktop.
     + Vòng 3: Phát hiện lỗi crash tại `AppController` (`TypeError`), cơ chế tường lửa giả lập khi thiếu root, ngụy tạo số liệu RAM trên GUI, rác nhị phân PNG trong Git và vi phạm trần 200 dòng mã nguồn.
     + Vòng 4: Phát hiện 7 điểm kỹ thuật then chốt: Silent Alert Loss trong `notification.py`, nguy cơ Self-DoS Gateway tại quán Wi-Fi Cafe trong `firewall_blocker.py`, báo động giả do đếm trùng luồng kéo dài trong `threat_tracker.py`, nguy cơ né tránh AI bằng gói tin đuôi (Tail-Packet Evasion) trong `tray_app.py`, đóng băng UI trong `forensic_window.py`, hiển thị RAM Telemetry gây hiểu lầm vi phạm SLA nhúng, và lệch pha số liệu kiểm thử (Doc-Drift).
-  - Tác giả Đặng Chí Thanh trực tiếp xử lý triệt để toàn bộ 7 hành động yêu cầu của Vòng 4:
-    1. Cơ chế Pacing trong `notification.py` điều tiết 1.0s chống fork bomb, xử lý tràn hàng đợi bằng cách loại bỏ thông báo cũ nhất khi đầy để không nuốt mất cảnh báo mới.
-    2. Nâng cấp `FirewallBlocker` tự động phát hiện Default Gateway thực tế (`route -n get default` / `ip route`) và địa chỉ IP card mạng của chính máy nạn nhân (dummy socket / `psutil`), chống tự cô lập mạng Internet (Self-DoS).
-    3. Cập nhật tuple 5 phần tử `(now, dst_port, prob, dst_ip, flow_id)` trong `ThreatTracker`, tách biệt rành mạch ngưỡng PortScan đa cổng (`distinct_ports >= 2` và `distinct_flows >= 3`) và Targeted Flood đơn cổng (`distinct_flows >= 3` hoặc `total_hits >= 15`), triệt tiêu hoàn toàn báo động giả khi 1 luồng đơn được đánh giá nhiều lần.
-    4. Hiện thực hóa Final Flush Evaluation trong `tray_app.py`, đánh giá vét chót các gói đuôi trước khi luồng hết hạn, triệt tiêu kẽ hở Tail-Packet Evasion.
-    5. Tối ưu O(1) chèn dòng đơn lẻ `insertRow(0)` và `_matches_filter` trong `forensic_window.py`, ngăn chặn hiện tượng đóng băng giao diện khi nhận lượng lớn luồng mạng.
-    6. Nâng cấp tín hiệu Telemetry 4 tham số `(pps, flows, ram_delta_mb, ram_total_mb)` và hiển thị rõ ràng `+X.X MB ΔRAM` trên popup kèm Tooltip SLA CE340 (Delta RSS <= 10.0 MB).
-    7. Đồng bộ toàn diện số liệu kiểm thử trên `README.md`, `phase-06-desktop-tray-ui-application.md`, liên kết Sub-plan `plans/edgeguard-desktop-tray-gui/plan.md` trong `plans/plan.md`, bổ sung quy tắc `.gitignore` và untrack tệp ảnh `feature_importance_top15.png`.
+    + Vòng 5: Phát hiện 8 điểm kỹ thuật trọng yếu: Silent Alerting khi chạy thật trong `notification.py`, `_exec_firewall` thiếu `timeout=2.0`, thiếu dò Default Gateway trên Windows, hiện tượng Benign Flow Starvation trên khay hệ thống, thiếu native tray warning message và popup auto-show khi bị tấn công trong `app_controller.py`, Ghost rows và CSV desync trong `forensic_window.py`, Uptime đứng yên và SLA tooltip hardcode trong `popup_window.py`, và dung lượng tệp ảnh `docs/cover.png` (1.68 MB).
+  - Tác giả Đặng Chí Thanh trực tiếp xử lý triệt để toàn bộ 8 hành động yêu cầu của Vòng 5:
+    1. Bổ sung `_is_os_notification_enabled()` kích hoạt mặc định OS notification khi chạy thật và tự động tắt khi chạy trong test suite (`pytest`), loại bỏ cảnh báo quá hạn (>5s) chống Head-of-Line blocking.
+    2. Bổ sung tham số `timeout=2.0` cho lệnh `_exec_firewall` trong `firewall_blocker.py`, ngăn chặn nguy cơ đơ luồng Qt GUI chính khi thực thi lệnh hệ thống.
+    3. Hiện thực hóa nhánh dò Default Gateway cho Windows bằng lệnh `route print 0.0.0.0` phân tích regex trong `_detect_system_protected_ips`.
+    4. Bổ sung tham số `on_flow` vào `TrayApp`, thực hiện lấy mẫu luồng Benign (tối đa 4 luồng/giây, interval 0.25s) và phát callback `self.on_flow(...)`, giải quyết dứt điểm lỗi Benign Flow Starvation trên forensic table.
+    5. Kết nối `self.tray.showMessage(...)` và tự động hiển thị/nâng cửa sổ Pop-up khi chuyển sang trạng thái `ALERT` có sự kiện trong `app_controller.py`.
+    6. Đồng bộ bảng với `flows_data` khi filter đang kích hoạt và xuất file CSV theo bộ lọc với schema cố định 10 cột chuẩn mực trong `forensic_window.py`.
+    7. Cập nhật `lbl_uptime` động dựa trên `self.start_time` và chuyển SLA tooltip RAM sang logic động (`PASSED` khi `ram_delta_mb <= 10.0`, ngược lại `EXCEEDED`).
+    8. Nén tối ưu tệp ảnh raster `docs/cover.png` bằng Pillow quantize 192 màu xuống 195 KB (giảm 88.4%), bảo vệ Git packfile.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
   - Điểm khởi chạy `draft/edgeguard-app/main.py` hỗ trợ đầy đủ cả chế độ GUI (`--gui`) và CLI (`--cli`).
   - Giao diện đồ họa PySide6: `src/ui/gui/popup_window.py`, `src/ui/gui/forensic_window.py`, `src/ui/gui/tray_icon.py`, `src/ui/gui/app_controller.py`.
   - Bộ vector assets SVG chuẩn mực tại `draft/edgeguard-app/assets/` (`icon_secure.svg`, `icon_monitoring.svg`, `icon_alert.svg`).
   - Module an ninh mạng & tường lửa: `src/ui/firewall_blocker.py`, `src/ui/tray_app.py`, `src/ui/threat_tracker.py`, `src/ui/notification.py`.
   - Bộ kiểm thử toàn diện: `tests/test_tray_app.py`, `tests/test_tray_app_advanced.py`, `tests/test_sniffer_buffer.py`, `tests/test_sniffer_headers.py`, `tests/test_gui_app.py`, `tests/test_firewall.py`.
-  - Toàn bộ 9/9 yêu cầu hành động của Review Vòng 3 đã hoàn tất, đóng gói sẵn sàng cho quyết định nghiệm thu và merge của User.
+  - Toàn bộ 8/8 yêu cầu hành động của Review Vòng 5 đã hoàn tất, đóng gói sẵn sàng cho quyết định nghiệm thu và merge của User.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
-  - Bộ kiểm thử tự động pytest: Đạt **102/102 passed** (102 passed, 1 skipped trên tổng 103 items; 1 skipped trên môi trường thiếu CSV raw tmp/), 0 runtime error.
+  - Bộ kiểm thử tự động pytest: Đạt **103/103 passed** (103 passed, 1 skipped trên tổng 104 items; 1 skipped trên môi trường thiếu CSV raw tmp/), 0 runtime error.
   - Khởi chạy ứng dụng GUI headless: `python3 main.py --gui --simulate --duration 1.0` hoàn thành exit code 0.
   - Khởi chạy ứng dụng CLI console: `python3 main.py --cli --simulate --duration 1.0` hoàn thành exit code 0.
   - Kiểm định 7 tầng `python3 verify_final.py`: Đạt **100% CHECKS PASSED trên cả 7 tầng**.
   - Kiểm toán cú pháp và tài liệu `python3 scripts/doc_scout.py`: 0 em-dash, 0 raw LaTeX dollar.
   - Mức tiêu thụ bộ nhớ RAM: Delta RSS đạt **6.59 MB** (đáp ứng nghiêm ngặt cam kết SLA nhúng <= 10.0 MB).
   - Độ trễ phản hồi cảnh báo: Đạt **0.055 ms** (đáp ứng nghiêm ngặt cam kết SLA < 50 ms).
-  - Trạng thái PR #25: Đang mở (In Review), đã xử lý dứt điểm toàn bộ 7 yêu cầu phản biện của Vòng 4.
+  - Trạng thái PR #25: Đang mở (In Review), đã xử lý dứt điểm toàn bộ 8 yêu cầu phản biện của Vòng 5.
 
 ---
 

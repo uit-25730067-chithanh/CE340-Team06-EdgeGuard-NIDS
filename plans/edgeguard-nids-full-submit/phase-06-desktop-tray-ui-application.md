@@ -139,7 +139,7 @@ TIÊU CHUẨN KIỂM ĐỊNH DESKTOP SYSTEM TRAY GUARD UI (PASSED):
      - Độ trễ suy luận (Inference Latency ms): 0.022 ms
   4. Graceful shutdown: Đóng socket và luồng an toàn khi nhận SIGINT / Ctrl+C.
   5. Giám sát RAM: Tổng mức tiêu thụ Delta RSS duy trì 6.59 MB <= 10.0 MB.
-  6. Toàn bộ 103 test items pytest (102 passed, 1 skipped) và 7/7 tầng verify_final.py passed 100%.
+  6. Toàn bộ 104 test items pytest (103 passed, 1 skipped) và 7/7 tầng verify_final.py passed 100%.
 ```
 
 > 📌 **Sub-plan chi tiết triển khai GUI & Tường lửa:** [`plans/edgeguard-desktop-tray-gui/plan.md`](../edgeguard-desktop-tray-gui/plan.md) (Gồm 4 phase: Nền tảng assets/tường lửa, Tray icon & Pop-up PySide6, Forensic log & Controller, và Visual audit / Packaging).

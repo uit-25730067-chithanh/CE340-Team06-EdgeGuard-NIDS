@@ -29,12 +29,16 @@ class TrayApp:
         model_path: Optional[str] = None,
         on_alert: Optional[Callable[[AlertEvent], None]] = None,
         on_state_change: Optional[Callable[[SecurityState, SecurityState], None]] = None,
+        on_flow: Optional[Callable[[Dict[str, Any]], None]] = None,
         eval_packet_stride: int = 5,
     ) -> None:
         self.interface, self.mode, self.simulate = interface, mode, simulate
         self.threshold, self.window_sec = max(2, int(threshold)), float(window_sec)
         self.eval_packet_stride = max(1, int(eval_packet_stride))
         self.on_alert, self.on_state_change = on_alert, on_state_change
+        self.on_flow = on_flow
+        self._last_flow_sample_time = 0.0
+        self._flow_sample_interval_sec = 0.25
         self._process = psutil.Process(os.getpid())
         self._baseline_rss = self._process.memory_info().rss
         self._lock = threading.RLock()
@@ -116,6 +120,22 @@ class TrayApp:
                     if self.on_alert:
                         self.on_alert(ev)
                     dispatch_desktop_notification(ev)
+            elif self.on_flow and (now - self._last_flow_sample_time >= self._flow_sample_interval_sec):
+                self._last_flow_sample_time = now
+                dur = max(0.0001, flow.last_time - flow.start_time)
+                tot_bytes = flow.totlen_fwd_pkts + flow.totlen_bwd_pkts
+                self.on_flow({
+                    "timestamp": now,
+                    "src_ip": flow.src_ip,
+                    "src_port": flow.src_port,
+                    "dst_ip": flow.dst_ip,
+                    "dst_port": flow.dst_port,
+                    "proto": flow.proto,
+                    "verdict": "BENIGN",
+                    "confidence": float(1.0 - prob),
+                    "flow_byts_s": round(tot_bytes / dur, 1),
+                    "syn_count": flow.syn_flag_cnt,
+                })
 
         if self.state == SecurityState.ALERT and (now - self._last_alert_time > self._alert_cooldown_sec):
             self.set_state(SecurityState.MONITORING if self.extractor.active_flow_count > 0 else SecurityState.SECURE)

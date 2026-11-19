@@ -9,7 +9,7 @@ Lead: Dang Chi Thanh (25730067).
 import time
 from typing import Any, Dict, Optional
 from PySide6.QtCore import QObject, QTimer, Signal
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QSystemTrayIcon
 
 from ..firewall_blocker import FirewallBlocker
 from ..state import AlertEvent, SecurityState
@@ -44,6 +44,7 @@ class AppController(QObject):
             window_sec=3.0,
             on_alert=self._on_tray_alert,
             on_state_change=self._on_tray_state_change,
+            on_flow=self._on_tray_flow,
         )
 
         # UI Components
@@ -57,6 +58,7 @@ class AppController(QObject):
         self.sig_flow_logged.connect(self.forensic_win.add_flow_record)
         self.tray.action_forensics.triggered.connect(self.open_forensics)
         self.tray.action_quit.triggered.connect(self.stop)
+        self.tray.messageClicked.connect(self.toggle_popup)
 
         # Telemetry Timer (every 500 ms)
         self.timer = QTimer(self)
@@ -111,6 +113,10 @@ class AppController(QObject):
         }
         self.sig_flow_logged.emit(record)
 
+    def _on_tray_flow(self, record: Dict[str, Any]) -> None:
+        """Forward sampled flow record from TrayApp to GUI flow logger."""
+        self.sig_flow_logged.emit(record)
+
     def _on_tray_state_change(self, prev: SecurityState, new_state: SecurityState) -> None:
         """Callback from TrayApp when security state changes."""
         self.sig_state_changed.emit(new_state, None)
@@ -119,6 +125,18 @@ class AppController(QObject):
         """Handle state change across popup and tray icon."""
         self.popup.update_security_state(state, event)
         self.tray.set_security_state(state, threat_count=self.tray_app.tracker.total_threats)
+        if state == SecurityState.ALERT and event:
+            ports_desc = f"{len(event.ports)} ports" if event.ports else "multiple ports"
+            self.tray.showMessage(
+                "EdgeGuard NIDS",
+                f"Phát hiện quét cổng từ {event.src_ip} ({ports_desc})!",
+                QSystemTrayIcon.MessageIcon.Warning,
+                3000,
+            )
+            if not self.popup.isVisible():
+                self.popup.show()
+                self.popup.raise_()
+                self.popup.activateWindow()
 
     def _emit_telemetry(self) -> None:
         """Emit periodic system resource metrics to UI based on real process telemetry."""

@@ -8,6 +8,7 @@ import os
 import platform
 import queue
 import subprocess
+import sys
 import threading
 import time
 from .state import AlertEvent
@@ -20,6 +21,16 @@ _worker_lock = threading.Lock()
 _last_dispatch_time = 0.0
 
 
+def _is_os_notification_enabled() -> bool:
+    """Check if desktop OS popups should be dispatched."""
+    val = os.environ.get("EDGEGUARD_ENABLE_OS_NOTIFICATION", "").strip().lower()
+    if val in ("0", "false", "no", "off"):
+        return False
+    if val in ("1", "true", "yes", "on"):
+        return True
+    return "pytest" not in sys.modules and os.environ.get("CI") != "true"
+
+
 def _sanitize_ip(ip_str: str) -> str:
     """Validate and sanitize IP address to prevent command/script injection."""
     try:
@@ -29,13 +40,8 @@ def _sanitize_ip(ip_str: str) -> str:
 
 
 def _send_os_notification(event: AlertEvent) -> None:
-    """Execute native OS notification command.
-
-    Silenced by default to prevent OS desktop notification spam.
-    Set EDGEGUARD_ENABLE_OS_NOTIFICATION=1 to enable real OS popups.
-    """
-    if os.environ.get("EDGEGUARD_ENABLE_OS_NOTIFICATION", "0") != "1":
-        logger.debug("Desktop notification silenced by default.")
+    """Execute native OS notification command."""
+    if not _is_os_notification_enabled():
         return
 
     try:
@@ -60,12 +66,15 @@ def _send_os_notification(event: AlertEvent) -> None:
 
 
 def _notification_worker_loop() -> None:
-    """Background daemon worker with pacing to avoid DoS while delivering all alerts."""
+    """Background daemon worker with pacing and staleness drop to prevent HoL blocking."""
     global _last_dispatch_time
     while True:
         try:
             event = _notification_queue.get()
             now = time.time()
+            if now - event.timestamp > 5.0:
+                _notification_queue.task_done()
+                continue
             elapsed = now - _last_dispatch_time
             if elapsed < 1.0:
                 time.sleep(1.0 - elapsed)
@@ -87,7 +96,7 @@ def _ensure_worker_started() -> None:
 
 def dispatch_desktop_notification(event: AlertEvent) -> None:
     """Queue desktop notification with rate-limiting and bounded buffer."""
-    if os.environ.get("EDGEGUARD_ENABLE_OS_NOTIFICATION", "0") != "1":
+    if not _is_os_notification_enabled():
         return
     _ensure_worker_started()
     try:

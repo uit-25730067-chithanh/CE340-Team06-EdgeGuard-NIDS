@@ -62,7 +62,7 @@ def test_macos_route_firewall_commands(mock_run):
     assert res is True
     mock_run.assert_called_with(
         ["route", "add", "172.16.0.4", "127.0.0.1", "-blackhole"],
-        capture_output=True, text=True, check=False
+        capture_output=True, text=True, check=False, timeout=2.0
     )
 
     # Test unblock
@@ -70,7 +70,7 @@ def test_macos_route_firewall_commands(mock_run):
     assert res_unblock is True
     mock_run.assert_called_with(
         ["route", "delete", "172.16.0.4"],
-        capture_output=True, text=True, check=False
+        capture_output=True, text=True, check=False, timeout=2.0
     )
 
 
@@ -86,7 +86,7 @@ def test_windows_netsh_firewall_commands(mock_run):
     mock_run.assert_called_with(
         ["netsh", "advfirewall", "firewall", "add", "rule",
          "name=EdgeGuard_Block_192.168.1.200", "dir=in", "action=block", "remoteip=192.168.1.200"],
-        capture_output=True, text=True, check=False
+        capture_output=True, text=True, check=False, timeout=2.0
     )
 
 
@@ -138,5 +138,17 @@ def test_firewall_detected_gateway_and_host_protection():
         blocker.block_ip("10.0.0.1")
     with pytest.raises(ValueError, match="Blocking essential gateway or DNS resolver"):
         blocker.block_ip("172.20.10.1")
+
+
+@patch("subprocess.run")
+@patch("platform.system", return_value="Windows")
+def test_windows_gateway_detection(mock_platform, mock_run):
+    """Verify Windows default gateway detection via route print 0.0.0.0 regex."""
+    mock_run.return_value = MagicMock(
+        returncode=0,
+        stdout="Active Routes:\nNetwork Destination Netmask Gateway Interface Metric\n0.0.0.0 0.0.0.0 192.168.1.254 192.168.1.15 25\n"
+    )
+    ips = FirewallBlocker._detect_system_protected_ips()
+    assert "192.168.1.254" in ips
 
 
