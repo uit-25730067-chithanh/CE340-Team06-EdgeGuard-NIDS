@@ -28,7 +28,7 @@ Kế hoạch này là bản phân rã chi tiết (Detailed Sub-plan) phục vụ
 2. **Cửa sổ Forensic Log độc lập:** Xem chi tiết bảng luồng mạng, 15 đặc trưng trích xuất theo thời gian thực và xuất báo cáo CSV/JSON.
 3. **Chặn IP Tường lửa thật sự:** Tích hợp lệnh tường lửa hệ thống (macOS `pfctl`, Windows `netsh advfirewall`) để cô lập địa chỉ IP kẻ quét cổng ngay lập tức.
 4. **Kiểm soát tài nguyên nhúng (CE340 Constraints):** RAM toàn tiến trình GUI + AI duy trì <= 35.0 MB; độ trễ cập nhật < 16 ms (60 FPS); không rò rỉ bộ nhớ.
-5. **Cổng kiểm định thị giác bắt buộc (Visual Audit Gate):** Chạy ứng dụng thật trên máy trạm, chụp 5 ảnh màn hình thực tế lưu vào `reports/screenshots/`, sử dụng `eyes_analyze` để thẩm định từng nút bấm, font chữ và độ tương phản; tuyệt đối không kiểm thử suông qua mock test.
+5. **Cổng kiểm định thị giác bắt buộc (Visual Audit Gate):** Chạy ứng dụng thật trên máy trạm, chụp đủ 8 ảnh màn hình Retina 2x thực tế lưu vào `reports/screenshots/` và `docs/screenshots/` bao quát trọn vẹn mọi trạng thái (Chưa bật bảo vệ, Menu chuột phải, Secure, Monitoring, Alert, Forensic, Settings, Dark mode); tuyệt đối không kiểm thử suông qua mock test.
 6. **Đóng gói độc lập (Standalone Packaging):** Script PyInstaller xuất trực tiếp file chạy cài đặt cho cả macOS (`.app` / `.dmg`) và Windows (`.exe`).
 
 ---
@@ -61,6 +61,6 @@ Kế hoạch này là bản phân rã chi tiết (Detailed Sub-plan) phục vụ
 
 1. **Gate 1 (Unit & Firewall Tests):** Toàn bộ 92 tests hiện tại và test chặn IP vượt qua 100% (`pytest tests/`).
 2. **Gate 2 (Headless GUI Tests):** Giao diện chạy kiểm thử hoàn toàn tự động trong môi trường không màn hình (`QT_QPA_PLATFORM=offscreen`).
-3. **Gate 3 (Empirical Visual Audit):** 5 tệp ảnh chụp màn hình thực tế trong `reports/screenshots/` được xác nhận chất lượng qua `eyes_analyze`.
+3. **Gate 3 (Empirical Visual Audit):** Đầy đủ 8 tệp ảnh chụp màn hình Retina 2x trong `docs/screenshots/` và `reports/screenshots/` được xác nhận chất lượng trực quan.
 4. **Gate 4 (Resource SLA):** Tổng mức tiêu thụ bộ nhớ RAM tiến trình GUI + Engine ONNX không vượt quá 35.0 MB.
 5. **Gate 5 (7-Layer Final Integrity):** Bộ kiểm định nộp bài `verify_final.py` đạt 7/7 tầng Passed 100%.
