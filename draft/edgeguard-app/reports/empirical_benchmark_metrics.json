@@ -4,39 +4,61 @@
     "mode": "fp32",
     "file_size_kb": 31.66,
     "latency": {
-      "mean_us": 6.54,
-      "median_us": 6.12,
+      "mean_us": 6.58,
+      "median_us": 6.17,
       "p90_us": 6.5,
-      "p95_us": 6.83,
-      "p99_us": 19.18,
-      "min_us": 5.92,
-      "max_us": 53.21,
-      "std_us": 3.06,
-      "throughput_fps": 152898.3
+      "p95_us": 6.75,
+      "p99_us": 15.56,
+      "min_us": 6.0,
+      "max_us": 112.21,
+      "std_us": 4.11,
+      "throughput_fps": 151975.7
     },
-    "rss_delta_mb": 6.2,
-    "iterations": 1000
+    "rss_delta_mb": 6.23,
+    "iterations": 1000,
+    "pipeline_latency": {
+      "mean_us": 21.45,
+      "median_us": 20.17,
+      "p90_us": 21.71,
+      "p95_us": 24.09,
+      "p99_us": 44.77,
+      "min_us": 19.54,
+      "max_us": 196.17,
+      "std_us": 8.64,
+      "throughput_fps": 46620.0
+    }
   },
   "optimized": {
     "model_name": "edgeguard_int8.onnx",
     "mode": "int8",
     "file_size_kb": 15.61,
     "latency": {
-      "mean_us": 14.44,
-      "median_us": 12.12,
-      "p90_us": 16.5,
-      "p95_us": 25.21,
-      "p99_us": 56.18,
-      "min_us": 11.83,
-      "max_us": 112.71,
-      "std_us": 8.45,
-      "throughput_fps": 69228.2
+      "mean_us": 12.45,
+      "median_us": 12.17,
+      "p90_us": 12.46,
+      "p95_us": 12.75,
+      "p99_us": 14.54,
+      "min_us": 11.79,
+      "max_us": 73.54,
+      "std_us": 3.19,
+      "throughput_fps": 80321.3
     },
-    "rss_delta_mb": 6.55,
-    "iterations": 1000
+    "rss_delta_mb": 6.67,
+    "iterations": 1000,
+    "pipeline_latency": {
+      "mean_us": 28.35,
+      "median_us": 26.58,
+      "p90_us": 27.88,
+      "p95_us": 31.42,
+      "p99_us": 61.42,
+      "min_us": 26.04,
+      "max_us": 227.17,
+      "std_us": 12.01,
+      "throughput_fps": 35273.4
+    }
   },
-  "speedup_ratio": 0.45,
+  "speedup_ratio": 0.53,
   "size_reduction_pct": 50.69,
-  "ram_reduction_mb": -0.35,
+  "ram_reduction_mb": -0.44,
   "agreement_rate_pct": 99.6
 }

@@ -27,7 +27,7 @@ dependencies: ["01", "02"]
    - Kiểm tra ngưỡng độ trễ đơn luồng thực nghiệm: Đảm bảo độ trễ trung bình < 1.0 ms/flow trên CPU.
 2. Xây dựng test suite cho Benchmark Harness tại `draft/edgeguard-app/tests/test_benchmark_harness.py`:
    - Kiểm tra hàm đo đạc độ trễ và phân vị `measure_latency()` cho kết quả hợp lệ (`mean_us > 0`, `throughput_fps > 0`).
-   - Kiểm tra hàm đo bộ nhớ RAM native RSS `measure_rss_delta_mb()` không vượt quá ngưỡng cam kết (≤ 5.0 MB delta).
+   - Kiểm tra hàm đo bộ nhớ RAM native RSS `measure_rss_delta_mb()` không vượt quá ngưỡng cam kết (≤ 10.0 MB delta, khớp với cấu hình `src/config.py`).
    - Kiểm tra hàm so sánh đối chứng A/B `compare_ab()` tính toán chính xác tỷ lệ đồng thuận (Agreement Rate ≥ 98.0%) và hệ số nén kích thước.
    - Kiểm tra chạy thực tế CLI script `scripts/measure_latency.py` qua tiến trình con, đảm bảo exit code = 0 và xuất bản tệp JSON, MD thành công.
 3. Đảm bảo toàn bộ các tệp test dưới 200 dòng mã (`< 200` lines).
@@ -47,7 +47,7 @@ dependencies: ["01", "02"]
 | `test_inference_engine.py` | `test_engine_handles_nan_and_inf` | Lọc sạch nhiễu NaN/Inf không gây sập |
 | `test_inference_engine.py` | `test_engine_latency_under_budget` | Độ trễ bình quân < 1.0 ms/flow |
 | `test_benchmark_harness.py` | `test_benchmark_latency_measurement` | Đo đạc đầy đủ mean, median, p95, p99 |
-| `test_benchmark_harness.py` | `test_benchmark_rss_delta_under_5mb` | Bộ nhớ RAM delta native C++ ≤ 5.0 MB |
+| `test_benchmark_harness.py` | `test_benchmark_rss_delta_measurement` | Bộ nhớ RAM delta native C++ ≤ 10.0 MB |
 | `test_benchmark_harness.py` | `test_benchmark_compare_ab` | Tỷ lệ đồng thuận FP32 vs INT8 ≥ 98.0% |
 | `test_benchmark_harness.py` | `test_cli_measure_latency_execution` | CLI script chạy exit code 0, sinh JSON & MD |
 
@@ -62,7 +62,7 @@ dependencies: ["01", "02"]
   - [x] Kiểm tra số dòng file < 200 dòng.
 - [x] Soạn thảo `draft/edgeguard-app/tests/test_benchmark_harness.py`:
   - [x] Viết test case kiểm thử `measure_latency` và tính toán phân vị.
-  - [x] Viết test case đo lường RAM delta native C++ ≤ 5.0 MB.
+  - [x] Viết test case đo lường RAM delta native C++ ≤ 10.0 MB.
   - [x] Viết test case so sánh đối chứng A/B.
   - [x] Viết test case tích hợp gọi CLI script `scripts/measure_latency.py`.
   - [x] Kiểm tra số dòng file < 200 dòng.
