@@ -6,7 +6,18 @@ Course: CE340 - AI for Embedded Systems, UIT.
 Lead: Dang Chi Thanh (25730067).
 """
 
+import platform
 from dataclasses import dataclass
+
+
+def get_system_font_family() -> str:
+    """Detect OS and return native typography font stack."""
+    os_name = platform.system()
+    if os_name == "Darwin":
+        return '".AppleSystemUIFont", "Helvetica Neue", "Arial"'
+    if os_name == "Windows":
+        return '"Segoe UI Variable", "Segoe UI", "Tahoma", "Arial"'
+    return '"Inter", "Roboto", "Ubuntu", "DejaVu Sans", "Arial"'
 
 
 @dataclass(frozen=True)
@@ -62,9 +73,10 @@ def get_colors(is_dark: bool) -> ThemeColors:
 def get_stylesheet(is_dark: bool) -> str:
     """Generate global Qt stylesheet for popup and forensic windows."""
     c = get_colors(is_dark)
+    font_stack = get_system_font_family()
     return f"""
     QWidget {{
-        font-family: Helvetica, Arial, sans-serif;
+        font-family: {font_stack};
         font-size: 13px;
         color: {c.text_primary};
         background-color: transparent;

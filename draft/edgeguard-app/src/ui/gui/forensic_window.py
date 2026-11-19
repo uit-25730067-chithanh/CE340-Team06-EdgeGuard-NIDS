@@ -18,6 +18,20 @@ from PySide6.QtWidgets import (
 from .theme import get_stylesheet
 
 
+class SortableItem(QTableWidgetItem):
+    """Table item supporting proper numeric and temporal sorting."""
+
+    def __lt__(self, other: "QTableWidgetItem") -> bool:
+        v1 = self.data(Qt.ItemDataRole.UserRole)
+        v2 = other.data(Qt.ItemDataRole.UserRole) if other else None
+        if v1 is not None and v2 is not None:
+            try:
+                return float(v1) < float(v2)
+            except (ValueError, TypeError):
+                return str(v1) < str(v2)
+        return super().__lt__(other)
+
+
 class ForensicWindow(QDialog):
     """Forensic investigation table displaying 15-D network flows and AI predictions."""
 
@@ -40,42 +54,40 @@ class ForensicWindow(QDialog):
         layout.setContentsMargins(12, 12, 12, 12)
         layout.setSpacing(8)
 
-        # 1. Top Controls Bar
+        # Top Controls Bar
         top_bar = QHBoxLayout()
         self.txt_filter_ip = QLineEdit(self)
-        self.txt_filter_ip.setPlaceholderText("Filter by IP...")
+        self.txt_filter_ip.setPlaceholderText("Filter IP, Port, Proto...")
         self.txt_filter_ip.textChanged.connect(self._apply_filter)
-        top_bar.addWidget(self.txt_filter_ip)
-
         self.combo_filter = QComboBox(self)
         self.combo_filter.addItems(["All Verdicts", "Threats Only", "Benign Only"])
         self.combo_filter.currentIndexChanged.connect(self._apply_filter)
-        top_bar.addWidget(self.combo_filter)
-
-        top_bar.addStretch()
-
         self.btn_export = QPushButton("Export CSV", self)
         self.btn_export.clicked.connect(self.export_csv)
-        top_bar.addWidget(self.btn_export)
-
         self.btn_clear = QPushButton("Clear", self)
         self.btn_clear.clicked.connect(self.clear_logs)
-        top_bar.addWidget(self.btn_clear)
+
+        for w in (self.txt_filter_ip, self.combo_filter):
+            top_bar.addWidget(w)
+        top_bar.addStretch()
+        for w in (self.btn_export, self.btn_clear):
+            top_bar.addWidget(w)
         layout.addLayout(top_bar)
 
-        # 2. Flow Records Table
+        # Flow Records Table
         self.table = QTableWidget(self)
         self.table.setColumnCount(len(self.COLUMNS))
         self.table.setHorizontalHeaderLabels(self.COLUMNS)
         header = self.table.horizontalHeader()
+        header.setSortIndicatorShown(True)
         header.setSectionResizeMode(QHeaderView.ResizeToContents)
         header.setSectionResizeMode(1, QHeaderView.Stretch)
         header.setSectionResizeMode(2, QHeaderView.Stretch)
         self.table.setSelectionBehavior(QTableWidget.SelectRows)
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.table.setSortingEnabled(True)
         layout.addWidget(self.table)
 
-        # 3. Status Footer
         self.lbl_stats = QLabel("Total captured flows: 0 | Displayed: 0", self)
         self.lbl_stats.setObjectName("subtitleLabel")
         layout.addWidget(self.lbl_stats)
@@ -86,65 +98,73 @@ class ForensicWindow(QDialog):
         if len(self.flows_data) > 500:
             self.flows_data.pop(0)
 
-        has_filter = bool(self.txt_filter_ip.text().strip()) or (self.combo_filter.currentIndex() != 0)
-        if not has_filter:
-            self.table.insertRow(0)
-            self._set_row_items(0, record)
-            if self.table.rowCount() > 500:
-                self.table.removeRow(self.table.rowCount() - 1)
-        else:
-            self._apply_filter()
+        sorting = self.table.isSortingEnabled()
+        self.table.setSortingEnabled(False)
+        try:
+            has_filter = bool(self.txt_filter_ip.text().strip()) or (self.combo_filter.currentIndex() != 0)
+            if not has_filter:
+                self.table.insertRow(0)
+                self._set_row_items(0, record)
+                if self.table.rowCount() > 500:
+                    self.table.removeRow(self.table.rowCount() - 1)
+            else:
+                self._apply_filter()
+        finally:
+            self.table.setSortingEnabled(sorting)
 
         self._update_stats_label()
 
     def _matches_filter(self, record: Dict[str, Any]) -> bool:
-        """Check if a record satisfies active IP search and verdict filters."""
-        ip_query = self.txt_filter_ip.text().strip().lower()
-        verdict_filter = self.combo_filter.currentText()
-        src = str(record.get("src_ip", ""))
-        dst = str(record.get("dst_ip", ""))
+        """Check if a record satisfies active IP/port search and verdict filters."""
+        q = self.txt_filter_ip.text().strip().lower()
+        vf = self.combo_filter.currentText()
+        src = f"{record.get('src_ip', '')}:{record.get('src_port', '')}".lower()
+        dst = f"{record.get('dst_ip', '')}:{record.get('dst_port', '')}".lower()
+        proto = str(record.get("proto", "")).lower()
         verdict = str(record.get("verdict", "BENIGN"))
 
-        if ip_query and (ip_query not in src and ip_query not in dst):
+        if q and (q not in src and q not in dst and q not in proto):
             return False
-        if verdict_filter == "Threats Only" and verdict != "PORTSCAN":
+        if vf == "Threats Only" and verdict != "PORTSCAN":
             return False
-        if verdict_filter == "Benign Only" and verdict != "BENIGN":
+        if vf == "Benign Only" and verdict != "BENIGN":
             return False
         return True
 
     def _set_row_items(self, row_idx: int, r: Dict[str, Any]) -> None:
-        """Format and populate table cells for a specific row index."""
-        t_str = time.strftime("%H:%M:%S", time.localtime(r.get("timestamp", time.time())))
-        conf_val = r.get("confidence", 0.0)
-        conf_str = f"{conf_val * 100:.1f}%" if isinstance(conf_val, (int, float)) else str(conf_val)
-        byts_val = r.get("flow_byts_s") if r.get("flow_byts_s") is not None else r.get("byts_s", 0.0)
-        byts_str = f"{byts_val:.1f}" if isinstance(byts_val, (int, float)) else str(byts_val)
-        syn_val = r.get("syn_count") if r.get("syn_count") is not None else r.get("syn", 0)
+        """Format and populate table cells with sortable numeric backing data."""
+        t_val = r.get("timestamp", time.time())
+        t_str = time.strftime("%H:%M:%S", time.localtime(t_val))
+        conf_val = float(r.get("confidence", 0.0))
+        byts_val = float(r.get("flow_byts_s") if r.get("flow_byts_s") is not None else r.get("byts_s", 0.0))
+        syn_val = int(r.get("syn_count") if r.get("syn_count") is not None else r.get("syn", 0))
 
-        items = [
-            t_str,
-            f"{r.get('src_ip')}:{r.get('src_port')}",
-            f"{r.get('dst_ip')}:{r.get('dst_port')}",
-            str(r.get("proto", "TCP")),
-            str(r.get("verdict", "BENIGN")),
-            conf_str,
-            byts_str,
-            str(syn_val),
+        cell_defs = [
+            (t_str, t_val), (f"{r.get('src_ip')}:{r.get('src_port')}", str(r.get("src_ip"))),
+            (f"{r.get('dst_ip')}:{r.get('dst_port')}", str(r.get("dst_ip"))),
+            (str(r.get("proto", "TCP")), str(r.get("proto", "TCP"))),
+            (str(r.get("verdict", "BENIGN")), str(r.get("verdict", "BENIGN"))),
+            (f"{conf_val * 100:.1f}%", conf_val), (f"{byts_val:.1f}", byts_val), (str(syn_val), syn_val)
         ]
-        for col_idx, text in enumerate(items):
-            item = QTableWidgetItem(text)
+        for col_idx, (text, sort_key) in enumerate(cell_defs):
+            item = SortableItem(text)
+            item.setData(Qt.ItemDataRole.UserRole, sort_key)
             if r.get("verdict") == "PORTSCAN":
                 item.setForeground(Qt.red)
             self.table.setItem(row_idx, col_idx, item)
 
     def _apply_filter(self) -> None:
         """Rebuild entire table on explicit user filter interaction."""
-        self.table.setRowCount(0)
-        filtered = [r for r in self.flows_data if self._matches_filter(r)]
-        self.table.setRowCount(len(filtered))
-        for row_idx, r in enumerate(reversed(filtered)):
-            self._set_row_items(row_idx, r)
+        sorting = self.table.isSortingEnabled()
+        self.table.setSortingEnabled(False)
+        try:
+            self.table.setRowCount(0)
+            filtered = [r for r in self.flows_data if self._matches_filter(r)]
+            self.table.setRowCount(len(filtered))
+            for row_idx, r in enumerate(reversed(filtered)):
+                self._set_row_items(row_idx, r)
+        finally:
+            self.table.setSortingEnabled(sorting)
         self._update_stats_label()
 
     def _update_stats_label(self) -> None:
