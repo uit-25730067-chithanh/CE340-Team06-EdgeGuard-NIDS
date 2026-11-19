@@ -106,6 +106,7 @@ class InferenceEngine:
             arr = FlowExtractor.normalize_vector(arr)[:, MODEL_FEATURE_INDICES]
         else:
             arr = np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=-1.0)
+            arr = np.maximum(arr, -1.0)
         return np.ascontiguousarray(arr, dtype=np.float32)
 
     def predict(self, input_data: Any) -> Dict[str, Any]:

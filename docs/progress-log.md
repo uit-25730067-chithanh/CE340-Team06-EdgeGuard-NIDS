@@ -12,8 +12,8 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
-### 🟢 Ngày 19/11/2026: PR #26 - Implement Single-Thread ONNX CPU Inference Engine and Empirical Benchmark Harness
-* **Mã PR & Issue:** PR #26 (nhánh `feat/cpu-runtime-and-benchmark-harness`) - Khởi tạo 19/11/2026, 13 commits, đã thông qua 4 vòng review và phê duyệt nghiệm thu kỹ thuật (VERDICT: APPROVED)
+### 🟡 Ngày 19/11/2026: PR #26 - Implement Single-Thread ONNX CPU Inference Engine and Empirical Benchmark Harness
+* **Mã PR & Issue:** PR #26 (nhánh `feat/cpu-runtime-and-benchmark-harness`) - Khởi tạo 19/11/2026, 15 commits, đang trong tiến trình kiểm toán kỹ thuật độc lập (STATUS: UNDER AUDIT / PENDING MERGE)
 * **Thuộc Sprint & Phase:** Sprint 2 / Phase 01 & Phase 02 (Kiến trúc Lớp Suy Luận Biên ONNX CPU & Hạ Tầng Đo Đạc Benchmark Đối Chứng Thực Nghiệm A/B)
 * **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
 * **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013), Gemini PR Code Reviewer & Senior Auditor
@@ -25,20 +25,22 @@
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
   - Vòng 1 & 2: Gemini Code Reviewer và Senior Auditor phản biện về phòng thủ chia cho 0 trong luồng 2 gói tin, cắt cụt batch, và bọc an toàn lệnh gọi subprocess. Đặng Chí Thanh đã khắc phục tại commit `4c5efb8` và `fad1d31`.
   - Vòng 3: Bổ sung đo đạc thông lượng pipeline động end-to-end, phân tách cấu trúc module `flow_record.py` (49 dòng) và `benchmark_reporter.py` (57 dòng) để giữ mọi tệp dưới 200 dòng, đồng thời chuẩn hóa trần Dynamic RAM SLA trong plan thành <= 10.0 MB tại commit `46b98a8` và `617ccd1`.
-  - Vòng 4 (Review Comment 7001741549): Thẩm định độc lập 3 phát hiện kỹ thuật (lỗi ép kiểu `np.asarray` làm hỏng đa hình `FlowRecord`, nguy cơ sinh `NaN` vi phạm chuẩn JSON RFC 8259, và lỗi hạ cấp số liệu 10 runs do test subprocess). Đã xử lý triệt để tại commit `8ae40ef` (đa hình `FlowRecord`, an toàn `null` JSON RFC 8259, `allow_nan=False`) và `80d7598` (khôi phục chính thức bộ số liệu 1,000 runs, cô lập test CLI vào `tmp_path`). Senior Auditor chính thức phê duyệt nghiệm thu (VERDICT: APPROVED).
+  - Vòng 4 (Review Comment 7001741549): Thẩm định độc lập 3 phát hiện kỹ thuật (lỗi ép kiểu `np.asarray` làm hỏng đa hình `FlowRecord`, nguy cơ sinh `NaN` vi phạm chuẩn JSON RFC 8259, và lỗi hạ cấp số liệu 10 runs do test subprocess). Đã xử lý triệt để tại commit `8ae40ef` (đa hình `FlowRecord`, an toàn `null` JSON RFC 8259, `allow_nan=False`) và `80d7598` (khôi phục chính thức bộ số liệu 1,000 runs, cô lập test CLI vào `tmp_path`).
+  - Vòng 5 (Review Comment 7004138438): Tiếp thu và giải quyết dứt điểm 5 phát hiện kiểm toán: (1) Trạng thái PR #26 chuyển sang 🟡 Pending Merge, số commit cập nhật chuẩn xác theo git; (2) Đồng bộ 100% số liệu đo đạc khớp tệp SSOT `empirical_benchmark_metrics.json` (FP32 raw 6.55 µs / 152,671.8 fps, INT8 raw 12.40 µs / 80,645.2 fps; Pipeline FP32 47,869.8 fps vs INT8 34,626.0 fps; Dynamic RAM RSS FP32 6.12 MB vs INT8 6.55 MB); (3) Cấu hình SessionOptions đơn luồng tuần tự trong subprocess đo RAM; (4) Tuân thủ triệt để RFC 8259 qua `math.isfinite()`, chặn sàn `NEGATIVE_FLOOR = -1.0` cho vector 13 chiều, và bọc guard NoneType cho CLI; (5) Tách `benchmark_types.py` (69 dòng) và `test_benchmark_reporter.py` (115 dòng), triệt tiêu 100% dấu chấm phẩy và giữ mọi tệp dưới 180 dòng.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
-  - Module suy luận nhúng `draft/edgeguard-app/src/engine/inference_engine.py` (175 dòng).
-  - Hạ tầng benchmark `draft/edgeguard-app/src/engine/benchmark.py` (196 dòng) và bộ xuất báo cáo `draft/edgeguard-app/src/engine/benchmark_reporter.py` (57 dòng).
+  - Module suy luận nhúng `draft/edgeguard-app/src/engine/inference_engine.py` (176 dòng).
+  - Kiểu dữ liệu benchmark `draft/edgeguard-app/src/engine/benchmark_types.py` (69 dòng).
+  - Hạ tầng benchmark `draft/edgeguard-app/src/engine/benchmark.py` (170 dòng) và bộ xuất báo cáo `draft/edgeguard-app/src/engine/benchmark_reporter.py` (58 dòng).
   - Tách thực thể luồng `draft/edgeguard-app/src/features/flow_record.py` (49 dòng).
-  - Công cụ dòng lệnh đo đạc `draft/edgeguard-app/scripts/measure_latency.py` (132 dòng).
-  - Bộ kiểm thử toàn diện `tests/test_inference_engine.py` (188 dòng) và `tests/test_benchmark_harness.py` (197 dòng), nâng quy mô test suite lên 88 bài test.
-  - Tệp báo cáo khoa học `empirical_benchmark_metrics.json` và `empirical_benchmark_report.md` (1,000 runs).
+  - Công cụ dòng lệnh đo đạc `draft/edgeguard-app/scripts/measure_latency.py` (137 dòng).
+  - Bộ kiểm thử toàn diện `tests/test_inference_engine.py` (188 dòng), `tests/test_benchmark_harness.py` (116 dòng) và `tests/test_benchmark_reporter.py` (115 dòng), nâng quy mô test suite lên 88 bài test.
+  - Tệp báo cáo khoa học `empirical_benchmark_metrics.json` và `empirical_benchmark_report.md` (1,000 runs đối chứng).
   - Đồng bộ đặc tả kiến trúc `docs/edge-nids-architecture.md` (Mục 2.3).
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
-  - Benchmark 1,000 runs đối chứng: FP32 mean 6.80 µs (147,058 fps) vs INT8 mean 12.75 µs (78,431 fps), vượt xa SLA thời gian thực (< 1,500 µs / 1.5 ms).
-  - Pipeline throughput: FP32 47,551 fps vs INT8 35,461 fps; RAM RSS delta: FP32 6.38 MB vs INT8 6.83 MB (đạt chuẩn nhúng <= 10.0 MB); Tỷ lệ đồng thuận nhãn: 99.60% (vượt tiêu chuẩn >= 98.0%).
+  - Benchmark 1,000 runs đối chứng: FP32 mean 6.55 µs (152,671.8 fps) vs INT8 mean 12.40 µs (80,645.2 fps), vượt xa SLA thời gian thực (< 1,500 µs / 1.5 ms).
+  - Pipeline throughput: FP32 47,869.8 fps vs INT8 34,626.0 fps; RAM RSS delta: FP32 6.12 MB vs INT8 6.55 MB (đạt chuẩn nhúng <= 10.0 MB); Tỷ lệ đồng thuận nhãn: 99.60% (vượt tiêu chuẩn >= 98.0%).
   - Kiểm thử tự động: 87 passed, 1 skipped (88 bài test) trên môi trường cục bộ; `verify_final.py` 7/7 tầng kiểm định đều PASSED 100%.
-  - GitHub Actions CI: Run `44474316649` đạt SUCCESS 2/2 checks (`Doc Scout & SSOT Guard` và `Gemini PR Code Review`).
+  - GitHub Actions CI: Run `44479688187` đạt SUCCESS 2/2 checks (`Doc Scout & SSOT Guard` và `Gemini PR Code Review`).
 
 ---
 

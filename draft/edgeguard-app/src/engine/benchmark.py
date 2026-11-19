@@ -2,67 +2,43 @@
 CE340: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013) - Phase 02
 """
 
-import subprocess, sys, time
-from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union
+import subprocess
+import sys
+import time
+from typing import Any, List, Union
 import numpy as np
 
 from .benchmark_reporter import BenchmarkReporter
+from .benchmark_types import (
+    BenchmarkResult,
+    ComparisonResult,
+    LatencyStats,
+)
 from .inference_engine import FlowRecord, InferenceEngine
 
-
-@dataclass
-class LatencyStats:
-    mean_us: float; median_us: float; p90_us: float; p95_us: float
-    p99_us: float; min_us: float; max_us: float; std_us: float; throughput_fps: float
-
-    def to_dict(self) -> Dict[str, float]:
-        return asdict(self)
+__all__ = [
+    "BenchmarkHarness",
+    "BenchmarkResult",
+    "ComparisonResult",
+    "LatencyStats",
+]
 
 
 def _compute_latency_stats(latencies_us: List[float]) -> LatencyStats:
     lat = np.asarray(latencies_us, dtype=np.float64)
     m_us = round(float(np.mean(lat)), 2)
     return LatencyStats(
-        mean_us=m_us, median_us=round(float(np.median(lat)), 2),
-        p90_us=round(float(np.percentile(lat, 90)), 2), p95_us=round(float(np.percentile(lat, 95)), 2),
-        p99_us=round(float(np.percentile(lat, 99)), 2), min_us=round(float(np.min(lat)), 2),
-        max_us=round(float(np.max(lat)), 2), std_us=round(float(np.std(lat)), 2),
+        mean_us=m_us,
+        median_us=round(float(np.median(lat)), 2),
+        p90_us=round(float(np.percentile(lat, 90)), 2),
+        p95_us=round(float(np.percentile(lat, 95)), 2),
+        p99_us=round(float(np.percentile(lat, 99)), 2),
+        min_us=round(float(np.min(lat)), 2),
+        max_us=round(float(np.max(lat)), 2),
+        std_us=round(float(np.std(lat)), 2),
         throughput_fps=round((1_000_000.0 / m_us) if m_us > 0 else 0.0, 1),
     )
-
-
-@dataclass
-class BenchmarkResult:
-    model_name: str; mode: str; file_size_kb: float
-    latency: LatencyStats; rss_delta_mb: float; iterations: int
-    pipeline_latency: Optional[LatencyStats] = None
-
-    def to_dict(self) -> Dict[str, Any]:
-        res = asdict(self)
-        res["latency"] = self.latency.to_dict()
-        if self.pipeline_latency:
-            res["pipeline_latency"] = self.pipeline_latency.to_dict()
-        res["rss_delta_mb"] = None if (self.rss_delta_mb is None or np.isnan(self.rss_delta_mb)) else round(float(self.rss_delta_mb), 2)
-        return res
-
-
-@dataclass
-class ComparisonResult:
-    baseline: BenchmarkResult; optimized: BenchmarkResult
-    speedup_ratio: float; size_reduction_pct: float
-    ram_reduction_mb: float; agreement_rate_pct: float
-
-    def to_dict(self) -> Dict[str, Any]:
-        ram_red = None if (self.ram_reduction_mb is None or np.isnan(self.ram_reduction_mb)) else round(float(self.ram_reduction_mb), 2)
-        return {
-            "baseline": self.baseline.to_dict(), "optimized": self.optimized.to_dict(),
-            "speedup_ratio": round(self.speedup_ratio, 2),
-            "size_reduction_pct": round(self.size_reduction_pct, 2),
-            "ram_reduction_mb": ram_red,
-            "agreement_rate_pct": round(self.agreement_rate_pct, 2),
-        }
 
 
 class BenchmarkHarness:
@@ -102,57 +78,54 @@ class BenchmarkHarness:
             raise ValueError(f"warmup must be non-negative, got {warmup}.")
         if test_vectors is None or (hasattr(test_vectors, "__len__") and len(test_vectors) == 0):
             raise ValueError("test_vectors cannot be empty for latency measurement.")
-        is_rec = (FlowRecord is not None and isinstance(test_vectors, FlowRecord)) or (
-            FlowRecord is not None and isinstance(test_vectors, (list, tuple))
-            and len(test_vectors) > 0 and isinstance(test_vectors[0], FlowRecord)
+        is_rec = isinstance(test_vectors, FlowRecord) or (
+            isinstance(test_vectors, (list, tuple)) and len(test_vectors) > 0 and isinstance(test_vectors[0], FlowRecord)
         )
         if is_rec:
-            items, n = ([test_vectors] if isinstance(test_vectors, FlowRecord) else list(test_vectors)), (1 if isinstance(test_vectors, FlowRecord) else len(test_vectors))
+            items = [test_vectors] if isinstance(test_vectors, FlowRecord) else list(test_vectors)
+            n = len(items)
         else:
             arr = np.asarray(test_vectors, dtype=np.float32)
             if arr.ndim == 0:
                 raise ValueError("test_vectors cannot be scalar for pipeline latency measurement.")
-            if arr.ndim == 1:
-                arr = arr.reshape(1, -1)
-            elif arr.ndim != 2:
-                raise ValueError(f"test_vectors must be 1D or 2D array, got {arr.ndim}D array")
-            if len(arr) == 0 or arr.shape[1] == 0:
-                raise ValueError("test_vectors cannot be empty for latency measurement.")
+            arr = arr.reshape(1, -1) if arr.ndim == 1 else arr
+            if arr.ndim != 2 or len(arr) == 0 or arr.shape[1] == 0:
+                raise ValueError(f"Invalid test_vectors shape {arr.shape} for pipeline latency.")
             items, n, is_rec = arr, len(arr), False
 
         lats = []
-        if is_rec:
-            for i in range(warmup):
-                engine.predict(items[i % n])
-            for i in range(iterations):
-                t0 = time.perf_counter_ns()
-                engine.predict(items[i % n])
-                lats.append((time.perf_counter_ns() - t0) / 1000.0)
-        else:
-            for i in range(warmup):
-                engine.predict(items[i % n : (i % n) + 1])
-            for i in range(iterations):
-                t0 = time.perf_counter_ns()
-                engine.predict(items[i % n : (i % n) + 1])
-                lats.append((time.perf_counter_ns() - t0) / 1000.0)
+        for i in range(warmup):
+            engine.predict(items[i % n] if is_rec else items[i % n : (i % n) + 1])
+        for i in range(iterations):
+            t0 = time.perf_counter_ns()
+            engine.predict(items[i % n] if is_rec else items[i % n : (i % n) + 1])
+            lats.append((time.perf_counter_ns() - t0) / 1000.0)
         return _compute_latency_stats(lats)
 
     @staticmethod
     def measure_rss_delta_mb(model_path: Union[str, Path], input_dim: int = 13) -> float:
-        """Measure clean on-device RAM RSS delta in an isolated sub-process with timeout."""
+        """Measure clean on-device RAM RSS delta in an isolated sub-process with single-thread options."""
         p = Path(model_path)
         if not p.is_file():
             raise FileNotFoundError(f"Target model file not found: {p}")
-        code = (
-            "import psutil, sys, numpy as np, onnxruntime as ort; "
-            "p = psutil.Process(); m0 = p.memory_info().rss; "
-            "s = ort.InferenceSession(sys.argv[1], providers=['CPUExecutionProvider']); "
-            "s.run(None, {s.get_inputs()[0].name: np.zeros((1, int(sys.argv[2])), dtype=np.float32)}); "
-            "print((psutil.Process().memory_info().rss - m0) / (1024.0 * 1024.0))"
+        py_script = (
+            "import psutil, sys, numpy as np, onnxruntime as ort\n"
+            "p = psutil.Process()\n"
+            "m0 = p.memory_info().rss\n"
+            "opts = ort.SessionOptions()\n"
+            "opts.intra_op_num_threads = 1\n"
+            "opts.inter_op_num_threads = 1\n"
+            "opts.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL\n"
+            "opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL\n"
+            "s = ort.InferenceSession(sys.argv[1], sess_options=opts, providers=['CPUExecutionProvider'])\n"
+            "s.run(None, {s.get_inputs()[0].name: np.zeros((1, int(sys.argv[2])), dtype=np.float32)})\n"
+            "print((psutil.Process().memory_info().rss - m0) / (1024.0 * 1024.0))\n"
         )
         try:
-            res = subprocess.run([sys.executable, "-c", code, str(p), str(input_dim)],
-                                 capture_output=True, text=True, check=True, timeout=30.0)
+            res = subprocess.run(
+                [sys.executable, "-c", py_script, str(p), str(input_dim)],
+                capture_output=True, text=True, check=True, timeout=30.0,
+            )
             return max(0.0, round(float(res.stdout.strip()), 2))
         except Exception as e:
             raise RuntimeError(f"Subprocess memory profiling failed: {e}") from e
@@ -186,7 +159,8 @@ class BenchmarkHarness:
         preds_b, _, _ = engine_fp32.predict_batch(test_vectors)
         preds_o, _, _ = engine_int8.predict_batch(test_vectors)
         return ComparisonResult(
-            baseline=base, optimized=opt, speedup_ratio=base.latency.mean_us / max(0.001, opt.latency.mean_us),
+            baseline=base, optimized=opt,
+            speedup_ratio=base.latency.mean_us / max(0.001, opt.latency.mean_us),
             size_reduction_pct=(1.0 - (opt.file_size_kb / max(0.001, base.file_size_kb))) * 100.0,
             ram_reduction_mb=base.rss_delta_mb - opt.rss_delta_mb,
             agreement_rate_pct=float(np.mean(preds_b == preds_o)) * 100.0,

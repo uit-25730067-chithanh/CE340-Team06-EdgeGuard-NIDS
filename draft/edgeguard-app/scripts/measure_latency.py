@@ -5,6 +5,7 @@ Phase: Phase 02 (Benchmark Harness & Empirical Metrics CLI)
 """
 
 import argparse
+import math
 import sys
 from pathlib import Path
 from typing import Tuple
@@ -80,6 +81,9 @@ def print_comparison_table(comp) -> None:
     b_pipe = f"{b.pipeline_latency.throughput_fps:,.1f} fps" if b.pipeline_latency else "-"
     o_pipe = f"{o.pipeline_latency.throughput_fps:,.1f} fps" if o.pipeline_latency else "-"
     pipe_diff = f"{o.pipeline_latency.throughput_fps - b.pipeline_latency.throughput_fps:+,.1f}" if (b.pipeline_latency and o.pipeline_latency) else "-"
+    b_rss = f"{b.rss_delta_mb:.2f} MB" if (b.rss_delta_mb is not None and math.isfinite(b.rss_delta_mb)) else "N/A"
+    o_rss = f"{o.rss_delta_mb:.2f} MB" if (o.rss_delta_mb is not None and math.isfinite(o.rss_delta_mb)) else "N/A"
+    d_rss = f"Delta: {comp.ram_reduction_mb:.2f} MB" if (comp.ram_reduction_mb is not None and math.isfinite(comp.ram_reduction_mb)) else "Delta: N/A"
     rows = [
         ("Model Size (KB)", f"{b.file_size_kb:.2f} KB", f"{o.file_size_kb:.2f} KB", f"-{comp.size_reduction_pct:.2f}%"),
         ("Mean Latency (us)", f"{b.latency.mean_us:.2f} us", f"{o.latency.mean_us:.2f} us", f"{comp.speedup_ratio:.2f}x"),
@@ -89,7 +93,7 @@ def print_comparison_table(comp) -> None:
         ("P99 Latency (us)", f"{b.latency.p99_us:.2f} us", f"{o.latency.p99_us:.2f} us", "-"),
         ("Raw Throughput", f"{b.latency.throughput_fps:,.1f} fps", f"{o.latency.throughput_fps:,.1f} fps", f"{o.latency.throughput_fps - b.latency.throughput_fps:+,.1f}"),
         ("Pipeline Throughput", b_pipe, o_pipe, pipe_diff),
-        ("Dynamic RAM RSS", f"{b.rss_delta_mb:.2f} MB", f"{o.rss_delta_mb:.2f} MB", f"Delta: {comp.ram_reduction_mb:.2f} MB"),
+        ("Dynamic RAM RSS", b_rss, o_rss, d_rss),
         ("Agreement Rate", "-", f"{comp.agreement_rate_pct:.2f}%", "PASSED" if comp.agreement_rate_pct >= 98.0 else "REVIEW"),
     ]
     for m, col1, col2, col3 in rows:
@@ -123,7 +127,8 @@ def main() -> int:
         )
         lat = res.latency
         pipe = f", Pipeline={res.pipeline_latency.throughput_fps:,.1f} fps" if res.pipeline_latency else ""
-        print(f"\nModel: {res.model_name} ({res.mode.upper()}) | Size: {res.file_size_kb:.2f} KB | RSS: {res.rss_delta_mb:.2f} MB")
+        rss_str = f"{res.rss_delta_mb:.2f} MB" if (res.rss_delta_mb is not None and math.isfinite(res.rss_delta_mb)) else "N/A"
+        print(f"\nModel: {res.model_name} ({res.mode.upper()}) | Size: {res.file_size_kb:.2f} KB | RSS: {rss_str}")
         print(f"Latency: Mean={lat.mean_us:.2f}us, P95={lat.p95_us:.2f}us, Raw Throughput={lat.throughput_fps:,.1f} fps{pipe}")
     return 0
 
