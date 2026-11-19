@@ -2,8 +2,7 @@
 CE340: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013) - Phase 05
 """
 
-import threading
-import time
+import threading, time
 from typing import Any, Dict, List, Optional
 
 try:
@@ -23,19 +22,14 @@ class PacketSniffer:
     """On-device asynchronous packet sniffer with zero-privilege simulation mode."""
 
     def __init__(
-        self,
-        interface: str = "en0",
-        bpf_filter: str = "tcp or udp",
-        simulate: bool = False,
-        buffer_size: int = 1000,
+        self, interface: str = "en0", bpf_filter: str = "tcp or udp",
+        simulate: bool = False, buffer_size: int = 1000,
     ) -> None:
-        self.interface = interface
-        self.bpf_filter = bpf_filter
-        self.simulate = simulate
+        self.interface, self.bpf_filter, self.simulate = interface, bpf_filter, simulate
         self.buffer = PacketBuffer(maxsize=buffer_size)
         self._running: bool = False
         self._packets_captured: int = 0
-        self._stop_event: threading.Event = threading.Event()
+        self._stop_event = threading.Event()
         self._sim_thread: Optional[threading.Thread] = None
         self._sniffer: Optional[Any] = None
 
@@ -44,24 +38,18 @@ class PacketSniffer:
         """Return L4 payload bytes excluding IP/TCP/UDP headers and padding (CIC-IDS2017)."""
         if l4_header_len is None:
             dataofs = getattr(l4, "dataofs", None)
-            if dataofs:
-                l4_header_len = int(dataofs) * 4
-            else:
-                l4_header_len = len(bytes(l4)) - len(bytes(l4.payload))
-        ip_len = getattr(ip, "len", None)  # IPv4 total length from the wire
+            l4_header_len = int(dataofs) * 4 if dataofs else len(bytes(l4)) - len(bytes(l4.payload))
+        ip_len = getattr(ip, "len", None)  # IPv4 wire length
         if ip_len is not None:
             return max(0, int(ip_len) - int(getattr(ip, "ihl", 5) or 5) * 4 - l4_header_len)
-        plen = getattr(ip, "plen", None)  # IPv6 payload length (excludes the 40-byte base header)
+        plen = getattr(ip, "plen", None)  # IPv6 payload length
         if plen is not None:
             return max(0, int(plen) - l4_header_len)
-        return max(0, len(bytes(l4)) - l4_header_len)  # packet built in memory, lengths not set yet
+        return max(0, len(bytes(l4)) - l4_header_len)
 
     @staticmethod
     def extract_packet_dict(pkt: Any) -> Optional[Dict[str, Any]]:
-        """Extract normalized network header dictionary from Scapy or raw packet.
-
-        `length` is the transport-layer payload size in bytes (CIC-IDS2017 / CICFlowMeter semantics).
-        """
+        """Extract normalized network header dictionary from Scapy or raw packet."""
         if pkt is None:
             return None
         ip = pkt.getlayer(IP) if hasattr(pkt, "getlayer") and IP else None
@@ -74,25 +62,20 @@ class PacketSniffer:
         tcp = pkt.getlayer(TCP) if hasattr(pkt, "getlayer") and TCP else None
         if tcp is not None:
             fl = int(getattr(tcp, "flags", 0))
-            length = PacketSniffer.l4_payload_len(ip, tcp)
             return {
                 "src_ip": src_ip, "dst_ip": dst_ip,
-                "src_port": int(getattr(tcp, "sport", 0)),
-                "dst_port": int(getattr(tcp, "dport", 0)),
-                "proto": "TCP", "length": length, "timestamp": ts,
+                "src_port": int(getattr(tcp, "sport", 0)), "dst_port": int(getattr(tcp, "dport", 0)),
+                "proto": "TCP", "length": PacketSniffer.l4_payload_len(ip, tcp), "timestamp": ts,
                 "tcp_flags": {"SYN": bool(fl & 0x02), "ACK": bool(fl & 0x10), "FIN": bool(fl & 0x01), "RST": bool(fl & 0x04)},
                 "tcp_window": int(getattr(tcp, "window", -1)),
             }
         udp = pkt.getlayer(UDP) if hasattr(pkt, "getlayer") and UDP else None
         if udp is not None:
-            length = PacketSniffer.l4_payload_len(ip, udp, l4_header_len=8)
             return {
                 "src_ip": src_ip, "dst_ip": dst_ip,
-                "src_port": int(getattr(udp, "sport", 0)),
-                "dst_port": int(getattr(udp, "dport", 0)),
-                "proto": "UDP", "length": length, "timestamp": ts,
-                "tcp_flags": {"SYN": False, "ACK": False, "FIN": False, "RST": False},
-                "tcp_window": -1,
+                "src_port": int(getattr(udp, "sport", 0)), "dst_port": int(getattr(udp, "dport", 0)),
+                "proto": "UDP", "length": PacketSniffer.l4_payload_len(ip, udp, l4_header_len=8), "timestamp": ts,
+                "tcp_flags": {"SYN": False, "ACK": False, "FIN": False, "RST": False}, "tcp_window": -1,
             }
         return None
 
