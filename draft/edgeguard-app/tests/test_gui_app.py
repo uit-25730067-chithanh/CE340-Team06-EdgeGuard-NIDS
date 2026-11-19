@@ -15,10 +15,12 @@ import pytest
 # Ensure offscreen Qt platform for CI/headless runners
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 
-from PySide6.QtWidgets import QApplication
-
-# Singleton Qt application
-app = QApplication.instance() or QApplication(sys.argv)
+try:
+    from PySide6.QtWidgets import QApplication
+    # Singleton Qt application
+    app = QApplication.instance() or QApplication(sys.argv)
+except (ImportError, OSError) as e:
+    pytest.skip(f"PySide6 GUI runtime not available on this platform ({e})", allow_module_level=True)
 
 from src.ui.firewall_blocker import FirewallBlocker
 from src.ui.gui.forensic_window import ForensicWindow
