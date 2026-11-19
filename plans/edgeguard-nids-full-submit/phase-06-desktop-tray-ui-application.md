@@ -14,6 +14,7 @@ dependencies: ["05"]
 > **Thuộc kế hoạch tổng thể:** [plan.md](./plan.md)  
 > **Phase trước:** [Phase 05: Bắt Gói Tin Mạng Scapy & Bộ Đệm Vòng (Ring Buffer)](./phase-05-scapy-sniffer-and-engine.md)  
 > **Phase tiếp theo:** [Phase 07: Đo Đạc Thực Nghiệm Đối Chứng & Ma Trận Benchmark](./phase-07-empirical-benchmarking-ablation.md)  
+> **Kế hoạch phân rã 4 Sub-phases chi tiết:** [plans/edgeguard-desktop-tray-gui/plan.md](../edgeguard-desktop-tray-gui/plan.md)  
 > **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - UIT ĐHQG-HCM  
 > **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  
 > **Nhóm sinh viên thực hiện (50% - 50% Flexible Cross-Functional Pairing):**  
