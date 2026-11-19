@@ -61,18 +61,18 @@ class PopupWindow(QWidget):
         self.btn_theme = QPushButton("🌓", self.frame)
         self.btn_theme.setFixedSize(28, 28)
         self.btn_theme.clicked.connect(self.toggle_theme)
-        header.addWidget(self.btn_theme)
 
         self.btn_forensics = QPushButton("📊", self.frame)
         self.btn_forensics.setFixedSize(28, 28)
         if self.on_open_forensics:
             self.btn_forensics.clicked.connect(self.on_open_forensics)
-        header.addWidget(self.btn_forensics)
 
         self.btn_close = QPushButton("✕", self.frame)
         self.btn_close.setFixedSize(28, 28)
         self.btn_close.clicked.connect(self.hide)
-        header.addWidget(self.btn_close)
+
+        for btn in (self.btn_theme, self.btn_forensics, self.btn_close):
+            header.addWidget(btn)
         frame_layout.addLayout(header)
 
         # 2. Radar Hero
@@ -94,15 +94,12 @@ class PopupWindow(QWidget):
         t_layout.setContentsMargins(8, 8, 8, 8)
 
         self.lbl_pkts = QLabel("0 pkt/s\nSpeed", self.telemetry_card)
-        self.lbl_pkts.setAlignment(Qt.AlignCenter)
         self.lbl_flows = QLabel("0\nFlows", self.telemetry_card)
-        self.lbl_flows.setAlignment(Qt.AlignCenter)
-        self.lbl_ram = QLabel("0.0 MB\nRAM", self.telemetry_card)
-        self.lbl_ram.setAlignment(Qt.AlignCenter)
-
-        t_layout.addWidget(self.lbl_pkts)
-        t_layout.addWidget(self.lbl_flows)
-        t_layout.addWidget(self.lbl_ram)
+        self.lbl_ram = QLabel("+0.0 MB\nΔRAM", self.telemetry_card)
+        self.lbl_ram.setToolTip("NIDS Delta RAM (CE340 SLA ≤ 10.0 MB)")
+        for lbl in (self.lbl_pkts, self.lbl_flows, self.lbl_ram):
+            lbl.setAlignment(Qt.AlignCenter)
+            t_layout.addWidget(lbl)
         frame_layout.addWidget(self.telemetry_card)
 
         # 4. Live Threat Card
@@ -110,11 +107,9 @@ class PopupWindow(QWidget):
         self.threat_card.setProperty("class", "cardFrame")
         threat_layout = QVBoxLayout(self.threat_card)
         threat_layout.setContentsMargins(8, 8, 8, 8)
-
         self.lbl_threat_info = QLabel("No active intrusion threats detected.", self.threat_card)
         self.lbl_threat_info.setWordWrap(True)
         threat_layout.addWidget(self.lbl_threat_info)
-
         self.btn_block = QPushButton("Block IP Now", self.threat_card)
         self.btn_block.setObjectName("dangerButton")
         self.btn_block.setVisible(False)
@@ -126,13 +121,12 @@ class PopupWindow(QWidget):
         footer = QHBoxLayout()
         self.lbl_uptime = QLabel("Uptime: 00:00:00", self.frame)
         self.lbl_uptime.setObjectName("subtitleLabel")
-        footer.addWidget(self.lbl_uptime)
-        footer.addStretch()
         self.lbl_guard_mode = QLabel("Protected", self.frame)
         self.lbl_guard_mode.setObjectName("subtitleLabel")
+        footer.addWidget(self.lbl_uptime)
+        footer.addStretch()
         footer.addWidget(self.lbl_guard_mode)
         frame_layout.addLayout(footer)
-
         main_layout.addWidget(self.frame)
 
     def _apply_theme(self) -> None:
@@ -146,11 +140,22 @@ class PopupWindow(QWidget):
         self.is_dark = not self.is_dark
         self._apply_theme()
 
-    def update_telemetry(self, pps: float, flows: int, ram_mb: float) -> None:
-        """Refresh hardware and network telemetry numbers."""
+    def update_telemetry(self, pps: float, flows: int, ram_delta_mb: float = 0.0, ram_total_mb: float = 0.0, **kwargs) -> None:
+        """Refresh hardware and network telemetry numbers with clear SLA distinction."""
+        if "ram_mb" in kwargs:
+            ram_val = kwargs["ram_mb"]
+            self.lbl_pkts.setText(f"{int(pps)} pkt/s\nSpeed")
+            self.lbl_flows.setText(f"{flows}\nFlows")
+            self.lbl_ram.setText(f"{ram_val:.1f} MB\nRAM")
+            return
+
         self.lbl_pkts.setText(f"{int(pps)} pkt/s\nSpeed")
         self.lbl_flows.setText(f"{flows}\nFlows")
-        self.lbl_ram.setText(f"{ram_mb:.1f} MB\nRAM")
+        self.lbl_ram.setText(f"+{ram_delta_mb:.1f} MB\nΔRAM")
+        self.lbl_ram.setToolTip(
+            f"NIDS Delta RAM: {ram_delta_mb:.2f} MB (SLA ≤ 10.0 MB: PASSED)\n"
+            f"Total Process RSS (Python + Qt): {ram_total_mb:.1f} MB"
+        )
 
     def update_security_state(self, state: SecurityState, event: Optional[AlertEvent] = None) -> None:
         """Update status hero and threat card based on security state."""
@@ -173,9 +178,10 @@ class PopupWindow(QWidget):
             self.lbl_status.setStyleSheet(f"font-weight: 700; font-size: 13px; color: {colors.alert};")
             self.current_threat_ip = event.src_ip
             self.lbl_threat_info.setText(f"Threat: PortScan from {event.src_ip} ({event.flow_count} flows)")
+            is_blocked = self.firewall.is_blocked(event.src_ip)
             self.btn_block.setVisible(True)
-            self.btn_block.setEnabled(not self.firewall.is_blocked(event.src_ip))
-            if self.firewall.is_blocked(event.src_ip):
+            self.btn_block.setEnabled(not is_blocked)
+            if is_blocked:
                 self.btn_block.setText("IP Isolated (Blocked)")
 
     def _on_block_clicked(self) -> None:

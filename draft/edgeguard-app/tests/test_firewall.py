@@ -129,3 +129,14 @@ def test_firewall_gateway_and_dns_whitelist_protection():
     with pytest.raises(ValueError, match="Blocking essential gateway or DNS resolver"):
         FirewallBlocker.validate_ip("8.8.8.8")
 
+
+def test_firewall_detected_gateway_and_host_protection():
+    """Verify dynamically detected gateway (e.g. 10.0.0.1 in cafe Wi-Fi) is strictly protected."""
+    blocker = FirewallBlocker(dry_run=True, protected_ips={"10.0.0.1", "172.20.10.1"})
+    assert "10.0.0.1" in blocker.protected_ips
+    with pytest.raises(ValueError, match="Blocking essential gateway or DNS resolver"):
+        blocker.block_ip("10.0.0.1")
+    with pytest.raises(ValueError, match="Blocking essential gateway or DNS resolver"):
+        blocker.block_ip("172.20.10.1")
+
+

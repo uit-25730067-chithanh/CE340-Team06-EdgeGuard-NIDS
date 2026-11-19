@@ -3,7 +3,7 @@ CE340: Đặng Chí Thanh (25730067) - Phase 06
 """
 
 from collections import defaultdict, deque
-from typing import Deque, Dict, List, Optional, Set, Tuple
+from typing import Any, Deque, Dict, List, Optional, Set, Tuple
 
 FlowKey = Tuple[str, int, str, int, str]
 
@@ -48,7 +48,7 @@ class ThreatTracker:
     ) -> None:
         self.window_sec = float(window_timeout_sec if window_timeout_sec is not None else window_sec)
         self.threshold = int(syn_alert_threshold)
-        self._threat_window: Dict[str, Deque[Tuple[float, int, float, str]]] = defaultdict(
+        self._threat_window: Dict[str, Deque[Tuple[float, int, float, str, Any]]] = defaultdict(
             lambda: deque(maxlen=50)
         )
         self._flow_pushed_len: Dict[FlowKey, int] = {}
@@ -65,14 +65,17 @@ class ThreatTracker:
         """Return list of active (src_ip, dst_port) entries in current sliding window."""
         res = []
         for ip, dq in self._threat_window.items():
-            for _, port, _, _ in dq:
-                res.append((ip, port))
+            for entry in dq:
+                res.append((ip, entry[1]))
         return res
 
-    def record_threat(self, now: float, src_ip: str, dst_port: int, prob: float, dst_ip: str = "") -> None:
+    def record_threat(
+        self, now: float, src_ip: str, dst_port: int, prob: float, dst_ip: str = "", flow_id: Any = None
+    ) -> None:
         """Append detected attack flow to the threat sliding window of source IP."""
         dq = self._threat_window[src_ip]
-        dq.append((now, dst_port, prob, dst_ip))
+        fid = flow_id if flow_id is not None else (dst_port, dst_ip)
+        dq.append((now, dst_port, prob, dst_ip, fid))
         self._total_threats_count += 1
         while dq and (now - dq[0][0] > self.window_sec):
             dq.popleft()
@@ -90,10 +93,19 @@ class ThreatTracker:
             return AlertResult(False, [], 0.0)
 
         effective_threshold = max(2, threshold)
-        if len(dq) >= effective_threshold:
-            ports = [p for _, p, _, _ in dq]
-            targets = [dst for _, _, _, dst in dq if dst]
-            avg_conf = sum(c for _, _, c, _ in dq) / len(dq)
+        distinct_flows = {entry[4] for entry in dq}
+        distinct_ports = {entry[1] for entry in dq}
+        distinct_targets = {entry[3] for entry in dq if entry[3]}
+        total_hits = len(dq)
+
+        is_portscan = len(distinct_ports) >= 2 and len(distinct_flows) >= effective_threshold
+        is_subnet_sweep = len(distinct_targets) >= 2 and len(distinct_flows) >= effective_threshold
+        is_targeted_flood = len(distinct_ports) == 1 and (len(distinct_flows) >= effective_threshold or total_hits >= 15)
+
+        if is_portscan or is_subnet_sweep or is_targeted_flood:
+            ports = [entry[1] for entry in dq]
+            targets = [entry[3] for entry in dq if entry[3]]
+            avg_conf = sum(entry[2] for entry in dq) / len(dq)
             self._ip_last_alert[src_ip] = now
             res_targets = sorted(list(set(targets))) if targets else []
             dq.clear()

@@ -22,7 +22,7 @@ from .tray_icon import EdgeGuardTrayIcon
 class AppController(QObject):
     """Thread-safe glue controller connecting network pipeline to Qt desktop UI."""
 
-    sig_telemetry = Signal(float, int, float)
+    sig_telemetry = Signal(float, int, float, float)
     sig_state_changed = Signal(object, object)
     sig_flow_logged = Signal(dict)
 
@@ -131,5 +131,6 @@ class AppController(QObject):
         self._last_time = now
 
         flows = telemetry.get("flows", 0)
-        ram_mb = telemetry.get("ram_mb", 0.0)
-        self.sig_telemetry.emit(pps, flows, ram_mb)
+        ram_delta_mb = telemetry.get("ram_delta_mb", 0.0)
+        ram_total_mb = telemetry.get("ram_mb", 0.0)
+        self.sig_telemetry.emit(pps, flows, ram_delta_mb, ram_total_mb)

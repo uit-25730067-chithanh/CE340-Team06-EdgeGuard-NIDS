@@ -34,6 +34,7 @@ doc_scout_report.md
 review_comment.md
 draft/edgeguard-app/assets/*.png
 draft/edgeguard-app/reports/screenshots/*.png
+draft/edgeguard-app/reports/figures/*.png
 
 # Submission packages & ZIP archives (Generated on demand, do not commit)
 *.zip

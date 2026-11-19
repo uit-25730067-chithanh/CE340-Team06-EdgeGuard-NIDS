@@ -81,7 +81,13 @@ class TrayApp:
             if tot_pkts < 2:
                 continue
             last_evaluated = self.tracker._flow_pushed_len.get(key, 0)
-            if last_evaluated > 0 and (tot_pkts - last_evaluated) < self.eval_packet_stride:
+            is_expiring = (now - flow.last_time) >= self.extractor.timeout_sec
+            should_eval = (
+                (last_evaluated == 0)
+                or (tot_pkts - last_evaluated >= self.eval_packet_stride)
+                or (is_expiring and tot_pkts > last_evaluated)
+            )
+            if not should_eval:
                 continue
 
             t_detect = time.perf_counter()
@@ -94,7 +100,7 @@ class TrayApp:
                 self._stats["max_latency_ms"] = max(self._stats["max_latency_ms"], latency_ms)
 
             if label == 1:
-                self.tracker.record_threat(now, flow.src_ip, flow.dst_port, prob, flow.dst_ip)
+                self.tracker.record_threat(now, flow.src_ip, flow.dst_port, prob, flow.dst_ip, flow_id=key)
                 res = self.tracker.check_alert_condition(
                     flow.src_ip, self.threshold, self._alert_cooldown_sec, now
                 )

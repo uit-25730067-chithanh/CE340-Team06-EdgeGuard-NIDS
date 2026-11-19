@@ -77,57 +77,73 @@ class ForensicWindow(QDialog):
         layout.addWidget(self.lbl_stats)
 
     def add_flow_record(self, record: Dict[str, Any]) -> None:
-        """Append a newly analyzed flow record to forensic history."""
+        """Append a newly analyzed flow record and insert row incrementally."""
         self.flows_data.append(record)
         if len(self.flows_data) > 500:
-            self.flows_data.pop(0)  # Bound RAM SLA
-        self._apply_filter()
+            self.flows_data.pop(0)
 
-    def _apply_filter(self) -> None:
-        """Filter table rows based on IP query and classification verdict."""
+        # O(1) incremental insertion if record matches active query
+        if self._matches_filter(record):
+            self.table.insertRow(0)
+            self._set_row_items(0, record)
+            if self.table.rowCount() > 500:
+                self.table.removeRow(self.table.rowCount() - 1)
+
+        self._update_stats_label()
+
+    def _matches_filter(self, record: Dict[str, Any]) -> bool:
+        """Check if a record satisfies active IP search and verdict filters."""
         ip_query = self.txt_filter_ip.text().strip().lower()
         verdict_filter = self.combo_filter.currentText()
+        src = str(record.get("src_ip", ""))
+        dst = str(record.get("dst_ip", ""))
+        verdict = str(record.get("verdict", "BENIGN"))
 
-        filtered: List[Dict[str, Any]] = []
-        for r in self.flows_data:
-            src = str(r.get("src_ip", ""))
-            dst = str(r.get("dst_ip", ""))
-            verdict = str(r.get("verdict", "BENIGN"))
+        if ip_query and (ip_query not in src and ip_query not in dst):
+            return False
+        if verdict_filter == "Threats Only" and verdict != "PORTSCAN":
+            return False
+        if verdict_filter == "Benign Only" and verdict != "BENIGN":
+            return False
+        return True
 
-            if ip_query and (ip_query not in src and ip_query not in dst):
-                continue
-            if verdict_filter == "Threats Only" and verdict != "PORTSCAN":
-                continue
-            if verdict_filter == "Benign Only" and verdict != "BENIGN":
-                continue
-            filtered.append(r)
+    def _set_row_items(self, row_idx: int, r: Dict[str, Any]) -> None:
+        """Format and populate table cells for a specific row index."""
+        t_str = time.strftime("%H:%M:%S", time.localtime(r.get("timestamp", time.time())))
+        conf_val = r.get("confidence", 0.0)
+        conf_str = f"{conf_val * 100:.1f}%" if isinstance(conf_val, (int, float)) else str(conf_val)
+        byts_val = r.get("flow_byts_s") if r.get("flow_byts_s") is not None else r.get("byts_s", 0.0)
+        byts_str = f"{byts_val:.1f}" if isinstance(byts_val, (int, float)) else str(byts_val)
+        syn_val = r.get("syn_count") if r.get("syn_count") is not None else r.get("syn", 0)
 
+        items = [
+            t_str,
+            f"{r.get('src_ip')}:{r.get('src_port')}",
+            f"{r.get('dst_ip')}:{r.get('dst_port')}",
+            str(r.get("proto", "TCP")),
+            str(r.get("verdict", "BENIGN")),
+            conf_str,
+            byts_str,
+            str(syn_val),
+        ]
+        for col_idx, text in enumerate(items):
+            item = QTableWidgetItem(text)
+            if r.get("verdict") == "PORTSCAN":
+                item.setForeground(Qt.red)
+            self.table.setItem(row_idx, col_idx, item)
+
+    def _apply_filter(self) -> None:
+        """Rebuild entire table on explicit user filter interaction."""
+        self.table.setRowCount(0)
+        filtered = [r for r in self.flows_data if self._matches_filter(r)]
         self.table.setRowCount(len(filtered))
-        for row_idx, r in enumerate(filtered):
-            t_str = time.strftime("%H:%M:%S", time.localtime(r.get("timestamp", time.time())))
-            conf_val = r.get("confidence", 0.0)
-            conf_str = f"{conf_val * 100:.1f}%" if isinstance(conf_val, (int, float)) else str(conf_val)
-            byts_val = r.get("flow_byts_s") if r.get("flow_byts_s") is not None else r.get("byts_s", 0.0)
-            byts_str = f"{byts_val:.1f}" if isinstance(byts_val, (int, float)) else str(byts_val)
-            syn_val = r.get("syn_count") if r.get("syn_count") is not None else r.get("syn", 0)
+        for row_idx, r in enumerate(reversed(filtered)):
+            self._set_row_items(row_idx, r)
+        self._update_stats_label()
 
-            items = [
-                t_str,
-                f"{r.get('src_ip')}:{r.get('src_port')}",
-                f"{r.get('dst_ip')}:{r.get('dst_port')}",
-                str(r.get("proto", "TCP")),
-                str(r.get("verdict", "BENIGN")),
-                conf_str,
-                byts_str,
-                str(syn_val),
-            ]
-            for col_idx, text in enumerate(items):
-                item = QTableWidgetItem(text)
-                if r.get("verdict") == "PORTSCAN":
-                    item.setForeground(Qt.red)
-                self.table.setItem(row_idx, col_idx, item)
-
-        self.lbl_stats.setText(f"Total captured flows: {len(self.flows_data)} | Displayed: {len(filtered)}")
+    def _update_stats_label(self) -> None:
+        """Refresh summary label at footer."""
+        self.lbl_stats.setText(f"Total captured flows: {len(self.flows_data)} | Displayed: {self.table.rowCount()}")
 
     def export_csv(self, target_path: str = "") -> str:
         """Export current forensic history to a CSV file."""

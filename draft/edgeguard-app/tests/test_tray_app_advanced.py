@@ -116,3 +116,45 @@ def test_tray_app_burst_throughput_stability():
     app.evaluate_flows()
     assert app.get_telemetry()["packets"] == len(pkts)
     assert app.get_telemetry()["ram_delta_mb"] <= 10.0
+
+
+def test_single_flow_multiple_strides_does_not_trigger_false_alert():
+    """Verify that multiple stride evaluations on a single flow do not cause false targeted alert."""
+    app = TrayApp(interface="lo0", mode="int8", threshold=3, eval_packet_stride=5)
+    src, dst, sp, dp, t0 = "10.0.0.88", "192.168.1.100", 55555, 443, time.time()
+    for i in range(15):
+        app.sniffer.buffer.push({"src_ip": src, "dst_ip": dst, "src_port": sp, "dst_port": dp,
+                                 "proto": "TCP", "length": 500, "timestamp": t0 + i * 0.01,
+                                 "tcp_flags": {"SYN": False, "ACK": True, "FIN": False, "RST": False}, "tcp_window": 64240})
+    app.process_pending_packets()
+    alerts = app.evaluate_flows()
+    assert len(alerts) == 0
+    assert app.state != SecurityState.ALERT
+
+
+def test_tray_app_tail_packet_final_flush_evaluation():
+    """Verify final flush evaluation evaluates tail packets when flow is expiring, defeating evasion."""
+    app = TrayApp(interface="lo0", mode="int8", window_sec=0.5, eval_packet_stride=5)
+    src, dst, sp, dp, t0 = "10.0.0.77", "192.168.1.100", 56666, 80, time.time()
+    for i in range(2):
+        app.sniffer.buffer.push({"src_ip": src, "dst_ip": dst, "src_port": sp, "dst_port": dp,
+                                 "proto": "TCP", "length": 0, "timestamp": t0 + i * 0.001,
+                                 "tcp_flags": {"SYN": True, "ACK": False, "FIN": False, "RST": False}, "tcp_window": 1024})
+    app.process_pending_packets()
+    app.evaluate_flows()
+    inf_count_1 = app.get_telemetry()["inferences"]
+    assert inf_count_1 == 1
+
+    # Attacker injects 2 tail packets (< 5 stride)
+    for i in range(2):
+        app.sniffer.buffer.push({"src_ip": src, "dst_ip": dst, "src_port": sp, "dst_port": dp,
+                                 "proto": "TCP", "length": 500, "timestamp": t0 + 0.01 + i * 0.001,
+                                 "tcp_flags": {"SYN": False, "ACK": True, "FIN": False, "RST": True}, "tcp_window": 0})
+    app.process_pending_packets()
+    app.evaluate_flows(current_time=t0 + 0.02)
+    assert app.get_telemetry()["inferences"] == inf_count_1
+
+    # At t0 + 1.0, flow is expiring -> final flush evaluation triggers on tail packets
+    app.evaluate_flows(current_time=t0 + 1.0)
+    assert app.get_telemetry()["inferences"] > inf_count_1
+

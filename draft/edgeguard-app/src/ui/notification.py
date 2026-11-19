@@ -60,15 +60,17 @@ def _send_os_notification(event: AlertEvent) -> None:
 
 
 def _notification_worker_loop() -> None:
-    """Single background daemon worker with global rate limiter to prevent Fork Bomb DoS."""
+    """Background daemon worker with pacing to avoid DoS while delivering all alerts."""
     global _last_dispatch_time
     while True:
         try:
             event = _notification_queue.get()
             now = time.time()
-            if now - _last_dispatch_time >= 1.0:
-                _send_os_notification(event)
-                _last_dispatch_time = now
+            elapsed = now - _last_dispatch_time
+            if elapsed < 1.0:
+                time.sleep(1.0 - elapsed)
+            _send_os_notification(event)
+            _last_dispatch_time = time.time()
             _notification_queue.task_done()
         except Exception:
             pass
@@ -84,15 +86,16 @@ def _ensure_worker_started() -> None:
 
 
 def dispatch_desktop_notification(event: AlertEvent) -> None:
-    """Queue desktop notification with rate-limiting and bounded buffer.
-
-    Silenced by default to prevent OS notification spam. Set
-    EDGEGUARD_ENABLE_OS_NOTIFICATION=1 to enable.
-    """
+    """Queue desktop notification with rate-limiting and bounded buffer."""
     if os.environ.get("EDGEGUARD_ENABLE_OS_NOTIFICATION", "0") != "1":
         return
     _ensure_worker_started()
     try:
         _notification_queue.put_nowait(event)
     except queue.Full:
-        logger.debug("Notification queue full, dropping alert notification.")
+        try:
+            _notification_queue.get_nowait()
+            _notification_queue.task_done()
+            _notification_queue.put_nowait(event)
+        except Exception:
+            pass
