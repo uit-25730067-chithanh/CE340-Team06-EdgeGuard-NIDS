@@ -63,21 +63,21 @@ def main() -> None:
 
     # 1. 01_tray_menu_normal.png (MONITORING state)
     pop_normal = PopupWindow()
-    pop_normal.lbl_uptime.setText("Thời gian chạy: 00:04:15")
+    pop_normal.start_time = time.time() - (4 * 60 + 15)
     pop_normal.update_telemetry(185.0, 24, 7.2)
     pop_normal.update_security_state(SecurityState.MONITORING)
     capture_widget(pop_normal, [reports_dir / "01_tray_menu_normal.png", docs_dir / "01_tray_menu_normal.png"])
 
     # 2. 02_tray_popup_secure.png (SECURE state)
     pop_secure = PopupWindow()
-    pop_secure.lbl_uptime.setText("Thời gian chạy: 00:12:48")
+    pop_secure.start_time = time.time() - (12 * 60 + 48)
     pop_secure.update_telemetry(120.0, 15, 6.8)
     pop_secure.update_security_state(SecurityState.SECURE)
     capture_widget(pop_secure, [reports_dir / "02_tray_popup_secure.png", docs_dir / "02_tray_popup_secure.png"])
 
     # 3. 03_tray_popup_alert.png (ALERT state)
     pop_alert = PopupWindow()
-    pop_alert.lbl_uptime.setText("Thời gian chạy: 00:15:32")
+    pop_alert.start_time = time.time() - (15 * 60 + 32)
     pop_alert.update_telemetry(340.0, 48, 8.1)
     ev_alert = AlertEvent(
         timestamp=time.time(),
@@ -93,6 +93,7 @@ def main() -> None:
 
     # 4. 04_forensic_window_flows.png (Forensics Flow Inspector)
     forensic = ForensicWindow(is_dark=False)
+    forensic.resize(920, 500)
     sample_flows = [
         {"timestamp": time.time() - 45, "src_ip": "192.168.1.50", "src_port": 51234, "dst_ip": "142.250.71.46", "dst_port": 443, "proto": "TCP", "verdict": "BENIGN", "confidence": 0.002, "flow_byts_s": 4210.5, "syn_count": 1},
         {"timestamp": time.time() - 35, "src_ip": "192.168.1.20", "src_port": 60111, "dst_ip": "1.1.1.1", "dst_port": 53, "proto": "UDP", "verdict": "BENIGN", "confidence": 0.001, "flow_byts_s": 850.0, "syn_count": 0},
@@ -103,13 +104,12 @@ def main() -> None:
     ]
     for r in sample_flows:
         forensic.add_flow_record(r)
+    forensic.table.resizeColumnsToContents()
     capture_widget(forensic, [reports_dir / "04_forensic_window_flows.png", docs_dir / "04_forensic_window_flows.png"])
 
     # 5. 05_tray_popup_dark_mode.png (Dark Mode Popup)
-    pop_dark = PopupWindow()
-    pop_dark.is_dark = True
-    pop_dark._apply_theme()
-    pop_dark.lbl_uptime.setText("Thời gian chạy: 00:15:32")
+    pop_dark = PopupWindow(is_dark=True)
+    pop_dark.start_time = time.time() - (15 * 60 + 32)
     pop_dark.update_telemetry(210.0, 31, 7.5)
     pop_dark.update_security_state(SecurityState.ALERT, ev_alert)
     capture_widget(pop_dark, [reports_dir / "05_tray_popup_dark_mode.png", docs_dir / "05_tray_popup_dark_mode.png"])

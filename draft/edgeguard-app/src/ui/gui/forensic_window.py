@@ -43,8 +43,8 @@ class ForensicWindow(QDialog):
         self.is_dark = is_system_dark_mode() if is_dark is None else is_dark
         self.flows_data: List[Dict[str, Any]] = []
         self.setWindowTitle("EdgeGuard NIDS - Nhật Ký Điều Tra & Pháp Y Mạng")
-        self.resize(760, 480)
-        self.setMinimumSize(740, 440)
+        self.resize(820, 480)
+        self.setMinimumSize(760, 440)
         self._build_ui()
         self.setStyleSheet(get_stylesheet(self.is_dark))
 
@@ -90,7 +90,6 @@ class ForensicWindow(QDialog):
         header = self.table.horizontalHeader()
         header.setSortIndicatorShown(True)
         header.setSectionResizeMode(QHeaderView.ResizeToContents)
-        for col in (1, 2): header.setSectionResizeMode(col, QHeaderView.Stretch)
         self.table.setSelectionBehavior(QTableWidget.SelectRows)
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.table.setSortingEnabled(True)

@@ -74,36 +74,24 @@ class PopupWindow(QWidget):
         header.addLayout(title_box); header.addStretch()
 
         self.btn_forensics, self.btn_close = QPushButton(self.frame), QPushButton(self.frame)
-        self.btn_forensics.setIcon(QIcon(str(self.assets_dir / "icon_forensics.svg")))
-        self.btn_forensics.setIconSize(QSize(16, 16))
-        self.btn_close.setIcon(QIcon(str(self.assets_dir / "icon_close.svg")))
-        self.btn_close.setIconSize(QSize(14, 14))
+        self.btn_forensics.setIconSize(QSize(16, 16)); self.btn_close.setIconSize(QSize(14, 14))
         for btn, tip in ((self.btn_forensics, "Mở Nhật Ký Điều Tra (Forensics)"), (self.btn_close, "Đóng")):
-            btn.setObjectName("iconBtn")
-            btn.setToolTip(tip)
-            btn.setFixedSize(28, 28)
-            header.addWidget(btn)
-        if self.on_open_forensics:
-            self.btn_forensics.clicked.connect(self.on_open_forensics)
+            btn.setObjectName("iconBtn"); btn.setToolTip(tip); btn.setFixedSize(28, 28); header.addWidget(btn)
+        if self.on_open_forensics: self.btn_forensics.clicked.connect(self.on_open_forensics)
         self.btn_close.clicked.connect(self.hide)
         frame_layout.addLayout(header)
 
         # 2. Radar Hero
         radar_box, status_box = QVBoxLayout(), QHBoxLayout()
-        radar_box.setAlignment(Qt.AlignCenter)
-        status_box.setAlignment(Qt.AlignCenter)
-        status_box.setSpacing(6)
+        radar_box.setAlignment(Qt.AlignCenter); status_box.setAlignment(Qt.AlignCenter); status_box.setSpacing(6)
         self.radar = RadarWidget(self.frame)
-        self.lbl_status_icon = QLabel(self.frame)
-        self.lbl_status_icon.setFixedSize(16, 16)
+        self.lbl_status_icon = QLabel(self.frame); self.lbl_status_icon.setFixedSize(16, 16)
         self.lbl_status = QLabel("MẠNG AN TOÀN", self.frame)
         self.lbl_status.setAlignment(Qt.AlignVCenter | Qt.AlignLeft)
         self.lbl_status.setStyleSheet("font-weight: 700; font-size: 13px; color: #10B981;")
         self._set_status_dot("icon_dot_secure.svg")
-        status_box.addWidget(self.lbl_status_icon)
-        status_box.addWidget(self.lbl_status)
-        radar_box.addWidget(self.radar, alignment=Qt.AlignCenter)
-        radar_box.addLayout(status_box)
+        status_box.addWidget(self.lbl_status_icon); status_box.addWidget(self.lbl_status)
+        radar_box.addWidget(self.radar, alignment=Qt.AlignCenter); radar_box.addLayout(status_box)
         frame_layout.addLayout(radar_box)
 
         # 3. Telemetry Mini-bar
@@ -140,6 +128,10 @@ class PopupWindow(QWidget):
     def _apply_theme(self) -> None:
         """Apply active stylesheet tokens."""
         self.setStyleSheet(get_stylesheet(self.is_dark))
+        if hasattr(self, "btn_forensics") and hasattr(self, "btn_close"):
+            suffix = "_dark" if self.is_dark else ""
+            self.btn_forensics.setIcon(QIcon(str(self.assets_dir / f"icon_forensics{suffix}.svg")))
+            self.btn_close.setIcon(QIcon(str(self.assets_dir / f"icon_close{suffix}.svg")))
         for w in [self] + self.findChildren(QWidget):
             self.style().unpolish(w); self.style().polish(w)
 

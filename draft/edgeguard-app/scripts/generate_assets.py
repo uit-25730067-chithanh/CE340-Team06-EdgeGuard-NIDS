@@ -18,13 +18,26 @@ from PySide6.QtSvg import QSvgRenderer
 TRAY_THEMES = ["secure", "monitoring", "alert"]
 TRAY_SIZES = [16, 22, 32, 64, 128]
 
-UI_ICONS = ["forensics", "close", "export", "trash", "dot_secure", "dot_monitoring", "dot_alert"]
+UI_ICONS = [
+    "forensics", "forensics_dark", "close", "close_dark",
+    "export", "export_dark", "trash", "trash_dark",
+    "dot_secure", "dot_monitoring", "dot_alert"
+]
 UI_SIZES = [16, 24, 32]
 
 SVG_TEMPLATES = {
     "icon_forensics.svg": (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" '
-        'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\n'
+        'fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\n'
+        '  <path d="M3 3v16a2 2 0 0 0 2 2h16"/>\n'
+        '  <path d="M18 17V9"/>\n'
+        '  <path d="M13 17V5"/>\n'
+        '  <path d="M8 17v-3"/>\n'
+        '</svg>\n'
+    ),
+    "icon_forensics_dark.svg": (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" '
+        'fill="none" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\n'
         '  <path d="M3 3v16a2 2 0 0 0 2 2h16"/>\n'
         '  <path d="M18 17V9"/>\n'
         '  <path d="M13 17V5"/>\n'
@@ -33,14 +46,29 @@ SVG_TEMPLATES = {
     ),
     "icon_close.svg": (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" '
-        'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\n'
+        'fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\n'
+        '  <line x1="18" y1="6" x2="6" y2="18"/>\n'
+        '  <line x1="6" y1="6" x2="18" y2="18"/>\n'
+        '</svg>\n'
+    ),
+    "icon_close_dark.svg": (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" '
+        'fill="none" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\n'
         '  <line x1="18" y1="6" x2="6" y2="18"/>\n'
         '  <line x1="6" y1="6" x2="18" y2="18"/>\n'
         '</svg>\n'
     ),
     "icon_export.svg": (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" '
-        'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\n'
+        'fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\n'
+        '  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>\n'
+        '  <polyline points="7 10 12 15 17 10"/>\n'
+        '  <line x1="12" y1="15" x2="12" y2="3"/>\n'
+        '</svg>\n'
+    ),
+    "icon_export_dark.svg": (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" '
+        'fill="none" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\n'
         '  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>\n'
         '  <polyline points="7 10 12 15 17 10"/>\n'
         '  <line x1="12" y1="15" x2="12" y2="3"/>\n'
@@ -48,7 +76,17 @@ SVG_TEMPLATES = {
     ),
     "icon_trash.svg": (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" '
-        'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\n'
+        'fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\n'
+        '  <path d="M3 6h18"/>\n'
+        '  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>\n'
+        '  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>\n'
+        '  <line x1="10" y1="11" x2="10" y2="17"/>\n'
+        '  <line x1="14" y1="11" x2="14" y2="17"/>\n'
+        '</svg>\n'
+    ),
+    "icon_trash_dark.svg": (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" '
+        'fill="none" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\n'
         '  <path d="M3 6h18"/>\n'
         '  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>\n'
         '  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>\n'
