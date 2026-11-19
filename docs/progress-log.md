@@ -12,6 +12,59 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 19/11/2026: PR #26 - Implement Single-Thread ONNX CPU Inference Engine and Empirical Benchmark Harness
+* **Mã PR & Issue:** PR #26 (nhánh `feat/cpu-runtime-and-benchmark-harness`) - Khởi tạo 19/11/2026, 13 commits, đã thông qua 4 vòng review và phê duyệt nghiệm thu kỹ thuật (VERDICT: APPROVED)
+* **Thuộc Sprint & Phase:** Sprint 2 / Phase 01 & Phase 02 (Kiến trúc Lớp Suy Luận Biên ONNX CPU & Hạ Tầng Đo Đạc Benchmark Đối Chứng Thực Nghiệm A/B)
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013), Gemini PR Code Reviewer & Senior Auditor
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Tối ưu hóa động cơ suy luận ONNX Runtime CPU luồng đơn tuần tự (`intra_op_num_threads=1`, `inter_op_num_threads=1`, `ORT_SEQUENTIAL`, `CPUExecutionProvider`), triệt tiêu chi phí context switch trên phần cứng nhúng biên.
+  - Thiết kế lớp suy luận `InferenceEngine` nạp động linh hoạt mô hình FP32 hoặc INT8, xử lý ngoại lệ graceful `FileNotFoundError` khi thiếu tệp mô hình.
+  - Xây dựng hạ tầng đo đạc thực nghiệm độc lập `BenchmarkHarness` và CLI `measure_latency.py` đo đạc chính xác 4 chỉ số nhúng: độ trễ đơn dòng (µs), thông lượng (flows/s), bộ nhớ RAM Resident RSS (MB qua `psutil`), và tỷ lệ đồng thuận A/B giữa FP32 và INT8.
+  - Tuân thủ nghiêm ngặt ràng buộc kiến trúc nhúng: độ trễ đơn dòng < 1.0 ms, RAM RSS tăng thêm <= 10.0 MB, kích thước mỗi tệp mã nguồn strictly < 200 dòng.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 & 2: Gemini Code Reviewer và Senior Auditor phản biện về phòng thủ chia cho 0 trong luồng 2 gói tin, cắt cụt batch, và bọc an toàn lệnh gọi subprocess. Đặng Chí Thanh đã khắc phục tại commit `4c5efb8` và `fad1d31`.
+  - Vòng 3: Bổ sung đo đạc thông lượng pipeline động end-to-end, phân tách cấu trúc module `flow_record.py` (49 dòng) và `benchmark_reporter.py` (57 dòng) để giữ mọi tệp dưới 200 dòng, đồng thời chuẩn hóa trần Dynamic RAM SLA trong plan thành <= 10.0 MB tại commit `46b98a8` và `617ccd1`.
+  - Vòng 4 (Review Comment 7001741549): Thẩm định độc lập 3 phát hiện kỹ thuật (lỗi ép kiểu `np.asarray` làm hỏng đa hình `FlowRecord`, nguy cơ sinh `NaN` vi phạm chuẩn JSON RFC 8259, và lỗi hạ cấp số liệu 10 runs do test subprocess). Đã xử lý triệt để tại commit `8ae40ef` (đa hình `FlowRecord`, an toàn `null` JSON RFC 8259, `allow_nan=False`) và `80d7598` (khôi phục chính thức bộ số liệu 1,000 runs, cô lập test CLI vào `tmp_path`). Senior Auditor chính thức phê duyệt nghiệm thu (VERDICT: APPROVED).
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Module suy luận nhúng `draft/edgeguard-app/src/engine/inference_engine.py` (175 dòng).
+  - Hạ tầng benchmark `draft/edgeguard-app/src/engine/benchmark.py` (196 dòng) và bộ xuất báo cáo `draft/edgeguard-app/src/engine/benchmark_reporter.py` (57 dòng).
+  - Tách thực thể luồng `draft/edgeguard-app/src/features/flow_record.py` (49 dòng).
+  - Công cụ dòng lệnh đo đạc `draft/edgeguard-app/scripts/measure_latency.py` (132 dòng).
+  - Bộ kiểm thử toàn diện `tests/test_inference_engine.py` (188 dòng) và `tests/test_benchmark_harness.py` (197 dòng), nâng quy mô test suite lên 88 bài test.
+  - Tệp báo cáo khoa học `empirical_benchmark_metrics.json` và `empirical_benchmark_report.md` (1,000 runs).
+  - Đồng bộ đặc tả kiến trúc `docs/edge-nids-architecture.md` (Mục 2.3).
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Benchmark 1,000 runs đối chứng: FP32 mean 6.80 µs (147,058 fps) vs INT8 mean 12.75 µs (78,431 fps), vượt xa SLA thời gian thực (< 1,500 µs / 1.5 ms).
+  - Pipeline throughput: FP32 47,551 fps vs INT8 35,461 fps; RAM RSS delta: FP32 6.38 MB vs INT8 6.83 MB (đạt chuẩn nhúng <= 10.0 MB); Tỷ lệ đồng thuận nhãn: 99.60% (vượt tiêu chuẩn >= 98.0%).
+  - Kiểm thử tự động: 87 passed, 1 skipped (88 bài test) trên môi trường cục bộ; `verify_final.py` 7/7 tầng kiểm định đều PASSED 100%.
+  - GitHub Actions CI: Run `44474316649` đạt SUCCESS 2/2 checks (`Doc Scout & SSOT Guard` và `Gemini PR Code Review`).
+
+---
+
+### 🟢 Ngày 18/11/2026: PR #24 - Add PR 23 Entry to Progress Log and Sync Expected PR Count
+* **Mã PR & Issue:** PR #24 (nhánh `docs/progress-log-pr23`) - Merged 17:16:41Z (Squash and Merge, commit `83b1331`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 3 / Quản trị tài liệu tiến độ học thuật & Kiểm toán hệ thống
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Bổ sung entry chi tiết của PR #23 (Phase 04 - Lượng tử hóa INT8 động và sửa chuẩn hóa số âm) vào nhật ký tiến độ học thuật `docs/progress-log.md` theo yêu cầu trong review của anh Thanh.
+  - Đồng bộ hóa công cụ kiểm định tự động `scripts/verify_progress_log.py` để công nhận mốc 23 PRs hợp nhất.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Bùi Thị Mỷ Cẩm hoàn thiện entry PR #23 ghi nhận toàn diện 8 trường thông tin bắt buộc, đối soát chặt chẽ với báo cáo số liệu `reports/phase04_int8_quantization.json`.
+  - Cập nhật biến `EXPECTED_MERGED_PRS` trong `scripts/verify_progress_log.py` từ `range(1, 23)` lên `range(1, 24)` và bổ sung trọng số ưu tiên `23: 230` vào `PR_SAME_DAY_RANK`.
+  - Gemini PR Code Reviewer đánh giá tự động trên commit `83b1331` và đưa ra khuyến nghị APPROVE với nhận định hệ thống kiểm định SSOT Guard hoạt động chính xác.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Tệp `docs/progress-log.md` bổ sung entry PR #23 chuẩn quy cách, đảo ngược thời gian.
+  - Tệp `scripts/verify_progress_log.py` mở rộng phạm vi kiểm định lên 23 PRs.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Chạy `scripts/verify_progress_log.py`: PASSED, xác thực 23 PRs đúng thứ tự thời gian đảo ngược.
+  - Chạy bộ kiểm định 7 tầng `verify_final.py`: 100% Passed; `scripts/doc_scout.py --test`: 8/8 tests pass.
+  - Chạy `pytest` trên `main` sau merge đạt 64 passed (7 test baseline skip do thiếu PyTorch, tổng 71 khớp README).
+  - CI GitHub Actions: `Doc Scout & SSOT Guard` và `Gemini PR Code Review` đều đạt SUCCESS.
+
+---
+
 ### 🟢 Ngày 18/11/2026: PR #23 - Quantize Baseline to Dynamic INT8 and Fix Negative Feature Normalization
 * **Mã PR & Issue:** PR #23 (nhánh `feat/phase-04-int8-quantization`) - Merged 16:42:43Z (Squash and Merge, commit `235f4d7`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 3 / Phase 04 (INT8 Quantization and ONNX Export - Nghiệm thu sớm hơn lịch Tuần 5) & Phase 02 (sửa chuẩn hóa số âm) & bàn giao yêu cầu cho Phase 06
