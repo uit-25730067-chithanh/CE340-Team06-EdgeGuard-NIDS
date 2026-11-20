@@ -28,17 +28,22 @@ dependencies: ["01"]
    - Click chuột trái vào icon khay sẽ bật/tắt (toggle) Cửa sổ Pop-up neo chuẩn tọa độ tại Menu Bar / Taskbar.
 
 3. **Cửa Sổ Pop-up Không Viền (`src/ui/gui/popup_window.py`):**
-   - Kích thước chuẩn: `340px x 460px`, `Qt.FramelessWindowHint | Qt.Popup`, bo góc mềm 12px, bóng đổ drop-shadow nhẹ nhàng.
-   - **Header Bar:** Logo EdgeGuard NIDS, nút chuyển theme (Light/Dark toggle), nút mở cửa sổ Forensic Log, nút đóng.
+   - Kích thước chuẩn: `340px x 460px`, `Qt.FramelessWindowHint | Qt.Popup`, bo góc mềm 14px, bóng đổ drop-shadow nhẹ nhàng.
+   - **Đồ họa & Hiệu ứng WARP:** Tích hợp mũi tên neo động (`paint_offset_arrow`) bám sát icon khay hệ thống, hiệu ứng nở hoa (`blossom_show` / `blossom_hide`) tăng dần opacity/scale, và cơ chế đóng mở toggle an toàn khi bấm lại khay hệ thống.
+   - **Header Bar:** Logo EdgeGuard NIDS, nút `⚡ Thử Tấn Công` kích hoạt rà quét on-demand, nút chuyển theme (Light/Dark toggle), nút mở cửa sổ Cài đặt / Forensic Log, nút đóng.
    - **Radar Pulse Status Hero:** Biểu đồ sóng radar quét nhịp xung vòng tròn thể hiện trực quan trạng thái 🟢 SECURE / 🟡 MONITORING / 🔴 ALERT.
    - **Telemetry Mini-bar:** Hiển thị 3 chỉ số nhúng thời gian thực: Packets/s, Flows Active, và RAM Delta (MB).
    - **Live Threat Activity Card:** Hiển thị cảnh báo xâm nhập gần nhất (IP nguồn, loại tấn công PortScan/Sweep, thời điểm), kèm nút bấm đỏ: `Block IP Now`.
-   - **Footer Action:** Nút gạt kích hoạt bảo vệ (Active Guard Toggle) và thời gian uptime hệ thống.
+   - **Footer Action:** Nút gạt kích hoạt bảo vệ (Active Guard Toggle) và nút bấm Tạm dừng bảo vệ ("Tạm Dừng Bảo Vệ" / "Bật Bảo Vệ") với góc bo tròn 8px, đồng bộ trạng thái màu hổ phách (`#F59E0B`).
 
 ---
 
 ## 2. Tiêu Chí Nghiệm Thu (Acceptance Criteria)
 
 - [x] Cửa sổ Pop-up hiển thị đúng kích thước `340px x 460px`, không bị vỡ layout ở cả Light Mode lẫn Dark Mode.
+- [x] Hiệu ứng nở hoa blossom và mũi tên neo dynamic offset hiển thị mượt mà.
+- [x] Bấm lại khay hệ thống khi popup đang mở sẽ đóng popup an toàn (toggle-close).
+- [x] Nút Tạm dừng bảo vệ có bo góc 8px và chuyển đổi trạng thái an ninh chuẩn xác.
+- [x] Nút icon `⚡ Thử Tấn Công` trên thanh tiêu đề kích hoạt thành công đợt rà quét thử nghiệm.
 - [x] Icon khay hệ thống hiển thị đúng màu theo trạng thái (Xanh / Vàng / Đỏ).
 - [x] Nút bấm `Block IP Now` gọi trực tiếp `FirewallBlocker.block_ip()` và cập nhật giao diện sang trạng thái đã chặn.
