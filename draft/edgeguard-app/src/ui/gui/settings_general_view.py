@@ -23,10 +23,17 @@ class SettingsGeneralView(QFrame):
         ("Thấp (5 luồng / 5s)", "5"),
     ]
 
+    THRESHOLD_KEYS = [
+        ("thresh_standard", "3"),
+        ("thresh_sensitive", "2"),
+        ("thresh_low", "5"),
+    ]
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("telemetryCard")
         self._build_ui()
+        self.update_language()
 
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
@@ -57,8 +64,7 @@ class SettingsGeneralView(QFrame):
         self.lbl_thresh = QLabel(self)
         self.lbl_thresh.setStyleSheet("font-weight: 600; font-size: 11px;")
         self.combo_threshold = QComboBox(self)
-        for label, val in self.THRESHOLDS:
-            self.combo_threshold.addItem(label, val)
+        self._populate_thresholds()
         layout.addWidget(self.lbl_thresh)
         layout.addWidget(self.combo_threshold)
 
@@ -70,23 +76,44 @@ class SettingsGeneralView(QFrame):
         layout.addWidget(self.chk_auto_block)
         layout.addWidget(self.chk_desktop_notify)
 
+    def _populate_thresholds(self) -> None:
+        cur_val = self.combo_threshold.currentData() or "3"
+        self.combo_threshold.blockSignals(True)
+        self.combo_threshold.clear()
+        for key, val in self.THRESHOLD_KEYS:
+            self.combo_threshold.addItem(tr(key), val)
+        idx = self.combo_threshold.findData(cur_val)
+        if idx >= 0:
+            self.combo_threshold.setCurrentIndex(idx)
+        self.combo_threshold.blockSignals(False)
+
     def _populate_interfaces(self) -> None:
+        cur_val = self.combo_interface.currentData()
+        self.combo_interface.blockSignals(True)
         self.combo_interface.clear()
         for iface in detect_network_interfaces():
             self.combo_interface.addItem(iface.display_name, iface.id)
+        if cur_val:
+            idx = self.combo_interface.findData(cur_val)
+            if idx >= 0:
+                self.combo_interface.setCurrentIndex(idx)
+        self.combo_interface.blockSignals(False)
 
     def _on_lang_changed(self, index: int) -> None:
         lang_code = self.combo_lang.currentData() or "vi"
         set_language(lang_code)
+        self.update_language()
         self.language_changed.emit(lang_code)
 
     def update_language(self) -> None:
-        """Update texts according to active language."""
+        """Update texts and all option labels according to active language."""
         self.lbl_lang.setText(tr("label_language"))
         self.lbl_iface.setText(tr("label_interface"))
         self.lbl_thresh.setText(tr("label_threshold"))
         self.chk_auto_block.setText(tr("chk_auto_block"))
         self.chk_desktop_notify.setText(tr("chk_desktop_notify"))
+        self._populate_thresholds()
+        self._populate_interfaces()
 
     def get_settings(self) -> Dict[str, Any]:
         """Retrieve form values as dictionary."""

@@ -113,7 +113,9 @@ class AppController(QObject):
         if not self.settings_win:
             self.settings_win = SettingsWindow(is_dark=self.popup.is_dark, on_quit=self.stop)
             self.settings_win.settings_saved.connect(self._on_settings_saved)
-            self.settings_win.language_changed.connect(lambda _: self.popup.update_language())
+            self.settings_win.language_changed.connect(
+                lambda _: (self.popup.update_language(), self.tray.set_security_state(self.state.security_state))
+            )
             self.settings_win.quit_requested.connect(self.stop)
         else:
             self.settings_win.is_dark = self.popup.is_dark

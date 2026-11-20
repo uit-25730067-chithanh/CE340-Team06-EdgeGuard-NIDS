@@ -105,7 +105,10 @@ def test_about_view_and_settings_general():
     gen.update_language()
     assert "Quit" in about.btn_quit.text()
     assert "Adapter" in gen.lbl_iface.text()
+    assert "Standard" in gen.combo_threshold.itemText(0)
 
     set_language("vi")
+    gen.update_language()
+    assert "Tiêu chuẩn" in gen.combo_threshold.itemText(0)
     about.hide()
     gen.hide()

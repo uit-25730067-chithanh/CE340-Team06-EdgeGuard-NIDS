@@ -27,14 +27,26 @@ class NetworkInterfaceInfo:
     def id(self) -> str:
         return self.device
 
+    def get_display_name(self, lang: str = "vi") -> str:
+        """User-friendly label for combo box selection in specified language."""
+        if self.device == "simulate":
+            return "Simulation Mode (Demo traffic)" if lang == "en" else "Mô phỏng (Simulation Mode - 0 VND)"
+        if lang == "en":
+            status = " [Connected]" if self.is_default and self.ip else ""
+            ip_part = f" ({self.ip})" if self.ip else " (No IP)"
+        else:
+            status = " [Đang kết nối]" if self.is_default and self.ip else ""
+            ip_part = f" ({self.ip})" if self.ip else " (Chưa có IP)"
+        return f"{self.device} • {self.name}{ip_part}{status}"
+
     @property
     def display_name(self) -> str:
         """User-friendly label for combo box selection."""
-        if self.device == "simulate":
-            return "Mô phỏng (Simulation Mode - 0 VND)"
-        status = " [Đang kết nối]" if self.is_default and self.ip else ""
-        ip_part = f" ({self.ip})" if self.ip else " (Chưa có IP)"
-        return f"{self.device} • {self.name}{ip_part}{status}"
+        try:
+            from ..ui.gui.i18n import get_language
+            return self.get_display_name(get_language())
+        except Exception:
+            return self.get_display_name("vi")
 
 
 NetworkInterface = NetworkInterfaceInfo
