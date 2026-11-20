@@ -80,12 +80,8 @@ class AppController(QObject):
 
     def toggle_guard(self, active: bool) -> None:
         """Synchronize pause/resume across TrayApp and UI widgets."""
-        if active:
-            self.tray_app.resume()
-            if not self.popup._guard_active: self.popup.toggle_guard()
-        else:
-            self.tray_app.pause()
-            if self.popup._guard_active: self.popup.toggle_guard()
+        self.tray_app.resume() if active else self.tray_app.pause()
+        if self.popup._guard_active != active: self.popup.toggle_guard()
 
     def toggle_popup(self) -> None:
         """Show or hide the pop-up utility window with blossom animation."""
@@ -116,11 +112,23 @@ class AppController(QObject):
         self.settings_win.show(); self.settings_win.raise_(); self.settings_win.activateWindow()
 
     def _on_cli_trigger(self, cmd: str) -> None:
-        """Handle incoming external CLI trigger from trigger_attack.py script."""
-        ip = cmd.split(":")[-1].strip() if ":" in cmd else "192.168.1.189"
-        QTimer.singleShot(0, lambda: self.trigger_test_attack(src_ip=ip))
+        """Handle incoming external CLI trigger from trigger scripts."""
+        parts = cmd.split(":")
+        act, ip = parts[0].strip().upper(), parts[1].strip() if len(parts) > 1 else "192.168.1.189"
+        if "WARN" in act or "PROBE" in act:
+            QTimer.singleShot(0, lambda: self.trigger_warning_scenario(src_ip=ip))
+        else:
+            QTimer.singleShot(0, lambda: self.trigger_test_attack(src_ip=ip))
+
+    def trigger_warning_scenario(self, src_ip: str = "192.168.1.189", auto_revert_sec: float = 6.0) -> None:
+        """Inject simulated single-port reconnaissance probe (Warning / Yellow state)."""
+        self.tray_app.sniffer.inject_attack_burst(src_ip, [80])
+        if auto_revert_sec > 0: QTimer.singleShot(int(auto_revert_sec * 1000), lambda: self.revert_test_attack(src_ip))
 
     def trigger_test_attack(self, src_ip: str = "192.168.1.189", auto_revert_sec: float = 8.0) -> None:
+        """Inject simulated PortScan attack scenario (Alert / Red state)."""
+        self.tray_app.sniffer.inject_attack_burst(src_ip, [22, 80, 443, 8080, 3389])
+        if auto_revert_sec > 0: QTimer.singleShot(int(auto_revert_sec * 1000), lambda: self.revert_test_attack(src_ip))
         """Inject simulated PortScan attack scenario with automated teardown reversion."""
         self.tray_app.sniffer.inject_attack_burst(src_ip, [22, 80, 443, 8080, 3389])
         if auto_revert_sec > 0:
