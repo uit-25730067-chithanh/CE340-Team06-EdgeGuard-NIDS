@@ -6,7 +6,7 @@ Lead: Dang Chi Thanh (25730067).
 """
 
 from typing import Any, Callable, Dict, Optional
-from PySide6.QtCore import QSize, Signal
+from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QDialog, QHBoxLayout, QLabel, QPushButton, QTabWidget, QVBoxLayout
@@ -34,7 +34,7 @@ class SettingsWindow(QDialog):
         self._is_dark = is_system_dark_mode() if is_dark is None else is_dark
         self.on_save, self.on_quit = on_save, on_quit
         self.assets_dir = get_resource_path("assets")
-        self.setFixedSize(400, 420)
+        self.setFixedSize(460, 440)
         self._build_ui()
         if initial_settings:
             self.set_settings(initial_settings)
@@ -110,6 +110,7 @@ class SettingsWindow(QDialog):
 
         # Tab Widget
         self.tabs = QTabWidget(self)
+        self.tabs.tabBar().setElideMode(Qt.ElideNone)
         self.general_view = SettingsGeneralView(self)
         self.general_view.language_changed.connect(self._on_lang_changed)
         self.about_view = AboutView(self, on_quit=self._handle_quit)

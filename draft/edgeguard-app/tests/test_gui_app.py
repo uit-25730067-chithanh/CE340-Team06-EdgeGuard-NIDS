@@ -137,7 +137,7 @@ def test_settings_window():
     win.show()
 
     # 1. Dimensions and title
-    assert win.width() == 400 and win.height() == 420
+    assert win.width() == 460 and win.height() == 440
     assert "Cài Đặt Hệ Thống" in win.windowTitle()
 
     # 2. Options and default state

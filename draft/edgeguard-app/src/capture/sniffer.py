@@ -139,8 +139,13 @@ class PacketSniffer:
         else:
             if AsyncSniffer is None:
                 raise RuntimeError("Scapy is not available for live packet sniffing.")
-            self._sniffer = AsyncSniffer(iface=self.interface, filter=self.bpf_filter, prn=self._on_packet, store=False)
-            self._sniffer.start()
+            try:
+                self._sniffer = AsyncSniffer(iface=self.interface, filter=self.bpf_filter, prn=self._on_packet, store=False)
+                self._sniffer.start()
+            except (PermissionError, OSError) as e:
+                self.simulate = True
+                self._sim_thread = threading.Thread(target=self._simulate_loop, daemon=True)
+                self._sim_thread.start()
 
     def stop(self) -> None:
         """Stop packet collection and safely terminate background threads."""

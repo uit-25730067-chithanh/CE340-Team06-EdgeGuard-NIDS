@@ -175,6 +175,6 @@ def get_stylesheet(is_dark: bool) -> str:
     QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{ width: 0px; background: none; }}
     QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {{ background: transparent; }}
     QTabWidget::pane {{ border: none; background: transparent; }}
-    QTabBar::tab {{ background: {c.button_bg}; color: {c.text_secondary}; border: 1px solid {c.border}; border-radius: 6px; padding: 5px 12px; margin-right: 4px; font-size: 11px; font-weight: 600; }}
+    QTabBar::tab {{ background: {c.button_bg}; color: {c.text_secondary}; border: 1px solid {c.border}; border-radius: 6px; padding: 6px 16px; min-width: 120px; font-size: 11px; font-weight: 600; }}
     QTabBar::tab:selected {{ background: {c.card_bg}; color: {c.text_primary}; border-color: {c.accent}; }}
     """
