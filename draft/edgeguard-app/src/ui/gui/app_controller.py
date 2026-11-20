@@ -24,6 +24,7 @@ class AppController(QObject):
     sig_telemetry = Signal(float, int, float, float, float)
     sig_state_changed = Signal(object, object)
     sig_flow_logged = Signal(dict)
+    sig_cli_trigger = Signal(str)
 
     def __init__(self, mode: str = "int8", simulate: bool = True, interface: Optional[str] = None, dry_run: bool = True):
         super().__init__()
@@ -45,16 +46,13 @@ class AppController(QObject):
         self.popup = PopupWindow(firewall=self.firewall, on_open_forensics=self.open_forensics,
                                  on_open_settings=self.open_settings, on_toggle_guard=self.toggle_guard)
         self.tray = EdgeGuardTrayIcon(on_toggle_popup=self.toggle_popup)
-        self.trigger_listener = TriggerListener(on_trigger=self._on_cli_trigger)
+        self.trigger_listener = TriggerListener(on_trigger=self.sig_cli_trigger.emit)
+        self.sig_cli_trigger.connect(self._on_cli_trigger)
 
         # Wire Signals
-        self.sig_telemetry.connect(self.popup.update_telemetry)
-        self.sig_state_changed.connect(self._on_state_changed)
-        self.sig_flow_logged.connect(self._on_flow_logged)
-        self.tray.action_forensics.triggered.connect(self.open_forensics)
-        self.tray.action_settings.triggered.connect(self.open_settings)
+        for sig, slot in ((self.sig_telemetry, self.popup.update_telemetry), (self.sig_state_changed, self._on_state_changed), (self.sig_flow_logged, self._on_flow_logged)): sig.connect(slot)
+        for act, slot in ((self.tray.action_forensics, self.open_forensics), (self.tray.action_settings, self.open_settings), (self.tray.action_quit, self.stop)): act.triggered.connect(slot)
         self.tray.action_toggle_guard.triggered.connect(lambda: self.toggle_guard(self.tray_app.is_paused))
-        self.tray.action_quit.triggered.connect(self.stop)
         self.tray.messageClicked.connect(self.toggle_popup)
 
         # Telemetry Timer (every 500 ms)
@@ -108,25 +106,26 @@ class AppController(QObject):
                 lambda _: (self.popup.update_language(), self.tray.set_security_state(self.popup._security_state))
             )
             self.settings_win.quit_requested.connect(self.stop)
+            self.settings_win.sig_test_warn.connect(lambda: self.trigger_warning_scenario()); self.settings_win.sig_test_attack.connect(lambda: self.trigger_test_attack())
         else:
             self.settings_win.is_dark = self.popup.is_dark
         self.settings_win.show(); self.settings_win.raise_(); self.settings_win.activateWindow()
 
     def _on_cli_trigger(self, cmd: str) -> None:
-        """Handle incoming external CLI trigger from trigger scripts."""
+        """Handle incoming external CLI trigger safely on main Qt GUI thread."""
         parts = cmd.split(":")
         act, ip = parts[0].strip().upper(), parts[1].strip() if len(parts) > 1 else "192.168.1.189"
         if "WARN" in act or "PROBE" in act:
-            QTimer.singleShot(0, lambda: self.trigger_warning_scenario(src_ip=ip))
+            self.trigger_warning_scenario(src_ip=ip)
         else:
-            QTimer.singleShot(0, lambda: self.trigger_test_attack(src_ip=ip))
+            self.trigger_test_attack(src_ip=ip)
 
     def trigger_warning_scenario(self, src_ip: str = "192.168.1.189", auto_revert_sec: float = 6.0) -> None:
         """Inject simulated single-port reconnaissance probe (Warning / Yellow state)."""
         self.tray_app.sniffer.inject_attack_burst(src_ip, [80])
         self.popup._pinned_for_alert = True; self.popup.update_security_state(SecurityState.MONITORING)
         self.tray.set_security_state(SecurityState.MONITORING, threat_count=1)
-        self.popup.blossom_show(self.tray.geometry()); self.popup.raise_(); self.popup.activateWindow()
+        self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
         send_direct_notification("[EdgeGuard] Nghi Vấn Rà Quét Luồng Mạng",
                                 f"Phát hiện hành vi thăm dò cổng từ IP {src_ip} (Trạng thái: Giám sát)")
         if auto_revert_sec > 0: QTimer.singleShot(int(auto_revert_sec * 1000), lambda: self.revert_test_attack(src_ip))
@@ -137,7 +136,7 @@ class AppController(QObject):
         ev = AlertEvent(time.time(), src_ip, "192.168.1.100", [22, 80, 443, 8080, 3389], 5, 0.994)
         self.popup._pinned_for_alert = True; self.popup.update_security_state(SecurityState.ALERT, ev)
         self.tray.set_security_state(SecurityState.ALERT, threat_count=5)
-        self.popup.blossom_show(self.tray.geometry()); self.popup.raise_(); self.popup.activateWindow()
+        self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
         send_direct_notification("[EdgeGuard] CẢNH BÁO XÂM NHẬP!",
                                 f"Phát hiện hành vi quét cổng bất thường từ IP {src_ip} (5 luồng dồn dập)", sound="Ping")
         if auto_revert_sec > 0: QTimer.singleShot(int(auto_revert_sec * 1000), lambda: self.revert_test_attack(src_ip))
@@ -170,12 +169,17 @@ class AppController(QObject):
         """Handle state change across popup and tray icon."""
         self.popup.update_security_state(state, event)
         self.tray.set_security_state(state, threat_count=self.tray_app.tracker.total_threats)
-        if state == SecurityState.ALERT and event:
+        if state == SecurityState.MONITORING:
+            self.popup._pinned_for_alert = True
+            send_direct_notification("[EdgeGuard] Nghi Vấn Rà Quét Luồng Mạng",
+                                    "Phát hiện hành vi thăm dò cổng từ mạng (Trạng thái: Giám sát)")
+            self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
+        elif state == SecurityState.ALERT and event:
+            self.popup._pinned_for_alert = True
             send_direct_notification("[EdgeGuard] CẢNH BÁO XÂM NHẬP!",
                                     f"Phát hiện hành vi quét cổng từ IP {event.src_ip} ({int(event.flow_count)} luồng bất thường)",
                                     sound="Ping")
-            if not self.popup.isVisible():
-                self.popup.blossom_show(self.tray.geometry()); self.popup.raise_(); self.popup.activateWindow()
+            self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
 
     def _emit_telemetry(self) -> None:
         """Emit periodic system resource metrics to UI based on real process telemetry."""

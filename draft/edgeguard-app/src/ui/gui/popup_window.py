@@ -32,7 +32,7 @@ class PopupWindow(QWidget):
         self.current_threat_ip, self._last_alert_event, self.start_time = None, None, time.time()
         self.assets_dir, self._anim_group = get_resource_path("assets"), None
         self._scale, self._is_blossoming, self._snapshot_pixmap = 1.0, False, None
-        self.arrow_x, self._last_hide_time = 170, 0.0
+        self.arrow_x, self._last_hide_time, self._pinned_for_alert = 170, 0.0, False
         self.setFixedSize(340, 460); self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
         self.setAttribute(Qt.WA_TranslucentBackground, True); self._build_ui(); self._apply_theme()
 

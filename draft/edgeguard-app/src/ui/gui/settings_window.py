@@ -27,6 +27,8 @@ class SettingsWindow(QDialog):
     settings_saved = Signal(dict)
     language_changed = Signal(str)
     quit_requested = Signal()
+    sig_test_warn = Signal()
+    sig_test_attack = Signal()
 
     def __init__(self, parent=None, is_dark: Optional[bool] = None,
                  initial_settings: Optional[Dict[str, Any]] = None,
@@ -99,6 +101,8 @@ class SettingsWindow(QDialog):
         self.forensic_view = ForensicView(self, is_dark=self.is_dark, on_popout=self.on_open_forensics)
         self.support_view = SupportView(self, on_quit=self._handle_quit)
         self.about_view = AboutView(self, on_quit=self._handle_quit)
+        self.about_view.sig_test_warn.connect(self.sig_test_warn.emit)
+        self.about_view.sig_test_attack.connect(self.sig_test_attack.emit)
 
         self.tabs.addTab(self.general_view, "")
         self.tabs.addTab(self.forensic_view, "")

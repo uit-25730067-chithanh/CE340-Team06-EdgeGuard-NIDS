@@ -25,6 +25,8 @@ class AboutView(QFrame):
     """Advanced specifications and academic attribution view widget matching WARP."""
 
     quit_requested = Signal()
+    sig_test_warn = Signal()
+    sig_test_attack = Signal()
 
     def __init__(self, parent=None, on_quit: Optional[Callable[[], None]] = None):
         super().__init__(parent)
@@ -88,12 +90,20 @@ class AboutView(QFrame):
         layout.addLayout(acad_row)
         layout.addStretch()
 
-        # 4. Bottom Row: Quit EdgeGuard (Danger button on right)
-        bottom = QHBoxLayout(); bottom.setContentsMargins(4, 2, 4, 2)
+        # 4. Bottom Row: Interactive Test Triggers + Quit
+        bottom = QHBoxLayout(); bottom.setContentsMargins(4, 2, 4, 2); bottom.setSpacing(8)
+        self.btn_test_warn = QPushButton(self)
+        self.btn_test_warn.setStyleSheet("border-radius: 6px; padding: 5px 10px; font-weight: 600; font-size: 11px; background-color: #F59E0B; color: #FFFFFF;")
+        self.btn_test_warn.clicked.connect(self.sig_test_warn.emit)
+
+        self.btn_test_attack = QPushButton(self)
+        self.btn_test_attack.setStyleSheet("border-radius: 6px; padding: 5px 10px; font-weight: 600; font-size: 11px; background-color: #EF4444; color: #FFFFFF;")
+        self.btn_test_attack.clicked.connect(self.sig_test_attack.emit)
+
         self.btn_license = QPushButton(self); self.btn_license.hide()
         self.btn_quit = QPushButton(self); self.btn_quit.setObjectName("dangerButton")
         self.btn_quit.clicked.connect(self._handle_quit)
-        bottom.addStretch(); bottom.addWidget(self.btn_quit)
+        bottom.addWidget(self.btn_test_warn); bottom.addWidget(self.btn_test_attack); bottom.addStretch(); bottom.addWidget(self.btn_quit)
         layout.addLayout(bottom)
 
         # Hidden compatibility references
@@ -119,4 +129,6 @@ class AboutView(QFrame):
         self.lbl_team.setText("Nhóm 06: Đặng Chí Thanh & Bùi Thị Mỷ Cẩm - GVHD: ThS. Phan Đình Duy" if is_vi else "Team 06: Dang Chi Thanh & Bui Thi My Cam - Supervisor: ThS. Phan Đình Duy")
         self.btn_docs.setText("Tài Liệu" if is_vi else "Docs")
         self.btn_repo.setText("Mã Nguồn" if is_vi else "GitHub")
+        self.btn_test_warn.setText("⚡ Thử Thăm Dò (Vàng)" if is_vi else "⚡ Test Probe (Warning)")
+        self.btn_test_attack.setText("🚨 Thử Tấn Công (Đỏ)" if is_vi else "🚨 Test Attack (Alert)")
         self.btn_quit.setText("Thoát EdgeGuard" if is_vi else "Quit EdgeGuard")
