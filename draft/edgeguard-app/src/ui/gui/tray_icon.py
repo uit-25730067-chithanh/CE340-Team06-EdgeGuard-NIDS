@@ -13,6 +13,11 @@ from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 
 from ..state import SecurityState
 
+try:
+    from src.config import get_resource_path
+except ImportError:
+    from ...config import get_resource_path
+
 
 class EdgeGuardTrayIcon(QSystemTrayIcon):
     """System tray icon with stateful icons and interactive context menu."""
@@ -27,7 +32,7 @@ class EdgeGuardTrayIcon(QSystemTrayIcon):
     def __init__(self, parent=None, on_toggle_popup: Optional[Callable[[], None]] = None):
         super().__init__(parent)
         self.on_toggle_popup = on_toggle_popup
-        self.assets_dir = Path(__file__).resolve().parents[3] / "assets"
+        self.assets_dir = get_resource_path("assets")
 
         self._icons = {
             SecurityState.SECURE: self._load_icon("icon_secure"),

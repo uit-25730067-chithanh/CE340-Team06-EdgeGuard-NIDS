@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLay
 
 from ..firewall_blocker import FirewallBlocker
 from ..state import AlertEvent, SecurityState
+from ...config import get_resource_path
 from .radar_widget import RadarWidget
 from .theme import get_colors, get_stylesheet, is_system_dark_mode
 
@@ -18,10 +19,8 @@ from .theme import get_colors, get_stylesheet, is_system_dark_mode
 class PopupWindow(QWidget):
     """EdgeGuard NIDS 340x460 pop-up utility with notch arrow anchored to macOS tray."""
 
-    def __init__(self, firewall: Optional[FirewallBlocker] = None,
-                 on_open_forensics: Optional[Callable[[], None]] = None,
-                 on_open_settings: Optional[Callable[[], None]] = None,
-                 is_dark: Optional[bool] = None, on_toggle_guard: Optional[Callable[[bool], None]] = None):
+    def __init__(self, firewall: Optional[FirewallBlocker] = None, on_open_forensics: Optional[Callable[[], None]] = None,
+                 on_open_settings: Optional[Callable[[], None]] = None, is_dark: Optional[bool] = None, on_toggle_guard: Optional[Callable[[bool], None]] = None):
         super().__init__()
         self.firewall = firewall or FirewallBlocker(dry_run=True)
         self.on_open_forensics, self.on_open_settings, self.on_toggle_guard = on_open_forensics, on_open_settings, on_toggle_guard
@@ -29,7 +28,7 @@ class PopupWindow(QWidget):
         self._is_dark = is_system_dark_mode() if is_dark is None else is_dark
         self._security_state, self._guard_active = SecurityState.SECURE, True
         self.current_threat_ip, self._last_alert_event, self.start_time = None, None, time.time()
-        self.assets_dir, self._settings_win = Path(__file__).resolve().parents[3] / "assets", None
+        self.assets_dir, self._settings_win = get_resource_path("assets"), None
         self.setFixedSize(340, 460)
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Popup | Qt.WindowStaysOnTopHint)
         self.setAttribute(Qt.WA_TranslucentBackground, True)

@@ -131,7 +131,7 @@ def run_cli_app(args: argparse.Namespace) -> int:
 
 def main() -> int:
     args = parse_args()
-    if args.gui:
+    if args.gui or (getattr(sys, "frozen", False) and not args.cli):
         return run_gui_app(args)
     return run_cli_app(args)
 

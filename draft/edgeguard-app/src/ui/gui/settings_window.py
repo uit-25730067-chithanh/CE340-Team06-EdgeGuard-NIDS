@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QLabel, QPushButton, QVBoxLayout
 )
 from .theme import get_colors, get_stylesheet, is_system_dark_mode
+from ...config import get_resource_path
 
 
 class SettingsWindow(QDialog):
@@ -31,7 +32,7 @@ class SettingsWindow(QDialog):
         self._theme_locked = is_dark is not None
         self._is_dark = is_system_dark_mode() if is_dark is None else is_dark
         self.on_save = on_save
-        self.assets_dir = Path(__file__).resolve().parents[3] / "assets"
+        self.assets_dir = get_resource_path("assets")
         self.setWindowTitle("EdgeGuard NIDS - Cài Đặt Hệ Thống")
         self.setFixedSize(380, 360)
         self._build_ui()

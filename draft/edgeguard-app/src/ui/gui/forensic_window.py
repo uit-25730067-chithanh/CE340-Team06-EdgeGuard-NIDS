@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout
 )
 from .theme import get_stylesheet, is_system_dark_mode
+from ...config import get_resource_path
 
 
 class SortableItem(QTableWidgetItem):
@@ -51,7 +52,7 @@ class ForensicWindow(QDialog):
 
     def _apply_theme_icons(self) -> None:
         """Update SVG icons based on theme mode."""
-        assets_dir = Path(__file__).resolve().parents[3] / "assets"
+        assets_dir = get_resource_path("assets")
         s = "_dark" if self.is_dark else ""
         exp, trs = assets_dir / f"icon_export{s}.svg", assets_dir / f"icon_trash{s}.svg"
         self.btn_export.setIcon(QIcon(str(exp if exp.exists() else assets_dir / "icon_export.svg")))

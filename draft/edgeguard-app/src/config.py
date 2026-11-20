@@ -6,6 +6,8 @@ Phase: Phase 00 (Scaffold & Environment Setup)
 """
 
 from dataclasses import dataclass, field
+import sys
+from pathlib import Path
 from typing import Dict, List
 
 # Reproducibility seed
@@ -65,3 +67,19 @@ class EdgeGuardConfig:
     model_int8_name: str = "edgeguard_int8.onnx"
     log_level: str = "INFO"
     tags: List[str] = field(default_factory=lambda: ["edge_ai", "ce340", "nids"])
+
+
+def get_resource_path(subpath: str) -> Path:
+    """Resolve resource path for both local development and frozen PyInstaller bundles."""
+    if getattr(sys, "frozen", False):
+        if hasattr(sys, "_MEIPASS"):
+            p = Path(sys._MEIPASS) / subpath
+            if p.exists():
+                return p
+        exe_dir = Path(sys.executable).parent
+        if (exe_dir / subpath).exists():
+            return exe_dir / subpath
+        if (exe_dir / "_internal" / subpath).exists():
+            return exe_dir / "_internal" / subpath
+    app_root = Path(__file__).resolve().parents[1]
+    return app_root / subpath
