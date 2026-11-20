@@ -105,7 +105,7 @@ class PopupWindow(QWidget):
         self.lbl_tagline = QLabel(tr("tagline_secure"), self.frame); self.lbl_tagline.setAlignment(Qt.AlignCenter)
         self.lbl_tagline.setStyleSheet("font-size: 12px; font-weight: 500; color: #64748B;")
         self.btn_guard = QPushButton(tr("pause_guard"), self.frame); self.btn_guard.setObjectName("guardActiveBtn")
-        self.btn_guard.setCursor(Qt.PointingHandCursor); self.btn_guard.clicked.connect(self.toggle_guard)
+        self.btn_guard.setCursor(Qt.PointingHandCursor); self.btn_guard.clicked.connect(self.toggle_guard); self.btn_guard.setFixedSize(176, 32)
         for w in (self.radar, self.lbl_status, self.lbl_tagline, self.btn_guard): hero_box.addWidget(w, alignment=Qt.AlignCenter)
         layout.addLayout(hero_box); layout.addStretch()
 

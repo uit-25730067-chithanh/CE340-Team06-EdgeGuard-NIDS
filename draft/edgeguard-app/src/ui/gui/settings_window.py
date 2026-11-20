@@ -1,6 +1,6 @@
 """Settings Configuration Dialog for EdgeGuard NIDS.
 
-Provides configuration tabs for detection settings and about/support.
+Provides configuration tabs for detection settings, forensics, feedback and about.
 Course: CE340 - AI for Embedded Systems, UIT.
 Lead: Dang Chi Thanh (25730067).
 """
@@ -37,7 +37,7 @@ class SettingsWindow(QDialog):
         self._is_dark = is_system_dark_mode() if is_dark is None else is_dark
         self.on_save, self.on_quit, self.on_open_forensics = on_save, on_quit, on_open_forensics
         self.assets_dir = get_resource_path("assets")
-        self.setFixedSize(460, 440)
+        self.setFixedSize(540, 500)
         self._build_ui()
         if initial_settings:
             self.set_settings(initial_settings)
@@ -90,15 +90,14 @@ class SettingsWindow(QDialog):
         self.general_view = SettingsGeneralView(self)
         self.general_view.language_changed.connect(self._on_lang_changed)
         self.forensic_view = ForensicView(self, is_dark=self.is_dark, on_popout=self.on_open_forensics)
-        self.about_view = AboutView(self, on_quit=self._handle_quit)
         self.support_view = SupportView(self, on_quit=self._handle_quit)
+        self.about_view = AboutView(self, on_quit=self._handle_quit)
 
         self.tabs.addTab(self.general_view, "")
         self.tabs.addTab(self.forensic_view, "")
-        self.tabs.addTab(self.about_view, "")
         self.tabs.addTab(self.support_view, "")
+        self.tabs.addTab(self.about_view, "")
         layout.addWidget(self.tabs)
-        layout.addStretch()
 
         # Action Buttons
         btn_box = QHBoxLayout()
@@ -132,29 +131,25 @@ class SettingsWindow(QDialog):
         self.btn_save.setText(tr("btn_save"))
         self.tabs.setTabText(0, tr("tab_general"))
         self.tabs.setTabText(1, tr("tab_forensics"))
-        self.tabs.setTabText(2, tr("tab_about"))
-        self.tabs.setTabText(3, tr("tab_support"))
+        self.tabs.setTabText(2, tr("tab_support"))
+        self.tabs.setTabText(3, tr("tab_about"))
         self.general_view.update_language()
         self.forensic_view.update_language()
-        self.about_view.update_language()
         self.support_view.update_language()
-
-    def add_flow_record(self, record: Dict[str, Any]) -> None:
-        """Forward live flow record into forensic view tab."""
-        self.forensic_view.add_flow_record(record)
+        self.about_view.update_language()
 
     def get_settings(self) -> Dict[str, Any]:
-        """Retrieve current configuration parameters."""
         return self.general_view.get_settings()
 
     def set_settings(self, settings: Dict[str, Any]) -> None:
-        """Apply dictionary configuration values."""
         self.general_view.set_settings(settings)
 
     def save(self) -> None:
-        """Emit saved settings signal and accept dialog."""
-        data = self.get_settings()
-        self.settings_saved.emit(data)
+        cfg = self.get_settings()
         if self.on_save:
-            self.on_save(data)
+            self.on_save(cfg)
+        self.settings_saved.emit(cfg)
         self.accept()
+
+    def add_flow_record(self, record: dict) -> None:
+        self.forensic_view.add_flow_record(record)

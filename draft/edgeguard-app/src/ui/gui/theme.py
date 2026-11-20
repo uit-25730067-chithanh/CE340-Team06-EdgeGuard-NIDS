@@ -129,15 +129,17 @@ def get_stylesheet(is_dark: bool) -> str:
     }}
     QPushButton#primaryButton:hover {{ background-color: #059669; }}
     QPushButton#guardActiveBtn {{
-        background-color: transparent; border: 1.5px solid {c.border}; border-radius: 16px;
-        padding: 5px 16px; font-weight: 600; font-size: 12px; color: {c.text_primary};
+        background-color: {c.button_bg}; border: 1.5px solid {c.border}; border-radius: 16px;
+        min-height: 30px; max-height: 30px; padding: 4px 18px; font-weight: 600; font-size: 12px; color: {c.text_primary};
     }}
-    QPushButton#guardActiveBtn:hover {{ background-color: {c.button_hover}; border-color: {c.text_secondary}; }}
+    QPushButton#guardActiveBtn:hover {{ background-color: {c.button_hover}; border: 1.5px solid {c.text_secondary}; border-radius: 16px; }}
+    QPushButton#guardActiveBtn:pressed {{ background-color: {c.border}; border-radius: 16px; }}
     QPushButton#guardPausedBtn {{
         background-color: {c.accent}; border: 1.5px solid {c.accent}; border-radius: 16px;
-        padding: 5px 16px; font-weight: 600; font-size: 12px; color: #FFFFFF;
+        min-height: 30px; max-height: 30px; padding: 4px 18px; font-weight: 600; font-size: 12px; color: #FFFFFF;
     }}
-    QPushButton#guardPausedBtn:hover {{ background-color: #059669; }}
+    QPushButton#guardPausedBtn:hover {{ background-color: #059669; border: 1.5px solid #059669; border-radius: 16px; }}
+    QPushButton#guardPausedBtn:pressed {{ background-color: #047857; border-radius: 16px; }}
     QLineEdit, QTextEdit, QComboBox {{
         background-color: {c.card_bg}; border: 1px solid {c.border}; border-radius: 6px;
         padding: 5px 10px; color: {c.text_primary}; font-size: 12px;
