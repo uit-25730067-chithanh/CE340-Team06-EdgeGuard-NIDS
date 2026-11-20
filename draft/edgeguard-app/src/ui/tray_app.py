@@ -52,7 +52,7 @@ class TrayApp:
         self._running, self._stop_event = False, threading.Event()
         self._worker_thread: Optional[threading.Thread] = None
         self._last_alert_time, self._alert_cooldown_sec = 0.0, 3.0
-        self._stats = {"packets": 0, "flows": 0, "alerts": 0, "inferences": 0, "max_latency_ms": 0.0}
+        self._stats = {"packets": 0, "flows": 0, "alerts": 0, "inferences": 0, "max_latency_ms": 0.0, "bytes": 0}
 
     @property
     def is_paused(self) -> bool:
@@ -84,10 +84,8 @@ class TrayApp:
             count += 1
             with self._lock:
                 self._stats["packets"] += 1
+                self._stats["bytes"] = self._stats.get("bytes", 0) + pkt.get("length", 64)
             self.extractor.add_packet(pkt)
-        with self._lock:
-            if count > 0 and self.state == SecurityState.SECURE:
-                self.set_state(SecurityState.MONITORING)
         return count
 
     def evaluate_flows(self, current_time: Optional[float] = None) -> List[AlertEvent]:
@@ -130,6 +128,10 @@ class TrayApp:
                     self._last_alert_time = now; self.set_state(SecurityState.ALERT)
                     if self.on_alert: self.on_alert(ev)
                     if self.enable_os_notification: dispatch_desktop_notification(ev)
+                else:
+                    with self._lock:
+                        if self.state == SecurityState.SECURE:
+                            self.set_state(SecurityState.MONITORING)
 
             if self.on_flow and (label == 1 or (now - self._last_flow_sample_time >= self._flow_sample_interval_sec)):
                 if label == 0: self._last_flow_sample_time = now
@@ -144,9 +146,10 @@ class TrayApp:
                 })
 
         with self._lock: cur_st = self.state
+        has_threats = len(self.tracker._threat_window) > 0
         if cur_st == SecurityState.ALERT and (now - self._last_alert_time > self._alert_cooldown_sec):
-            self.set_state(SecurityState.MONITORING if self.extractor.active_flow_count > 0 else SecurityState.SECURE)
-        elif cur_st == SecurityState.MONITORING and self.extractor.active_flow_count == 0:
+            self.set_state(SecurityState.MONITORING if has_threats else SecurityState.SECURE)
+        elif cur_st == SecurityState.MONITORING and not has_threats:
             self.set_state(SecurityState.SECURE)
 
         self.extractor.cleanup_expired_flows(current_time=now)
@@ -165,6 +168,7 @@ class TrayApp:
         with self._lock:
             return {
                 "state": self.state, "packets": self._stats["packets"], "flows": self._stats["flows"],
+                "bytes": self._stats.get("bytes", 0),
                 "alerts": self._stats["alerts"], "inferences": self._stats["inferences"],
                 "ram_mb": round(ram_mb, 2), "ram_delta_mb": round(ram_delta_mb, 2),
                 "cpu_pct": round(cpu_pct, 1), "max_latency_ms": round(self._stats["max_latency_ms"], 3),

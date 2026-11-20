@@ -65,14 +65,14 @@ def test_popup_telemetry_and_security_state_transitions():
     win.show()
 
     # 1. Telemetry update and adaptive radar pulse speed
-    win.update_telemetry(pps=250.0, flows=42, ram_mb=8.4)
+    win.update_telemetry(pps=250.0, flows=42, ram_mb=8.4, mb_s=5.0)
     assert "250 gói/s" in win.lbl_pkts.text()
     assert "42" in win.lbl_flows.text()
     assert "8.4 MB" in win.lbl_ram.text()
     assert win.radar._pps == 250.0
-    assert win.radar._target_step > 0.05
-    win.radar.set_traffic_rate(0.0)
-    assert win.radar._target_step == 0.02
+    assert win.radar._target_step > 0.007
+    win.radar.set_traffic_rate(0.0, 0.0)
+    assert win.radar._target_step == 0.007
 
     # 2. Monitoring transition
     win.update_security_state(SecurityState.MONITORING)

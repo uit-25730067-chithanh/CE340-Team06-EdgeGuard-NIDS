@@ -23,11 +23,9 @@ class PopupWindow(QWidget):
     """340x460 pop-up utility with notch arrow and blossom zoom animation."""
 
     def __init__(self, parent=None, firewall: Optional[FirewallBlocker] = None,
-                 on_open_forensics=None, on_open_settings=None, on_toggle_guard=None, is_dark=None,
-                 on_test_attack=None):
+                 on_open_forensics=None, on_open_settings=None, on_toggle_guard=None, is_dark=None):
         super().__init__(); self.firewall = firewall or FirewallBlocker(dry_run=True)
         self.on_open_forensics, self.on_open_settings, self.on_toggle_guard = on_open_forensics, on_open_settings, on_toggle_guard
-        self.on_test_attack = on_test_attack
         self._theme_locked = is_dark is not None
         self._is_dark = is_system_dark_mode() if is_dark is None else is_dark
         self._security_state, self._guard_active = SecurityState.SECURE, True
@@ -88,9 +86,8 @@ class PopupWindow(QWidget):
         self.lbl_title = QLabel(tr("app_title"), self.frame); self.lbl_title.setObjectName("titleLabel")
         self.lbl_sub = QLabel(tr("app_subtitle"), self.frame); self.lbl_sub.setObjectName("subtitleLabel")
         title_box.addWidget(self.lbl_title); title_box.addWidget(self.lbl_sub); header.addLayout(title_box); header.addStretch()
-        self.btn_test, self.btn_forensics, self.btn_settings = QPushButton(self.frame), QPushButton(self.frame), QPushButton(self.frame)
-        for btn, tip, slot in ((self.btn_test, "simulate_attack_tip", self._on_test_clicked),
-                               (self.btn_forensics, "forensics_tip", self.open_forensics),
+        self.btn_forensics, self.btn_settings = QPushButton(self.frame), QPushButton(self.frame)
+        for btn, tip, slot in ((self.btn_forensics, "forensics_tip", self.open_forensics),
                                (self.btn_settings, "settings_tip", self.open_settings)):
             btn.setObjectName("iconBtn"); btn.setFixedSize(28, 28); btn.setIconSize(QSize(16, 16)); btn.setToolTip(tr(tip)); btn.clicked.connect(slot); header.addWidget(btn)
         layout.addLayout(header)
@@ -114,13 +111,12 @@ class PopupWindow(QWidget):
     def _apply_theme(self) -> None:
         self.setStyleSheet(get_stylesheet(self.is_dark))
         s = "_dark" if self.is_dark else ""
-        for btn, name in ((self.btn_test, "icon_alert"), (self.btn_settings, "icon_settings"), (self.btn_forensics, "icon_forensics")):
+        for btn, name in ((self.btn_settings, "icon_settings"), (self.btn_forensics, "icon_forensics")):
             p = self.assets_dir / f"{name}{s}.svg"
             p = p if p.exists() else self.assets_dir / f"{name}.svg"
             if p.exists(): btn.setIcon(QIcon(str(p)))
         self._update_guard_ui()
 
-    def _on_test_clicked(self) -> None: (self.on_test_attack and self.on_test_attack())
     def open_settings(self) -> None: (self.on_open_settings and self.on_open_settings())
     def open_forensics(self) -> None: (self.on_open_forensics and self.on_open_forensics())
 
@@ -147,10 +143,10 @@ class PopupWindow(QWidget):
         self.lbl_uptime.setText(self._format_uptime()); self._update_guard_ui()
         if self.on_toggle_guard: self.on_toggle_guard(self._guard_active)
 
-    def update_telemetry(self, pps: float, flows: int, ram_delta_mb: float = 0.0, ram_total_mb: float = 0.0, **kwargs) -> None:
+    def update_telemetry(self, pps: float, flows: int, ram_delta_mb: float = 0.0, ram_total_mb: float = 0.0, mb_s: float = 0.0, **kwargs) -> None:
         self.lbl_uptime.setText(self._format_uptime()); ram = kwargs.get("ram_mb", ram_total_mb)
         self.telemetry_card.update_metrics(pps, flows, f"{ram:.1f} MB RAM" if "ram_mb" in kwargs else f"+{ram_delta_mb:.1f} MB ΔRAM")
-        self.radar.set_traffic_rate(pps)
+        self.radar.set_traffic_rate(pps, mb_s)
 
     def update_security_state(self, state: SecurityState, event: Optional[AlertEvent] = None) -> None:
         self._security_state, colors = state, get_colors(self.is_dark)

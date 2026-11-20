@@ -7,6 +7,7 @@ from typing import Any, Dict, Optional
 from PySide6.QtCore import QObject, QTimer, Signal
 from PySide6.QtWidgets import QApplication, QSystemTrayIcon
 
+from ...capture.trigger_listener import TriggerListener
 from ..firewall_blocker import FirewallBlocker
 from ..state import AlertEvent, SecurityState
 from ..tray_app import TrayApp
@@ -19,19 +20,15 @@ from .tray_icon import EdgeGuardTrayIcon
 class AppController(QObject):
     """Thread-safe glue controller connecting network pipeline to Qt desktop UI."""
 
-    sig_telemetry = Signal(float, int, float, float)
+    sig_telemetry = Signal(float, int, float, float, float)
     sig_state_changed = Signal(object, object)
     sig_flow_logged = Signal(dict)
 
     def __init__(self, mode: str = "int8", simulate: bool = True, interface: Optional[str] = None, dry_run: bool = True):
         super().__init__()
-        self.mode = mode
-        self.simulate = simulate
-        self.interface = interface or "en0"
-        self._running = False
-        self._last_pkt_count = 0
-        self._last_time = time.time()
-        self.flow_history = []
+        self.mode, self.simulate, self.interface = mode, simulate, interface or "en0"
+        self._running, self._last_pkt_count, self._last_byte_count = False, 0, 0
+        self._last_time, self.flow_history = time.time(), []
 
         self.firewall = FirewallBlocker(dry_run=dry_run)
         self.tray_app = TrayApp(
@@ -45,9 +42,9 @@ class AppController(QObject):
         self.forensic_win = ForensicWindow()
         self.settings_win: Optional[SettingsWindow] = None
         self.popup = PopupWindow(firewall=self.firewall, on_open_forensics=self.open_forensics,
-                                 on_open_settings=self.open_settings, on_toggle_guard=self.toggle_guard,
-                                 on_test_attack=self.trigger_test_attack)
+                                 on_open_settings=self.open_settings, on_toggle_guard=self.toggle_guard)
         self.tray = EdgeGuardTrayIcon(on_toggle_popup=self.toggle_popup)
+        self.trigger_listener = TriggerListener(on_trigger=self._on_cli_trigger)
 
         # Wire Signals
         self.sig_telemetry.connect(self.popup.update_telemetry)
@@ -66,9 +63,7 @@ class AppController(QObject):
     def start(self) -> None:
         """Launch background NIDS pipeline and show system tray icon."""
         self._running = True
-        self.tray.show()
-        self.timer.start(500)
-        self.tray_app.start()
+        self.tray.show(); self.timer.start(500); self.tray_app.start(); self.trigger_listener.start()
         self.tray.showMessage(
             "EdgeGuard NIDS",
             "Hệ thống giám sát Wi-Fi đã khởi động trên khay hệ thống.",
@@ -79,12 +74,9 @@ class AppController(QObject):
     def stop(self) -> None:
         """Gracefully terminate background workers and exit application."""
         self._running = False
-        self.timer.stop()
-        self.tray_app.stop()
-        self.firewall.clear_all()
+        self.timer.stop(); self.trigger_listener.stop(); self.tray_app.stop(); self.firewall.clear_all()
         app = QApplication.instance()
-        if app:
-            app.quit()
+        if app: app.quit()
 
     def toggle_guard(self, active: bool) -> None:
         """Synchronize pause/resume across TrayApp and UI widgets."""
@@ -114,7 +106,6 @@ class AppController(QObject):
         if not self.settings_win:
             self.settings_win = SettingsWindow(is_dark=self.popup.is_dark, on_quit=self.stop, on_open_forensics=self.open_forensics)
             for rec in self.flow_history: self.settings_win.add_flow_record(rec)
-            self.settings_win.about_view.btn_test_attack.clicked.connect(lambda: self.trigger_test_attack())
             self.settings_win.settings_saved.connect(self._on_settings_saved)
             self.settings_win.language_changed.connect(
                 lambda _: (self.popup.update_language(), self.tray.set_security_state(self.popup._security_state))
@@ -124,9 +115,25 @@ class AppController(QObject):
             self.settings_win.is_dark = self.popup.is_dark
         self.settings_win.show(); self.settings_win.raise_(); self.settings_win.activateWindow()
 
-    def trigger_test_attack(self, src_ip: str = "192.168.1.189") -> None:
-        """Inject simulated PortScan attack scenario to demonstrate detection & alerts."""
+    def _on_cli_trigger(self, cmd: str) -> None:
+        """Handle incoming external CLI trigger from trigger_attack.py script."""
+        ip = cmd.split(":")[-1].strip() if ":" in cmd else "192.168.1.189"
+        QTimer.singleShot(0, lambda: self.trigger_test_attack(src_ip=ip))
+
+    def trigger_test_attack(self, src_ip: str = "192.168.1.189", auto_revert_sec: float = 8.0) -> None:
+        """Inject simulated PortScan attack scenario with automated teardown reversion."""
         self.tray_app.sniffer.inject_attack_burst(src_ip, [22, 80, 443, 8080, 3389])
+        if auto_revert_sec > 0:
+            QTimer.singleShot(int(auto_revert_sec * 1000), lambda: self.revert_test_attack(src_ip))
+
+    def revert_test_attack(self, src_ip: str = "192.168.1.189") -> None:
+        """Teardown & Revert: Unblock IP, purge threat window, and restore SECURE state."""
+        if self.firewall.is_blocked(src_ip):
+            self.firewall.unblock_ip(src_ip)
+        self.tray_app.tracker.reset_ip(src_ip)
+        self.tray_app.set_state(SecurityState.SECURE)
+        self.popup.update_security_state(SecurityState.SECURE, None)
+        self.tray.set_security_state(SecurityState.SECURE, threat_count=self.tray_app.tracker.total_threats)
 
     def _on_settings_saved(self, data: dict) -> None:
         """Apply user configuration changes to live engine."""
@@ -168,14 +175,16 @@ class AppController(QObject):
     def _emit_telemetry(self) -> None:
         """Emit periodic system resource metrics to UI based on real process telemetry."""
         telemetry = self.tray_app.get_telemetry()
-        now = time.time()
-        dt = max(0.001, now - self._last_time)
+        now = time.time(); dt = max(0.001, now - self._last_time)
         curr_pkts = telemetry.get("packets", 0)
         pps = max(0.0, (curr_pkts - self._last_pkt_count) / dt)
         self._last_pkt_count = curr_pkts
+        curr_bytes = telemetry.get("bytes", 0)
+        mb_s = max(0.0, ((curr_bytes - self._last_byte_count) / dt) / (1024 * 1024))
+        self._last_byte_count = curr_bytes
         self._last_time = now
 
         flows = telemetry.get("flows", 0)
         ram_delta_mb = telemetry.get("ram_delta_mb", 0.0)
         ram_total_mb = telemetry.get("ram_mb", 0.0)
-        self.sig_telemetry.emit(pps, flows, ram_delta_mb, ram_total_mb)
+        self.sig_telemetry.emit(pps, flows, ram_delta_mb, ram_total_mb, mb_s)

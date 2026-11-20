@@ -70,9 +70,8 @@ class AboutView(QFrame):
         self.lbl_split_desc.setObjectName("subtitleLabel"); self.lbl_split_desc.setStyleSheet("font-size: 11px;")
         self.btn_split_tunnel = QPushButton(self); self.btn_split_tunnel.setFixedWidth(100)
         self.btn_split_tunnel.clicked.connect(lambda: QMessageBox.information(self, "Split Tunnel", "Trusted local CIDR: 192.168.1.0/24 whitelisted."))
-        self.btn_test_attack = QPushButton(self); self.btn_test_attack.setObjectName("dangerButton")
         split_row.addWidget(self.lbl_split_desc, stretch=1)
-        split_row.addWidget(self.btn_split_tunnel); split_row.addWidget(self.btn_test_attack)
+        split_row.addWidget(self.btn_split_tunnel)
         layout.addLayout(split_row)
 
         div = QFrame(self); div.setObjectName("hDivider"); layout.addWidget(div)
@@ -116,7 +115,6 @@ class AboutView(QFrame):
         self.lbl_s_loss.setText("Tỷ lệ thất thoát:" if is_vi else "Estimated loss:")
         self.lbl_split_desc.setText(tr("split_tunnel_desc"))
         self.btn_split_tunnel.setText("Split Tunnel")
-        self.btn_test_attack.setText("⚡ Thử Tấn Công" if is_vi else "⚡ Test Attack")
         self.lbl_course.setText("Đồ án CE340 - Trí tuệ nhân tạo cho hệ thống nhúng (UIT). Đặng Chí Thanh & Bùi Thị Mỷ Cẩm." if is_vi else "CE340 - AI for Embedded Systems (UIT). Dang Chi Thanh & Bui Thi My Cam.")
         self.lbl_team.setText("Nhóm 06: Đặng Chí Thanh & Bùi Thị Mỷ Cẩm - GVHD: ThS. Phan Đình Duy" if is_vi else "Team 06: Dang Chi Thanh & Bui Thi My Cam - Supervisor: ThS. Phan Đình Duy")
         self.btn_docs.setText("Tài Liệu" if is_vi else "Docs")
