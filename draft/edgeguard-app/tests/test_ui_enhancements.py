@@ -112,3 +112,53 @@ def test_about_view_and_settings_general():
     assert "Tiêu chuẩn" in gen.combo_threshold.itemText(0)
     about.hide()
     gen.hide()
+
+
+def test_forensic_view_filtering_and_csv(tmp_path):
+    """Verify ForensicView table rendering, ring buffer, search filter, and CSV export."""
+    from src.ui.gui.forensic_view import ForensicView
+    view = ForensicView()
+    view.show()
+
+    # Add sample records
+    view.add_flow_record({
+        "timestamp": 1700000000.0,
+        "src_ip": "192.168.1.105",
+        "dst_ip": "10.0.0.1",
+        "proto": "TCP",
+        "verdict": "PORTSCAN",
+        "confidence": 0.985,
+        "flow_byts_s": 125000.0,
+        "syn_count": 12,
+    })
+    view.add_flow_record({
+        "timestamp": 1700000005.0,
+        "src_ip": "192.168.1.50",
+        "dst_ip": "8.8.8.8",
+        "proto": "UDP",
+        "verdict": "BENIGN",
+        "confidence": 0.12,
+        "flow_byts_s": 450.0,
+        "syn_count": 0,
+    })
+    assert view.table.rowCount() == 2
+
+    # Test IP filtering
+    view.txt_filter_ip.setText("105")
+    view._apply_filter()
+    assert view.table.rowCount() == 1
+
+    # Test export CSV
+    csv_file = str(tmp_path / "forensic_export.csv")
+    view.export_csv(csv_file)
+    assert os.path.exists(csv_file)
+    with open(csv_file, "r", encoding="utf-8") as f:
+        content = f.read()
+    assert "192.168.1.105" in content
+    assert "PORTSCAN" in content
+
+    # Test clear
+    view.clear_logs()
+    assert view.table.rowCount() == 0
+    view.hide()
+

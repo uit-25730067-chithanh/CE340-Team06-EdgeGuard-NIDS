@@ -55,7 +55,7 @@ class AppController(QObject):
         # Wire Signals
         self.sig_telemetry.connect(self.popup.update_telemetry)
         self.sig_state_changed.connect(self._on_state_changed)
-        self.sig_flow_logged.connect(self.forensic_win.add_flow_record)
+        self.sig_flow_logged.connect(self._on_flow_logged)
         self.tray.action_forensics.triggered.connect(self.open_forensics)
         self.tray.action_settings.triggered.connect(self.open_settings)
         self.tray.action_toggle_guard.triggered.connect(lambda: self.toggle_guard(self.tray_app.is_paused))
@@ -108,20 +108,24 @@ class AppController(QObject):
         self.forensic_win.raise_()
         self.forensic_win.activateWindow()
 
+    def _on_flow_logged(self, record: dict) -> None:
+        self.forensic_win.add_flow_record(record)
+        if self.settings_win:
+            self.settings_win.add_flow_record(record)
+
     def open_settings(self) -> None:
         """Open settings configuration window."""
         if not self.settings_win:
-            self.settings_win = SettingsWindow(is_dark=self.popup.is_dark, on_quit=self.stop)
+            self.settings_win = SettingsWindow(is_dark=self.popup.is_dark, on_quit=self.stop,
+                                               on_open_forensics=self.open_forensics)
             self.settings_win.settings_saved.connect(self._on_settings_saved)
             self.settings_win.language_changed.connect(
-                lambda _: (self.popup.update_language(), self.tray.set_security_state(self.state.security_state))
+                lambda _: (self.popup.update_language(), self.tray.set_security_state(self.popup._security_state))
             )
             self.settings_win.quit_requested.connect(self.stop)
         else:
             self.settings_win.is_dark = self.popup.is_dark
-        self.settings_win.show()
-        self.settings_win.raise_()
-        self.settings_win.activateWindow()
+        self.settings_win.show(); self.settings_win.raise_(); self.settings_win.activateWindow()
 
     def _on_settings_saved(self, data: dict) -> None:
         """Apply user configuration changes to live engine."""

@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QDialog, QHBoxLayout, QLabel, QPushButton, QTabWidget, QVBoxLayout
 )
 from .about_view import AboutView
+from .forensic_view import ForensicView
 from .i18n import tr
 from .settings_general_view import SettingsGeneralView
 from .support_view import SupportView
@@ -29,11 +30,12 @@ class SettingsWindow(QDialog):
     def __init__(self, parent=None, is_dark: Optional[bool] = None,
                  initial_settings: Optional[Dict[str, Any]] = None,
                  on_save: Optional[Callable[[Dict[str, Any]], None]] = None,
-                 on_quit: Optional[Callable[[], None]] = None):
+                 on_quit: Optional[Callable[[], None]] = None,
+                 on_open_forensics: Optional[Callable[[], None]] = None):
         super().__init__(parent)
         self._theme_locked = is_dark is not None
         self._is_dark = is_system_dark_mode() if is_dark is None else is_dark
-        self.on_save, self.on_quit = on_save, on_quit
+        self.on_save, self.on_quit, self.on_open_forensics = on_save, on_quit, on_open_forensics
         self.assets_dir = get_resource_path("assets")
         self.setFixedSize(460, 440)
         self._build_ui()
@@ -100,10 +102,12 @@ class SettingsWindow(QDialog):
         self.tabs.tabBar().setElideMode(Qt.ElideNone)
         self.general_view = SettingsGeneralView(self)
         self.general_view.language_changed.connect(self._on_lang_changed)
+        self.forensic_view = ForensicView(self, is_dark=self.is_dark, on_popout=self.on_open_forensics)
         self.about_view = AboutView(self, on_quit=self._handle_quit)
         self.support_view = SupportView(self, on_quit=self._handle_quit)
 
         self.tabs.addTab(self.general_view, "")
+        self.tabs.addTab(self.forensic_view, "")
         self.tabs.addTab(self.about_view, "")
         self.tabs.addTab(self.support_view, "")
         layout.addWidget(self.tabs)
@@ -140,11 +144,17 @@ class SettingsWindow(QDialog):
         self.btn_close.setText(tr("btn_close"))
         self.btn_save.setText(tr("btn_save"))
         self.tabs.setTabText(0, tr("tab_general"))
-        self.tabs.setTabText(1, tr("tab_about"))
-        self.tabs.setTabText(2, tr("tab_support"))
+        self.tabs.setTabText(1, tr("tab_forensics"))
+        self.tabs.setTabText(2, tr("tab_about"))
+        self.tabs.setTabText(3, tr("tab_support"))
         self.general_view.update_language()
+        self.forensic_view.update_language()
         self.about_view.update_language()
         self.support_view.update_language()
+
+    def add_flow_record(self, record: Dict[str, Any]) -> None:
+        """Forward live flow record into forensic view tab."""
+        self.forensic_view.add_flow_record(record)
 
     def get_settings(self) -> Dict[str, Any]:
         """Retrieve current configuration parameters."""
