@@ -123,6 +123,7 @@ def build_app(dry_run: bool = False, onefile: bool = False, dmg: bool = False) -
     excluded_modules = [
         "torch", "torchvision", "torchaudio", "matplotlib",
         "scipy", "sklearn", "pandas", "tkinter", "IPython", "notebook", "pytest",
+        "cryptography", "PIL", "Pillow", "zstandard",
     ]
     for mod in excluded_modules:
         cmd.append(f"--exclude-module={mod}")

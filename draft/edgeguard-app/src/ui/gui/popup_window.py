@@ -188,5 +188,5 @@ class PopupWindow(QWidget):
     def blossom_hide(self) -> None:
         if self.isVisible() and not self._is_blossoming: self._anim_group = run_blossom_hide(self)
     def toggle_blossom(self, r: Optional[QRect] = None) -> None:
-        if self.isVisible() and self.windowOpacity() > 0.1 and not self._is_blossoming: self.blossom_hide()
+        if self.isVisible() and not self._is_blossoming: self.blossom_hide()
         elif not self.isVisible() and not self._is_blossoming: self.blossom_show(r)
