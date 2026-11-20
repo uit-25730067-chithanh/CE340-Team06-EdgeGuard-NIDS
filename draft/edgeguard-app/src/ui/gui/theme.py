@@ -83,6 +83,15 @@ def get_stylesheet(is_dark: bool) -> str:
     row_alt = "#172338" if is_dark else "#FBFDFF"
     item_sel = "#2D3748" if is_dark else "#F1F5F9"
 
+    check_icon = ""
+    try:
+        from src.config import get_resource_path
+        p = get_resource_path("assets") / "icon_check.svg"
+        if p.exists():
+            check_icon = f"image: url(\"{p.as_posix()}\");"
+    except Exception:
+        pass
+
     return f"""
     QWidget {{ font-family: {f}; font-size: 13px; color: {c.text_primary}; background-color: transparent; }}
     QDialog, QMainWindow {{ background-color: {c.bg}; color: {c.text_primary}; }}
@@ -127,9 +136,10 @@ def get_stylesheet(is_dark: bool) -> str:
         background-color: {c.card_bg}; color: {c.text_primary}; selection-background-color: {c.accent};
         selection-color: #FFFFFF; border: 1px solid {c.border}; border-radius: 6px; padding: 4px;
     }}
-    QCheckBox {{ color: {c.text_primary}; spacing: 8px; font-size: 12px; }}
-    QCheckBox::indicator {{ width: 16px; height: 16px; border-radius: 4px; border: 1px solid {c.border}; background: {c.card_bg}; }}
-    QCheckBox::indicator:checked {{ background-color: {c.accent}; border-color: {c.accent}; }}
+    QCheckBox {{ color: {c.text_primary}; spacing: 10px; font-size: 12px; font-weight: 500; }}
+    QCheckBox::indicator {{ width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid {c.border}; background: {c.card_bg}; }}
+    QCheckBox::indicator:hover {{ border-color: #10B981; }}
+    QCheckBox::indicator:checked {{ background-color: #10B981; border: 1.5px solid #10B981; {check_icon} }}
     QMenu {{
         background-color: {c.card_bg}; color: {c.text_primary};
         border: 1px solid {c.border}; border-radius: 8px; padding: 6px;
@@ -164,4 +174,7 @@ def get_stylesheet(is_dark: bool) -> str:
     QScrollBar::handle:horizontal:hover {{ background: {sb_hov}; }}
     QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{ width: 0px; background: none; }}
     QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {{ background: transparent; }}
+    QTabWidget::pane {{ border: none; background: transparent; }}
+    QTabBar::tab {{ background: {c.button_bg}; color: {c.text_secondary}; border: 1px solid {c.border}; border-radius: 6px; padding: 5px 12px; margin-right: 4px; font-size: 11px; font-weight: 600; }}
+    QTabBar::tab:selected {{ background: {c.card_bg}; color: {c.text_primary}; border-color: {c.accent}; }}
     """

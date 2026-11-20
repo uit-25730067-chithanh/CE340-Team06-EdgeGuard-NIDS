@@ -99,22 +99,8 @@ class AppController(QObject):
             if self.popup._guard_active: self.popup.toggle_guard()
 
     def toggle_popup(self) -> None:
-        """Show or hide the pop-up utility window anchored to Menu Bar."""
-        if self.popup.isVisible():
-            self.popup.hide()
-        else:
-            tray_rect = self.tray.geometry()
-            if tray_rect.isValid() and not tray_rect.isEmpty():
-                x = int(tray_rect.x() + tray_rect.width() / 2 - self.popup.width() / 2)
-                y = int(tray_rect.bottom() + 4)
-            else:
-                screen = QApplication.primaryScreen().availableGeometry()
-                x = int(screen.right() - self.popup.width() - 20)
-                y = int(screen.top() + 4)
-            self.popup.move(x, y)
-            self.popup.show()
-            self.popup.raise_()
-            self.popup.activateWindow()
+        """Show or hide the pop-up utility window with blossom animation."""
+        self.popup.toggle_blossom(self.tray.geometry())
 
     def open_forensics(self) -> None:
         """Open forensic flow investigation window."""
@@ -125,8 +111,10 @@ class AppController(QObject):
     def open_settings(self) -> None:
         """Open settings configuration window."""
         if not self.settings_win:
-            self.settings_win = SettingsWindow(is_dark=self.popup.is_dark)
+            self.settings_win = SettingsWindow(is_dark=self.popup.is_dark, on_quit=self.stop)
             self.settings_win.settings_saved.connect(self._on_settings_saved)
+            self.settings_win.language_changed.connect(lambda _: self.popup.update_language())
+            self.settings_win.quit_requested.connect(self.stop)
         else:
             self.settings_win.is_dark = self.popup.is_dark
         self.settings_win.show()
@@ -140,6 +128,7 @@ class AppController(QObject):
             self.tray_app.tracker.syn_alert_threshold = int(data["threshold"])
         if "interface" in data and data["interface"]:
             self.interface = data["interface"]
+        self.popup.update_language()
 
     def _on_tray_alert(self, event: AlertEvent) -> None:
         """Callback from TrayApp when an intrusion event is detected."""
