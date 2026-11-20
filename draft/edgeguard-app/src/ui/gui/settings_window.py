@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 from .about_view import AboutView
 from .i18n import tr
 from .settings_general_view import SettingsGeneralView
+from .support_view import SupportView
 from .theme import get_colors, get_stylesheet, is_system_dark_mode
 from ...config import get_resource_path
 
@@ -100,9 +101,11 @@ class SettingsWindow(QDialog):
         self.general_view = SettingsGeneralView(self)
         self.general_view.language_changed.connect(self._on_lang_changed)
         self.about_view = AboutView(self, on_quit=self._handle_quit)
+        self.support_view = SupportView(self, on_quit=self._handle_quit)
 
         self.tabs.addTab(self.general_view, "")
         self.tabs.addTab(self.about_view, "")
+        self.tabs.addTab(self.support_view, "")
         layout.addWidget(self.tabs)
         layout.addStretch()
 
@@ -138,8 +141,10 @@ class SettingsWindow(QDialog):
         self.btn_save.setText(tr("btn_save"))
         self.tabs.setTabText(0, tr("tab_general"))
         self.tabs.setTabText(1, tr("tab_about"))
+        self.tabs.setTabText(2, tr("tab_support"))
         self.general_view.update_language()
         self.about_view.update_language()
+        self.support_view.update_language()
 
     def get_settings(self) -> Dict[str, Any]:
         """Retrieve current configuration parameters."""
