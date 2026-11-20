@@ -12,8 +12,8 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
-### 🟡 Ngày 20/11/2026: PR #27 - Implement Multi-Platform Standalone Packaging and Automated GitHub Actions Release Pipeline
-* **Mã PR & Issue:** PR #27 (nhánh `feat/github-actions-multiplatform-release`) - Open / Under Review, không có Issue liên kết
+### 🟢 Ngày 20/11/2026: PR #27 - Implement Multi-Platform Standalone Packaging and Automated GitHub Actions Release Pipeline
+* **Mã PR & Issue:** PR #27 (nhánh `feat/github-actions-multiplatform-release`) - Merged (Squash and Merge, commit `7829822`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 3 / Tự động hóa Phát hành & Đóng gói Phân phối Đa nền tảng (Phase 06 & Phase 11)
 * **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
 * **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer

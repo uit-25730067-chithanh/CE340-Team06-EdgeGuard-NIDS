@@ -13,11 +13,11 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 LOG_FILE = BASE_DIR / "docs" / "progress-log.md"
 
-# Mandatory base PRs that MUST be present and verified as merged (PR #1 through PR #24, plus PR #26)
-MANDATORY_MERGED_PRS = set(range(1, 25)) | {26}
+# Mandatory base PRs that MUST be present and verified as merged (PR #1 through PR #27)
+MANDATORY_MERGED_PRS = set(range(1, 28))
 
 # Permissible active / open / under-audit PRs that may appear during branch development
-PERMISSIBLE_AUDIT_PRS = {25, 27}
+PERMISSIBLE_AUDIT_PRS = set()
 
 PR_SAME_DAY_RANK = {
     27: 270, 26: 260, 25: 250, 24: 240, 23: 230, 22: 220, 21: 210, 20: 200,
