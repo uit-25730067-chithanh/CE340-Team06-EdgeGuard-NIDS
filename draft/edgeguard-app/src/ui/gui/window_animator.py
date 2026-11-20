@@ -5,10 +5,43 @@ Course: CE340 - AI for Embedded Systems, UIT.
 Lead: Dang Chi Thanh (25730067).
 """
 
-from typing import Optional
+from typing import Optional, Tuple
 from PySide6.QtCore import QEasingCurve, QParallelAnimationGroup, QPropertyAnimation, QRect
-from PySide6.QtGui import QCursor
+from PySide6.QtGui import QCursor, QGuiApplication
 from PySide6.QtWidgets import QWidget
+
+
+def compute_popup_geometry(
+    target_w: int = 340,
+    target_h: int = 460,
+    anchor_rect: Optional[QRect] = None,
+    margin: int = 10,
+) -> Tuple[QRect, int]:
+    """Compute screen-clamped popup rect and aligned notch arrow x position."""
+    if anchor_rect and anchor_rect.isValid():
+        anchor_x = anchor_rect.center().x()
+        anchor_y = anchor_rect.bottom() + 4
+    else:
+        c = QCursor.pos()
+        anchor_x, anchor_y = c.x(), c.y() + 8
+
+    screen = QGuiApplication.screenAt(QCursor.pos()) or QGuiApplication.primaryScreen()
+    s_geo = screen.availableGeometry() if screen else QRect(0, 31, 3360, 1859)
+
+    desired_x = int(anchor_x - target_w / 2)
+    min_x = s_geo.left() + margin
+    max_x = s_geo.right() - target_w - margin
+    final_x = max(min_x, min(desired_x, max_x))
+
+    final_y = int(anchor_y)
+    if final_y + target_h > s_geo.bottom() - margin:
+        final_y = max(s_geo.top() + margin, int(s_geo.bottom() - target_h - margin))
+
+    # Calculate relative arrow_x pointing to tray icon and clamp inside corners
+    rel_x = anchor_x - final_x
+    arrow_x = max(24, min(int(rel_x), target_w - 24))
+
+    return QRect(final_x, final_y, target_w, target_h), arrow_x
 
 
 def run_blossom_show(
@@ -18,20 +51,15 @@ def run_blossom_show(
     anchor_rect: Optional[QRect] = None,
 ) -> QParallelAnimationGroup:
     """Animate window blossoming radially outward from tray icon."""
-    if anchor_rect and anchor_rect.isValid():
-        x = int(anchor_rect.center().x() - target_w / 2)
-        y = int(anchor_rect.bottom() + 4)
-    else:
-        c = QCursor.pos()
-        x, y = int(c.x() - target_w / 2), int(c.y() + 8)
-
-    target_rect = QRect(x, y, target_w, target_h)
+    target_rect, arrow_x = compute_popup_geometry(target_w, target_h, anchor_rect)
+    if hasattr(window, "arrow_x"):
+        window.arrow_x = arrow_x
     window.setGeometry(target_rect)
 
     if hasattr(window, "_prepare_blossom_show"):
         window._prepare_blossom_show()
 
-    window.setWindowOpacity(0.05)
+    window.setWindowOpacity(0.0)
     window.show()
     window.raise_()
     window.activateWindow()
@@ -40,7 +68,7 @@ def run_blossom_show(
     if hasattr(window, "blossom_scale"):
         anim_scale = QPropertyAnimation(window, b"blossom_scale")
         anim_scale.setDuration(190)
-        anim_scale.setStartValue(0.05)
+        anim_scale.setStartValue(0.3)
         anim_scale.setEndValue(1.0)
         anim_scale.setEasingCurve(QEasingCurve.OutCubic)
         group.addAnimation(anim_scale)
@@ -53,7 +81,7 @@ def run_blossom_show(
 
     anim_op = QPropertyAnimation(window, b"windowOpacity")
     anim_op.setDuration(170)
-    anim_op.setStartValue(0.05)
+    anim_op.setStartValue(0.0)
     anim_op.setEndValue(1.0)
     anim_op.setEasingCurve(QEasingCurve.OutQuad)
     group.addAnimation(anim_op)
@@ -73,21 +101,21 @@ def run_blossom_hide(window: QWidget) -> QParallelAnimationGroup:
     group = QParallelAnimationGroup(window)
     if hasattr(window, "blossom_scale"):
         anim_scale = QPropertyAnimation(window, b"blossom_scale")
-        anim_scale.setDuration(130)
+        anim_scale.setDuration(140)
         anim_scale.setStartValue(getattr(window, "blossom_scale", 1.0))
-        anim_scale.setEndValue(0.05)
+        anim_scale.setEndValue(0.3)
         anim_scale.setEasingCurve(QEasingCurve.InQuad)
         group.addAnimation(anim_scale)
     else:
         cur_geo = window.geometry()
         anim_geo = QPropertyAnimation(window, b"geometry")
-        anim_geo.setDuration(130)
+        anim_geo.setDuration(140)
         anim_geo.setStartValue(cur_geo)
         anim_geo.setEndValue(cur_geo)
         group.addAnimation(anim_geo)
 
     anim_op = QPropertyAnimation(window, b"windowOpacity")
-    anim_op.setDuration(130)
+    anim_op.setDuration(140)
     anim_op.setStartValue(window.windowOpacity())
     anim_op.setEndValue(0.0)
     group.addAnimation(anim_op)

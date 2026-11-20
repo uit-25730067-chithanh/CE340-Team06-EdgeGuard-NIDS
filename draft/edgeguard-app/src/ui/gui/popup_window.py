@@ -32,6 +32,7 @@ class PopupWindow(QWidget):
         self.current_threat_ip, self._last_alert_event, self.start_time = None, None, time.time()
         self.assets_dir, self._anim_group = get_resource_path("assets"), None
         self._scale, self._is_blossoming, self._snapshot_pixmap = 1.0, False, None
+        self.arrow_x = 170
         self.setFixedSize(340, 460); self.setWindowFlags(Qt.FramelessWindowHint | Qt.Popup | Qt.WindowStaysOnTopHint)
         self.setAttribute(Qt.WA_TranslucentBackground, True); self._build_ui(); self._apply_theme()
 
@@ -59,7 +60,7 @@ class PopupWindow(QWidget):
 
     def _prepare_blossom_show(self) -> None:
         self.frame.setVisible(True); pix = QPixmap(self.size()); pix.fill(Qt.transparent); self.render(pix)
-        self._snapshot_pixmap, self._is_blossoming, self._scale = pix, True, 0.05; self.frame.setVisible(False)
+        self._snapshot_pixmap, self._is_blossoming, self._scale = pix, True, 0.3; self.frame.setVisible(False)
     def _finish_blossom_show(self) -> None:
         self._is_blossoming, self._snapshot_pixmap, self._scale = False, None, 1.0
         self.frame.setVisible(True); self.update()
@@ -71,14 +72,15 @@ class PopupWindow(QWidget):
 
     def paintEvent(self, event) -> None:
         painter = QPainter(self); painter.setRenderHint(QPainter.Antialiasing, True)
+        ax = getattr(self, "arrow_x", self.width() // 2)
         if self._is_blossoming and self._snapshot_pixmap:
-            painter.setRenderHint(QPainter.SmoothPixmapTransform, True); w = self.width()
-            painter.translate(w / 2, 0); painter.scale(self._scale, self._scale); painter.translate(-w / 2, 0)
+            painter.setRenderHint(QPainter.SmoothPixmapTransform, True)
+            painter.translate(ax, 0); painter.scale(self._scale, self._scale); painter.translate(-ax, 0)
             painter.drawPixmap(0, 0, self._snapshot_pixmap); return
         colors, w, h, arrow_w, arrow_h = get_colors(self.is_dark), self.width(), self.height(), 18, 9
         path, arrow = QPainterPath(), QPainterPath()
         path.addRoundedRect(1, arrow_h, w - 2, h - arrow_h - 1, 16, 16)
-        arrow.moveTo((w - arrow_w) / 2, arrow_h); arrow.lineTo(w / 2, 1); arrow.lineTo((w + arrow_w) / 2, arrow_h); arrow.closeSubpath()
+        arrow.moveTo(ax - arrow_w / 2, arrow_h); arrow.lineTo(ax, 1); arrow.lineTo(ax + arrow_w / 2, arrow_h); arrow.closeSubpath()
         bubble = path.united(arrow)
         painter.fillPath(bubble, QBrush(QColor(colors.bg))); painter.strokePath(bubble, QPen(QColor(colors.border), 1))
 
@@ -92,10 +94,8 @@ class PopupWindow(QWidget):
         self.lbl_sub = QLabel(tr("app_subtitle"), self.frame); self.lbl_sub.setObjectName("subtitleLabel")
         title_box.addWidget(self.lbl_title); title_box.addWidget(self.lbl_sub); header.addLayout(title_box); header.addStretch()
         self.btn_forensics, self.btn_settings = QPushButton(self.frame), QPushButton(self.frame)
-        for btn, tip, slot in ((self.btn_forensics, "forensics_tip", self.open_forensics),
-                               (self.btn_settings, "settings_tip", self.open_settings)):
-            btn.setObjectName("iconBtn"); btn.setFixedSize(28, 28); btn.setIconSize(QSize(16, 16))
-            btn.setToolTip(tr(tip)); btn.clicked.connect(slot); header.addWidget(btn)
+        for btn, tip, slot in ((self.btn_forensics, "forensics_tip", self.open_forensics), (self.btn_settings, "settings_tip", self.open_settings)):
+            btn.setObjectName("iconBtn"); btn.setFixedSize(28, 28); btn.setIconSize(QSize(16, 16)); btn.setToolTip(tr(tip)); btn.clicked.connect(slot); header.addWidget(btn)
         layout.addLayout(header)
 
         hero_box = QVBoxLayout(); hero_box.setAlignment(Qt.AlignCenter); hero_box.setSpacing(8)
@@ -106,8 +106,7 @@ class PopupWindow(QWidget):
         self.lbl_tagline.setStyleSheet("font-size: 12px; font-weight: 500; color: #64748B;")
         self.btn_guard = QPushButton(tr("pause_guard"), self.frame); self.btn_guard.setObjectName("guardActiveBtn")
         self.btn_guard.setCursor(Qt.PointingHandCursor); self.btn_guard.clicked.connect(self.toggle_guard)
-        hero_box.addWidget(self.radar, alignment=Qt.AlignCenter); hero_box.addWidget(self.lbl_status)
-        hero_box.addWidget(self.lbl_tagline); hero_box.addWidget(self.btn_guard, alignment=Qt.AlignCenter)
+        for w in (self.radar, self.lbl_status, self.lbl_tagline, self.btn_guard): hero_box.addWidget(w, alignment=Qt.AlignCenter)
         layout.addLayout(hero_box); layout.addStretch()
 
         self.threat_card = ThreatBanner(self.frame, on_block=self._on_block_clicked); layout.addWidget(self.threat_card)
