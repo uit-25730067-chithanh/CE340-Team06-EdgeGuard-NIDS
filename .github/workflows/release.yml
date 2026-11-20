@@ -102,31 +102,32 @@ jobs:
         id: notes
         run: |
           cat << 'EOF' > release_notes.md
-## EdgeGuard NIDS Desktop Standalone Release
+          ## EdgeGuard NIDS Desktop Standalone Release
 
-Hệ thống AI Biên Phát Hiện Xâm Nhập Mạng Cục Bộ Tại Card Mạng (Wi-Fi Cafe Guard).
-Môn học: CE340 - Trí tuệ nhân tạo cho hệ thống nhúng, Trường Đại học Công nghệ Thông tin (UIT) - ĐHQG-HCM.
-Giảng viên hướng dẫn: ThS. Phan Đình Duy.
-Nhóm thực hiện (Team 06): Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013).
+          Hệ thống AI Biên Phát Hiện Xâm Nhập Mạng Cục Bộ Tại Card Mạng (Wi-Fi Cafe Guard).
+          Môn học: CE340 - Trí tuệ nhân tạo cho hệ thống nhúng, Trường Đại học Công nghệ Thông tin (UIT) - ĐHQG-HCM.
+          Giảng viên hướng dẫn: ThS. Phan Đình Duy.
+          Nhóm thực hiện (Team 06): Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013).
 
-### Tệp Cài Đặt Phát Hành (Release Assets)
-- **macOS (Apple Silicon & Intel):** `EdgeGuard-macOS.dmg`
-  - Kéo-thả trực tiếp biểu tượng `EdgeGuard.app` vào thư mục `/Applications`.
-  - Chạy nền trên Menu Bar, cảnh báo xâm nhập thời gian thực.
-- **Windows (x64):** `EdgeGuard-Windows.exe`
-  - Ứng dụng độc lập (Single Portable Executable), không cần cài đặt Python.
-  - Khởi chạy khay hệ thống (System Tray).
+          ### Tệp Cài Đặt Phát Hành (Release Assets)
+          - **macOS (Apple Silicon & Intel):** `EdgeGuard-macOS.dmg`
+            - Kéo-thả trực tiếp biểu tượng `EdgeGuard.app` vào thư mục `/Applications`.
+            - Chạy nền trên Menu Bar, cảnh báo xâm nhập thời gian thực.
+          - **Windows (x64):** `EdgeGuard-Windows.exe`
+            - Ứng dụng độc lập (Single Portable Executable), không cần cài đặt Python.
+            - Khởi chạy khay hệ thống (System Tray).
 
-### Đặc Tính Kỹ Thuật (Specifications)
-- **Mô hình suy luận:** 1D-CNN INT8 lượng tử hóa thực thi trực tiếp trên ONNX Runtime CPU.
-- **Dung lượng mô hình:** 15.61 KB (Ngân sách SLA <= 100 KB).
-- **Độ trễ suy luận:** ~0.06 ms / luồng (Ngân sách SLA < 1.5 ms).
-- **Bộ nhớ tiêu thụ:** RAM delta < 10 MB.
-- **Bảo mật dữ liệu:** Hoàn toàn Offline, Zero-Cloud dependency.
+          ### Đặc Tính Kỹ Thuật (Specifications)
+          - **Mô hình suy luận:** 1D-CNN INT8 lượng tử hóa thực thi trực tiếp trên ONNX Runtime CPU.
+          - **Dung lượng mô hình:** 15.61 KB (Ngân sách SLA <= 100 KB).
+          - **Độ trễ suy luận:** ~0.06 ms / luồng (Ngân sách SLA < 1.5 ms).
+          - **Bộ nhớ tiêu thụ:** RAM delta < 10 MB.
+          - **Bảo mật dữ liệu:** Hoàn toàn Offline, Zero-Cloud dependency.
 
-### Mã Kiểm Tra Toàn Vẹn (SHA256 Checksums)
-```text
-EOF
+          ### Mã Kiểm Tra Toàn Vẹn (SHA256 Checksums)
+          ```text
+          EOF
+          sed -i -e 's/^          //' release_notes.md
           cat release-artifacts/checksums.sha256 >> release_notes.md
           echo '```' >> release_notes.md
 
