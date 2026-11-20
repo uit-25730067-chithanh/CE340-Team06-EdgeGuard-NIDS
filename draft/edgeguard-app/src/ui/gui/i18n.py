@@ -11,11 +11,11 @@ DEFAULT_LANGUAGE = "vi"
 
 TRANSLATIONS: Dict[str, Dict[str, str]] = {
     "vi": {
-        "app_title": "EdgeGuard NIDS", "app_subtitle": "Lá Chắn Wi-Fi Công Cộng",
-        "state_secure": "MẠNG AN TOÀN", "tagline_secure": "Lá chắn Wi-Fi công cộng đang hoạt động.",
+        "app_title": "EdgeGuard NIDS", "app_subtitle": "Bảo Vệ Mạng Wi-Fi Công Cộng",
+        "state_secure": "MẠNG AN TOÀN", "tagline_secure": "Hệ thống bảo vệ Wi-Fi công cộng đang hoạt động.",
         "state_monitoring": "ĐANG GIÁM SÁT LUỒNG", "tagline_monitoring": "Đang phân tích lưu lượng và rà quét...",
         "state_alert": "CẢNH BÁO XÂM NHẬP!", "tagline_alert": "Phát hiện hành vi quét cổng nguy hiểm!",
-        "state_paused": "ĐÃ TẠM DỪNG BẢO VỆ", "tagline_paused": "Lá chắn Wi-Fi công cộng đã tạm dừng.",
+        "state_paused": "ĐÃ TẠM DỪNG BẢO VỆ", "tagline_paused": "Chế độ bảo vệ mạng Wi-Fi đã tạm dừng.",
         "pause_guard": "Tạm Dừng Bảo Vệ", "resume_guard": "Bật Bảo Vệ Ngay",
         "block_now": "Chặn IP Ngay", "blocked": "Đã Cô Lập IP (Chặn)", "blocking": "Đang Chặn...",
         "no_threat": "Không phát hiện nguy cơ xâm nhập.", "threat_detected": "Phát hiện quét cổng từ IP: {ip}",
