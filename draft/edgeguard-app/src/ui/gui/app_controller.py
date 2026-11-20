@@ -31,17 +31,13 @@ class AppController(QObject):
         self._running = False
         self._last_pkt_count = 0
         self._last_time = time.time()
+        self.flow_history = []
 
         self.firewall = FirewallBlocker(dry_run=dry_run)
         self.tray_app = TrayApp(
-            interface=self.interface,
-            mode=self.mode,
-            simulate=self.simulate,
-            threshold=3,
-            window_sec=3.0,
-            on_alert=self._on_tray_alert,
-            on_state_change=self._on_tray_state_change,
-            on_flow=self._on_tray_flow,
+            interface=self.interface, mode=self.mode, simulate=self.simulate,
+            threshold=3, window_sec=3.0, on_alert=self._on_tray_alert,
+            on_state_change=self._on_tray_state_change, on_flow=self._on_tray_flow,
             enable_os_notification=False,
         )
 
@@ -49,7 +45,8 @@ class AppController(QObject):
         self.forensic_win = ForensicWindow()
         self.settings_win: Optional[SettingsWindow] = None
         self.popup = PopupWindow(firewall=self.firewall, on_open_forensics=self.open_forensics,
-                                 on_open_settings=self.open_settings, on_toggle_guard=self.toggle_guard)
+                                 on_open_settings=self.open_settings, on_toggle_guard=self.toggle_guard,
+                                 on_test_attack=self.trigger_test_attack)
         self.tray = EdgeGuardTrayIcon(on_toggle_popup=self.toggle_popup)
 
         # Wire Signals
@@ -104,20 +101,20 @@ class AppController(QObject):
 
     def open_forensics(self) -> None:
         """Open forensic flow investigation window."""
-        self.forensic_win.show()
-        self.forensic_win.raise_()
-        self.forensic_win.activateWindow()
+        self.forensic_win.show(); self.forensic_win.raise_(); self.forensic_win.activateWindow()
 
     def _on_flow_logged(self, record: dict) -> None:
+        self.flow_history.append(record)
+        if len(self.flow_history) > 500: self.flow_history.pop(0)
         self.forensic_win.add_flow_record(record)
-        if self.settings_win:
-            self.settings_win.add_flow_record(record)
+        if self.settings_win: self.settings_win.add_flow_record(record)
 
     def open_settings(self) -> None:
         """Open settings configuration window."""
         if not self.settings_win:
-            self.settings_win = SettingsWindow(is_dark=self.popup.is_dark, on_quit=self.stop,
-                                               on_open_forensics=self.open_forensics)
+            self.settings_win = SettingsWindow(is_dark=self.popup.is_dark, on_quit=self.stop, on_open_forensics=self.open_forensics)
+            for rec in self.flow_history: self.settings_win.add_flow_record(rec)
+            self.settings_win.about_view.btn_test_attack.clicked.connect(lambda: self.trigger_test_attack())
             self.settings_win.settings_saved.connect(self._on_settings_saved)
             self.settings_win.language_changed.connect(
                 lambda _: (self.popup.update_language(), self.tray.set_security_state(self.popup._security_state))
@@ -127,31 +124,26 @@ class AppController(QObject):
             self.settings_win.is_dark = self.popup.is_dark
         self.settings_win.show(); self.settings_win.raise_(); self.settings_win.activateWindow()
 
+    def trigger_test_attack(self, src_ip: str = "192.168.1.189") -> None:
+        """Inject simulated PortScan attack scenario to demonstrate detection & alerts."""
+        self.tray_app.sniffer.inject_attack_burst(src_ip, [22, 80, 443, 8080, 3389])
+
     def _on_settings_saved(self, data: dict) -> None:
         """Apply user configuration changes to live engine."""
         if "threshold" in data:
             self.tray_app.threshold = int(data["threshold"])
             self.tray_app.tracker.syn_alert_threshold = int(data["threshold"])
-        if "interface" in data and data["interface"]:
-            self.interface = data["interface"]
+        if "interface" in data and data["interface"]: self.interface = data["interface"]
         self.popup.update_language()
 
     def _on_tray_alert(self, event: AlertEvent) -> None:
         """Callback from TrayApp when an intrusion event is detected."""
         self.sig_state_changed.emit(SecurityState.ALERT, event)
-        record = {
-            "timestamp": event.timestamp,
-            "src_ip": event.src_ip,
-            "src_port": 0,
-            "dst_ip": event.dst_ip,
-            "dst_port": event.ports[0] if event.ports else 0,
-            "proto": "TCP",
-            "verdict": "PORTSCAN",
-            "confidence": float(event.confidence),
-            "flow_byts_s": 0.0,
-            "syn_count": 1,
-        }
-        self.sig_flow_logged.emit(record)
+        dp = event.ports[0] if event.ports else 0
+        self.sig_flow_logged.emit({"timestamp": event.timestamp, "src_ip": event.src_ip, "src_port": 0,
+                                   "dst_ip": event.dst_ip, "dst_port": dp, "proto": "TCP",
+                                   "verdict": "PORTSCAN", "confidence": float(event.confidence),
+                                   "flow_byts_s": 0.0, "syn_count": 1})
 
     def _on_tray_flow(self, record: Dict[str, Any]) -> None:
         """Forward sampled flow record from TrayApp to GUI flow logger."""
@@ -166,16 +158,12 @@ class AppController(QObject):
         self.popup.update_security_state(state, event)
         self.tray.set_security_state(state, threat_count=self.tray_app.tracker.total_threats)
         if state == SecurityState.ALERT and event:
-            self.tray.showMessage(
-                "[EdgeGuard] Phát hiện quét cổng",
-                f"Phát hiện hành vi quét cổng từ IP {event.src_ip} ({int(event.flow_count)} luồng bất thường)",
-                QSystemTrayIcon.MessageIcon.Warning,
-                3000,
-            )
+            if self.settings_win and self.settings_win.chk_desktop_notify.isChecked():
+                self.tray.showMessage("[EdgeGuard] Phát hiện quét cổng",
+                                     f"Phát hiện hành vi quét cổng từ IP {event.src_ip} ({int(event.flow_count)} luồng bất thường)",
+                                     QSystemTrayIcon.MessageIcon.Warning, 3000)
             if not self.popup.isVisible():
-                self.popup.show()
-                self.popup.raise_()
-                self.popup.activateWindow()
+                self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
 
     def _emit_telemetry(self) -> None:
         """Emit periodic system resource metrics to UI based on real process telemetry."""

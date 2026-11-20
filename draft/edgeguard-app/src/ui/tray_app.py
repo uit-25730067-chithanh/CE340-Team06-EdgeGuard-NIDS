@@ -31,7 +31,7 @@ class TrayApp:
         on_state_change: Optional[Callable[[SecurityState, SecurityState], None]] = None,
         on_flow: Optional[Callable[[Dict[str, Any]], None]] = None,
         eval_packet_stride: int = 5,
-        enable_os_notification: bool = True,
+        enable_os_notification: bool = False,
     ) -> None:
         self.interface, self.mode, self.simulate = interface, mode, simulate
         self.threshold, self.window_sec = max(2, int(threshold)), float(window_sec)
@@ -120,28 +120,26 @@ class TrayApp:
 
             if label == 1:
                 self.tracker.record_threat(now, flow.src_ip, flow.dst_port, prob, flow.dst_ip, flow_id=key)
-                res = self.tracker.check_alert_condition(
-                    flow.src_ip, self.threshold, self._alert_cooldown_sec, now
-                )
+                res = self.tracker.check_alert_condition(flow.src_ip, self.threshold, self._alert_cooldown_sec, now)
                 if res.triggered:
                     targets = getattr(res, "targets", []) or [flow.dst_ip]
                     resp_ms = (time.perf_counter() - t_detect) * 1000.0 + latency_ms
                     ev = AlertEvent(now, flow.src_ip, targets[0], res.ports, len(res.ports), res.confidence, resp_ms, target_ips=targets)
                     emitted_alerts.append(ev)
-                    with self._lock:
-                        self._stats["alerts"] += 1
-                    self._last_alert_time = now
-                    self.set_state(SecurityState.ALERT)
+                    with self._lock: self._stats["alerts"] += 1
+                    self._last_alert_time = now; self.set_state(SecurityState.ALERT)
                     if self.on_alert: self.on_alert(ev)
                     if self.enable_os_notification: dispatch_desktop_notification(ev)
-            elif self.on_flow and (now - self._last_flow_sample_time >= self._flow_sample_interval_sec):
-                self._last_flow_sample_time = now
+
+            if self.on_flow and (label == 1 or (now - self._last_flow_sample_time >= self._flow_sample_interval_sec)):
+                if label == 0: self._last_flow_sample_time = now
                 dur = max(0.0001, flow.last_time - flow.start_time)
                 tot_bytes = flow.totlen_fwd_pkts + flow.totlen_bwd_pkts
                 self.on_flow({
                     "timestamp": now, "src_ip": flow.src_ip, "src_port": flow.src_port,
                     "dst_ip": flow.dst_ip, "dst_port": flow.dst_port, "proto": flow.proto,
-                    "verdict": "BENIGN", "confidence": float(1.0 - prob),
+                    "verdict": "PORTSCAN" if label == 1 else "BENIGN",
+                    "confidence": float(prob if label == 1 else 1.0 - prob),
                     "flow_byts_s": round(tot_bytes / dur, 1), "syn_count": flow.syn_flag_cnt,
                 })
 

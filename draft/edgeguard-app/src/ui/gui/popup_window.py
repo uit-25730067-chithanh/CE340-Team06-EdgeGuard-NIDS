@@ -23,9 +23,11 @@ class PopupWindow(QWidget):
     """340x460 pop-up utility with notch arrow and blossom zoom animation."""
 
     def __init__(self, parent=None, firewall: Optional[FirewallBlocker] = None,
-                 on_open_forensics=None, on_open_settings=None, on_toggle_guard=None, is_dark=None):
+                 on_open_forensics=None, on_open_settings=None, on_toggle_guard=None, is_dark=None,
+                 on_test_attack=None):
         super().__init__(); self.firewall = firewall or FirewallBlocker(dry_run=True)
         self.on_open_forensics, self.on_open_settings, self.on_toggle_guard = on_open_forensics, on_open_settings, on_toggle_guard
+        self.on_test_attack = on_test_attack
         self._theme_locked = is_dark is not None
         self._is_dark = is_system_dark_mode() if is_dark is None else is_dark
         self._security_state, self._guard_active = SecurityState.SECURE, True
@@ -42,11 +44,8 @@ class PopupWindow(QWidget):
     def is_dark(self, val: bool) -> None: self._is_dark, self._theme_locked = val, True; self._apply_theme()
     def toggle_theme(self) -> None: self.is_dark = not self.is_dark
     btn_gear = property(lambda self: self.btn_settings)
-    lbl_threat_info = property(lambda self: self.threat_card.lbl_info)
-    btn_block = property(lambda self: self.threat_card.btn_block)
-    lbl_pkts = property(lambda self: self.telemetry_card.lbl_pkts)
-    lbl_flows = property(lambda self: self.telemetry_card.lbl_flows)
-    lbl_ram = property(lambda self: self.telemetry_card.lbl_ram)
+    lbl_threat_info, btn_block = property(lambda self: self.threat_card.lbl_info), property(lambda self: self.threat_card.btn_block)
+    lbl_pkts, lbl_flows, lbl_ram = property(lambda self: self.telemetry_card.lbl_pkts), property(lambda self: self.telemetry_card.lbl_flows), property(lambda self: self.telemetry_card.lbl_ram)
     @Property(float)
     def blossom_scale(self) -> float: return self._scale
     @blossom_scale.setter
@@ -60,13 +59,11 @@ class PopupWindow(QWidget):
     def _prepare_blossom_show(self) -> None:
         self.frame.setVisible(True); pix = QPixmap(self.size()); pix.fill(Qt.transparent); self.render(pix)
         self._snapshot_pixmap, self._is_blossoming, self._scale = pix, True, 0.2; self.frame.setVisible(False)
-    def _finish_blossom_show(self) -> None:
-        self._is_blossoming, self._snapshot_pixmap, self._scale = False, None, 1.0; self.frame.setVisible(True); self.update()
+    def _finish_blossom_show(self) -> None: self._is_blossoming, self._snapshot_pixmap, self._scale = False, None, 1.0; self.frame.setVisible(True); self.update()
     def _prepare_blossom_hide(self) -> None:
         self.frame.setVisible(True); pix = QPixmap(self.size()); pix.fill(Qt.transparent); self.render(pix)
         self._snapshot_pixmap, self._is_blossoming, self._scale = pix, True, 1.0; self.frame.setVisible(False)
-    def _finish_blossom_hide(self) -> None:
-        self._is_blossoming, self._snapshot_pixmap, self._scale = False, None, 1.0; self.frame.setVisible(True)
+    def _finish_blossom_hide(self) -> None: self._is_blossoming, self._snapshot_pixmap, self._scale = False, None, 1.0; self.frame.setVisible(True)
 
     def paintEvent(self, event) -> None:
         painter = QPainter(self); painter.setRenderHint(QPainter.Antialiasing, True)
@@ -91,8 +88,10 @@ class PopupWindow(QWidget):
         self.lbl_title = QLabel(tr("app_title"), self.frame); self.lbl_title.setObjectName("titleLabel")
         self.lbl_sub = QLabel(tr("app_subtitle"), self.frame); self.lbl_sub.setObjectName("subtitleLabel")
         title_box.addWidget(self.lbl_title); title_box.addWidget(self.lbl_sub); header.addLayout(title_box); header.addStretch()
-        self.btn_forensics, self.btn_settings = QPushButton(self.frame), QPushButton(self.frame)
-        for btn, tip, slot in ((self.btn_forensics, "forensics_tip", self.open_forensics), (self.btn_settings, "settings_tip", self.open_settings)):
+        self.btn_test, self.btn_forensics, self.btn_settings = QPushButton(self.frame), QPushButton(self.frame), QPushButton(self.frame)
+        for btn, tip, slot in ((self.btn_test, "simulate_attack_tip", self._on_test_clicked),
+                               (self.btn_forensics, "forensics_tip", self.open_forensics),
+                               (self.btn_settings, "settings_tip", self.open_settings)):
             btn.setObjectName("iconBtn"); btn.setFixedSize(28, 28); btn.setIconSize(QSize(16, 16)); btn.setToolTip(tr(tip)); btn.clicked.connect(slot); header.addWidget(btn)
         layout.addLayout(header)
 
@@ -115,12 +114,13 @@ class PopupWindow(QWidget):
     def _apply_theme(self) -> None:
         self.setStyleSheet(get_stylesheet(self.is_dark))
         s = "_dark" if self.is_dark else ""
-        for btn, name in ((self.btn_settings, "icon_settings"), (self.btn_forensics, "icon_forensics")):
+        for btn, name in ((self.btn_test, "icon_alert"), (self.btn_settings, "icon_settings"), (self.btn_forensics, "icon_forensics")):
             p = self.assets_dir / f"{name}{s}.svg"
             p = p if p.exists() else self.assets_dir / f"{name}.svg"
             if p.exists(): btn.setIcon(QIcon(str(p)))
         self._update_guard_ui()
 
+    def _on_test_clicked(self) -> None: (self.on_test_attack and self.on_test_attack())
     def open_settings(self) -> None: (self.on_open_settings and self.on_open_settings())
     def open_forensics(self) -> None: (self.on_open_forensics and self.on_open_forensics())
 
