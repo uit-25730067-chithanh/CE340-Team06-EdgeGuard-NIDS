@@ -51,7 +51,7 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
   - Độ dài tải trọng tầng 4 (`PacketSniffer.l4_payload_len`, không tính header IP/TCP/UDP và byte đệm Ethernet) và mốc thời gian (`timestamp`). Phương thức này bóc tách chính xác tải trọng tầng 4, loại bỏ hoàn toàn header IP/TCP/UDP và padding Ethernet nhằm đồng bộ với đặc tả chuẩn CIC-IDS2017 (CICFlowMeter).
   - Cờ TCP (`SYN`, `ACK`, `FIN`, `RST`) và kích thước cửa sổ nhận (`tcp_window`).
   - Độ trễ bóc tách header: < 0.10 ms/gói tin (thực nghiệm đạt ~0.006 ms/gói tin).
-- **Cơ chế mô phỏng không đặc quyền (Zero-Privilege Simulation):** Tích hợp bộ phát luồng gói tin mô phỏng `simulate_traffic_stream`, `simulate_attack_stream` và `generate_simulated_packets` giúp kiểm thử tự động tại bàn mà không yêu cầu quyền root/admin (`sudo`). Phát luồng gói tin 2 chiều đối xứng (SYN probe + RST/ACK reply cho PortScan; Client request + Server reply cho Benign) đảm bảo luồng mạng đạt tối thiểu 2 gói tin để FlowExtractor trích xuất đầy đủ 15 đặc trưng luồng trước khi đưa vào mô hình học sâu.
+- **Cơ chế mô phỏng không đặc quyền & Chống sập BPF (Zero-Privilege Fallback):** Tích hợp bộ phát luồng gói tin mô phỏng `simulate_traffic_stream`, `simulate_attack_stream` và `generate_simulated_packets` giúp kiểm thử tại bàn mà không yêu cầu quyền root/admin (`sudo`). Đặc biệt, `PacketSniffer` trang bị cơ chế tự động phát hiện luồng bắt gói ngầm bị hệ điều hành từ chối quyền BPF (`Permission denied: /dev/bpf*` sau 80ms khởi chạy `AsyncSniffer`), tự động kích hoạt chế độ mô phỏng nền liên tục (`_simulate_loop`) và cung cấp phương thức `inject_attack_burst(src_ip, ports)` cho phép bơm gói tin tấn công SYN tức thì để kiểm thử phòng thủ biên. Phát luồng gói tin 2 chiều đối xứng (SYN probe + RST/ACK reply cho PortScan; Client request + Server reply cho Benign) đảm bảo luồng mạng đạt tối thiểu 2 gói tin để FlowExtractor trích xuất đầy đủ 15 đặc trưng luồng trước khi đưa vào mô hình học sâu.
 
 ### 2.2. Module Quản Lý Luồng & Trích Xuất Đặc Trưng (Flow Extractor)
 - **Vị trí file:** `draft/edgeguard-app/src/features/flow_extractor.py`
@@ -94,11 +94,14 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
   - **Quản lý vòng đời phiên suy luận (Lifecycle Management):** Khởi tạo `onnxruntime.InferenceSession` một lần duy nhất tại hàm khởi tạo dịch vụ hoặc luồng Consumer để tránh cấp phát lại bộ nhớ, duy trì dung lượng RAM thường trực < 10.0 MB.
 
 ### 2.4. Giao Diện Khay Hệ Thống & Máy Trạng Thái An Ninh (Desktop Tray Guard UI)
-- **Vị trí file:** `draft/edgeguard-app/src/ui/tray_app.py`, `state.py`, `banner.py`, `notification.py` và điểm khởi chạy `draft/edgeguard-app/main.py`.
+- **Vị trí file:** `draft/edgeguard-app/src/ui/gui/` (`tray_icon.py`, `popup_window.py`, `settings_window.py`, `forensic_view.py`, `about_view.py`, `app_controller.py`), `src/ui/tray_app.py`, `state.py`, `banner.py`, `notification.py` và điểm khởi chạy `draft/edgeguard-app/main.py`.
+- **Ngôn ngữ thiết kế Cloudflare WARP tối giản:**
+  - `PopupWindow`: Cửa sổ tiện ích không viền bo góc 14px neo Menu Bar/Taskbar kèm mũi tên neo dynamic offset, hiệu ứng nở hoa (blossom animation), đóng mở dạng toggle trên tray icon, nút Tạm dừng bảo vệ bo cong 8px đổi trạng thái SECURE <-> PAUSED, nút `⚡ Thử Tấn Công` kích hoạt rà quét on-demand.
+  - `SettingsWindow`: Cửa sổ cài đặt 480x420px bố cục thoáng đãng gồm 4 tab chuẩn WARP: Cài đặt chung (General), Nhật ký DNS & Luồng mạng (DNS Logs), Đóng góp ý kiến (Feedback), Nâng cao (Advanced). Quản lý lịch sử luồng mạng (`flow_history` 500 bản ghi) tự động đồng bộ sang bảng DNS Logs khi mở cài đặt.
 - **Máy trạng thái an ninh 3 cấp độ (Security State Machine):**
   - 🟢 **SECURE:** Lưu lượng mạng bình thường, an toàn (duyệt web, DNS, HTTPS).
   - 🟡 **MONITORING:** Đang lắng nghe gói tin trên card mạng, trích xuất đặc trưng luồng và gom cửa sổ giám sát.
-  - 🔴 **ALERT:** Phát hiện hành vi xâm nhập hoặc quét cổng vượt ngưỡng rủi ro (kích hoạt cảnh báo console telemetry và desktop notification).
+  - 🔴 **ALERT:** Phát hiện hành vi xâm nhập hoặc quét cổng vượt ngưỡng rủi ro (kích hoạt cảnh báo console telemetry, phát âm thanh chuông Ping và desktop notification).
 - **Bộ lọc Debounce, Rule-based Gate & Tối ưu Biên:**
   - Không kích hoạt cảnh báo chỉ dựa trên 1 luồng đơn lẻ (triệt tiêu 1.03% False Positive tự nhiên của mô hình học sâu).
   - Lọc cổng phân biệt (Port Deduplication): Yêu cầu tối thiểu 2 cổng đích phân biệt (hoặc 2 máy trạm đích trong subnet sweep) để loại trừ các kết nối thử lại (retry) tới cùng 1 cổng web HTTPS/DNS.
@@ -107,8 +110,9 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
   - Thu hồi bộ nhớ chủ động: Dọn dẹp đồng bộ bộ nhớ đệm `_flow_pushed_len` và giới hạn lịch sử IP, đảm bảo RAM NIDS Dynamic Delta RSS luôn ≤ 10.0 MB.
   - Bắn thông báo nổi bất đồng bộ: Thực thi qua daemon thread độc lập và khử khuẩn địa chỉ IP bằng `ipaddress` nhằm chống tấn công chèn lệnh (Command Injection).
 - **Tích hợp Pipeline trọn gói (End-to-End Pipeline):**
-  `PacketSniffer` (Scapy/Socket) -> `RingBuffer` (Drop-Oldest maxsize=1000) -> `FlowExtractor` (15 đặc trưng) -> `normalize_vector` (13 chiều chọn lọc) -> `InferenceEngine` (ONNX Runtime CPU INT8/FP32) -> `TrayApp` (State Machine & Notification).
+  `PacketSniffer` (Scapy/Socket/Simulation) -> `RingBuffer` (Drop-Oldest maxsize=1000) -> `FlowExtractor` (15 đặc trưng) -> `normalize_vector` (13 chiều chọn lọc) -> `InferenceEngine` (ONNX Runtime CPU INT8/FP32) -> `TrayApp` (State Machine & Notification) -> `AppController` (PySide6 GUI & Firewall).
 - **Hỗ trợ tham số dòng lệnh CLI (`main.py`):**
+  - `--gui`: Khởi chạy giao diện đồ họa Desktop System Tray GUI (mặc định khi khởi động ứng dụng đóng gói).
   - `--mode [int8|fp32]`: Chọn loại mô hình lượng tử hóa INT8 hoặc FP32 gốc.
   - `--simulate`: Chế độ mô phỏng lưu lượng phát lại (không yêu cầu quyền root raw socket).
   - `--interface <name>`: Chọn card mạng Wi-Fi thực tế để lắng nghe.

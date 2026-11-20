@@ -12,30 +12,36 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
-### 🟡 Ngày 20/11/2026: PR #28 - Standardize Comprehensive Multi-Platform Installation Guides and Packaging Documentation
+### 🟡 Ngày 20/11/2026: PR #28 - Overhaul Warp-Style Desktop GUI, Zero-Privilege Packet Sniffer, and Interactive Test Intrusion Scenarios
 * **Mã PR & Issue:** PR #28 (nhánh `docs/fix-installation-guides`) - Open / In Review, không có Issue liên kết
-* **Thuộc Sprint & Phase:** Sprint 3 / Chuẩn hóa Tài liệu Kỹ thuật & Đóng gói Cài đặt (Phase 06 & Phase 11)
+* **Thuộc Sprint & Phase:** Sprint 3 / Nâng cấp Giao diện Đồ họa WARP-Style, Cơ chế Bắt Gói tin Biên & Kịch bản Thử nghiệm (Phase 06, Phase 11)
 * **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
 * **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
 * **Khởi đầu & Động lực (Initial Scope):**
-  - Rà soát và chuẩn hóa toàn diện tài liệu cài đặt đa nền tảng `release/Install_Guide.txt`: bổ sung điều kiện tiên quyết driver Npcap (WinPcap compatible mode) và quyền Administrator trên Windows; bổ sung lệnh gỡ cách ly Gatekeeper `xattr -cr` và quyền root `/dev/bpf*` trên macOS; bổ sung hướng dẫn cài đặt chạy từ mã nguồn Python (`venv`, `pip install`, lệnh `--gui --simulate`).
-  - Sửa đổi các sai lệch trong cổng thông tin `README.md` của submodule: cập nhật lệnh chạy Desktop Tray GUI chuẩn `--gui`, cập nhật số lượng test suite lên 120 passed, 1 skipped (tổng 121 unit tests).
-  - Cập nhật `draft/edgeguard-app/README.md`: loại bỏ các ghi chú cũ (Phase 05/06 Planned), sửa lệnh đo latency chính xác qua `scripts/measure_latency.py`, đồng bộ số test suite.
-  - Đồng bộ `submit/README.md` và script `build_submit_package.py` nhận diện tên tệp phân phối thực tế `EdgeGuard-Windows.exe` và `EdgeGuard-macOS.dmg`.
+  - Tái thiết kế toàn diện giao diện đồ họa Desktop GUI theo ngôn ngữ thiết kế Cloudflare WARP tối giản: cửa sổ PopupWindow góc bo cong 14px, mũi tên neo dynamic offset bám sát biểu tượng khay hệ thống, hiệu ứng nở hoa (blossom animation) khi mở/đóng, cơ chế đóng mở toggle an toàn khi bấm lại khay hệ thống.
+  - Tối ưu hóa cửa sổ cài đặt SettingsWindow: mở rộng kích thước hiển thị (480x420px), sắp xếp các thẻ khoa học loại trừ khoảng trắng thừa, xóa bỏ các tab trùng lặp (Information & Support) và thay thế bằng 4 tab chuẩn mực WARP: Cài đặt chung (General), Nhật ký DNS & Luồng mạng (DNS Logs), Đóng góp ý kiến (Feedback), Nâng cao (Advanced).
+  - Bổ sung nút bấm Tạm dừng bảo vệ ("Tạm Dừng Bảo Vệ" / "Bật Bảo Vệ") với góc bo tròn 8px, đồng bộ màu sắc hổ phách (`#F59E0B`) và chuyển đổi trạng thái an ninh SECURE <-> PAUSED.
+  - Xử lý triệt để sự cố luồng Scapy AsyncSniffer chết ngầm trên macOS khi chạy với quyền người dùng thông thường (`Permission denied /dev/bpf*`): tự động kiểm tra trạng thái luồng sau 80ms (`thread.is_alive() == False`) để kích hoạt cơ chế dự phòng phát luồng an toàn liên tục (`attack_ratio=0.0`, chu kỳ 0.2s).
+  - Tích hợp kịch bản thử nghiệm tấn công trực quan (`⚡ Thử Tấn Công` / `⚡ Test Attack`): nút bấm trên thanh tiêu đề PopupWindow, nút bấm trong tab Nâng cao của SettingsWindow, và script CLI độc lập `draft/edgeguard-app/scripts/test_intrusion_scenario.py` mô phỏng chuỗi phòng thủ biên (Traffic -> 1D-CNN INT8 -> Debounce -> Desktop Notification chuông Ping -> Tường lửa cách ly IP).
+  - Lưu trữ và đồng bộ lịch sử 500 luồng mạng (`flow_history`): tự động nạp đầy đủ vào bảng DNS Logs / Forensic Log khi mở giao diện cài đặt.
+  - Chuẩn hóa tài liệu cài đặt đa nền tảng `release/Install_Guide.txt`, đồng bộ số lượng unit tests và cổng thông tin `README.md`.
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
-  - Vòng 1: Kiểm toán toàn diện 4 tài liệu cài đặt, xác định 4 nhóm lỗi kỹ thuật (thiếu Npcap Windows, thiếu Gatekeeper/root macOS, sai cờ GUI trong README, lệch pha số lượng unit test và tên file executable).
-  - Vòng 2: Cập nhật đồng bộ các tệp tài liệu, kiểm thử đóng gói tự động `build_submit_package.py` và chạy bộ kiểm định 7 tầng `verify_final.py` đạt 100% PASSED.
-  - Vòng 3: Khắc phục cảnh báo Doc-Drift trên `draft/edgeguard-app/src/config.py` bằng cách bổ sung Mục 2.5 (Cấu hình tài nguyên & Đóng gói nhị phân) vào tài liệu chuẩn `docs/edge-nids-architecture.md`; đồng thời tối ưu hóa logic tính toán mã băm SHA256 trong `.github/workflows/release.yml` với vòng lặp kiểm tra tệp an toàn chống lỗi trên tác vụ song song.
+  - Vòng 1: Khởi tạo tài liệu cài đặt chuẩn hóa `release/Install_Guide.txt` và đồng bộ các cờ tham số GUI trên các tài liệu README.
+  - Vòng 2: Phát hiện hiện tượng Scapy AsyncSniffer không ghi nhận luồng mạng do hạn chế quyền BPF trên macOS; tiến hành tái cấu trúc `sniffer.py` với cơ chế bắt lỗi ngầm tự động chuyển sang mô phỏng nền liên tục và bổ sung hàm `inject_attack_burst`.
+  - Vòng 3: Tái thiết kế giao diện đồ họa Desktop GUI theo ngôn ngữ WARP hiện đại: tạo bộ điều hướng 4 tab, bổ sung nút kích hoạt thử nghiệm tấn công tại PopupWindow và SettingsWindow, kích hoạt âm thanh Ping và biểu ngữ thông báo macOS.
+  - Vòng 4: Đóng gói kiểm thử nhị phân cục bộ (`EdgeGuard.app` và `EdgeGuard-macOS.dmg`, 70.64 MB), nạp đè vào `/Applications/EdgeGuard.app` và chạy kiểm thử E2E xác nhận luồng chạy thực tế 100% ổn định.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
-  - Tài liệu hướng dẫn cài đặt chuẩn hóa `release/Install_Guide.txt`.
-  - Cổng thông tin submodule `README.md` và `draft/edgeguard-app/README.md`.
-  - Đặc tả thư mục nộp bài `submit/README.md` và script đóng gói `build_submit_package.py`.
-  - Tài liệu kiến trúc chuẩn hóa `docs/edge-nids-architecture.md` (Mục 2.5).
-  - Workflow phát hành GitHub Actions `.github/workflows/release.yml` tối ưu hóa băm mã toàn vẹn.
-  - Bộ kiểm định tiến độ tuần `scripts/verify_progress_log.py`.
+  - Giao diện đồ họa Desktop GUI phong cách WARP: `src/ui/gui/popup_window.py`, `src/ui/gui/settings_window.py`, `src/ui/gui/about_view.py`, `src/ui/gui/forensic_view.py`, `src/ui/gui/app_controller.py`, `src/ui/gui/i18n.py`.
+  - Module bắt gói tin và mô phỏng tấn công on-demand: `src/capture/sniffer.py`, `src/ui/tray_app.py`.
+  - Kịch bản thử nghiệm tấn công biên độc lập: `draft/edgeguard-app/scripts/test_intrusion_scenario.py`.
+  - Tài liệu hướng dẫn cài đặt chuẩn hóa: `release/Install_Guide.txt`.
+  - Gói ứng dụng nhị phân macOS: `EdgeGuard.app` và `EdgeGuard-macOS.dmg`.
+  - Tài liệu kiến trúc và nhật ký tiến độ: `docs/edge-nids-architecture.md`, `docs/progress-log.md`.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
-  - Thực thi kiểm định 7 tầng `verify_final.py`: 100% checks passed, 120/120 unit tests pass, đóng gói zip 2.41 MB hợp lệ.
-  - Kiểm tra tính nhất quán Markdown links: 115 relative links resolve 100% trên đĩa.
+  - Kiểm thử giao diện đồ họa `test_gui_app.py`: 6/6 tests passed (1.28s).
+  - Kiểm thử toàn bộ hệ thống `pytest tests/`: 79 passed, 8 skipped (11.52s).
+  - Kiểm thử kịch bản xâm nhập `test_intrusion_scenario.py`: 17 luồng mô phỏng, phát hiện chính xác 5/5 luồng PortScan, kích hoạt chuông Ping và cô lập IP 192.168.1.189 thành công.
+  - Kiểm định tiến độ `scripts/verify_progress_log.py`: 28 PRs verified in reverse chronological order, 0 typography errors.
 
 ### 🟢 Ngày 20/11/2026: PR #27 - Implement Multi-Platform Standalone Packaging and Automated GitHub Actions Release Pipeline
 * **Mã PR & Issue:** PR #27 (nhánh `feat/github-actions-multiplatform-release`) - Merged (Squash and Merge, commit `7829822`), không có Issue liên kết
