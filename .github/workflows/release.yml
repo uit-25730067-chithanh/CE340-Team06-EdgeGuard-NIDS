@@ -94,8 +94,19 @@ jobs:
         run: |
           echo "=== Release Artifacts List ==="
           ls -lh
-          sha256sum EdgeGuard-macOS.dmg EdgeGuard-Windows.exe > checksums.sha256
-          echo "=== SHA256 Checksums ==="
+          rm -f checksums.sha256
+          for artifact in EdgeGuard-macOS.dmg EdgeGuard-Windows.exe; do
+            if [ -f "$artifact" ]; then
+              sha256sum "$artifact" >> checksums.sha256
+            else
+              echo "::warning::Artifact $artifact was not found in release-artifacts directory"
+            fi
+          done
+          if [ ! -s checksums.sha256 ]; then
+            echo "ERROR: No release artifacts found to compute checksums!"
+            exit 1
+          fi
+          echo "=== Generated SHA256 Checksums ==="
           cat checksums.sha256
 
       - name: Prepare Release Notes

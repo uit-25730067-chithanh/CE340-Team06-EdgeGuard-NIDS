@@ -116,6 +116,15 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
   - `--threshold <int>`: Ngưỡng luồng tấn công kích hoạt cảnh báo debounce.
   - `--window <float>`: Cửa sổ thời gian gom luồng cảnh báo.
 
+### 2.5. Cấu Hình Tài Nguyên & Đóng Gói Phân Phối Đa Nền Tảng (Configuration & Distribution)
+- **Vị trí file:** `draft/edgeguard-app/src/config.py`, `scripts/build_desktop_app.py`, `.github/workflows/release.yml`.
+- **Cấu hình hệ thống nhúng & Quản lý tài nguyên (`draft/edgeguard-app/src/config.py`):**
+  - Quản lý tập trung 15 đặc trưng luồng mạng, trần tài nguyên SLA (RAM delta <= 10.0 MB, Latency < 1.5 ms), và ngưỡng an ninh (mặc định 3 luồng PortScan / cửa sổ 3.0s).
+  - Hàm phân giải tài nguyên `get_resource_path(subpath)` hỗ trợ cơ chế 4 tầng: (1) Thư mục PyInstaller `sys._MEIPASS` khi đóng gói; (2) Thư mục chứa binary `sys.executable`; (3) Thư mục `_internal`; (4) Thư mục gốc `draft/edgeguard-app/` khi phát triển trực tiếp.
+- **Phân phối nhị phân độc lập:**
+  - macOS: Gói đĩa ảo `EdgeGuard-macOS.dmg` tạo bởi `hdiutil`, tích hợp symlink kéo-thả vào `/Applications`.
+  - Windows: Tệp thực thi nguyên khối `EdgeGuard-Windows.exe` (--onefile) tương thích driver Npcap.
+
 ---
 
 ## 3. MỤC TIÊU KỸ THUẬT & TIÊU CHUẨN ĐỐI CHỨNG THỰC NGHIỆM (TARGET CONSTRAINTS)

@@ -25,10 +25,13 @@
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
   - Vòng 1: Kiểm toán toàn diện 4 tài liệu cài đặt, xác định 4 nhóm lỗi kỹ thuật (thiếu Npcap Windows, thiếu Gatekeeper/root macOS, sai cờ GUI trong README, lệch pha số lượng unit test và tên file executable).
   - Vòng 2: Cập nhật đồng bộ các tệp tài liệu, kiểm thử đóng gói tự động `build_submit_package.py` và chạy bộ kiểm định 7 tầng `verify_final.py` đạt 100% PASSED.
+  - Vòng 3: Khắc phục cảnh báo Doc-Drift trên `draft/edgeguard-app/src/config.py` bằng cách bổ sung Mục 2.5 (Cấu hình tài nguyên & Đóng gói nhị phân) vào tài liệu chuẩn `docs/edge-nids-architecture.md`; đồng thời tối ưu hóa logic tính toán mã băm SHA256 trong `.github/workflows/release.yml` với vòng lặp kiểm tra tệp an toàn chống lỗi trên tác vụ song song.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
   - Tài liệu hướng dẫn cài đặt chuẩn hóa `release/Install_Guide.txt`.
   - Cổng thông tin submodule `README.md` và `draft/edgeguard-app/README.md`.
   - Đặc tả thư mục nộp bài `submit/README.md` và script đóng gói `build_submit_package.py`.
+  - Tài liệu kiến trúc chuẩn hóa `docs/edge-nids-architecture.md` (Mục 2.5).
+  - Workflow phát hành GitHub Actions `.github/workflows/release.yml` tối ưu hóa băm mã toàn vẹn.
   - Bộ kiểm định tiến độ tuần `scripts/verify_progress_log.py`.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
   - Thực thi kiểm định 7 tầng `verify_final.py`: 100% checks passed, 120/120 unit tests pass, đóng gói zip 2.41 MB hợp lệ.
