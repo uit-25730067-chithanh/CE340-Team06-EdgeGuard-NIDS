@@ -167,13 +167,20 @@ python3 verify_final.py
 python3 build_submit_package.py
 ```
 
+### 6. Tải Bản Cài Đặt Độc Lập Đa Nền Tảng (GitHub Releases)
+Người dùng và hội đồng thẩm định có thể tải trực tiếp bản cài đặt thực thi độc lập (Standalone Installer) tại [GitHub Releases](https://github.com/uit-25730067-chithanh/CE340-Team06-EdgeGuard-NIDS/releases):
+* **macOS:** `EdgeGuard-macOS.dmg` (Kéo-thả `EdgeGuard.app` vào `/Applications`).
+* **Windows:** `EdgeGuard-Windows.exe` (Chạy trực tiếp không cần cài đặt Python).
+* **Mã băm kiểm tra:** `checksums.sha256` đi kèm mỗi bản phát hành.
+* Hướng dẫn chi tiết: [`release/Install_Guide.txt`](./release/Install_Guide.txt).
+
 ---
 
 ## 📦 Hướng Dẫn Nộp Bài (Submission Guidelines)
 
 Gói nghiệm thu chính thức của nhóm được đóng gói tự động thành `submit/25730067_25730013.zip` tuân thủ cấu trúc 5 thành phần chuẩn đã duyệt:
 * 📄 **`docs/`:** Biểu mẫu học vụ CITD (`CE340_De_cuong_chi_tiet.docx`, `CE340_Ke_hoach_thuc_hien.xlsx`, `CE340_Bao_cao_do_an.docx/.pdf`, `CE340_Slide_bao_cao.pptx/.pdf`) và tiến độ tuần trong `bao_cao_tuan/`.
-* 💻 **`release/`:** Ứng dụng Desktop App GUI (`edgeguard-desktop-app.exe`) và hướng dẫn cài đặt (`Install_Guide.txt`).
+* 💻 **`release/`:** Hướng dẫn cài đặt (`release/Install_Guide.txt`) và liên kết tải bộ cài đặt độc lập đa nền tảng từ [GitHub Releases](https://github.com/uit-25730067-chithanh/CE340-Team06-EdgeGuard-NIDS/releases) (`EdgeGuard-macOS.dmg`, `EdgeGuard-Windows.exe`).
 * 🧠 **`code/`:** Mô hình AI tối ưu INT8 ONNX (`edgeguard_int8.onnx`), baseline FP32, mã nguồn thực thi `src/` và `requirements.txt`.
 * 🎥 **`demo/`:** Liên kết video minh chứng thực nghiệm (`Link_video_demo.txt`).
 * 📋 **`SUBMIT.md`:** Hồ sơ tổng quan nghiệm thu đề tài.

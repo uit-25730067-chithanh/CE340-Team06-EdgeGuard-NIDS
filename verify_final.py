@@ -97,6 +97,7 @@ def check_layer_2_files():
         "draft/edgeguard-app/tests/__init__.py",
         "draft/edgeguard-app/tests/test_environment.py",
         "scripts/verify_progress_log.py",
+        ".github/workflows/release.yml",
     ]
     all_ok = True
     for f in required_files:

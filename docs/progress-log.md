@@ -12,6 +12,29 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟡 Ngày 20/11/2026: PR #27 - Implement Multi-Platform Standalone Packaging and Automated GitHub Actions Release Pipeline
+* **Mã PR & Issue:** PR #27 (nhánh `feat/github-actions-multiplatform-release`) - Open / Under Review, không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 3 / Tự động hóa Phát hành & Đóng gói Phân phối Đa nền tảng (Phase 06 & Phase 11)
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Nâng cấp script đóng gói cục bộ `draft/edgeguard-app/scripts/build_desktop_app.py` hỗ trợ tham số `--dmg` (macOS native via `hdiutil`) với symlink kéo-thả trực tiếp vào `/Applications` và `--onefile` (Windows standalone `.exe`).
+  - Thiết lập pipeline tự động hóa GitHub Actions Releases đa nền tảng `.github/workflows/release.yml` với ma trận 2 hệ điều hành (`macos-latest`, `windows-latest`), tự động sinh mã băm toàn vẹn `checksums.sha256` và đính kèm release notes chuẩn học thuật.
+  - Tối ưu hóa kích thước gói phân phối: loại trừ triệt để thư viện nặng không phục vụ suy luận (`torch`, `pandas`, `matplotlib`, `pytest`), nhúng mô hình INT8 ONNX (15.61 KB) và bộ biểu tượng chính thức `icon_secure_128.png` / `icon_secure_128.ico`.
+  - Tích hợp kiểm định sự hiện diện của release workflow vào `verify_final.py` (Layer 2) và cập nhật tài liệu hướng dẫn cài đặt `release/Install_Guide.txt`.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1: Kiểm thử thực nghiệm đóng gói cục bộ macOS DMG bằng `hdiutil` (`EdgeGuard-macOS.dmg`, 70.5 MB), thực hiện mount ổ đĩa ảo `/Volumes/EdgeGuard-NIDS`, kiểm tra symlink `/Applications` và chạy thử nghiệm binary trực tiếp thành công với 0 cảnh báo.
+  - Vòng 2: Hoàn thiện hàm điều hướng tài nguyên `get_resource_path()` trong `src/config.py` tương thích hai chiều cả môi trường dev cục bộ và môi trường bundle đóng gói PyInstaller (`sys._MEIPASS`), đồng thời cập nhật mặc định khởi chạy GUI khi double-click app bundle.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Workflow tự động hóa GitHub Actions `.github/workflows/release.yml` (147 dòng).
+  - Script đóng gói đa nền tảng `draft/edgeguard-app/scripts/build_desktop_app.py` (168 dòng).
+  - Tài liệu hướng dẫn cài đặt `release/Install_Guide.txt`.
+  - Biểu tượng ứng dụng đa nền tảng `draft/edgeguard-app/assets/icon_secure_128.png` và `icon_secure_128.ico`.
+  - Tích hợp kiểm định Layer 2 trong `verify_final.py`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Đóng gói và mount thử nghiệm `EdgeGuard-macOS.dmg` cục bộ trên macOS: mount thành công, kiểm chứng thực thi suy luận INT8 ONNX với SLA độ trễ < 1.5 ms và RAM delta < 10 MB.
+  - Test suite thực thi toàn diện: 120/120 tests pass 100%, 7 tầng kiểm định `verify_final.py` đều đạt kết quả PASSED.
+
 ### 🟢 Ngày 19/11/2026: PR #26 - Implement Single-Thread ONNX CPU Inference Engine and Empirical Benchmark Harness
 * **Mã PR & Issue:** PR #26 (nhánh `feat/cpu-runtime-and-benchmark-harness`) - Merged (Squash and Merge, commit `fdedbaa`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 3 / Tối ưu hóa Inference Engine & Benchmark Harness CPU (Nền tảng Phase 04 / Phase 06)
