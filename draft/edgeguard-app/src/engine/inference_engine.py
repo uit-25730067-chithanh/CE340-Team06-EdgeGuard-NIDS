@@ -16,14 +16,14 @@ except ImportError:
     ort = None  # type: ignore
 
 try:
-    from src.config import CLASS_LABELS, MODEL_FEATURE_INDICES
+    from src.config import CLASS_LABELS, MODEL_FEATURE_INDICES, get_resource_path
     from src.features.flow_extractor import FlowExtractor, FlowRecord
 except ImportError:
     try:
-        from ..config import CLASS_LABELS, MODEL_FEATURE_INDICES
+        from ..config import CLASS_LABELS, MODEL_FEATURE_INDICES, get_resource_path
         from ..features.flow_extractor import FlowExtractor, FlowRecord
     except ImportError:
-        from config import CLASS_LABELS, MODEL_FEATURE_INDICES
+        from config import CLASS_LABELS, MODEL_FEATURE_INDICES, get_resource_path
         from flow_extractor import FlowExtractor, FlowRecord
 
 
@@ -51,7 +51,7 @@ class InferenceEngine:
             if p.is_file():
                 return p
             raise FileNotFoundError(f"Specified model file does not exist: {p}")
-        models_dir = Path(__file__).resolve().parents[2] / "models"
+        models_dir = get_resource_path("models")
         preferred = models_dir / f"edgeguard_{mode}.onnx"
         if preferred.is_file():
             return preferred

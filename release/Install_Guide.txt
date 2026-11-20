@@ -1,0 +1,52 @@
+================================================================================
+  HƯỚNG DẪN CÀI ĐẶT VÀ SỬ DỤNG EDGEGUARD NIDS (STANDALONE INSTALLER GUIDE)
+  Trường Đại học Công nghệ Thông tin - ĐHQG-HCM | Khoa Kỹ thuật Máy tính
+  Môn học: CE340 - Trí tuệ nhân tạo cho hệ thống nhúng (ThS. Phan Đình Duy)
+  Nhóm 06: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
+================================================================================
+
+1. TẢI ỨNG DỤNG TỪ GITHUB RELEASES
+   Người dùng truy cập trực tiếp trang phát hành chính thức của dự án:
+   https://github.com/uit-25730067-chithanh/CE340-Team06-EdgeGuard-NIDS/releases
+
+   Tải tệp cài đặt phù hợp với hệ điều hành:
+   * macOS (Apple Silicon & Intel) : EdgeGuard-macOS.dmg
+   * Windows (x64)                 : EdgeGuard-Windows.exe
+   * Bảng mã băm kiểm tra         : checksums.sha256
+
+--------------------------------------------------------------------------------
+2. HƯỚNG DẪN DÀNH CHO MACOS (.DMG)
+   Bước 1: Nhấp đúp vào tệp EdgeGuard-macOS.dmg vừa tải về để mount ổ đĩa ảo.
+   Bước 2: Trong cửa sổ Finder vừa mở ra, kéo-thả biểu tượng EdgeGuard.app
+           vào thư mục /Applications (Ứng dụng).
+   Bước 3: Mở Launchpad hoặc thư mục Applications, nhấp đúp vào EdgeGuard.
+           (Lưu ý: Nếu macOS Gatekeeper hiển thị cảnh báo ứng dụng chưa ký danh tính,
+           vào System Settings -> Privacy & Security -> Chọn "Open Anyway").
+   Bước 4: Biểu tượng chiếc khiên EdgeGuard sẽ xuất hiện trên thanh Menu Bar macOS.
+           Nhấp chuột trái vào biểu tượng để mở bảng điều khiển Pop-up Dashboard,
+           hoặc nhấp chuột phải để truy cập menu cài đặt và nhật ký điều tra.
+
+--------------------------------------------------------------------------------
+3. HƯỚNG DẪN DÀNH CHO WINDOWS (.EXE)
+   Bước 1: Tải tệp EdgeGuard-Windows.exe về máy tính.
+   Bước 2: Di chuyển tệp đến thư mục bạn muốn lưu (ví dụ: C:\EdgeGuard\).
+   Bước 3: Nhấp đúp vào tệp EdgeGuard-Windows.exe để khởi chạy trực tiếp.
+           (Không yêu cầu cài đặt Python hay môi trường ảo).
+   Bước 4: Biểu tượng chiếc khiên EdgeGuard sẽ xuất hiện tại khay hệ thống (System Tray).
+
+--------------------------------------------------------------------------------
+4. KIỂM TRA MÃ TOÀN VẸN (SHA256 CHECKSUM VERIFICATION)
+   Để bảo đảm tệp tải về không bị can thiệp hoặc lỗi đường truyền:
+   - Trên macOS / Linux:
+     shasum -a 256 EdgeGuard-macOS.dmg
+   - Trên Windows (PowerShell):
+     Get-FileHash .\EdgeGuard-Windows.exe -Algorithm SHA256
+
+   So sánh giá trị băm nhận được với tệp checksums.sha256 trên GitHub Release.
+
+--------------------------------------------------------------------------------
+5. HỖ TRỢ KỸ THUẬT & LIÊN HỆ
+   - Đặng Chí Thanh (25730067 - Lead Architecture & Desktop UI)
+   - Bùi Thị Mỷ Cẩm (25730013 - Lead ML & Data Engineering)
+   - Bộ môn Kỹ thuật Máy tính - Đại học Công nghệ Thông tin (UIT)
+================================================================================

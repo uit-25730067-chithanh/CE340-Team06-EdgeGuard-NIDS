@@ -33,6 +33,8 @@ tmp/
 doc_scout_report.md
 review_comment.md
 draft/edgeguard-app/assets/*.png
+!draft/edgeguard-app/assets/icon_secure_128.png
+!draft/edgeguard-app/assets/icon_secure_128.ico
 draft/edgeguard-app/reports/screenshots/*.png
 draft/edgeguard-app/reports/figures/*.png
 !draft/edgeguard-app/reports/figures/feature_importance_top15.png
