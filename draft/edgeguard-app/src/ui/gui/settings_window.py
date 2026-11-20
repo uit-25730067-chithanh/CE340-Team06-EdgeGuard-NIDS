@@ -1,6 +1,7 @@
 """Settings Configuration Dialog for EdgeGuard NIDS.
 
 Provides configuration tabs for detection settings, forensics, feedback and about.
+Structured matching Cloudflare WARP Preferences dialog.
 Course: CE340 - AI for Embedded Systems, UIT.
 Lead: Dang Chi Thanh (25730067).
 """
@@ -9,7 +10,7 @@ from typing import Any, Callable, Dict, Optional
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
-    QDialog, QHBoxLayout, QLabel, QMessageBox, QPushButton, QTabWidget, QVBoxLayout
+    QDialog, QLabel, QMessageBox, QPushButton, QTabWidget, QVBoxLayout
 )
 from .about_view import AboutView
 from .forensic_view import ForensicView
@@ -21,7 +22,7 @@ from ...config import get_resource_path
 
 
 class SettingsWindow(QDialog):
-    """System configuration modal dialog for EdgeGuard NIDS."""
+    """System configuration modal dialog matching Cloudflare WARP Preferences."""
 
     settings_saved = Signal(dict)
     language_changed = Signal(str)
@@ -80,19 +81,21 @@ class SettingsWindow(QDialog):
 
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(18, 14, 18, 12)
-        layout.setSpacing(10)
+        layout.setContentsMargins(18, 12, 18, 14); layout.setSpacing(10)
 
-        # Compatibility labels (hidden, window title handles dialog identity)
+        # Hidden compatibility labels
         self.lbl_icon, self.lbl_title, self.lbl_sub = QLabel(self), QLabel(self), QLabel(self)
         self.lbl_icon.hide(); self.lbl_title.hide(); self.lbl_sub.hide()
 
-        # Tab Widget with Native Segmented Control Style
+        # Tab Widget with Native Segmented Control Style (WARP Preferences Tabs)
         self.tabs = QTabWidget(self)
         self.tabs.tabBar().setElideMode(Qt.ElideNone)
         self.tabs.tabBar().setExpanding(False)
+
         self.general_view = SettingsGeneralView(self)
         self.general_view.language_changed.connect(self._on_lang_changed)
+        self.general_view.setting_changed.connect(self._auto_save)
+
         self.forensic_view = ForensicView(self, is_dark=self.is_dark, on_popout=self.on_open_forensics)
         self.support_view = SupportView(self, on_quit=self._handle_quit)
         self.about_view = AboutView(self, on_quit=self._handle_quit)
@@ -103,28 +106,20 @@ class SettingsWindow(QDialog):
         self.tabs.addTab(self.about_view, "")
         layout.addWidget(self.tabs)
 
-        # Single Unified Bottom Action Bar (Image 1)
-        btn_box = QHBoxLayout()
-        btn_box.setSpacing(8)
+        # Footer references from general view
+        self.lbl_version_footer = self.general_view.lbl_version_footer
+        self.btn_check_update = self.general_view.btn_check_update
 
-        self.lbl_version_footer = QLabel(self)
-        self.lbl_version_footer.setObjectName("subtitleLabel")
-        self.lbl_version_footer.setStyleSheet("font-size: 11px;")
-        self.btn_check_update = QPushButton(self)
-        self.btn_check_update.clicked.connect(lambda: QMessageBox.information(self, tr("update_title"), tr("update_msg")))
-        btn_box.addWidget(self.lbl_version_footer)
-        btn_box.addWidget(self.btn_check_update)
-        btn_box.addStretch()
-
-        self.btn_close = QPushButton(self)
-        self.btn_save = QPushButton(self)
-        self.btn_save.setObjectName("primaryButton")
+        # Hidden action buttons for test/programmatic compatibility
+        self.btn_close = QPushButton(self); self.btn_close.hide()
+        self.btn_save = QPushButton(self); self.btn_save.hide()
         self.btn_close.clicked.connect(self.reject)
         self.btn_save.clicked.connect(self.save)
 
-        btn_box.addWidget(self.btn_close)
-        btn_box.addWidget(self.btn_save)
-        layout.addLayout(btn_box)
+    def _auto_save(self) -> None:
+        cfg = self.get_settings()
+        if self.on_save: self.on_save(cfg)
+        self.settings_saved.emit(cfg)
 
     def _on_lang_changed(self, lang_code: str) -> None:
         self.update_language()
@@ -132,19 +127,12 @@ class SettingsWindow(QDialog):
 
     def _handle_quit(self) -> None:
         self.quit_requested.emit()
-        if self.on_quit:
-            self.on_quit()
+        if self.on_quit: self.on_quit()
         self.reject()
 
     def update_language(self) -> None:
         """Update texts across all tabs according to active language."""
-        self.setWindowTitle(tr("settings_title"))
-        self.lbl_title.setText(tr("settings_header"))
-        self.lbl_sub.setText(tr("settings_sub"))
-        self.btn_check_update.setText(tr("btn_check_update"))
-        self.btn_close.setText(tr("btn_close"))
-        self.btn_save.setText(tr("btn_save"))
-        self.lbl_version_footer.setText("Phiên bản 1.0.0 (Bản dựng 2026.11)" if get_language() == "vi" else "Version 1.0.0 (Build 2026.11)")
+        self.setWindowTitle("EdgeGuard NIDS - Cài Đặt Hệ Thống (Preferences)" if get_language() == "vi" else "Preferences - EdgeGuard NIDS")
         self.tabs.setTabText(0, tr("tab_general"))
         self.tabs.setTabText(1, tr("tab_forensics"))
         self.tabs.setTabText(2, tr("tab_support"))
@@ -162,10 +150,13 @@ class SettingsWindow(QDialog):
 
     def save(self) -> None:
         cfg = self.get_settings()
-        if self.on_save:
-            self.on_save(cfg)
+        if self.on_save: self.on_save(cfg)
         self.settings_saved.emit(cfg)
         self.accept()
+
+    def closeEvent(self, event) -> None:
+        self._auto_save()
+        super().closeEvent(event)
 
     def add_flow_record(self, record: dict) -> None:
         self.forensic_view.add_flow_record(record)

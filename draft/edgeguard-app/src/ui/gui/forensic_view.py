@@ -35,14 +35,14 @@ class ForensicView(QFrame):
 
     def __init__(self, parent=None, is_dark: bool = False, on_popout: Optional[Callable[[], None]] = None):
         super().__init__(parent)
-        self.setObjectName("groupCard")
+        self.setObjectName("prefPanel")
         self.is_dark, self.on_popout = is_dark, on_popout
         self.flows_data: List[Dict[str, Any]] = []
         self._build_ui(); self.update_language()
 
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 12, 14, 12); layout.setSpacing(8)
+        layout.setContentsMargins(18, 16, 18, 14); layout.setSpacing(10)
 
         # Row 1: Query Logging Toggle & Action Buttons
         top_row = QHBoxLayout()
@@ -172,10 +172,12 @@ class ForensicView(QFrame):
 
     def update_language(self) -> None:
         """Update texts and headers when language toggles."""
+        is_vi = get_language() == "vi"
+        self.chk_log_queries.setText("Ghi nhận nhật ký mạng" if is_vi else "Log DNS queries")
         self.txt_filter_ip.setPlaceholderText(tr("filter_placeholder"))
         self._populate_filter_combo()
         self.btn_export.setText(tr("btn_export_csv"))
         self.btn_clear.setText(tr("btn_clear_logs"))
         if hasattr(self, "btn_popout"): self.btn_popout.setText(tr("btn_popout"))
-        cols = ["Time", "Source", "Dest", "Protocol", "Verdict", "Confidence", "Flow Rate", "SYN"] if get_language() == "en" else self.COLUMNS
+        cols = ["Time", "Questions", "Answers", "Protocol", "Verdict", "Confidence", "Flow Rate", "SYN"] if not is_vi else self.COLUMNS
         self.table.setHorizontalHeaderLabels(cols); self._update_stats_label()

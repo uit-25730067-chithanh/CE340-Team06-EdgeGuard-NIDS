@@ -63,11 +63,11 @@ LIGHT_THEME = ThemeColors(
     secure="#10B981", monitoring="#F59E0B", alert="#EF4444",
     button_bg="#FFFFFF", button_hover="#F3F4F6",
     tab_bg="#E2E4E8", tab_border="#D0D3D8", tab_sel_bg="#FFFFFF", tab_sel_border="#CFD2D7",
-    dialog_bg="#F0F1F4"
+    dialog_bg="#ECECEC"
 )
 
 DARK_THEME = ThemeColors(
-    bg="#0F172A", card_bg="#282A2E", border="#383B40",
+    bg="#0F172A", card_bg="#2A2C31", border="#383B40",
     text_primary="#F3F4F6", text_secondary="#94A3B8", accent="#10B981",
     secure="#10B981", monitoring="#F59E0B", alert="#EF4444",
     button_bg="#2A2C30", button_hover="#35383E",
@@ -102,7 +102,11 @@ def get_stylesheet(is_dark: bool) -> str:
     QWidget {{ font-family: {f}; font-size: 13px; color: {c.text_primary}; background-color: transparent; }}
     QDialog, QMainWindow {{ background-color: {c.dialog_bg}; color: {c.text_primary}; }}
     QFrame#popupFrame {{ background: transparent; border: none; }}
-    QFrame#telemetryCard, QFrame#threatCard, QFrame.cardFrame, QFrame.groupCard, QFrame#groupCard {{
+    QFrame#prefPanel {{
+        background-color: {"#222428" if is_dark else "#F4F4F6"};
+        border: 1px solid {c.border}; border-radius: 10px;
+    }}
+    QFrame#innerCard, QFrame#telemetryCard, QFrame#threatCard, QFrame.cardFrame, QFrame.groupCard, QFrame#groupCard {{
         background-color: {c.card_bg}; border: 1px solid {c.border}; border-radius: 8px;
     }}
     QFrame#hDivider {{ border: none; background-color: {c.border}; min-height: 1px; max-height: 1px; margin: 4px 0px; }}

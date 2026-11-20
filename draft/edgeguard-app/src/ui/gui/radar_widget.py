@@ -1,10 +1,12 @@
 """Animated Radar Pulse Widget for EdgeGuard NIDS status display.
 
-Draws pulsing concentric ripples and radar beacon reflecting security and protection state.
+Draws pulsing concentric ripples and radar beacon reflecting security state
+and dynamically adapts radiating wave frequency based on live network packet rate (PPS).
 Course: CE340 - AI for Embedded Systems, UIT.
 Lead: Dang Chi Thanh (25730067).
 """
 
+import math
 from PySide6.QtCore import QPointF, QTimer
 from PySide6.QtGui import QColor, QPainter, QRadialGradient
 from PySide6.QtWidgets import QWidget
@@ -13,7 +15,7 @@ from ..state import SecurityState
 
 
 class RadarWidget(QWidget):
-    """Visual circular radar widget indicating edge security and protection status."""
+    """Visual circular radar widget indicating edge security, protection status, and traffic throughput."""
 
     def __init__(self, parent=None, size: int = 130):
         super().__init__(parent)
@@ -21,6 +23,9 @@ class RadarWidget(QWidget):
         self.state = SecurityState.SECURE
         self.is_active = True
         self.pulse_phase = 0.0
+        self._target_step = 0.035
+        self._current_step = 0.035
+        self._pps = 0.0
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._advance_pulse)
@@ -35,9 +40,17 @@ class RadarWidget(QWidget):
         if self.timer.isActive():
             self.timer.stop()
 
+    def set_traffic_rate(self, pps: float) -> None:
+        """Dynamically adjust radiating pulse frequency based on network packet throughput (PPS)."""
+        self._pps = max(0.0, float(pps))
+        # Logarithmic speed scaling: idle (0-5 pps) -> 0.02 (slow/calm); high (500+ pps) -> 0.08 (fast/energetic)
+        factor = min(1.0, math.log1p(self._pps) / math.log1p(500.0))
+        self._target_step = 0.02 + 0.06 * factor
+
     def _advance_pulse(self) -> None:
-        """Advance animation pulse phase."""
-        self.pulse_phase = (self.pulse_phase + 0.04) % 1.0
+        """Advance animation pulse phase with smooth exponential speed interpolation."""
+        self._current_step = 0.85 * self._current_step + 0.15 * self._target_step
+        self.pulse_phase = (self.pulse_phase + self._current_step) % 1.0
         self.update()
 
     def set_active(self, is_active: bool) -> None:
@@ -75,10 +88,11 @@ class RadarWidget(QWidget):
             }
             base_color = color_map.get(self.state, QColor("#10B981"))
 
-        # Radiating concentric ripples
+        # Radiating concentric ripples (adaptive density: 3 ripples under heavy traffic, 2 ripples on idle)
         painter.setBrush(QColor(0, 0, 0, 0))
         if self.is_active:
-            for offset in (0.0, 0.5):
+            offsets = (0.0, 0.33, 0.66) if self._pps > 60.0 else (0.0, 0.5)
+            for offset in offsets:
                 phase = (self.pulse_phase + offset) % 1.0
                 r = max_r * phase
                 ripple_color = QColor(base_color)

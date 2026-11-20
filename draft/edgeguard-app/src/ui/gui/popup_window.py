@@ -150,6 +150,7 @@ class PopupWindow(QWidget):
     def update_telemetry(self, pps: float, flows: int, ram_delta_mb: float = 0.0, ram_total_mb: float = 0.0, **kwargs) -> None:
         self.lbl_uptime.setText(self._format_uptime()); ram = kwargs.get("ram_mb", ram_total_mb)
         self.telemetry_card.update_metrics(pps, flows, f"{ram:.1f} MB RAM" if "ram_mb" in kwargs else f"+{ram_delta_mb:.1f} MB ΔRAM")
+        self.radar.set_traffic_rate(pps)
 
     def update_security_state(self, state: SecurityState, event: Optional[AlertEvent] = None) -> None:
         self._security_state, colors = state, get_colors(self.is_dark)
