@@ -139,7 +139,7 @@ CE340-Team06-EdgeGuard-NIDS/
 pip install -r requirements.txt
 ```
 
-### 2. Chạy Kiểm Thử Tự Động (71/71 Unit Tests Passed)
+### 2. Chạy Kiểm Thử Tự Động (120 Passed, 1 Skipped - 100% Passed)
 ```bash
 python3 -m pytest draft/edgeguard-app/tests
 # Hoặc chạy nhanh trong thư mục draft/edgeguard-app/:
@@ -151,26 +151,27 @@ pytest
 python3 scripts/measure_latency.py
 ```
 
-### 4. Chạy Thử Ứng Dụng Desktop EdgeGuard (Chế Độ Mô Phỏng 0 VNĐ - Sprint 3)
+### 4. Chạy Thử Ứng Dụng Desktop EdgeGuard
 ```bash
-# Lệnh chạy ứng dụng khay hệ thống thời gian thực (đã hoàn thiện ở Phase 06)
 cd draft/edgeguard-app
-python3 main.py --mode int8 --simulate --duration 5
+# Chạy giao diện đồ họa Desktop Tray GUI (Mô phỏng 0 VNĐ):
+python3 main.py --gui --mode int8 --simulate # hoặc ./run_gui.sh
+# Chạy giao diện đồ họa bắt gói tin thật (cần root / admin):
+sudo python3 main.py --gui --mode int8 --interface en0
+# Chạy chế độ console daemon không đồ họa (CLI Mode):
+python3 main.py --cli --mode int8 --simulate --duration 5
 ```
 
 ### 5. Kiểm Định 7 Tầng Toàn Diện & Đóng Gói Nghiệm Thu
 ```bash
-# Kiểm định toàn diện repo (7 tầng)
-python3 verify_final.py
-
-# Đóng gói file nộp bài chuẩn UIT
-python3 build_submit_package.py
+python3 verify_final.py          # Kiểm định toàn diện repo (7 tầng)
+python3 build_submit_package.py  # Đóng gói file nộp bài chuẩn UIT
 ```
 
 ### 6. Tải Bản Cài Đặt Độc Lập Đa Nền Tảng (GitHub Releases)
 Người dùng và hội đồng thẩm định có thể tải trực tiếp bản cài đặt thực thi độc lập (Standalone Installer) tại [GitHub Releases](https://github.com/uit-25730067-chithanh/CE340-Team06-EdgeGuard-NIDS/releases):
-* **macOS:** `EdgeGuard-macOS.dmg` (Kéo-thả `EdgeGuard.app` vào `/Applications`).
-* **Windows:** `EdgeGuard-Windows.exe` (Chạy trực tiếp không cần cài đặt Python).
+* **macOS:** `EdgeGuard-macOS.dmg` (Kéo-thả `EdgeGuard.app` vào `/Applications`. Nếu Gatekeeper hiển thị cảnh báo, mở Terminal chạy `xattr -cr /Applications/EdgeGuard.app`).
+* **Windows:** `EdgeGuard-Windows.exe` (Chạy trực tiếp không cần cài đặt Python. Yêu cầu cài trước driver **Npcap** ở chế độ WinPcap compatible mode và nhấp chuột phải chọn "Run as administrator").
 * **Mã băm kiểm tra:** `checksums.sha256` đi kèm mỗi bản phát hành.
 * Hướng dẫn chi tiết: [`release/Install_Guide.txt`](./release/Install_Guide.txt).
 

@@ -1,52 +1,114 @@
 ================================================================================
-  HƯỚNG DẪN CÀI ĐẶT VÀ SỬ DỤNG EDGEGUARD NIDS (STANDALONE INSTALLER GUIDE)
+  HƯỚNG DẪN CÀI ĐẶT VÀ VẬN HÀNH EDGEGUARD NIDS (COMPREHENSIVE INSTALL GUIDE)
   Trường Đại học Công nghệ Thông tin - ĐHQG-HCM | Khoa Kỹ thuật Máy tính
   Môn học: CE340 - Trí tuệ nhân tạo cho hệ thống nhúng (ThS. Phan Đình Duy)
   Nhóm 06: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
 ================================================================================
 
-1. TẢI ỨNG DỤNG TỪ GITHUB RELEASES
-   Người dùng truy cập trực tiếp trang phát hành chính thức của dự án:
-   https://github.com/uit-25730067-chithanh/CE340-Team06-EdgeGuard-NIDS/releases
-
-   Tải tệp cài đặt phù hợp với hệ điều hành:
-   * macOS (Apple Silicon & Intel) : EdgeGuard-macOS.dmg
-   * Windows (x64)                 : EdgeGuard-Windows.exe
-   * Bảng mã băm kiểm tra         : checksums.sha256
-
+PHẦN 1: BẢN CÀI ĐẶT ĐỘC LẬP (STANDALONE RELEASE TỪ GITHUB)
 --------------------------------------------------------------------------------
-2. HƯỚNG DẪN DÀNH CHO MACOS (.DMG)
-   Bước 1: Nhấp đúp vào tệp EdgeGuard-macOS.dmg vừa tải về để mount ổ đĩa ảo.
-   Bước 2: Trong cửa sổ Finder vừa mở ra, kéo-thả biểu tượng EdgeGuard.app
-           vào thư mục /Applications (Ứng dụng).
-   Bước 3: Mở Launchpad hoặc thư mục Applications, nhấp đúp vào EdgeGuard.
-           (Lưu ý: Nếu macOS Gatekeeper hiển thị cảnh báo ứng dụng chưa ký danh tính,
-           vào System Settings -> Privacy & Security -> Chọn "Open Anyway").
-   Bước 4: Biểu tượng chiếc khiên EdgeGuard sẽ xuất hiện trên thanh Menu Bar macOS.
-           Nhấp chuột trái vào biểu tượng để mở bảng điều khiển Pop-up Dashboard,
-           hoặc nhấp chuột phải để truy cập menu cài đặt và nhật ký điều tra.
+Người dùng và hội đồng thẩm định có thể tải bản biên dịch sẵn tại:
+https://github.com/uit-25730067-chithanh/CE340-Team06-EdgeGuard-NIDS/releases
 
---------------------------------------------------------------------------------
-3. HƯỚNG DẪN DÀNH CHO WINDOWS (.EXE)
-   Bước 1: Tải tệp EdgeGuard-Windows.exe về máy tính.
-   Bước 2: Di chuyển tệp đến thư mục bạn muốn lưu (ví dụ: C:\EdgeGuard\).
-   Bước 3: Nhấp đúp vào tệp EdgeGuard-Windows.exe để khởi chạy trực tiếp.
-           (Không yêu cầu cài đặt Python hay môi trường ảo).
+Danh mục tệp phát hành:
+* macOS (Apple Silicon & Intel) : EdgeGuard-macOS.dmg
+* Windows (x64)                 : EdgeGuard-Windows.exe
+* Bảng mã băm kiểm tra         : checksums.sha256
+
+A. HƯỚNG DẪN CHO MACOS (.DMG):
+   Bước 1: Nhấp đúp vào EdgeGuard-macOS.dmg để mount ổ đĩa ảo.
+   Bước 2: Kéo-thả biểu tượng EdgeGuard.app vào thư mục /Applications.
+   Bước 3: Mở Launchpad hoặc /Applications, nhấp đúp vào EdgeGuard.
+           - Xử lý Gatekeeper (nếu bị báo "is damaged" hoặc chưa ký Apple Developer):
+             Mở Terminal chạy lệnh:
+             xattr -cr /Applications/EdgeGuard.app
+             (Hoặc nhấp chuột phải vào EdgeGuard.app -> chọn Open -> chọn Open lần 2).
+   Bước 4: Bắt gói tin thực tế & Tường lửa:
+           - Để ứng dụng có quyền bắt gói tin qua thiết bị /dev/bpf* và kích hoạt
+             tường lửa macOS PF (Packet Filter) tự động chặn IP xâm nhập:
+             Chạy qua Terminal:
+             sudo /Applications/EdgeGuard.app/Contents/MacOS/EdgeGuard
+           - Nếu chỉ muốn chạy kiểm thử giao diện khay hệ thống mô phỏng 0 VND:
+             /Applications/EdgeGuard.app/Contents/MacOS/EdgeGuard --simulate
+   Bước 5: Biểu tượng chiếc khiên EdgeGuard sẽ xuất hiện trên thanh Menu Bar macOS.
+           Nhấp chuột trái để xem Pop-up Dashboard, nhấp chuột phải để mở Cài đặt.
+
+B. HƯỚNG DẪN CHO WINDOWS (.EXE):
+   Bước 1: ĐIỀU KIỆN TIÊN QUYẾT BẮT BUỘC:
+           Tải và cài đặt driver Npcap từ: https://npcap.com/#download
+           LƯU Ý QUAN TRỌNG: Trong trình cài đặt Npcap, BẮT BUỘC tích chọn:
+           [*] Install Npcap in WinPcap API-compatible Mode
+           (Nếu thiếu Npcap, module Scapy sẽ không thể bắt gói tin card mạng).
+   Bước 2: Tải tệp EdgeGuard-Windows.exe về máy tính (ví dụ: C:\EdgeGuard\).
+   Bước 3: Khởi chạy với quyền Quản trị viên (Administrator):
+           Nhấp chuột phải vào EdgeGuard-Windows.exe -> Chọn "Run as administrator".
+           - Nếu Windows Defender SmartScreen hiển thị pop-up bảo vệ:
+             Nhấp "More info" -> Chọn "Run anyway".
+           - Quyền Administrator là bắt buộc để Npcap bắt gói tin và hệ thống
+             tự động thêm rule chặn IP vào Windows Defender Firewall (netsh).
    Bước 4: Biểu tượng chiếc khiên EdgeGuard sẽ xuất hiện tại khay hệ thống (System Tray).
 
---------------------------------------------------------------------------------
-4. KIỂM TRA MÃ TOÀN VẸN (SHA256 CHECKSUM VERIFICATION)
-   Để bảo đảm tệp tải về không bị can thiệp hoặc lỗi đường truyền:
+C. KIỂM TRA MÃ TOÀN VẸN (SHA256 CHECKSUM):
    - Trên macOS / Linux:
      shasum -a 256 EdgeGuard-macOS.dmg
    - Trên Windows (PowerShell):
      Get-FileHash .\EdgeGuard-Windows.exe -Algorithm SHA256
-
-   So sánh giá trị băm nhận được với tệp checksums.sha256 trên GitHub Release.
+   So sánh chuỗi băm với tệp checksums.sha256 trên GitHub Releases.
 
 --------------------------------------------------------------------------------
-5. HỖ TRỢ KỸ THUẬT & LIÊN HỆ
-   - Đặng Chí Thanh (25730067 - Lead Architecture & Desktop UI)
-   - Bùi Thị Mỷ Cẩm (25730013 - Lead ML & Data Engineering)
-   - Bộ môn Kỹ thuật Máy tính - Đại học Công nghệ Thông tin (UIT)
+PHẦN 2: HƯỚNG DẪN CÀI ĐẶT & CHẠY TỪ MÃ NGUỒN PYTHON (SOURCE CODE)
+--------------------------------------------------------------------------------
+Dành cho giảng viên, sinh viên và lập trình viên kiểm thử mã nguồn trực tiếp.
+
+1. Yêu cầu môi trường:
+   - Python 3.10 trở lên (khuyến nghị Python 3.10 hoặc 3.11).
+   - macOS: Quyền sudo nếu bắt gói tin thật.
+   - Windows: Đã cài Npcap (WinPcap compatible mode) và mở Terminal Administrator.
+
+2. Khởi tạo môi trường:
+   # Clone repository kèm submodule
+   git clone https://github.com/uit-25730067-chithanh/CE340-Team06-EdgeGuard-NIDS.git
+   cd CE340-Team06-EdgeGuard-NIDS
+
+   # Khởi tạo và kích hoạt môi trường ảo
+   python3 -m venv .venv
+   source .venv/bin/activate       # Trên Windows: .venv\Scripts\activate
+
+   # Cài đặt toàn bộ thư viện phụ thuộc
+   pip install -r requirements.txt
+
+3. Các câu lệnh vận hành chính:
+   - Chạy giao diện đồ họa Desktop Tray GUI (Chế độ mô phỏng 0 VND không cần root):
+     cd draft/edgeguard-app
+     python3 main.py --gui --mode int8 --simulate
+     # Hoặc chạy script tiện ích (macOS/Linux):
+     ./run_gui.sh
+
+   - Chạy giao diện đồ họa Desktop Tray GUI (Bắt gói tin thật trên card mạng):
+     cd draft/edgeguard-app
+     sudo python3 main.py --gui --mode int8 --interface en0
+     # Trên Windows (cmd Administrator):
+     python main.py --gui --mode int8 --interface Wi-Fi
+
+   - Chạy chế độ console daemon không đồ họa (CLI Mode):
+     cd draft/edgeguard-app
+     python3 main.py --cli --mode int8 --simulate
+
+   - Chạy bộ kiểm thử tự động (120 passed, 1 skipped):
+     python3 -m pytest draft/edgeguard-app/tests
+
+   - Đo đạc benchmark thực nghiệm đối chứng (FP32 vs INT8):
+     python3 scripts/measure_latency.py
+
+   - Kiểm định toàn diện 7 tầng repository:
+     python3 verify_final.py
+
+--------------------------------------------------------------------------------
+PHẦN 3: HỖ TRỢ KỸ THUẬT & LIÊN HỆ
+--------------------------------------------------------------------------------
+- Đặng Chí Thanh (MSSV: 25730067) - Lead Architecture, Packet Sniffing & Desktop UI
+  Email: 25730067@ms.uit.edu.vn
+- Bùi Thị Mỷ Cẩm (MSSV: 25730013) - Lead ML Engineering, Quantization & Pipeline
+  Email: 25730013@ms.uit.edu.vn
+- ThS. Phan Đình Duy - Giảng viên phụ trách môn học CE340 (Khoa Kỹ thuật Máy tính, UIT)
 ================================================================================

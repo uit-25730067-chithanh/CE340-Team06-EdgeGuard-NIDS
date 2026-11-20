@@ -12,6 +12,28 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟡 Ngày 20/11/2026: PR #28 - Standardize Comprehensive Multi-Platform Installation Guides and Packaging Documentation
+* **Mã PR & Issue:** PR #28 (nhánh `docs/fix-installation-guides`) - Open / In Review, không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 3 / Chuẩn hóa Tài liệu Kỹ thuật & Đóng gói Cài đặt (Phase 06 & Phase 11)
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Rà soát và chuẩn hóa toàn diện tài liệu cài đặt đa nền tảng `release/Install_Guide.txt`: bổ sung điều kiện tiên quyết driver Npcap (WinPcap compatible mode) và quyền Administrator trên Windows; bổ sung lệnh gỡ cách ly Gatekeeper `xattr -cr` và quyền root `/dev/bpf*` trên macOS; bổ sung hướng dẫn cài đặt chạy từ mã nguồn Python (`venv`, `pip install`, lệnh `--gui --simulate`).
+  - Sửa đổi các sai lệch trong cổng thông tin `README.md` của submodule: cập nhật lệnh chạy Desktop Tray GUI chuẩn `--gui`, cập nhật số lượng test suite lên 120 passed, 1 skipped (tổng 121 unit tests).
+  - Cập nhật `draft/edgeguard-app/README.md`: loại bỏ các ghi chú cũ (Phase 05/06 Planned), sửa lệnh đo latency chính xác qua `scripts/measure_latency.py`, đồng bộ số test suite.
+  - Đồng bộ `submit/README.md` và script `build_submit_package.py` nhận diện tên tệp phân phối thực tế `EdgeGuard-Windows.exe` và `EdgeGuard-macOS.dmg`.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1: Kiểm toán toàn diện 4 tài liệu cài đặt, xác định 4 nhóm lỗi kỹ thuật (thiếu Npcap Windows, thiếu Gatekeeper/root macOS, sai cờ GUI trong README, lệch pha số lượng unit test và tên file executable).
+  - Vòng 2: Cập nhật đồng bộ các tệp tài liệu, kiểm thử đóng gói tự động `build_submit_package.py` và chạy bộ kiểm định 7 tầng `verify_final.py` đạt 100% PASSED.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Tài liệu hướng dẫn cài đặt chuẩn hóa `release/Install_Guide.txt`.
+  - Cổng thông tin submodule `README.md` và `draft/edgeguard-app/README.md`.
+  - Đặc tả thư mục nộp bài `submit/README.md` và script đóng gói `build_submit_package.py`.
+  - Bộ kiểm định tiến độ tuần `scripts/verify_progress_log.py`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Thực thi kiểm định 7 tầng `verify_final.py`: 100% checks passed, 120/120 unit tests pass, đóng gói zip 2.41 MB hợp lệ.
+  - Kiểm tra tính nhất quán Markdown links: 115 relative links resolve 100% trên đĩa.
+
 ### 🟢 Ngày 20/11/2026: PR #27 - Implement Multi-Platform Standalone Packaging and Automated GitHub Actions Release Pipeline
 * **Mã PR & Issue:** PR #27 (nhánh `feat/github-actions-multiplatform-release`) - Merged (Squash and Merge, commit `7829822`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 3 / Tự động hóa Phát hành & Đóng gói Phân phối Đa nền tảng (Phase 06 & Phase 11)
