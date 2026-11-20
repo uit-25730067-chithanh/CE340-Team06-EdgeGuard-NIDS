@@ -117,6 +117,9 @@ def get_language() -> str:
     return _current_language
 
 
+get_current_language = get_language
+
+
 def tr(key: str, lang: str = None, **kwargs: Any) -> str:
     """Retrieve translated string with optional interpolation."""
     active = lang or _current_language
