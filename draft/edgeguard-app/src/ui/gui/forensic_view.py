@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
     QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout
 )
 from ...config import get_resource_path
-from .i18n import tr
+from .i18n import get_language, tr
 
 
 class SortableItem(QTableWidgetItem):
@@ -115,7 +115,7 @@ class ForensicView(QFrame):
         t_val, is_threat = r.get("timestamp", time.time()), r.get("verdict") == "PORTSCAN"
         conf, byts = float(r.get("confidence", 0.0)), float(r.get("flow_byts_s") if r.get("flow_byts_s") is not None else r.get("byts_s", 0.0))
         syn = int(r.get("syn_count") if r.get("syn_count") is not None else r.get("syn", 0))
-        verdict = ("QUÉT CỔNG (PortScan)" if is_threat else "AN TOÀN (Benign)") if tr("tab_general") != "Network Monitor" else ("PORTSCAN" if is_threat else "BENIGN")
+        verdict = ("QUÉT CỔNG (PortScan)" if is_threat else "AN TOÀN (Benign)") if get_language() == "vi" else ("PORTSCAN" if is_threat else "BENIGN")
         defs = [
             (time.strftime("%H:%M:%S", time.localtime(t_val)), t_val, Qt.AlignCenter),
             (f"{r.get('src_ip')}:{r.get('src_port')}", str(r.get("src_ip")), Qt.AlignVCenter | Qt.AlignLeft),
@@ -142,7 +142,7 @@ class ForensicView(QFrame):
         self._update_stats_label()
 
     def _update_stats_label(self) -> None:
-        t = f"Total: {len(self.flows_data)} | Showing: {self.table.rowCount()}" if tr("tab_general") == "Network Monitor" else f"Tổng số luồng ghi nhận: {len(self.flows_data)} | Đang hiển thị: {self.table.rowCount()}"
+        t = f"Total: {len(self.flows_data)} | Showing: {self.table.rowCount()}" if get_language() == "en" else f"Tổng số luồng ghi nhận: {len(self.flows_data)} | Đang hiển thị: {self.table.rowCount()}"
         self.lbl_stats.setText(t)
 
     def export_csv(self, target_path: str = "") -> str:
@@ -166,5 +166,5 @@ class ForensicView(QFrame):
         self.btn_export.setText(tr("btn_export_csv"))
         self.btn_clear.setText(tr("btn_clear_logs"))
         if hasattr(self, "btn_popout"): self.btn_popout.setText(tr("btn_popout"))
-        cols = ["Time", "Source", "Dest", "Protocol", "Verdict", "Confidence", "Flow Rate", "SYN"] if tr("tab_general") == "Network Monitor" else self.COLUMNS
+        cols = ["Time", "Source", "Dest", "Protocol", "Verdict", "Confidence", "Flow Rate", "SYN"] if get_language() == "en" else self.COLUMNS
         self.table.setHorizontalHeaderLabels(cols); self._update_stats_label()
