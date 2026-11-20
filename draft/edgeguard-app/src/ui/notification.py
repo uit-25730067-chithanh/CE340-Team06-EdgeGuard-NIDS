@@ -115,8 +115,19 @@ def dispatch_desktop_notification(event: AlertEvent) -> None:
         _notification_queue.put_nowait(event)
     except queue.Full:
         try:
-            _notification_queue.get_nowait()
-            _notification_queue.task_done()
-            _notification_queue.put_nowait(event)
+            _notification_queue.get_nowait(); _notification_queue.task_done(); _notification_queue.put_nowait(event)
         except Exception:
             pass
+
+
+def send_direct_notification(title: str, message: str, sound: str = "Ping") -> None:
+    """Send immediate native desktop notification banner on macOS/Linux."""
+    try:
+        sys_name = platform.system()
+        if sys_name == "Darwin":
+            script = 'on run argv\n    display notification (item 1 of argv) with title (item 2 of argv) sound name (item 3 of argv)\nend run'
+            subprocess.run(["/usr/bin/osascript", "-e", script, "--", message, title, sound], capture_output=True, timeout=1.0)
+        elif sys_name == "Linux" and os.environ.get("DISPLAY"):
+            subprocess.run(["notify-send", title, message], capture_output=True, timeout=1.0)
+    except Exception as exc:
+        logger.debug("Failed to send direct notification: %s", exc)

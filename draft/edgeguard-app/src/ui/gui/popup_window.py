@@ -51,7 +51,7 @@ class PopupWindow(QWidget):
 
     def changeEvent(self, event) -> None:
         if event.type() == QEvent.ActivationChange and not self.isActiveWindow() and self.isVisible() and not self._is_blossoming:
-            self.blossom_hide()
+            if not getattr(self, "_pinned_for_alert", False): self.blossom_hide()
         super().changeEvent(event)
 
     def _prepare_blossom_show(self) -> None:

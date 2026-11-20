@@ -18,15 +18,15 @@ def compute_popup_geometry(
     margin: int = 10,
 ) -> Tuple[QRect, int]:
     """Compute screen-clamped popup rect and aligned notch arrow x position."""
-    if anchor_rect and anchor_rect.isValid():
+    screen = QGuiApplication.screenAt(QCursor.pos()) or QGuiApplication.primaryScreen()
+    s_geo = screen.availableGeometry() if screen else QRect(0, 31, 3360, 1859)
+
+    if anchor_rect and anchor_rect.isValid() and anchor_rect.height() > 0:
         anchor_x = anchor_rect.center().x()
         anchor_y = anchor_rect.bottom() + 4
     else:
-        c = QCursor.pos()
-        anchor_x, anchor_y = c.x(), c.y() + 8
-
-    screen = QGuiApplication.screenAt(QCursor.pos()) or QGuiApplication.primaryScreen()
-    s_geo = screen.availableGeometry() if screen else QRect(0, 31, 3360, 1859)
+        anchor_x = s_geo.right() - 160
+        anchor_y = s_geo.top() + 4
 
     desired_x = int(anchor_x - target_w / 2)
     min_x = s_geo.left() + margin

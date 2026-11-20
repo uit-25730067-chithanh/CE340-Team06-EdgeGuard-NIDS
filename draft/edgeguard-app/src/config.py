@@ -81,5 +81,7 @@ def get_resource_path(subpath: str) -> Path:
             return exe_dir / subpath
         if (exe_dir / "_internal" / subpath).exists():
             return exe_dir / "_internal" / subpath
+        if (exe_dir.parent / "Resources" / subpath).exists():
+            return exe_dir.parent / "Resources" / subpath
     app_root = Path(__file__).resolve().parents[1]
     return app_root / subpath

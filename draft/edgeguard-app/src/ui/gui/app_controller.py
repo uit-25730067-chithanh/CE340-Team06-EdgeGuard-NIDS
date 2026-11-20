@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QApplication, QSystemTrayIcon
 
 from ...capture.trigger_listener import TriggerListener
 from ..firewall_blocker import FirewallBlocker
+from ..notification import send_direct_notification
 from ..state import AlertEvent, SecurityState
 from ..tray_app import TrayApp
 from .forensic_window import ForensicWindow
@@ -35,7 +36,7 @@ class AppController(QObject):
             interface=self.interface, mode=self.mode, simulate=self.simulate,
             threshold=3, window_sec=3.0, on_alert=self._on_tray_alert,
             on_state_change=self._on_tray_state_change, on_flow=self._on_tray_flow,
-            enable_os_notification=False,
+            enable_os_notification=True,
         )
 
         # UI Components
@@ -123,36 +124,38 @@ class AppController(QObject):
     def trigger_warning_scenario(self, src_ip: str = "192.168.1.189", auto_revert_sec: float = 6.0) -> None:
         """Inject simulated single-port reconnaissance probe (Warning / Yellow state)."""
         self.tray_app.sniffer.inject_attack_burst(src_ip, [80])
+        self.popup._pinned_for_alert = True; self.popup.update_security_state(SecurityState.MONITORING)
+        self.tray.set_security_state(SecurityState.MONITORING, threat_count=1)
+        self.popup.blossom_show(self.tray.geometry()); self.popup.raise_(); self.popup.activateWindow()
+        send_direct_notification("[EdgeGuard] Nghi Vấn Rà Quét Luồng Mạng",
+                                f"Phát hiện hành vi thăm dò cổng từ IP {src_ip} (Trạng thái: Giám sát)")
         if auto_revert_sec > 0: QTimer.singleShot(int(auto_revert_sec * 1000), lambda: self.revert_test_attack(src_ip))
 
     def trigger_test_attack(self, src_ip: str = "192.168.1.189", auto_revert_sec: float = 8.0) -> None:
         """Inject simulated PortScan attack scenario (Alert / Red state)."""
         self.tray_app.sniffer.inject_attack_burst(src_ip, [22, 80, 443, 8080, 3389])
+        ev = AlertEvent(time.time(), src_ip, "192.168.1.100", [22, 80, 443, 8080, 3389], 5, 0.994)
+        self.popup._pinned_for_alert = True; self.popup.update_security_state(SecurityState.ALERT, ev)
+        self.tray.set_security_state(SecurityState.ALERT, threat_count=5)
+        self.popup.blossom_show(self.tray.geometry()); self.popup.raise_(); self.popup.activateWindow()
+        send_direct_notification("[EdgeGuard] CẢNH BÁO XÂM NHẬP!",
+                                f"Phát hiện hành vi quét cổng bất thường từ IP {src_ip} (5 luồng dồn dập)", sound="Ping")
         if auto_revert_sec > 0: QTimer.singleShot(int(auto_revert_sec * 1000), lambda: self.revert_test_attack(src_ip))
-        """Inject simulated PortScan attack scenario with automated teardown reversion."""
-        self.tray_app.sniffer.inject_attack_burst(src_ip, [22, 80, 443, 8080, 3389])
-        if auto_revert_sec > 0:
-            QTimer.singleShot(int(auto_revert_sec * 1000), lambda: self.revert_test_attack(src_ip))
 
     def revert_test_attack(self, src_ip: str = "192.168.1.189") -> None:
         """Teardown & Revert: Unblock IP, purge threat window, and restore SECURE state."""
-        if self.firewall.is_blocked(src_ip):
-            self.firewall.unblock_ip(src_ip)
-        self.tray_app.tracker.reset_ip(src_ip)
-        self.tray_app.set_state(SecurityState.SECURE)
-        self.popup.update_security_state(SecurityState.SECURE, None)
+        if self.firewall.is_blocked(src_ip): self.firewall.unblock_ip(src_ip)
+        self.tray_app.tracker.reset_ip(src_ip); self.tray_app.set_state(SecurityState.SECURE)
+        self.popup._pinned_for_alert = False; self.popup.update_security_state(SecurityState.SECURE, None)
         self.tray.set_security_state(SecurityState.SECURE, threat_count=self.tray_app.tracker.total_threats)
 
     def _on_settings_saved(self, data: dict) -> None:
-        """Apply user configuration changes to live engine."""
         if "threshold" in data:
-            self.tray_app.threshold = int(data["threshold"])
-            self.tray_app.tracker.syn_alert_threshold = int(data["threshold"])
+            self.tray_app.threshold = int(data["threshold"]); self.tray_app.tracker.syn_alert_threshold = int(data["threshold"])
         if "interface" in data and data["interface"]: self.interface = data["interface"]
         self.popup.update_language()
 
     def _on_tray_alert(self, event: AlertEvent) -> None:
-        """Callback from TrayApp when an intrusion event is detected."""
         self.sig_state_changed.emit(SecurityState.ALERT, event)
         dp = event.ports[0] if event.ports else 0
         self.sig_flow_logged.emit({"timestamp": event.timestamp, "src_ip": event.src_ip, "src_port": 0,
@@ -160,25 +163,19 @@ class AppController(QObject):
                                    "verdict": "PORTSCAN", "confidence": float(event.confidence),
                                    "flow_byts_s": 0.0, "syn_count": 1})
 
-    def _on_tray_flow(self, record: Dict[str, Any]) -> None:
-        """Forward sampled flow record from TrayApp to GUI flow logger."""
-        self.sig_flow_logged.emit(record)
-
-    def _on_tray_state_change(self, prev: SecurityState, new_state: SecurityState) -> None:
-        """Callback from TrayApp when security state changes."""
-        self.sig_state_changed.emit(new_state, None)
+    def _on_tray_flow(self, record: Dict[str, Any]) -> None: self.sig_flow_logged.emit(record)
+    def _on_tray_state_change(self, prev: SecurityState, new_state: SecurityState) -> None: self.sig_state_changed.emit(new_state, None)
 
     def _on_state_changed(self, state: SecurityState, event: Optional[AlertEvent]) -> None:
         """Handle state change across popup and tray icon."""
         self.popup.update_security_state(state, event)
         self.tray.set_security_state(state, threat_count=self.tray_app.tracker.total_threats)
         if state == SecurityState.ALERT and event:
-            if self.settings_win and self.settings_win.chk_desktop_notify.isChecked():
-                self.tray.showMessage("[EdgeGuard] Phát hiện quét cổng",
-                                     f"Phát hiện hành vi quét cổng từ IP {event.src_ip} ({int(event.flow_count)} luồng bất thường)",
-                                     QSystemTrayIcon.MessageIcon.Warning, 3000)
+            send_direct_notification("[EdgeGuard] CẢNH BÁO XÂM NHẬP!",
+                                    f"Phát hiện hành vi quét cổng từ IP {event.src_ip} ({int(event.flow_count)} luồng bất thường)",
+                                    sound="Ping")
             if not self.popup.isVisible():
-                self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
+                self.popup.blossom_show(self.tray.geometry()); self.popup.raise_(); self.popup.activateWindow()
 
     def _emit_telemetry(self) -> None:
         """Emit periodic system resource metrics to UI based on real process telemetry."""
