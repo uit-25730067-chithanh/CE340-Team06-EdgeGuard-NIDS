@@ -32,7 +32,7 @@ class PopupWindow(QWidget):
         self.current_threat_ip, self._last_alert_event, self.start_time = None, None, time.time()
         self.assets_dir, self._anim_group = get_resource_path("assets"), None
         self._scale, self._is_blossoming, self._snapshot_pixmap = 1.0, False, None
-        self.arrow_x = 170
+        self.arrow_x, self._last_hide_time = 170, 0.0
         self.setFixedSize(340, 460); self.setWindowFlags(Qt.FramelessWindowHint | Qt.Popup | Qt.WindowStaysOnTopHint)
         self.setAttribute(Qt.WA_TranslucentBackground, True); self._build_ui(); self._apply_theme()
 
@@ -188,10 +188,11 @@ class PopupWindow(QWidget):
     def update_language(self) -> None:
         self.lbl_title.setText(tr("app_title")); self.lbl_sub.setText(tr("app_subtitle"))
         self.btn_settings.setToolTip(tr("settings_tip")); self.btn_forensics.setToolTip(tr("forensics_tip"))
-        self._update_guard_ui(); self.lbl_uptime.setText(self._format_uptime())
-        self.update_security_state(self._security_state, self._last_alert_event)
+        self._update_guard_ui(); self.lbl_uptime.setText(self._format_uptime()); self.update_security_state(self._security_state, self._last_alert_event)
 
+    def hideEvent(self, event) -> None: self._last_hide_time = time.time(); super().hideEvent(event)
     def blossom_show(self, r: Optional[QRect] = None) -> None: self._anim_group = run_blossom_show(self, 340, 460, r)
-    def blossom_hide(self) -> None: (self.isVisible() and setattr(self, "_anim_group", run_blossom_hide(self)))
+    def blossom_hide(self) -> None: (self.isVisible() and (setattr(self, "_last_hide_time", time.time()), setattr(self, "_anim_group", run_blossom_hide(self))))
     def toggle_blossom(self, r: Optional[QRect] = None) -> None:
-        self.blossom_hide() if (self.isVisible() and self.windowOpacity() > 0.5) else self.blossom_show(r)
+        if self.isVisible() and self.windowOpacity() > 0.1: self.blossom_hide()
+        elif (time.time() - getattr(self, "_last_hide_time", 0.0)) >= 0.35: self.blossom_show(r)
