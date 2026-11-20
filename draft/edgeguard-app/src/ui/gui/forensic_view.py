@@ -102,6 +102,7 @@ class ForensicView(QFrame):
 
     def add_flow_record(self, record: Dict[str, Any]) -> None:
         """Append real-time flow record and insert table row."""
+        if not self.chk_log_queries.isChecked(): return
         self.flows_data.append(record)
         if len(self.flows_data) > 500: self.flows_data.pop(0)
         sorting = self.table.isSortingEnabled(); self.table.setSortingEnabled(False)

@@ -41,7 +41,7 @@ class AppController(QObject):
         )
 
         # UI Components
-        self.forensic_win = ForensicWindow()
+        self.forensic_win = ForensicWindow(); self.forensic_win.btn_clear.clicked.connect(self.flow_history.clear)
         self.settings_win: Optional[SettingsWindow] = None
         self.popup = PopupWindow(firewall=self.firewall, on_open_forensics=self.open_forensics,
                                  on_open_settings=self.open_settings, on_toggle_guard=self.toggle_guard)
@@ -106,7 +106,7 @@ class AppController(QObject):
                 lambda _: (self.popup.update_language(), self.tray.set_security_state(self.popup._security_state))
             )
             self.settings_win.quit_requested.connect(self.stop)
-            self.settings_win.sig_test_warn.connect(lambda: self.trigger_warning_scenario()); self.settings_win.sig_test_attack.connect(lambda: self.trigger_test_attack())
+            self.settings_win.sig_test_warn.connect(lambda: self.trigger_warning_scenario()); self.settings_win.sig_test_attack.connect(lambda: self.trigger_test_attack()); self.settings_win.forensic_view.btn_clear.clicked.connect(self.flow_history.clear)
         else:
             self.settings_win.is_dark = self.popup.is_dark
         self.settings_win.show(); self.settings_win.raise_(); self.settings_win.activateWindow()
