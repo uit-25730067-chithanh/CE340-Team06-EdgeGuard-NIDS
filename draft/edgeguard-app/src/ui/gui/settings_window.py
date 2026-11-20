@@ -9,11 +9,11 @@ from typing import Any, Callable, Dict, Optional
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
-    QDialog, QHBoxLayout, QLabel, QPushButton, QTabWidget, QVBoxLayout
+    QDialog, QHBoxLayout, QLabel, QMessageBox, QPushButton, QTabWidget, QVBoxLayout
 )
 from .about_view import AboutView
 from .forensic_view import ForensicView
-from .i18n import tr
+from .i18n import get_language, tr
 from .settings_general_view import SettingsGeneralView
 from .support_view import SupportView
 from .theme import get_colors, get_stylesheet, is_system_dark_mode
@@ -37,7 +37,7 @@ class SettingsWindow(QDialog):
         self._is_dark = is_system_dark_mode() if is_dark is None else is_dark
         self.on_save, self.on_quit, self.on_open_forensics = on_save, on_quit, on_open_forensics
         self.assets_dir = get_resource_path("assets")
-        self.setFixedSize(540, 500)
+        self.setFixedSize(600, 500)
         self._build_ui()
         if initial_settings:
             self.set_settings(initial_settings)
@@ -77,7 +77,7 @@ class SettingsWindow(QDialog):
 
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(16, 12, 16, 12)
+        layout.setContentsMargins(18, 14, 18, 12)
         layout.setSpacing(10)
 
         # Compatibility labels (hidden, window title handles dialog identity)
@@ -87,6 +87,7 @@ class SettingsWindow(QDialog):
         # Tab Widget with Native Segmented Control Style
         self.tabs = QTabWidget(self)
         self.tabs.tabBar().setElideMode(Qt.ElideNone)
+        self.tabs.tabBar().setExpanding(False)
         self.general_view = SettingsGeneralView(self)
         self.general_view.language_changed.connect(self._on_lang_changed)
         self.forensic_view = ForensicView(self, is_dark=self.is_dark, on_popout=self.on_open_forensics)
@@ -99,15 +100,25 @@ class SettingsWindow(QDialog):
         self.tabs.addTab(self.about_view, "")
         layout.addWidget(self.tabs)
 
-        # Action Buttons
+        # Single Unified Bottom Action Bar (Image 1)
         btn_box = QHBoxLayout()
         btn_box.setSpacing(8)
+
+        self.lbl_version_footer = QLabel(self)
+        self.lbl_version_footer.setObjectName("subtitleLabel")
+        self.lbl_version_footer.setStyleSheet("font-size: 11px;")
+        self.btn_check_update = QPushButton(self)
+        self.btn_check_update.clicked.connect(lambda: QMessageBox.information(self, tr("update_title"), tr("update_msg")))
+        btn_box.addWidget(self.lbl_version_footer)
+        btn_box.addWidget(self.btn_check_update)
+        btn_box.addStretch()
+
         self.btn_close = QPushButton(self)
         self.btn_save = QPushButton(self)
         self.btn_save.setObjectName("primaryButton")
         self.btn_close.clicked.connect(self.reject)
         self.btn_save.clicked.connect(self.save)
-        btn_box.addStretch()
+
         btn_box.addWidget(self.btn_close)
         btn_box.addWidget(self.btn_save)
         layout.addLayout(btn_box)
@@ -127,8 +138,10 @@ class SettingsWindow(QDialog):
         self.setWindowTitle(tr("settings_title"))
         self.lbl_title.setText(tr("settings_header"))
         self.lbl_sub.setText(tr("settings_sub"))
+        self.btn_check_update.setText(tr("btn_check_update"))
         self.btn_close.setText(tr("btn_close"))
         self.btn_save.setText(tr("btn_save"))
+        self.lbl_version_footer.setText("Phiên bản 1.0.0 (Bản dựng 2026.11)" if get_language() == "vi" else "Version 1.0.0 (Build 2026.11)")
         self.tabs.setTabText(0, tr("tab_general"))
         self.tabs.setTabText(1, tr("tab_forensics"))
         self.tabs.setTabText(2, tr("tab_support"))

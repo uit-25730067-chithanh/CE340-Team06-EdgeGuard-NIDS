@@ -5,7 +5,7 @@ pulsing concentric radar ripples, and multi-language (i18n) support.
 
 import threading, time
 from typing import Callable, Optional
-from PySide6.QtCore import Property, QRect, QSize, Qt, QTimer
+from PySide6.QtCore import Property, QEvent, QRect, QSize, Qt, QTimer
 from PySide6.QtGui import QBrush, QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
@@ -33,7 +33,7 @@ class PopupWindow(QWidget):
         self.assets_dir, self._anim_group = get_resource_path("assets"), None
         self._scale, self._is_blossoming, self._snapshot_pixmap = 1.0, False, None
         self.arrow_x, self._last_hide_time = 170, 0.0
-        self.setFixedSize(340, 460); self.setWindowFlags(Qt.FramelessWindowHint | Qt.Popup | Qt.WindowStaysOnTopHint)
+        self.setFixedSize(340, 460); self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
         self.setAttribute(Qt.WA_TranslucentBackground, True); self._build_ui(); self._apply_theme()
 
     @property
@@ -41,32 +41,30 @@ class PopupWindow(QWidget):
     @is_dark.setter
     def is_dark(self, val: bool) -> None: self._is_dark, self._theme_locked = val, True; self._apply_theme()
     def toggle_theme(self) -> None: self.is_dark = not self.is_dark
-    @property
-    def btn_gear(self): return self.btn_settings
-    @property
-    def lbl_threat_info(self): return self.threat_card.lbl_info
-    @property
-    def btn_block(self): return self.threat_card.btn_block
-    @property
-    def lbl_pkts(self): return self.telemetry_card.lbl_pkts
-    @property
-    def lbl_flows(self): return self.telemetry_card.lbl_flows
-    @property
-    def lbl_ram(self): return self.telemetry_card.lbl_ram
+    btn_gear = property(lambda self: self.btn_settings)
+    lbl_threat_info = property(lambda self: self.threat_card.lbl_info)
+    btn_block = property(lambda self: self.threat_card.btn_block)
+    lbl_pkts = property(lambda self: self.telemetry_card.lbl_pkts)
+    lbl_flows = property(lambda self: self.telemetry_card.lbl_flows)
+    lbl_ram = property(lambda self: self.telemetry_card.lbl_ram)
     @Property(float)
     def blossom_scale(self) -> float: return self._scale
     @blossom_scale.setter
     def blossom_scale(self, val: float) -> None: self._scale = val; self.update()
 
+    def changeEvent(self, event) -> None:
+        if event.type() == QEvent.ActivationChange and not self.isActiveWindow() and self.isVisible() and not self._is_blossoming:
+            self.blossom_hide()
+        super().changeEvent(event)
+
     def _prepare_blossom_show(self) -> None:
         self.frame.setVisible(True); pix = QPixmap(self.size()); pix.fill(Qt.transparent); self.render(pix)
-        self._snapshot_pixmap, self._is_blossoming, self._scale = pix, True, 0.3; self.frame.setVisible(False)
+        self._snapshot_pixmap, self._is_blossoming, self._scale = pix, True, 0.2; self.frame.setVisible(False)
     def _finish_blossom_show(self) -> None:
-        self._is_blossoming, self._snapshot_pixmap, self._scale = False, None, 1.0
-        self.frame.setVisible(True); self.update()
+        self._is_blossoming, self._snapshot_pixmap, self._scale = False, None, 1.0; self.frame.setVisible(True); self.update()
     def _prepare_blossom_hide(self) -> None:
-        pix = QPixmap(self.size()); pix.fill(Qt.transparent); self.render(pix)
-        self._snapshot_pixmap, self._is_blossoming = pix, True; self.frame.setVisible(False)
+        self.frame.setVisible(True); pix = QPixmap(self.size()); pix.fill(Qt.transparent); self.render(pix)
+        self._snapshot_pixmap, self._is_blossoming, self._scale = pix, True, 1.0; self.frame.setVisible(False)
     def _finish_blossom_hide(self) -> None:
         self._is_blossoming, self._snapshot_pixmap, self._scale = False, None, 1.0; self.frame.setVisible(True)
 
@@ -128,9 +126,8 @@ class PopupWindow(QWidget):
 
     def _update_guard_ui(self) -> None:
         s = "_dark" if self.is_dark else ""
-        text = tr("pause_guard") if self._guard_active else tr("resume_guard")
         self.btn_guard.setObjectName("guardActiveBtn" if self._guard_active else "guardPausedBtn")
-        self.btn_guard.setText(text)
+        self.btn_guard.setText(tr("pause_guard") if self._guard_active else tr("resume_guard"))
         p = self.assets_dir / (f"icon_pause{s}.svg" if self._guard_active else "icon_shield.svg")
         if p.exists(): self.btn_guard.setIcon(QIcon(str(p))); self.btn_guard.setIconSize(QSize(14, 14))
         self.btn_guard.style().unpolish(self.btn_guard); self.btn_guard.style().polish(self.btn_guard)
@@ -144,8 +141,7 @@ class PopupWindow(QWidget):
         self._guard_active = not self._guard_active; self.radar.set_active(self._guard_active)
         colors = get_colors(self.is_dark)
         if not self._guard_active:
-            self.lbl_status.setText(tr("state_paused"))
-            self.lbl_status.setStyleSheet(f"font-size: 19px; font-weight: 800; color: {colors.text_secondary};")
+            self.lbl_status.setText(tr("state_paused")); self.lbl_status.setStyleSheet(f"font-size: 19px; font-weight: 800; color: {colors.text_secondary};")
             self.lbl_tagline.setText(tr("tagline_paused"))
         else: self.update_security_state(self._security_state, self._last_alert_event)
         self.lbl_uptime.setText(self._format_uptime()); self._update_guard_ui()
@@ -179,9 +175,9 @@ class PopupWindow(QWidget):
     def _on_block_clicked(self) -> None:
         if not self.current_threat_ip: return
         ip = self.current_threat_ip
-        if self.firewall.dry_run:
-            if self.firewall.block_ip(ip): self.threat_card.btn_block.setText(tr("blocked")); self.threat_card.btn_block.setEnabled(False)
-        else:
+        if self.firewall.dry_run and self.firewall.block_ip(ip):
+            self.threat_card.btn_block.setText(tr("blocked")); self.threat_card.btn_block.setEnabled(False)
+        elif not self.firewall.dry_run:
             self.threat_card.btn_block.setEnabled(False); self.threat_card.btn_block.setText(tr("blocking"))
             threading.Thread(target=lambda: self.firewall.block_ip(ip) and QTimer.singleShot(0, lambda: (self.threat_card.btn_block.setText(tr("blocked")), self.threat_card.btn_block.setEnabled(False))), daemon=True).start()
 
@@ -190,9 +186,10 @@ class PopupWindow(QWidget):
         self.btn_settings.setToolTip(tr("settings_tip")); self.btn_forensics.setToolTip(tr("forensics_tip"))
         self._update_guard_ui(); self.lbl_uptime.setText(self._format_uptime()); self.update_security_state(self._security_state, self._last_alert_event)
 
-    def hideEvent(self, event) -> None: self._last_hide_time = time.time(); super().hideEvent(event)
-    def blossom_show(self, r: Optional[QRect] = None) -> None: self._anim_group = run_blossom_show(self, 340, 460, r)
-    def blossom_hide(self) -> None: (self.isVisible() and (setattr(self, "_last_hide_time", time.time()), setattr(self, "_anim_group", run_blossom_hide(self))))
+    def blossom_show(self, r: Optional[QRect] = None) -> None:
+        if not self._is_blossoming: self._anim_group = run_blossom_show(self, 340, 460, r)
+    def blossom_hide(self) -> None:
+        if self.isVisible() and not self._is_blossoming: self._anim_group = run_blossom_hide(self)
     def toggle_blossom(self, r: Optional[QRect] = None) -> None:
-        if self.isVisible() and self.windowOpacity() > 0.1: self.blossom_hide()
-        elif (time.time() - getattr(self, "_last_hide_time", 0.0)) >= 0.35: self.blossom_show(r)
+        if self.isVisible() and self.windowOpacity() > 0.1 and not self._is_blossoming: self.blossom_hide()
+        elif not self.isVisible() and not self._is_blossoming: self.blossom_show(r)

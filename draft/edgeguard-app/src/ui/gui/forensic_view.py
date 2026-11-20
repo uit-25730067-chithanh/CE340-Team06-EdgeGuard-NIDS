@@ -10,7 +10,7 @@ from typing import Any, Callable, Dict, List, Optional
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QColor, QIcon
 from PySide6.QtWidgets import (
-    QComboBox, QFileDialog, QFrame, QHBoxLayout, QHeaderView,
+    QCheckBox, QComboBox, QFileDialog, QFrame, QHBoxLayout, QHeaderView,
     QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout
 )
 from ...config import get_resource_path
@@ -42,7 +42,14 @@ class ForensicView(QFrame):
 
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(10, 8, 10, 8); layout.setSpacing(8)
+        layout.setContentsMargins(12, 10, 12, 10); layout.setSpacing(8)
+
+        # Top Log Checkbox (WARP Image 4)
+        top_row = QHBoxLayout()
+        self.chk_log_queries = QCheckBox("Ghi nhận nhật ký mạng" if get_language() == "vi" else "Log network queries", self)
+        self.chk_log_queries.setChecked(True)
+        top_row.addWidget(self.chk_log_queries); top_row.addStretch()
+        layout.addLayout(top_row)
 
         # Toolbar
         top_bar = QHBoxLayout(); top_bar.setSpacing(6)

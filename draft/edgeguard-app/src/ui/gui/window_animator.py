@@ -68,7 +68,7 @@ def run_blossom_show(
     if hasattr(window, "blossom_scale"):
         anim_scale = QPropertyAnimation(window, b"blossom_scale")
         anim_scale.setDuration(190)
-        anim_scale.setStartValue(0.3)
+        anim_scale.setStartValue(0.2)
         anim_scale.setEndValue(1.0)
         anim_scale.setEasingCurve(QEasingCurve.OutCubic)
         group.addAnimation(anim_scale)
@@ -94,30 +94,31 @@ def run_blossom_show(
 
 
 def run_blossom_hide(window: QWidget) -> QParallelAnimationGroup:
-    """Smoothly shrink and fade out window back toward tray icon."""
+    """Smoothly collapse window back up into tray icon (exact reverse of blossom show)."""
     if hasattr(window, "_prepare_blossom_hide"):
         window._prepare_blossom_hide()
 
     group = QParallelAnimationGroup(window)
     if hasattr(window, "blossom_scale"):
         anim_scale = QPropertyAnimation(window, b"blossom_scale")
-        anim_scale.setDuration(140)
+        anim_scale.setDuration(180)
         anim_scale.setStartValue(getattr(window, "blossom_scale", 1.0))
-        anim_scale.setEndValue(0.3)
-        anim_scale.setEasingCurve(QEasingCurve.InQuad)
+        anim_scale.setEndValue(0.1)
+        anim_scale.setEasingCurve(QEasingCurve.InCubic)
         group.addAnimation(anim_scale)
     else:
         cur_geo = window.geometry()
         anim_geo = QPropertyAnimation(window, b"geometry")
-        anim_geo.setDuration(140)
+        anim_geo.setDuration(180)
         anim_geo.setStartValue(cur_geo)
         anim_geo.setEndValue(cur_geo)
         group.addAnimation(anim_geo)
 
     anim_op = QPropertyAnimation(window, b"windowOpacity")
-    anim_op.setDuration(140)
+    anim_op.setDuration(180)
     anim_op.setStartValue(window.windowOpacity())
     anim_op.setEndValue(0.0)
+    anim_op.setEasingCurve(QEasingCurve.InQuart)
     group.addAnimation(anim_op)
 
     def _on_hide_done() -> None:

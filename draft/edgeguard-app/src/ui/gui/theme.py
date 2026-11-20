@@ -105,6 +105,7 @@ def get_stylesheet(is_dark: bool) -> str:
     QFrame#telemetryCard, QFrame#threatCard, QFrame.cardFrame, QFrame.groupCard, QFrame#groupCard {{
         background-color: {c.card_bg}; border: 1px solid {c.border}; border-radius: 8px;
     }}
+    QFrame#hDivider {{ border: none; background-color: {c.border}; min-height: 1px; max-height: 1px; margin: 4px 0px; }}
     QLabel#groupTitle {{ font-size: 13px; font-weight: 700; color: {c.text_primary}; }}
     QLabel#titleLabel {{ font-size: 15px; font-weight: 700; color: {c.text_primary}; }}
     QLabel#subtitleLabel {{ font-size: 11px; color: {c.text_secondary}; }}
