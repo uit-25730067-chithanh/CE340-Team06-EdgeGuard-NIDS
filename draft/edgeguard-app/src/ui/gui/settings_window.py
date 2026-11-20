@@ -37,7 +37,10 @@ class SettingsWindow(QDialog):
         self._is_dark = is_system_dark_mode() if is_dark is None else is_dark
         self.on_save, self.on_quit, self.on_open_forensics = on_save, on_quit, on_open_forensics
         self.assets_dir = get_resource_path("assets")
-        self.setFixedSize(600, 500)
+        self.resize(720, 540)
+        self.setMinimumSize(580, 480)
+        self.setSizeGripEnabled(True)
+        self.setWindowFlags(self.windowFlags() | Qt.WindowMinMaxButtonsHint)
         self._build_ui()
         if initial_settings:
             self.set_settings(initial_settings)

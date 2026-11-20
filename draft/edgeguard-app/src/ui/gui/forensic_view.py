@@ -42,36 +42,39 @@ class ForensicView(QFrame):
 
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(12, 10, 12, 10); layout.setSpacing(8)
+        layout.setContentsMargins(14, 12, 14, 12); layout.setSpacing(8)
 
-        # Top Log Checkbox (WARP Image 4)
+        # Row 1: Query Logging Toggle & Action Buttons
         top_row = QHBoxLayout()
         self.chk_log_queries = QCheckBox("Ghi nhận nhật ký mạng" if get_language() == "vi" else "Log network queries", self)
         self.chk_log_queries.setChecked(True)
         top_row.addWidget(self.chk_log_queries); top_row.addStretch()
-        layout.addLayout(top_row)
-
-        # Toolbar
-        top_bar = QHBoxLayout(); top_bar.setSpacing(6)
-        self.txt_filter_ip = QLineEdit(self)
-        self.txt_filter_ip.setPlaceholderText(tr("filter_placeholder")); self.txt_filter_ip.setClearButtonEnabled(True)
-        self.txt_filter_ip.textChanged.connect(self._apply_filter)
-
-        self.combo_filter = QComboBox(self)
-        self._populate_filter_combo()
-        self.combo_filter.currentIndexChanged.connect(self._apply_filter)
 
         self.btn_export = QPushButton(tr("btn_export_csv"), self)
         self.btn_export.clicked.connect(self.export_csv)
         self.btn_clear = QPushButton(tr("btn_clear_logs"), self)
         self.btn_clear.clicked.connect(self.clear_logs)
-
-        top_bar.addWidget(self.txt_filter_ip, stretch=2); top_bar.addWidget(self.combo_filter, stretch=1)
-        top_bar.addWidget(self.btn_export); top_bar.addWidget(self.btn_clear)
+        top_row.addWidget(self.btn_export); top_row.addWidget(self.btn_clear)
         if self.on_popout:
             self.btn_popout = QPushButton(tr("btn_popout"), self)
-            self.btn_popout.clicked.connect(self.on_popout); top_bar.addWidget(self.btn_popout)
-        layout.addLayout(top_bar)
+            self.btn_popout.clicked.connect(self.on_popout); top_row.addWidget(self.btn_popout)
+        layout.addLayout(top_row)
+
+        # Row 2: Dedicated Spacious Search & Filter Bar
+        search_bar = QHBoxLayout(); search_bar.setSpacing(8)
+        self.txt_filter_ip = QLineEdit(self)
+        self.txt_filter_ip.setPlaceholderText(tr("filter_placeholder")); self.txt_filter_ip.setClearButtonEnabled(True)
+        self.txt_filter_ip.setMinimumWidth(260)
+        self.txt_filter_ip.textChanged.connect(self._apply_filter)
+
+        self.combo_filter = QComboBox(self)
+        self.combo_filter.setFixedWidth(190)
+        self._populate_filter_combo()
+        self.combo_filter.currentIndexChanged.connect(self._apply_filter)
+
+        search_bar.addWidget(self.txt_filter_ip, stretch=3)
+        search_bar.addWidget(self.combo_filter, stretch=1)
+        layout.addLayout(search_bar)
 
         # Table
         self.table = QTableWidget(self)

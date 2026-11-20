@@ -136,8 +136,10 @@ def test_settings_window():
     win = SettingsWindow(is_dark=False, on_save=lambda d: saved_payload.update(d))
     win.show()
 
-    # 1. Dimensions and title
-    assert win.width() == 600 and win.height() == 500
+    # 1. Dimensions, title and resizability
+    assert win.width() == 720 and win.height() == 540
+    assert win.minimumWidth() == 580 and win.minimumHeight() == 480
+    assert win.isSizeGripEnabled() is True
     assert "Cài Đặt Hệ Thống" in win.windowTitle()
 
     # 2. Options and default state
