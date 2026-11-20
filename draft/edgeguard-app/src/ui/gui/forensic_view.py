@@ -35,6 +35,7 @@ class ForensicView(QFrame):
 
     def __init__(self, parent=None, is_dark: bool = False, on_popout: Optional[Callable[[], None]] = None):
         super().__init__(parent)
+        self.setObjectName("groupCard")
         self.is_dark, self.on_popout = is_dark, on_popout
         self.flows_data: List[Dict[str, Any]] = []
         self._build_ui(); self.update_language()

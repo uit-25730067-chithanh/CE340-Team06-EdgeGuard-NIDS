@@ -77,27 +77,14 @@ class SettingsWindow(QDialog):
 
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(18, 16, 18, 16)
+        layout.setContentsMargins(16, 12, 16, 12)
         layout.setSpacing(10)
 
-        # Header
-        header = QHBoxLayout()
-        header.setSpacing(10)
-        self.lbl_icon = QLabel(self)
-        self.lbl_icon.setFixedSize(24, 24)
-        title_box = QVBoxLayout()
-        title_box.setSpacing(1)
-        self.lbl_title, self.lbl_sub = QLabel(self), QLabel(self)
-        self.lbl_title.setObjectName("titleLabel")
-        self.lbl_sub.setObjectName("subtitleLabel")
-        title_box.addWidget(self.lbl_title)
-        title_box.addWidget(self.lbl_sub)
-        header.addWidget(self.lbl_icon)
-        header.addLayout(title_box)
-        header.addStretch()
-        layout.addLayout(header)
+        # Compatibility labels (hidden, window title handles dialog identity)
+        self.lbl_icon, self.lbl_title, self.lbl_sub = QLabel(self), QLabel(self), QLabel(self)
+        self.lbl_icon.hide(); self.lbl_title.hide(); self.lbl_sub.hide()
 
-        # Tab Widget
+        # Tab Widget with Native Segmented Control Style
         self.tabs = QTabWidget(self)
         self.tabs.tabBar().setElideMode(Qt.ElideNone)
         self.general_view = SettingsGeneralView(self)

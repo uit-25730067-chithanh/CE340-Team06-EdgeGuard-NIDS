@@ -31,18 +31,18 @@ class SettingsGeneralView(QFrame):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setObjectName("telemetryCard")
+        self.setObjectName("groupCard")
         self._build_ui()
         self.update_language()
 
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 10, 14, 10)
+        layout.setContentsMargins(16, 12, 16, 12)
         layout.setSpacing(8)
 
         # Language selection
         self.lbl_lang = QLabel(self)
-        self.lbl_lang.setStyleSheet("font-weight: 600; font-size: 11px;")
+        self.lbl_lang.setStyleSheet("font-weight: 600; font-size: 12px;")
         self.combo_lang = QComboBox(self)
         self.combo_lang.addItem("Tiếng Việt (vi)", "vi")
         self.combo_lang.addItem("English (en)", "en")
@@ -54,7 +54,7 @@ class SettingsGeneralView(QFrame):
 
         # Network interface (Auto-detected)
         self.lbl_iface = QLabel(self)
-        self.lbl_iface.setStyleSheet("font-weight: 600; font-size: 11px;")
+        self.lbl_iface.setStyleSheet("font-weight: 600; font-size: 12px;")
         self.combo_interface = QComboBox(self)
         self._populate_interfaces()
         layout.addWidget(self.lbl_iface)
@@ -62,7 +62,7 @@ class SettingsGeneralView(QFrame):
 
         # Detection threshold
         self.lbl_thresh = QLabel(self)
-        self.lbl_thresh.setStyleSheet("font-weight: 600; font-size: 11px;")
+        self.lbl_thresh.setStyleSheet("font-weight: 600; font-size: 12px;")
         self.combo_threshold = QComboBox(self)
         self._populate_thresholds()
         layout.addWidget(self.lbl_thresh)

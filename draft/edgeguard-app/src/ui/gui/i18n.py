@@ -64,7 +64,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "update_msg": "EdgeGuard NIDS Desktop đang ở phiên bản mới nhất: v1.0.0.",
         "btn_save": "Lưu Cài Đặt",
         "btn_close": "Đóng",
-        "btn_feedback": "Góp Ý & Báo Lỗi",
+        "btn_feedback": "Góp Ý && Báo Lỗi",
         "btn_repo": "Kho Mã Nguồn",
         "btn_quit": "Thoát Ứng Dụng",
         "about_desc": "Hệ thống AI biên phát hiện xâm nhập mạng cục bộ tại card mạng.",

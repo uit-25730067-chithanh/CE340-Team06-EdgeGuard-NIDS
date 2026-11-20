@@ -40,11 +40,14 @@ def parse_args() -> argparse.Namespace:
 def run_gui_app(args: argparse.Namespace) -> int:
     """Launch PySide6 desktop system tray GUI application."""
     from PySide6.QtCore import QTimer
+    from PySide6.QtGui import QFont
     from PySide6.QtWidgets import QApplication
     from src.ui.gui.app_controller import AppController
+    import platform
 
     app = QApplication.instance() or QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
+    app.setFont(QFont(".AppleSystemUIFont" if platform.system() == "Darwin" else "Segoe UI", 13))
 
     controller = AppController(
         mode=args.mode, simulate=args.simulate, interface=args.interface,

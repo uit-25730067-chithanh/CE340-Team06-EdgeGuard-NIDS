@@ -25,7 +25,7 @@ class AboutView(QFrame):
 
     def __init__(self, parent=None, on_quit: Optional[Callable[[], None]] = None):
         super().__init__(parent)
-        self.setObjectName("telemetryCard")
+        self.setObjectName("groupCard")
         self.on_quit = on_quit
         self._build_ui()
 
