@@ -56,14 +56,14 @@ class ThemeColors:
 
 LIGHT_THEME = ThemeColors(
     bg="#FFFFFF", card_bg="#F8FAFC", border="#E2E8F0",
-    text_primary="#0F172A", text_secondary="#64748B", accent="#F36523",
+    text_primary="#0F172A", text_secondary="#64748B", accent="#10B981",
     secure="#10B981", monitoring="#F59E0B", alert="#EF4444",
     button_bg="#F1F5F9", button_hover="#E2E8F0"
 )
 
 DARK_THEME = ThemeColors(
     bg="#0F172A", card_bg="#1E293B", border="#334155",
-    text_primary="#F8FAFC", text_secondary="#94A3B8", accent="#F36523",
+    text_primary="#F8FAFC", text_secondary="#94A3B8", accent="#10B981",
     secure="#10B981", monitoring="#F59E0B", alert="#EF4444",
     button_bg="#334155", button_hover="#475569"
 )
@@ -114,6 +114,11 @@ def get_stylesheet(is_dark: bool) -> str:
         background-color: {c.alert}; color: #FFFFFF; border: none; border-radius: 8px; font-weight: 600; padding: 6px 14px;
     }}
     QPushButton#dangerButton:hover {{ background-color: #DC2626; }}
+    QPushButton#primaryButton {{
+        background-color: #10B981; color: #FFFFFF; border: none; border-radius: 8px;
+        padding: 6px 16px; font-weight: 600; font-size: 13px;
+    }}
+    QPushButton#primaryButton:hover {{ background-color: #059669; }}
     QPushButton#guardActiveBtn {{
         background-color: transparent; border: 1.5px solid {c.border}; border-radius: 16px;
         padding: 5px 16px; font-weight: 600; font-size: 12px; color: {c.text_primary};
@@ -123,7 +128,7 @@ def get_stylesheet(is_dark: bool) -> str:
         background-color: {c.accent}; border: 1.5px solid {c.accent}; border-radius: 16px;
         padding: 5px 16px; font-weight: 600; font-size: 12px; color: #FFFFFF;
     }}
-    QPushButton#guardPausedBtn:hover {{ background-color: #E05413; }}
+    QPushButton#guardPausedBtn:hover {{ background-color: #059669; }}
     QLabel#titleLabel {{ font-size: 15px; font-weight: 700; color: {c.text_primary}; }}
     QLabel#subtitleLabel {{ font-size: 11px; color: {c.text_secondary}; }}
     QLineEdit, QComboBox {{
