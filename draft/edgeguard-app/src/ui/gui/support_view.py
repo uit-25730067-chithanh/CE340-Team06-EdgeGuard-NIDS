@@ -99,7 +99,7 @@ class SupportView(QFrame):
         p = self.window()
         if hasattr(p, "on_open_forensics") and p.on_open_forensics: p.on_open_forensics()
         elif hasattr(p, "tabs"): p.tabs.setCurrentIndex(1)
-        else: QMessageBox.information(self, tr("tab_forensics"), "Logs: On-device SQLite telemetry active.")
+        else: QMessageBox.information(self, tr("tab_forensics"), tr("forensic_title"))
 
     def _handle_quit(self) -> None:
         self.quit_requested.emit()

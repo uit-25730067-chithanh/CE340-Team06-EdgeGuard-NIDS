@@ -154,6 +154,7 @@ class SettingsGeneralView(QFrame):
         self.lbl_card1_title.setText(tr("conn_info"))
         self.lbl_card2_title.setText(tr("your_device"))
         self.lbl_conn_status.setText("Trạng thái:" if is_vi else "Connection:")
+        self.val_conn_status.setText(tr("conn_status_active"))
         self.lbl_proto.setText("Giao thức AI:" if is_vi else "AI protocol:")
         self.lbl_dev_conn.setText("Loại kết nối:" if is_vi else "Connection type:")
         self.lbl_dev_ip.setText("Địa chỉ IP:" if is_vi else "Device IP:")
@@ -167,7 +168,7 @@ class SettingsGeneralView(QFrame):
         self.lbl_lang.setText(tr("label_language"))
         self.lbl_version_footer.setText("Phiên bản 1.0.0 (Bản dựng 2026.11)" if is_vi else "Version 1.0.0 (Build 2026.11)")
         self.btn_check_update.setText(tr("btn_check_update"))
-        self._populate_thresholds()
+        self._populate_thresholds(); self._populate_interfaces()
 
     def get_settings(self) -> Dict[str, Any]:
         return {

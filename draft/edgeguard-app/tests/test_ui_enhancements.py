@@ -80,6 +80,7 @@ def test_blossom_animation_runners():
 
 def test_about_view_and_settings_general():
     """Verify AboutView and SettingsGeneralView widgets and language updates."""
+    set_language("vi")
     quit_called = []
     about = AboutView(on_quit=lambda: quit_called.append(True))
     about.show()

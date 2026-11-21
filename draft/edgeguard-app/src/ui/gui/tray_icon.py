@@ -44,13 +44,23 @@ class EdgeGuardTrayIcon(QSystemTrayIcon):
 
         # Headless/Programmatic actions (without context menu collision on macOS)
         from PySide6.QtGui import QAction
-        self.action_forensics = QAction("Forensics", self)
-        self.action_settings = QAction("Settings", self)
-        self.action_toggle_guard = QAction("Toggle Guard", self)
-        self.action_quit = QAction("Quit", self)
+        self.action_forensics = QAction(self)
+        self.action_settings = QAction(self)
+        self.action_toggle_guard = QAction(self)
+        self.action_quit = QAction(self)
+        self._last_state, self._last_threat_count = SecurityState.SECURE, 0
+        self.update_language()
 
         # Direct click strictly triggers the radar popup without context menu collision
         self.activated.connect(self._on_tray_activated)
+
+    def update_language(self) -> None:
+        """Update actions and tooltips when language toggles."""
+        self.action_forensics.setText(tr("action_forensics"))
+        self.action_settings.setText(tr("action_settings"))
+        self.action_toggle_guard.setText(tr("action_pause"))
+        self.action_quit.setText(tr("action_quit"))
+        self.set_security_state(getattr(self, "_last_state", SecurityState.SECURE), getattr(self, "_last_threat_count", 0))
 
     def _on_tray_activated(self, reason: QSystemTrayIcon.ActivationReason) -> None:
         """Handle single-click or double-click to blossom the radar popup window."""
@@ -65,6 +75,7 @@ class EdgeGuardTrayIcon(QSystemTrayIcon):
 
     def set_security_state(self, state: SecurityState, threat_count: int = 0) -> None:
         """Update tray icon and tooltip to reflect new security state."""
+        self._last_state, self._last_threat_count = state, threat_count
         icon = self._icons.get(state, self._icons[SecurityState.SECURE])
         self.setIcon(icon)
 

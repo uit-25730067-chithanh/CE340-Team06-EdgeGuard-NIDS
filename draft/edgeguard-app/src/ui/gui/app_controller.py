@@ -14,7 +14,7 @@ from ..notification import send_direct_notification
 from ..state import AlertEvent, SecurityState
 from ..tray_app import TrayApp
 from .forensic_window import ForensicWindow
-from .i18n import set_language
+from .i18n import set_language, tr
 from .popup_window import PopupWindow
 from .settings_window import SettingsWindow
 from .tray_icon import EdgeGuardTrayIcon
@@ -67,7 +67,7 @@ class AppController(QObject):
         """Launch background NIDS pipeline and show system tray icon."""
         self._running = True
         self.tray.show(); self.timer.start(500); self.tray_app.start(); self.trigger_listener.start()
-        self.tray.showMessage("EdgeGuard NIDS", "Hệ thống giám sát Wi-Fi đã khởi động trên khay hệ thống.", QSystemTrayIcon.MessageIcon.Information, 2000)
+        self.tray.showMessage("EdgeGuard NIDS", tr("tray_started_msg"), QSystemTrayIcon.MessageIcon.Information, 2000)
 
     def stop(self) -> None:
         """Gracefully terminate background workers and exit application."""
@@ -100,7 +100,7 @@ class AppController(QObject):
                                                on_quit=self.stop, on_open_forensics=self.open_forensics)
             for rec in self.flow_history: self.settings_win.add_flow_record(rec)
             self.settings_win.settings_saved.connect(self._on_settings_saved)
-            self.settings_win.language_changed.connect(lambda _: (self.popup.update_language(), self.tray.set_security_state(self.popup._security_state)))
+            self.settings_win.language_changed.connect(self._on_language_changed)
             self.settings_win.quit_requested.connect(self.stop)
             self.settings_win.sig_test_warn.connect(lambda: self.trigger_warning_scenario())
             self.settings_win.sig_test_attack.connect(lambda: self.trigger_test_attack())
@@ -120,8 +120,7 @@ class AppController(QObject):
         self.popup._pinned_for_alert = True; self.popup.update_security_state(SecurityState.MONITORING)
         self.tray.set_security_state(SecurityState.MONITORING, threat_count=1)
         self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
-        if self.desktop_notify:
-            send_direct_notification("[EdgeGuard] Nghi Vấn Rà Quét Luồng Mạng", f"Phát hiện hành vi thăm dò cổng từ IP {src_ip} (Trạng thái: Giám sát)")
+        if self.desktop_notify: send_direct_notification(tr("notify_warn_title"), tr("notify_warn_body", ip=src_ip))
         if auto_revert_sec > 0: QTimer.singleShot(int(auto_revert_sec * 1000), lambda: self.revert_test_attack(src_ip))
 
     def trigger_test_attack(self, src_ip: str = "192.168.1.189", auto_revert_sec: float = 8.0) -> None:
@@ -132,8 +131,7 @@ class AppController(QObject):
         self.tray.set_security_state(SecurityState.ALERT, threat_count=5)
         self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
         if self.auto_block and not self.firewall.is_blocked(src_ip): self.firewall.block_ip(src_ip)
-        if self.desktop_notify:
-            send_direct_notification("[EdgeGuard] CẢNH BÁO XÂM NHẬP!", f"Phát hiện hành vi quét cổng từ IP {src_ip} (5 luồng dồn dập)", sound="Ping")
+        if self.desktop_notify: send_direct_notification(tr("notify_alert_title"), tr("notify_alert_body", ip=src_ip, count=5), sound="Ping")
         if auto_revert_sec > 0: QTimer.singleShot(int(auto_revert_sec * 1000), lambda: self.revert_test_attack(src_ip))
 
     def revert_test_attack(self, src_ip: str = "192.168.1.189") -> None:
@@ -143,9 +141,11 @@ class AppController(QObject):
         self.popup._pinned_for_alert = False; self.popup.update_security_state(SecurityState.SECURE, None)
         self.tray.set_security_state(SecurityState.SECURE, threat_count=self.tray_app.tracker.total_threats)
 
+    def _on_language_changed(self, lang_code: str = "") -> None:
+        self.popup.update_language(); self.tray.update_language(); self.forensic_win.update_language()
+
     def _on_settings_saved(self, data: dict) -> None:
-        self.settings.update(data)
-        save_user_settings(self.settings)
+        self.settings.update(data); save_user_settings(self.settings)
         if "threshold" in data:
             th = int(data["threshold"]); self.tray_app.threshold = th; self.tray_app.tracker.syn_alert_threshold = th
         if "interface" in data and data["interface"]:
@@ -154,7 +154,8 @@ class AppController(QObject):
         if "auto_block" in data: self.auto_block = bool(data["auto_block"])
         if "desktop_notify" in data:
             self.desktop_notify = bool(data["desktop_notify"]); self.tray_app.enable_os_notification = self.desktop_notify
-        self.popup.update_language()
+        if "language" in data: self._on_language_changed(data["language"])
+        else: self.popup.update_language()
 
     def _on_tray_alert(self, ev: AlertEvent) -> None:
         self.sig_state_changed.emit(SecurityState.ALERT, ev)
@@ -171,14 +172,13 @@ class AppController(QObject):
         self.tray.set_security_state(state, threat_count=self.tray_app.tracker.total_threats)
         if state == SecurityState.MONITORING:
             self.popup._pinned_for_alert = True
-            if self.desktop_notify:
-                send_direct_notification("[EdgeGuard] Nghi Vấn Rà Quét Luồng Mạng", "Phát hiện hành vi thăm dò cổng từ mạng (Trạng thái: Giám sát)")
+            if self.desktop_notify: send_direct_notification(tr("notify_warn_title"), tr("notify_warn_body", ip="network"))
             self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
         elif state == SecurityState.ALERT and event:
             self.popup._pinned_for_alert = True
             if self.auto_block and not self.firewall.is_blocked(event.src_ip): self.firewall.block_ip(event.src_ip)
             if self.desktop_notify:
-                send_direct_notification("[EdgeGuard] CẢNH BÁO XÂM NHẬP!", f"Phát hiện hành vi quét cổng từ IP {event.src_ip} ({int(event.flow_count)} luồng bất thường)", sound="Ping")
+                send_direct_notification(tr("notify_alert_title"), tr("notify_alert_body", ip=event.src_ip, count=int(event.flow_count)), sound="Ping")
             self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
 
     def _emit_telemetry(self) -> None:

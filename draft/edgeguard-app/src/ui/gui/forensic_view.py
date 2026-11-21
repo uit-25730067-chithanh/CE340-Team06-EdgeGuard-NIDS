@@ -127,7 +127,7 @@ class ForensicView(QFrame):
         t_val, is_threat = r.get("timestamp", time.time()), r.get("verdict") == "PORTSCAN"
         conf, byts = float(r.get("confidence", 0.0)), float(r.get("flow_byts_s") if r.get("flow_byts_s") is not None else r.get("byts_s", 0.0))
         syn = int(r.get("syn_count") if r.get("syn_count") is not None else r.get("syn", 0))
-        verdict = ("QUÉT CỔNG (PortScan)" if is_threat else "AN TOÀN (Benign)") if get_language() == "vi" else ("PORTSCAN" if is_threat else "BENIGN")
+        verdict = tr("verdict_portscan") if is_threat else tr("verdict_benign")
         defs = [
             (time.strftime("%H:%M:%S", time.localtime(t_val)), t_val, Qt.AlignCenter),
             (f"{r.get('src_ip')}:{r.get('src_port')}", str(r.get("src_ip")), Qt.AlignVCenter | Qt.AlignLeft),
@@ -154,13 +154,12 @@ class ForensicView(QFrame):
         self._update_stats_label()
 
     def _update_stats_label(self) -> None:
-        t = f"Total: {len(self.flows_data)} | Showing: {self.table.rowCount()}" if get_language() == "en" else f"Tổng số luồng ghi nhận: {len(self.flows_data)} | Đang hiển thị: {self.table.rowCount()}"
-        self.lbl_stats.setText(t)
+        self.lbl_stats.setText(tr("stats_flows", total=len(self.flows_data), shown=self.table.rowCount()))
 
     def export_csv(self, target_path: str = "") -> str:
         """Export current filtered history to CSV."""
         if not target_path:
-            target_path, _ = QFileDialog.getSaveFileName(self, tr("btn_export_csv"), "edgeguard_forensics.csv", "Tệp CSV (*.csv)")
+            target_path, _ = QFileDialog.getSaveFileName(self, tr("btn_export_csv"), "edgeguard_forensics.csv", tr("csv_filter"))
         if not target_path: return ""
         export_data = [r for r in self.flows_data if self._matches_filter(r)]
         fieldnames = ["timestamp", "src_ip", "src_port", "dst_ip", "dst_port", "proto", "verdict", "confidence", "flow_byts_s", "syn_count"]
@@ -173,12 +172,11 @@ class ForensicView(QFrame):
 
     def update_language(self) -> None:
         """Update texts and headers when language toggles."""
-        is_vi = get_language() == "vi"
-        self.chk_log_queries.setText("Ghi nhận nhật ký mạng" if is_vi else "Log DNS queries")
+        self.chk_log_queries.setText(tr("chk_log_queries"))
         self.txt_filter_ip.setPlaceholderText(tr("filter_placeholder"))
         self._populate_filter_combo()
         self.btn_export.setText(tr("btn_export_csv"))
         self.btn_clear.setText(tr("btn_clear_logs"))
         if hasattr(self, "btn_popout"): self.btn_popout.setText(tr("btn_popout"))
-        cols = ["Time", "Questions", "Answers", "Protocol", "Verdict", "Confidence", "Flow Rate", "SYN"] if not is_vi else self.COLUMNS
-        self.table.setHorizontalHeaderLabels(cols); self._update_stats_label()
+        cols = [tr("col_time"), tr("col_src"), tr("col_dst"), tr("col_proto"), tr("col_verdict"), tr("col_conf"), tr("col_byts"), tr("col_syn")]
+        self.table.setHorizontalHeaderLabels(cols); self._apply_filter()

@@ -3,7 +3,7 @@
 Displays real-time captured network flows, extracted 15-dimensional features,
 AI classification probabilities, and supports CSV export in WARP/macOS style.
 Course: CE340 - AI for Embedded Systems, UIT.
-Lead: Dang Chi Thanh (25730067).
+Lead: Dang Chi Thanh (25730067) & Bui Thi My Cam (25730013).
 """
 
 import csv
@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QComboBox, QDialog, QFileDialog, QHBoxLayout, QHeaderView,
     QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout
 )
+from .i18n import get_language, tr
 from .theme import get_stylesheet, is_system_dark_mode
 from ...config import get_resource_path
 
@@ -34,24 +35,21 @@ class SortableItem(QTableWidgetItem):
 class ForensicWindow(QDialog):
     """Forensic investigation table displaying 15-D network flows and AI predictions."""
 
-    COLUMNS = ["Thời Gian", "Nguồn (IP:Cổng)", "Đích (IP:Cổng)", "Giao Thức", "Kết Luận", "Độ Tin Cậy", "Lưu Lượng (B/s)", "Cờ SYN"]
+    COL_KEYS = ["col_time", "col_src", "col_dst", "col_proto", "col_verdict", "col_conf", "col_byts", "col_syn"]
 
     def __init__(self, parent=None, is_dark: Optional[bool] = None):
         super().__init__(parent)
         self.is_dark = is_system_dark_mode() if is_dark is None else is_dark
         self.flows_data: List[Dict[str, Any]] = []
-        self.setWindowTitle("EdgeGuard NIDS - Nhật Ký Điều Tra & Pháp Y Mạng")
         self.resize(820, 500); self.setMinimumSize(780, 460)
-        self._build_ui(); self.setStyleSheet(get_stylesheet(self.is_dark))
+        self._build_ui(); self.setStyleSheet(get_stylesheet(self.is_dark)); self.update_language()
 
     def showEvent(self, event) -> None:
-        """Sync theme with OS upon opening."""
         super().showEvent(event)
         self.is_dark = is_system_dark_mode()
         self.setStyleSheet(get_stylesheet(self.is_dark)); self._apply_theme_icons()
 
     def _apply_theme_icons(self) -> None:
-        """Update SVG icons based on theme mode."""
         assets_dir = get_resource_path("assets")
         s = "_dark" if self.is_dark else ""
         exp, trs = assets_dir / f"icon_export{s}.svg", assets_dir / f"icon_trash{s}.svg"
@@ -59,21 +57,14 @@ class ForensicWindow(QDialog):
         self.btn_clear.setIcon(QIcon(str(trs if trs.exists() else assets_dir / "icon_trash.svg")))
 
     def _build_ui(self) -> None:
-        """Construct filter bar, table widget, and export controls."""
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 14, 14, 14); layout.setSpacing(10)
+        layout = QVBoxLayout(self); layout.setContentsMargins(14, 14, 14, 14); layout.setSpacing(10)
 
         # Top Controls Toolbar
         top_bar = QHBoxLayout(); top_bar.setSpacing(8)
-        self.txt_filter_ip = QLineEdit(self)
-        self.txt_filter_ip.setPlaceholderText("Lọc theo IP, Cổng, Giao thức..."); self.txt_filter_ip.setClearButtonEnabled(True)
+        self.txt_filter_ip = QLineEdit(self); self.txt_filter_ip.setClearButtonEnabled(True)
         self.txt_filter_ip.textChanged.connect(self._apply_filter)
-
-        self.combo_filter = QComboBox(self)
-        self.combo_filter.addItems(["Tất cả kết luận", "Chỉ mối đe dọa (PortScan)", "Chỉ luồng an toàn (Benign)"])
-        self.combo_filter.currentIndexChanged.connect(self._apply_filter)
-
-        self.btn_export, self.btn_clear = QPushButton("Xuất CSV", self), QPushButton("Xóa Nhật Ký", self)
+        self.combo_filter = QComboBox(self); self.combo_filter.currentIndexChanged.connect(self._apply_filter)
+        self.btn_export, self.btn_clear = QPushButton(self), QPushButton(self)
         for btn, h in ((self.btn_export, self.export_csv), (self.btn_clear, self.clear_logs)):
             btn.setIconSize(QSize(16, 16)); btn.clicked.connect(h)
         self._apply_theme_icons()
@@ -85,53 +76,57 @@ class ForensicWindow(QDialog):
 
         # Flow Records Table
         self.table = QTableWidget(self)
-        self.table.setColumnCount(len(self.COLUMNS)); self.table.setHorizontalHeaderLabels(self.COLUMNS)
-        h = self.table.horizontalHeader()
-        h.setSortIndicatorShown(True); h.setSectionResizeMode(QHeaderView.Interactive); h.setStretchLastSection(True)
+        self.table.setColumnCount(len(self.COL_KEYS))
+        h = self.table.horizontalHeader(); h.setSortIndicatorShown(True)
+        h.setSectionResizeMode(QHeaderView.Interactive); h.setStretchLastSection(True)
         self.table.verticalHeader().setDefaultSectionSize(32); self.table.verticalHeader().setVisible(False)
         self.table.setShowGrid(False); self.table.setAlternatingRowColors(True)
         self.table.setSelectionBehavior(QTableWidget.SelectRows); self.table.setEditTriggers(QTableWidget.NoEditTriggers); self.table.setSortingEnabled(True)
         layout.addWidget(self.table)
 
         # Footer Stats Summary
-        footer = QHBoxLayout()
-        self.lbl_stats = QLabel("Tổng số luồng ghi nhận: 0 | Đang hiển thị: 0", self)
-        self.lbl_stats.setObjectName("subtitleLabel")
-        footer.addWidget(self.lbl_stats); footer.addStretch()
-        layout.addLayout(footer)
+        footer = QHBoxLayout(); self.lbl_stats = QLabel(self); self.lbl_stats.setObjectName("subtitleLabel")
+        footer.addWidget(self.lbl_stats); footer.addStretch(); layout.addLayout(footer)
+
+    def update_language(self) -> None:
+        """Update window title, headers, combo items, and refresh table."""
+        self.setWindowTitle(tr("forensic_title"))
+        self.table.setHorizontalHeaderLabels([tr(k) for k in self.COL_KEYS])
+        self.txt_filter_ip.setPlaceholderText(tr("filter_placeholder"))
+        cur = self.combo_filter.currentIndex()
+        self.combo_filter.blockSignals(True); self.combo_filter.clear()
+        self.combo_filter.addItems([tr("filter_all"), tr("filter_threats"), tr("filter_benign")])
+        if 0 <= cur < self.combo_filter.count(): self.combo_filter.setCurrentIndex(cur)
+        self.combo_filter.blockSignals(False)
+        self.btn_export.setText(tr("btn_export_csv")); self.btn_clear.setText(tr("btn_clear_logs"))
+        self._apply_filter()
 
     def add_flow_record(self, record: Dict[str, Any]) -> None:
-        """Append a newly analyzed flow record and insert row incrementally."""
         self.flows_data.append(record)
         if len(self.flows_data) > 500: self.flows_data.pop(0)
-
-        sorting = self.table.isSortingEnabled()
-        self.table.setSortingEnabled(False)
+        sorting = self.table.isSortingEnabled(); self.table.setSortingEnabled(False)
         try:
             has_filter = bool(self.txt_filter_ip.text().strip()) or (self.combo_filter.currentIndex() != 0)
             if not has_filter or self._matches_filter(record):
                 self.table.insertRow(0); self._set_row_items(0, record)
                 if self.table.rowCount() > 500: self.table.removeRow(self.table.rowCount() - 1)
-        finally:
-            self.table.setSortingEnabled(sorting)
+        finally: self.table.setSortingEnabled(sorting)
         self._update_stats_label()
 
-    def _matches_filter(self, record: Dict[str, Any]) -> bool:
-        """Check if a record satisfies active IP/port search and verdict filters."""
-        q, vf = self.txt_filter_ip.text().strip().lower(), self.combo_filter.currentText()
-        src, dst = f"{record.get('src_ip', '')}:{record.get('src_port', '')}".lower(), f"{record.get('dst_ip', '')}:{record.get('dst_port', '')}".lower()
-        proto, raw = str(record.get("proto", "")).lower(), str(record.get("verdict", "BENIGN")).upper()
+    def _matches_filter(self, r: Dict[str, Any]) -> bool:
+        q, idx = self.txt_filter_ip.text().strip().lower(), self.combo_filter.currentIndex()
+        src, dst = f"{r.get('src_ip', '')}:{r.get('src_port', '')}".lower(), f"{r.get('dst_ip', '')}:{r.get('dst_port', '')}".lower()
+        proto, raw = str(r.get("proto", "")).lower(), str(r.get("verdict", "BENIGN")).upper()
         if q and (q not in src and q not in dst and q not in proto): return False
-        if vf in ("Chỉ mối đe dọa (PortScan)", "Threats Only") and raw != "PORTSCAN": return False
-        if vf in ("Chỉ luồng an toàn (Benign)", "Benign Only") and raw != "BENIGN": return False
+        if idx == 1 and raw != "PORTSCAN": return False
+        if idx == 2 and raw != "BENIGN": return False
         return True
 
     def _set_row_items(self, row_idx: int, r: Dict[str, Any]) -> None:
-        """Format and populate table cells with sortable numeric backing data."""
         t_val, is_threat = r.get("timestamp", time.time()), r.get("verdict") == "PORTSCAN"
         conf, byts = float(r.get("confidence", 0.0)), float(r.get("flow_byts_s") if r.get("flow_byts_s") is not None else r.get("byts_s", 0.0))
         syn = int(r.get("syn_count") if r.get("syn_count") is not None else r.get("syn", 0))
-        display_verdict = "QUÉT CỔNG (PortScan)" if is_threat else "AN TOÀN (Benign)"
+        display_verdict = tr("verdict_portscan") if is_threat else tr("verdict_benign")
 
         cell_defs = [
             (time.strftime("%H:%M:%S", time.localtime(t_val)), t_val, Qt.AlignCenter),
@@ -144,39 +139,29 @@ class ForensicWindow(QDialog):
             (str(syn), syn, Qt.AlignCenter)
         ]
         for col_idx, (text, sort_key, align) in enumerate(cell_defs):
-            item = SortableItem(text)
-            item.setData(Qt.ItemDataRole.UserRole, sort_key); item.setTextAlignment(align)
+            item = SortableItem(text); item.setData(Qt.ItemDataRole.UserRole, sort_key); item.setTextAlignment(align)
             color = "#EF4444" if is_threat else ("#10B981" if col_idx == 4 else None)
             if color:
                 item.setForeground(QColor(color))
-                if col_idx == 4:
-                    f = item.font(); f.setBold(True); item.setFont(f)
+                if col_idx == 4: f = item.font(); f.setBold(True); item.setFont(f)
             self.table.setItem(row_idx, col_idx, item)
 
     def _apply_filter(self) -> None:
-        """Rebuild entire table on explicit user filter interaction."""
-        sorting = self.table.isSortingEnabled()
-        self.table.setSortingEnabled(False)
+        sorting = self.table.isSortingEnabled(); self.table.setSortingEnabled(False)
         try:
-            self.table.setRowCount(0)
-            filtered = [r for r in self.flows_data if self._matches_filter(r)]
+            self.table.setRowCount(0); filtered = [r for r in self.flows_data if self._matches_filter(r)]
             self.table.setRowCount(len(filtered))
-            for row_idx, r in enumerate(reversed(filtered)):
-                self._set_row_items(row_idx, r)
-        finally:
-            self.table.setSortingEnabled(sorting)
+            for row_idx, r in enumerate(reversed(filtered)): self._set_row_items(row_idx, r)
+        finally: self.table.setSortingEnabled(sorting)
         self._update_stats_label()
 
     def _update_stats_label(self) -> None:
-        """Refresh summary label at footer."""
-        self.lbl_stats.setText(f"Tổng số luồng ghi nhận: {len(self.flows_data)} | Đang hiển thị: {self.table.rowCount()}")
+        self.lbl_stats.setText(tr("stats_flows", total=len(self.flows_data), shown=self.table.rowCount()))
 
     def export_csv(self, target_path: str = "") -> str:
-        """Export current forensic history to a CSV file."""
         if not target_path:
-            target_path, _ = QFileDialog.getSaveFileName(self, "Xuất CSV", "edgeguard_forensics.csv", "Tệp CSV (*.csv)")
+            target_path, _ = QFileDialog.getSaveFileName(self, tr("btn_export_csv"), "edgeguard_forensics.csv", tr("csv_filter"))
         if not target_path: return ""
-
         export_data = [r for r in self.flows_data if self._matches_filter(r)]
         fieldnames = ["timestamp", "src_ip", "src_port", "dst_ip", "dst_port", "proto", "verdict", "confidence", "flow_byts_s", "syn_count"]
         with open(target_path, "w", newline="", encoding="utf-8") as f:
@@ -185,5 +170,4 @@ class ForensicWindow(QDialog):
         return target_path
 
     def clear_logs(self) -> None:
-        """Clear all stored flow logs."""
         self.flows_data.clear(); self.table.setRowCount(0); self._update_stats_label()
