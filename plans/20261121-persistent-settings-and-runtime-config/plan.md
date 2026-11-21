@@ -29,13 +29,13 @@ It establishes an atomic, cross-platform persistence layer (`settings_manager.py
 
 ## 3. Phase Breakdown
 
-- [x] [Phase 01: Settings Storage Manager & i18n Bootstrapping](file:///Users/tcdtist/dev/uit/ce340/assignments/final_exam/plans/20261121-persistent-settings-and-runtime-config/phase-01-settings-storage-and-i18n.md)
+- [x] [Phase 01: Settings Storage Manager & i18n Bootstrapping](phase-01-settings-storage-and-i18n.md)
   * Implemented `src/settings_manager.py` (116 lines).
   * Supported macOS, Linux, Windows and `$SUDO_USER` path detection.
   * Atomic writes with temporary file replacement.
   * Integrated into `src/ui/gui/i18n.py`.
   * Unit tests in `tests/test_settings_manager.py`.
-- [x] [Phase 02: Runtime Controller & Dynamic Sniffer Re-binding](file:///Users/tcdtist/dev/uit/ce340/assignments/final_exam/plans/20261121-persistent-settings-and-runtime-config/phase-02-runtime-controller-and-sniffer-switch.md)
+- [x] [Phase 02: Runtime Controller & Dynamic Sniffer Re-binding](phase-02-runtime-controller-and-sniffer-switch.md)
   * Implemented `TrayApp.set_interface(new_iface)`.
   * Wired `AppController` startup hydration and save signals.
   * Passed `initial_settings` to `SettingsWindow`.
