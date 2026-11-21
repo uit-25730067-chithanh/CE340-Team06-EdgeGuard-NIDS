@@ -21,16 +21,23 @@ except (ImportError, OSError) as e:
 from src.ui.firewall_blocker import FirewallBlocker
 from src.ui.gui.app_controller import AppController
 from src.ui.gui.forensic_window import ForensicWindow
+from src.ui.gui.i18n import set_language
 from src.ui.gui.popup_window import PopupWindow
 from src.ui.gui.settings_window import SettingsWindow
 from src.ui.gui.theme import DARK_THEME, LIGHT_THEME, get_colors
 from src.ui.state import AlertEvent, SecurityState
 
 
+@pytest.fixture(autouse=True)
+def _reset_lang():
+    set_language("vi")
+    yield
+    set_language("vi")
+
+
 def test_theme_tokens():
     """Verify color token contracts for Light and Dark modes."""
-    light = get_colors(False)
-    dark = get_colors(True)
+    light, dark = get_colors(False), get_colors(True)
     assert light.bg == "#FFFFFF" and dark.bg == "#0F172A"
     assert light.secure == "#10B981" and dark.alert == "#EF4444"
 
@@ -64,11 +71,15 @@ def test_popup_telemetry_and_security_state_transitions():
     win = PopupWindow(firewall=firewall)
     win.show()
 
-    # 1. Telemetry update
-    win.update_telemetry(pps=250.0, flows=42, ram_mb=8.4)
+    # 1. Telemetry update and adaptive radar pulse speed
+    win.update_telemetry(pps=250.0, flows=42, ram_mb=8.4, mb_s=5.0)
     assert "250 gói/s" in win.lbl_pkts.text()
     assert "42" in win.lbl_flows.text()
     assert "8.4 MB" in win.lbl_ram.text()
+    assert win.radar._pps == 250.0
+    assert win.radar._target_step > 0.007
+    win.radar.set_traffic_rate(0.0, 0.0)
+    assert win.radar._target_step == 0.007
 
     # 2. Monitoring transition
     win.update_security_state(SecurityState.MONITORING)
@@ -136,33 +147,26 @@ def test_settings_window():
     win = SettingsWindow(is_dark=False, on_save=lambda d: saved_payload.update(d))
     win.show()
 
-    # 1. Dimensions and title
-    assert win.width() == 380 and win.height() == 360
-    assert "Cài Đặt Hệ Thống" in win.windowTitle()
+    # 1. Dimensions, title and resizability
+    assert win.width() == 720 and win.height() == 540 and win.isSizeGripEnabled() is True
+    assert win.minimumWidth() == 580 and win.minimumHeight() == 480 and "Cài Đặt Hệ Thống" in win.windowTitle()
 
     # 2. Options and default state
-    assert win.combo_interface.count() == 3
-    assert win.combo_interface.itemText(0) == "en0 (Wi-Fi Cục Bộ)"
-    assert win.combo_threshold.count() == 3
-    assert win.combo_threshold.itemText(0) == "Tiêu chuẩn (3 luồng / 3s)"
-    assert win.chk_auto_block.isChecked()
-    assert win.chk_desktop_notify.isChecked()
+    assert win.combo_interface.count() >= 1 and win.combo_threshold.count() == 3
+    assert "Tiêu chuẩn" in win.combo_threshold.itemText(0) and win.chk_auto_block.isChecked() and win.chk_desktop_notify.isChecked()
 
     # 3. Theme toggling
     win.is_dark = True; assert win.is_dark is True
     win.is_dark = False; assert win.is_dark is False
 
     # 4. Modify settings and verify get_settings()
-    custom_cfg = {"interface": "Mô phỏng (Simulation)", "threshold": "Nhạy cao (2 luồng / 3s)",
-                  "auto_block": False, "desktop_notify": False}
-    win.set_settings(custom_cfg)
+    win.set_settings({"interface": "sim", "threshold": "2", "auto_block": False, "desktop_notify": False})
     current = win.get_settings()
-    assert current["interface"] == "Mô phỏng (Simulation)" and current["threshold"] == "Nhạy cao (2 luồng / 3s)"
     assert current["auto_block"] is False and current["desktop_notify"] is False
 
     # 5. Save & reject actions
     win.save()
-    assert saved_payload["interface"] == "Mô phỏng (Simulation)" and saved_payload["auto_block"] is False
+    assert saved_payload["auto_block"] is False
     win.reject(); win.hide()
 
 

@@ -7,10 +7,14 @@ from typing import Any, Dict, Optional
 from PySide6.QtCore import QObject, QTimer, Signal
 from PySide6.QtWidgets import QApplication, QSystemTrayIcon
 
+from ...capture.trigger_listener import TriggerListener
+from ...settings_manager import load_user_settings, save_user_settings
 from ..firewall_blocker import FirewallBlocker
+from ..notification import send_direct_notification
 from ..state import AlertEvent, SecurityState
 from ..tray_app import TrayApp
 from .forensic_window import ForensicWindow
+from .i18n import set_language, tr
 from .popup_window import PopupWindow
 from .settings_window import SettingsWindow
 from .tray_icon import EdgeGuardTrayIcon
@@ -19,180 +23,170 @@ from .tray_icon import EdgeGuardTrayIcon
 class AppController(QObject):
     """Thread-safe glue controller connecting network pipeline to Qt desktop UI."""
 
-    sig_telemetry = Signal(float, int, float, float)
+    sig_telemetry = Signal(float, int, float, float, float)
     sig_state_changed = Signal(object, object)
     sig_flow_logged = Signal(dict)
+    sig_cli_trigger = Signal(str)
 
     def __init__(self, mode: str = "int8", simulate: bool = True, interface: Optional[str] = None, dry_run: bool = True):
         super().__init__()
-        self.mode = mode
-        self.simulate = simulate
-        self.interface = interface or "en0"
-        self._running = False
-        self._last_pkt_count = 0
-        self._last_time = time.time()
+        self.settings = load_user_settings()
+        self.mode, self.simulate = mode, simulate
+        self.interface = interface if interface is not None else self.settings.get("interface", "en0")
+        self.auto_block = bool(self.settings.get("auto_block", True))
+        self.desktop_notify = bool(self.settings.get("desktop_notify", True))
+        set_language(self.settings.get("language", "vi"))
+        self._running, self._last_pkt_count, self._last_byte_count = False, 0, 0
+        self._last_time, self.flow_history = time.time(), []
 
         self.firewall = FirewallBlocker(dry_run=dry_run)
         self.tray_app = TrayApp(
-            interface=self.interface,
-            mode=self.mode,
-            simulate=self.simulate,
-            threshold=3,
-            window_sec=3.0,
-            on_alert=self._on_tray_alert,
-            on_state_change=self._on_tray_state_change,
-            on_flow=self._on_tray_flow,
-            enable_os_notification=False,
+            interface=self.interface, mode=self.mode, simulate=self.simulate,
+            threshold=int(self.settings.get("threshold", 3)), window_sec=3.0, on_alert=self._on_tray_alert,
+            on_state_change=self._on_tray_state_change, on_flow=self._on_tray_flow,
+            enable_os_notification=self.desktop_notify,
         )
 
         # UI Components
-        self.forensic_win = ForensicWindow()
+        self.forensic_win = ForensicWindow(); self.forensic_win.btn_clear.clicked.connect(self.flow_history.clear)
         self.settings_win: Optional[SettingsWindow] = None
         self.popup = PopupWindow(firewall=self.firewall, on_open_forensics=self.open_forensics,
                                  on_open_settings=self.open_settings, on_toggle_guard=self.toggle_guard)
         self.tray = EdgeGuardTrayIcon(on_toggle_popup=self.toggle_popup)
+        self.trigger_listener = TriggerListener(on_trigger=self.sig_cli_trigger.emit)
+        self.sig_cli_trigger.connect(self._on_cli_trigger)
 
         # Wire Signals
-        self.sig_telemetry.connect(self.popup.update_telemetry)
-        self.sig_state_changed.connect(self._on_state_changed)
-        self.sig_flow_logged.connect(self.forensic_win.add_flow_record)
-        self.tray.action_forensics.triggered.connect(self.open_forensics)
-        self.tray.action_settings.triggered.connect(self.open_settings)
+        for sig, slot in ((self.sig_telemetry, self.popup.update_telemetry), (self.sig_state_changed, self._on_state_changed), (self.sig_flow_logged, self._on_flow_logged)): sig.connect(slot)
+        for act, slot in ((self.tray.action_forensics, self.open_forensics), (self.tray.action_settings, self.open_settings), (self.tray.action_quit, self.stop)): act.triggered.connect(slot)
         self.tray.action_toggle_guard.triggered.connect(lambda: self.toggle_guard(self.tray_app.is_paused))
-        self.tray.action_quit.triggered.connect(self.stop)
         self.tray.messageClicked.connect(self.toggle_popup)
-
-        # Telemetry Timer (every 500 ms)
-        self.timer = QTimer(self)
-        self.timer.timeout.connect(self._emit_telemetry)
+        self.timer = QTimer(self); self.timer.timeout.connect(self._emit_telemetry)
 
     def start(self) -> None:
         """Launch background NIDS pipeline and show system tray icon."""
         self._running = True
-        self.tray.show()
-        self.timer.start(500)
-        self.tray_app.start()
-        self.tray.showMessage(
-            "EdgeGuard NIDS",
-            "Hệ thống giám sát Wi-Fi đã khởi động trên khay hệ thống.",
-            QSystemTrayIcon.MessageIcon.Information,
-            2000
-        )
+        self.tray.show(); self.timer.start(500); self.tray_app.start(); self.trigger_listener.start()
+        self.tray.showMessage("EdgeGuard NIDS", tr("tray_started_msg"), QSystemTrayIcon.MessageIcon.Information, 2000)
 
     def stop(self) -> None:
         """Gracefully terminate background workers and exit application."""
         self._running = False
-        self.timer.stop()
-        self.tray_app.stop()
-        self.firewall.clear_all()
+        self.timer.stop(); self.trigger_listener.stop(); self.tray_app.stop(); self.firewall.clear_all()
         app = QApplication.instance()
-        if app:
-            app.quit()
+        if app: app.quit()
 
     def toggle_guard(self, active: bool) -> None:
         """Synchronize pause/resume across TrayApp and UI widgets."""
-        if active:
-            self.tray_app.resume()
-            if not self.popup._guard_active: self.popup.toggle_guard()
-        else:
-            self.tray_app.pause()
-            if self.popup._guard_active: self.popup.toggle_guard()
+        self.tray_app.resume() if active else self.tray_app.pause()
+        if self.popup._guard_active != active: self.popup.toggle_guard()
 
     def toggle_popup(self) -> None:
-        """Show or hide the pop-up utility window anchored to Menu Bar."""
-        if self.popup.isVisible():
-            self.popup.hide()
-        else:
-            tray_rect = self.tray.geometry()
-            if tray_rect.isValid() and not tray_rect.isEmpty():
-                x = int(tray_rect.x() + tray_rect.width() / 2 - self.popup.width() / 2)
-                y = int(tray_rect.bottom() + 4)
-            else:
-                screen = QApplication.primaryScreen().availableGeometry()
-                x = int(screen.right() - self.popup.width() - 20)
-                y = int(screen.top() + 4)
-            self.popup.move(x, y)
-            self.popup.show()
-            self.popup.raise_()
-            self.popup.activateWindow()
+        self.popup.toggle_blossom(self.tray.geometry())
 
     def open_forensics(self) -> None:
-        """Open forensic flow investigation window."""
-        self.forensic_win.show()
-        self.forensic_win.raise_()
-        self.forensic_win.activateWindow()
+        self.forensic_win.show(); self.forensic_win.raise_(); self.forensic_win.activateWindow()
+
+    def _on_flow_logged(self, record: dict) -> None:
+        self.flow_history.append(record)
+        if len(self.flow_history) > 500: self.flow_history.pop(0)
+        self.forensic_win.add_flow_record(record)
+        if self.settings_win: self.settings_win.add_flow_record(record)
 
     def open_settings(self) -> None:
         """Open settings configuration window."""
         if not self.settings_win:
-            self.settings_win = SettingsWindow(is_dark=self.popup.is_dark)
+            self.settings_win = SettingsWindow(is_dark=self.popup.is_dark, initial_settings=self.settings,
+                                               on_quit=self.stop, on_open_forensics=self.open_forensics)
+            for rec in self.flow_history: self.settings_win.add_flow_record(rec)
             self.settings_win.settings_saved.connect(self._on_settings_saved)
+            self.settings_win.language_changed.connect(self._on_language_changed)
+            self.settings_win.quit_requested.connect(self.stop)
+            self.settings_win.sig_test_warn.connect(lambda: self.trigger_warning_scenario())
+            self.settings_win.sig_test_attack.connect(lambda: self.trigger_test_attack())
+            self.settings_win.forensic_view.btn_clear.clicked.connect(self.flow_history.clear)
         else:
             self.settings_win.is_dark = self.popup.is_dark
-        self.settings_win.show()
-        self.settings_win.raise_()
-        self.settings_win.activateWindow()
+        self.settings_win.show(); self.settings_win.raise_(); self.settings_win.activateWindow()
+
+    def _on_cli_trigger(self, cmd: str) -> None:
+        parts = cmd.split(":")
+        act, ip = parts[0].strip().upper(), parts[1].strip() if len(parts) > 1 else "192.168.1.189"
+        self.trigger_warning_scenario(src_ip=ip) if "WARN" in act or "PROBE" in act else self.trigger_test_attack(src_ip=ip)
+
+    def trigger_warning_scenario(self, src_ip: str = "192.168.1.189", auto_revert_sec: float = 6.0) -> None:
+        """Inject simulated single-port reconnaissance probe (Warning / Yellow state)."""
+        self.tray_app.sniffer.inject_attack_burst(src_ip, [80])
+        self.popup._pinned_for_alert = True; self.popup.update_security_state(SecurityState.MONITORING)
+        self.tray.set_security_state(SecurityState.MONITORING, threat_count=1)
+        self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
+        if self.desktop_notify: send_direct_notification(tr("notify_warn_title"), tr("notify_warn_body", ip=src_ip))
+        if auto_revert_sec > 0: QTimer.singleShot(int(auto_revert_sec * 1000), lambda: self.revert_test_attack(src_ip))
+
+    def trigger_test_attack(self, src_ip: str = "192.168.1.189", auto_revert_sec: float = 8.0) -> None:
+        """Inject simulated PortScan attack scenario (Alert / Red state)."""
+        self.tray_app.sniffer.inject_attack_burst(src_ip, [22, 80, 443, 8080, 3389])
+        ev = AlertEvent(time.time(), src_ip, "192.168.1.100", [22, 80, 443, 8080, 3389], 5, 0.994)
+        self.popup._pinned_for_alert = True; self.popup.update_security_state(SecurityState.ALERT, ev)
+        self.tray.set_security_state(SecurityState.ALERT, threat_count=5)
+        self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
+        if self.auto_block and not self.firewall.is_blocked(src_ip): self.firewall.block_ip(src_ip)
+        if self.desktop_notify: send_direct_notification(tr("notify_alert_title"), tr("notify_alert_body", ip=src_ip, count=5), sound="Ping")
+        if auto_revert_sec > 0: QTimer.singleShot(int(auto_revert_sec * 1000), lambda: self.revert_test_attack(src_ip))
+
+    def revert_test_attack(self, src_ip: str = "192.168.1.189") -> None:
+        """Teardown & Revert: Unblock IP, purge threat window, and restore SECURE state."""
+        if self.firewall.is_blocked(src_ip): self.firewall.unblock_ip(src_ip)
+        self.tray_app.tracker.reset_ip(src_ip); self.tray_app.set_state(SecurityState.SECURE)
+        self.popup._pinned_for_alert = False; self.popup.update_security_state(SecurityState.SECURE, None)
+        self.tray.set_security_state(SecurityState.SECURE, threat_count=self.tray_app.tracker.total_threats)
+
+    def _on_language_changed(self, lang_code: str = "") -> None:
+        self.popup.update_language(); self.tray.update_language(); self.forensic_win.update_language()
 
     def _on_settings_saved(self, data: dict) -> None:
-        """Apply user configuration changes to live engine."""
+        self.settings.update(data); save_user_settings(self.settings)
         if "threshold" in data:
-            self.tray_app.threshold = int(data["threshold"])
-            self.tray_app.tracker.syn_alert_threshold = int(data["threshold"])
+            th = int(data["threshold"]); self.tray_app.threshold = th; self.tray_app.tracker.syn_alert_threshold = th
         if "interface" in data and data["interface"]:
-            self.interface = data["interface"]
+            if data["interface"] != self.interface:
+                self.interface = data["interface"]; self.tray_app.set_interface(self.interface)
+        if "auto_block" in data: self.auto_block = bool(data["auto_block"])
+        if "desktop_notify" in data:
+            self.desktop_notify = bool(data["desktop_notify"]); self.tray_app.enable_os_notification = self.desktop_notify
+        if "language" in data: self._on_language_changed(data["language"])
+        else: self.popup.update_language()
 
-    def _on_tray_alert(self, event: AlertEvent) -> None:
-        """Callback from TrayApp when an intrusion event is detected."""
-        self.sig_state_changed.emit(SecurityState.ALERT, event)
-        record = {
-            "timestamp": event.timestamp,
-            "src_ip": event.src_ip,
-            "src_port": 0,
-            "dst_ip": event.dst_ip,
-            "dst_port": event.ports[0] if event.ports else 0,
-            "proto": "TCP",
-            "verdict": "PORTSCAN",
-            "confidence": float(event.confidence),
-            "flow_byts_s": 0.0,
-            "syn_count": 1,
-        }
-        self.sig_flow_logged.emit(record)
+    def _on_tray_alert(self, ev: AlertEvent) -> None:
+        self.sig_state_changed.emit(SecurityState.ALERT, ev)
+        self.sig_flow_logged.emit({"timestamp": ev.timestamp, "src_ip": ev.src_ip, "src_port": 0, "dst_ip": ev.dst_ip,
+                                   "dst_port": ev.ports[0] if ev.ports else 0, "proto": "TCP",
+                                   "verdict": "PORTSCAN", "confidence": float(ev.confidence), "flow_byts_s": 0.0, "syn_count": 1})
 
-    def _on_tray_flow(self, record: Dict[str, Any]) -> None:
-        """Forward sampled flow record from TrayApp to GUI flow logger."""
-        self.sig_flow_logged.emit(record)
-
-    def _on_tray_state_change(self, prev: SecurityState, new_state: SecurityState) -> None:
-        """Callback from TrayApp when security state changes."""
-        self.sig_state_changed.emit(new_state, None)
+    def _on_tray_flow(self, record: Dict[str, Any]) -> None: self.sig_flow_logged.emit(record)
+    def _on_tray_state_change(self, prev: SecurityState, new_state: SecurityState) -> None: self.sig_state_changed.emit(new_state, None)
 
     def _on_state_changed(self, state: SecurityState, event: Optional[AlertEvent]) -> None:
         """Handle state change across popup and tray icon."""
         self.popup.update_security_state(state, event)
         self.tray.set_security_state(state, threat_count=self.tray_app.tracker.total_threats)
-        if state == SecurityState.ALERT and event:
-            self.tray.showMessage(
-                "[EdgeGuard] Phát hiện quét cổng",
-                f"Phát hiện hành vi quét cổng từ IP {event.src_ip} ({int(event.flow_count)} luồng bất thường)",
-                QSystemTrayIcon.MessageIcon.Warning,
-                3000,
-            )
-            if not self.popup.isVisible():
-                self.popup.show()
-                self.popup.raise_()
-                self.popup.activateWindow()
+        if state == SecurityState.MONITORING:
+            self.popup._pinned_for_alert = True
+            if self.desktop_notify: send_direct_notification(tr("notify_warn_title"), tr("notify_warn_body", ip="network"))
+            self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
+        elif state == SecurityState.ALERT and event:
+            self.popup._pinned_for_alert = True
+            if self.auto_block and not self.firewall.is_blocked(event.src_ip): self.firewall.block_ip(event.src_ip)
+            if self.desktop_notify:
+                send_direct_notification(tr("notify_alert_title"), tr("notify_alert_body", ip=event.src_ip, count=int(event.flow_count)), sound="Ping")
+            self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
 
     def _emit_telemetry(self) -> None:
         """Emit periodic system resource metrics to UI based on real process telemetry."""
         telemetry = self.tray_app.get_telemetry()
-        now = time.time()
-        dt = max(0.001, now - self._last_time)
-        curr_pkts = telemetry.get("packets", 0)
+        now = time.time(); dt = max(0.001, now - self._last_time)
+        curr_pkts, curr_bytes = telemetry.get("packets", 0), telemetry.get("bytes", 0)
         pps = max(0.0, (curr_pkts - self._last_pkt_count) / dt)
-        self._last_pkt_count = curr_pkts
-        self._last_time = now
-
-        flows = telemetry.get("flows", 0)
-        ram_delta_mb = telemetry.get("ram_delta_mb", 0.0)
-        ram_total_mb = telemetry.get("ram_mb", 0.0)
-        self.sig_telemetry.emit(pps, flows, ram_delta_mb, ram_total_mb)
+        mb_s = max(0.0, ((curr_bytes - self._last_byte_count) / dt) / (1024 * 1024))
+        self._last_pkt_count, self._last_byte_count, self._last_time = curr_pkts, curr_bytes, now
+        self.sig_telemetry.emit(pps, telemetry.get("flows", 0), telemetry.get("ram_delta_mb", 0.0), telemetry.get("ram_mb", 0.0), mb_s)

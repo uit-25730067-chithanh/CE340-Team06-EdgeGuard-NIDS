@@ -34,15 +34,23 @@ dependencies: ["03"]
 
 2. **Bộ Kiểm Thử Tự Động Giao Diện Headless (`tests/test_gui_app.py`):**
    - Sử dụng `pytest-qt` hoặc fixture `QApplication` chế độ `QT_QPA_PLATFORM=offscreen`.
-   - Kiểm thử toàn diện: Khởi tạo Pop-up, click đổi theme, chuyển đổi trạng thái radar, và mở cửa sổ Forensic Log.
+   - Kiểm thử toàn diện: Khởi tạo Pop-up, click đổi theme, chuyển đổi trạng thái radar, và mở cửa sổ Forensic Log / SettingsWindow.
 
-3. **Kịch Bản Đóng Gói Ứng Dụng Độc Lập (`scripts/build_desktop_app.py`):**
+3. **Kịch Bản Kiểm Thử Xâm Nhập Biên Độc Lập (`scripts/test_intrusion_scenario.py`):**
+   - Script Python CLI chạy kiểm thử trực tiếp chuỗi phản ứng an ninh biên end-to-end:
+     + Bơm 12 luồng Benign an toàn -> kiểm chứng tỷ lệ phân loại 100% An Toàn.
+     + Kích hoạt tấn công SYN Scan 5 cổng từ IP `192.168.1.189`.
+     + Đo đạc độ trễ suy luận AI 1D-CNN INT8 (< 0.5 ms SLA).
+     + Kiểm tra debounce ThreatTracker kích hoạt chuông Ping và Desktop Notification macOS.
+     + Kiểm tra tường lửa cô lập địa chỉ IP kẻ tấn công.
+
+4. **Kịch Bản Đóng Gói Ứng Dụng Độc Lập (`scripts/build_desktop_app.py`):**
    - Sử dụng `pyinstaller` cấu hình build one-folder / one-file độc lập:
-     + macOS: Xuất bundle `EdgeGuard.app` (cấu hình `LSUIElement=True` để ẩn icon ở Dock, chỉ hiện ở Menu Bar) và tạo file `.dmg`.
+     + macOS: Xuất bundle `EdgeGuard.app` (cấu hình `LSUIElement=True` để ẩn icon ở Dock, chỉ hiện ở Menu Bar), tạo file `.dmg` và hỗ trợ cài đè trực tiếp vào `/Applications/EdgeGuard.app`.
      + Windows: Xuất file thực thi `EdgeGuard.exe` nhúng sẵn icon và không hiện cửa sổ dòng lệnh đen (`--noconsole`).
    - Đảm bảo file phân phối tự mang theo mô hình ONNX INT8 và bộ assets không bị thất lạc đường dẫn.
 
-4. **Kiểm Định Khép Lại Toàn Diện:**
+5. **Kiểm Định Khép Lại Toàn Diện:**
    - Chạy `python3 verify_final.py` kiểm định 7 tầng đạt 100% Passed.
 
 ---
@@ -51,5 +59,6 @@ dependencies: ["03"]
 
 - [x] 5 ảnh chụp màn hình thực tế đầy đủ trong `reports/screenshots/` và được thẩm định đạt chuẩn UX.
 - [x] Bộ kiểm thử `tests/test_gui_app.py` chạy mượt mà trong môi trường headless (`QT_QPA_PLATFORM=offscreen`).
-- [x] Script đóng gói `scripts/build_desktop_app.py` chạy thành công.
+- [x] Kịch bản kiểm thử độc lập `scripts/test_intrusion_scenario.py` chạy thành công với mã thoát 0.
+- [x] Script đóng gói `scripts/build_desktop_app.py` xuất file `.dmg` và bundle `.app` thành công.
 - [x] Bộ kiểm tra `verify_final.py` đạt 7/7 tầng PASSED 100%.

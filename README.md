@@ -52,7 +52,7 @@ Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 🧮 **Phase 04 INT8 & Benchmark Harness:** Mô hình lượng tử hóa động (dynamic `QUInt8`) `edgeguard_int8.onnx` (15.61 KB, trọng số 7,868 B, giảm 3.86x trọng số và 50.69% dung lượng so với FP32), holdout đạt accuracy 98.50%, trên 108,611 luồng CIC đồng thuận nhãn 99.97% với FP32. Hạ tầng `BenchmarkHarness` đo đạc 1,000 runs độc lập xác nhận: Raw Model Latency FP32 mean 6.55 µs (152,671 fps) vs INT8 mean 12.40 µs (80,645 fps); Pipeline Throughput FP32 47,869.8 fps vs INT8 34,626.0 fps; Dynamic RAM RSS delta đơn luồng tuần tự đạt FP32 6.12 MB vs INT8 6.55 MB (đạt chuẩn nhúng <= 10.0 MB), xuất báo cáo JSON chuẩn RFC 8259.
 * 🛡️ **Phase 06 Tray Guard:** hoàn thiện ứng dụng khay hệ thống đồ họa PySide6 Desktop GUI (`src/ui/gui/`), cửa sổ Pop-up 340x460px với Radar sóng tỏa động độc bản, cửa sổ Cài Đặt Hệ Thống 380x360px, cửa sổ Forensic Log 820x500px hiển thị 15 đặc trưng & xuất CSV, module chặn tường lửa `FirewallBlocker` (macOS/Windows) với cơ chế bảo vệ Gateway/DNS, bộ vector assets SVG gốc, máy trạng thái an ninh (🟢 SECURE, 🟡 MONITORING, 🔴 ALERT) kèm trạng thái Tạm dừng bảo vệ, bộ 8 ảnh Retina 2x kiểm định toàn diện, đáp ứng nghiêm ngặt SLA RAM <= 35.0 MB và độ trễ phản hồi cảnh báo 0.022 ms (< 50 ms).
 * 🩹 **Sửa chuẩn hóa (16/11/2026):** `FlowExtractor.normalize_vector` cắt giá trị < -1 về -1 thay vì giữ nguyên số âm (10 luồng CIC lỗi từng đưa giá trị tới -1.93e8 vào mô hình). Train và holdout không có giá trị < -1, nên mô hình FP32 huấn luyện lại trùng từng byte với bản trước.
-* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đang thẩm định và hoàn thiện 7/12 phase (Phase 00, 01, 02, 03, 04, 05 đã nghiệm thu; PR #26 đã merged; Phase 06 đang mở tại PR #25). Bộ kiểm thử tự động đạt **120 passed, 1 skipped trên tổng 121 test items (100% tỷ lệ pass khả dụng)** khi chạy local (18/18 test lượng tử hóa INT8, 10/10 test inference ONNX CPU, 8/8 test inference engine, 9/9 test benchmark harness & RFC 8259, 10/10 test tường lửa, 6/6 test headless GUI & settings controller, 15/15 test khay hệ thống TrayApp & máy trạng thái hợp nhất, 3/3 test sniffer ring buffer, 6/6 test sniffer headers, 9/9 test flow extractor 15 chiều, 4/4 test hồi quy live pipeline, 7/7 test huấn luyện baseline, 5/5 test feature ablation, 7/7 test environment, 3/3 test dataset integrity). Công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
+* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đang thẩm định và hoàn thiện 7/12 phase (Phase 00, 01, 02, 03, 04, 05 đã nghiệm thu; PR #26 đã merged; Phase 06 đang mở tại PR #25). Bộ kiểm thử tự động đạt **125 passed, 1 skipped trên tổng 126 test items (100% tỷ lệ pass khả dụng)** khi chạy local (18/18 test lượng tử hóa INT8, 10/10 test inference ONNX CPU, 8/8 test inference engine, 9/9 test benchmark harness & RFC 8259, 10/10 test tường lửa, 11/11 test headless GUI & settings controller, 15/15 test khay hệ thống TrayApp & máy trạng thái hợp nhất, 3/3 test sniffer ring buffer, 6/6 test sniffer headers, 9/9 test flow extractor 15 chiều, 4/4 test hồi quy live pipeline, 7/7 test huấn luyện baseline, 5/5 test feature ablation, 7/7 test environment, 3/3 test dataset integrity). Công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
 
 ```mermaid
 gantt
@@ -139,7 +139,7 @@ CE340-Team06-EdgeGuard-NIDS/
 pip install -r requirements.txt
 ```
 
-### 2. Chạy Kiểm Thử Tự Động (71/71 Unit Tests Passed)
+### 2. Chạy Kiểm Thử Tự Động (120 Passed, 1 Skipped - 100% Passed)
 ```bash
 python3 -m pytest draft/edgeguard-app/tests
 # Hoặc chạy nhanh trong thư mục draft/edgeguard-app/:
@@ -151,26 +151,27 @@ pytest
 python3 scripts/measure_latency.py
 ```
 
-### 4. Chạy Thử Ứng Dụng Desktop EdgeGuard (Chế Độ Mô Phỏng 0 VNĐ - Sprint 3)
+### 4. Chạy Thử Ứng Dụng Desktop EdgeGuard
 ```bash
-# Lệnh chạy ứng dụng khay hệ thống thời gian thực (đã hoàn thiện ở Phase 06)
 cd draft/edgeguard-app
-python3 main.py --mode int8 --simulate --duration 5
+# Chạy giao diện đồ họa Desktop Tray GUI (Mô phỏng 0 VNĐ):
+python3 main.py --gui --mode int8 --simulate # hoặc ./run_gui.sh
+# Chạy giao diện đồ họa bắt gói tin thật (cần root / admin):
+sudo python3 main.py --gui --mode int8 --interface en0
+# Chạy chế độ console daemon không đồ họa (CLI Mode):
+python3 main.py --cli --mode int8 --simulate --duration 5
 ```
 
 ### 5. Kiểm Định 7 Tầng Toàn Diện & Đóng Gói Nghiệm Thu
 ```bash
-# Kiểm định toàn diện repo (7 tầng)
-python3 verify_final.py
-
-# Đóng gói file nộp bài chuẩn UIT
-python3 build_submit_package.py
+python3 verify_final.py          # Kiểm định toàn diện repo (7 tầng)
+python3 build_submit_package.py  # Đóng gói file nộp bài chuẩn UIT
 ```
 
 ### 6. Tải Bản Cài Đặt Độc Lập Đa Nền Tảng (GitHub Releases)
 Người dùng và hội đồng thẩm định có thể tải trực tiếp bản cài đặt thực thi độc lập (Standalone Installer) tại [GitHub Releases](https://github.com/uit-25730067-chithanh/CE340-Team06-EdgeGuard-NIDS/releases):
-* **macOS:** `EdgeGuard-macOS.dmg` (Kéo-thả `EdgeGuard.app` vào `/Applications`).
-* **Windows:** `EdgeGuard-Windows.exe` (Chạy trực tiếp không cần cài đặt Python).
+* **macOS:** `EdgeGuard-macOS.dmg` (Kéo-thả `EdgeGuard.app` vào `/Applications`. Nếu Gatekeeper hiển thị cảnh báo, mở Terminal chạy `xattr -cr /Applications/EdgeGuard.app`).
+* **Windows:** `EdgeGuard-Windows.exe` (Chạy trực tiếp không cần cài đặt Python. Yêu cầu cài trước driver **Npcap** ở chế độ WinPcap compatible mode và nhấp chuột phải chọn "Run as administrator").
 * **Mã băm kiểm tra:** `checksums.sha256` đi kèm mỗi bản phát hành.
 * Hướng dẫn chi tiết: [`release/Install_Guide.txt`](./release/Install_Guide.txt).
 

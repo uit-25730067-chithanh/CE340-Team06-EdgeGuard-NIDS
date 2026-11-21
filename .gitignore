@@ -12,6 +12,7 @@ credentials.json
 node_modules/
 dist/
 build/
+*.spec
 __pycache__/
 *.py[cod]
 .venv/

@@ -25,9 +25,9 @@ dependencies: []
 
 2. **Thiết Kế Vector Assets Đa Độ Phân Giải (`assets/`):**
    - Thiết kế 3 trạng thái biểu tượng theo chuẩn bảo mật và Apple Human Interface Guidelines:
-     + `icon_secure.svg`: Lá chắn xanh lục viền mềm (`#10B981`), biểu thị mạng an toàn.
-     + `icon_monitoring.svg`: Lá chắn vàng cam hổ phách (`#F59E0B`), biểu thị đang quét hoặc phát hiện lưu lượng nghi vấn.
-     + `icon_alert.svg`: Lá chắn đỏ rực rỡ (`#EF4444`) kèm dấu chấm than cảnh báo xâm nhập.
+     + `icon_secure.svg`: Biểu tượng bảo vệ xanh lục viền mềm (`#10B981`), biểu thị mạng an toàn.
+     + `icon_monitoring.svg`: Biểu tượng bảo vệ vàng cam hổ phách (`#F59E0B`), biểu thị đang quét hoặc phát hiện lưu lượng nghi vấn.
+     + `icon_alert.svg`: Biểu tượng cảnh báo đỏ rực rỡ (`#EF4444`) kèm dấu chấm than cảnh báo xâm nhập.
    - Biên dịch tự động ra các kích thước PNG chuẩn Retina: `16x16`, `22x22` (chuẩn macOS menu bar), `32x32`, `64x64`, `128x128` (`@2x`).
 
 3. **Module Chặn IP Tường Lửa Thật Sự (`src/ui/firewall_blocker.py`):**

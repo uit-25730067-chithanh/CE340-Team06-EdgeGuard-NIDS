@@ -52,12 +52,9 @@ def _send_os_notification(event: AlertEvent) -> None:
         title = "[EdgeGuard] Phát hiện quét cổng"
 
         if sys_name == "Darwin":
-            script = (
-                "on run argv\n"
-                "    display notification (item 1 of argv) with title (item 2 of argv) sound name \"Ping\"\n"
-                "end run"
-            )
-            subprocess.run(["osascript", "-e", script, "--", msg, title], capture_output=True, timeout=1.0)
+            sound_file = "/System/Library/Sounds/Ping.aiff"
+            if os.path.exists(sound_file):
+                subprocess.Popen(["/usr/bin/afplay", sound_file])
         elif sys_name == "Linux" and os.environ.get("DISPLAY"):
             subprocess.run(["notify-send", title, msg], capture_output=True, timeout=1.0)
         else:
@@ -115,8 +112,20 @@ def dispatch_desktop_notification(event: AlertEvent) -> None:
         _notification_queue.put_nowait(event)
     except queue.Full:
         try:
-            _notification_queue.get_nowait()
-            _notification_queue.task_done()
-            _notification_queue.put_nowait(event)
+            _notification_queue.get_nowait(); _notification_queue.task_done(); _notification_queue.put_nowait(event)
         except Exception:
             pass
+
+
+def send_direct_notification(title: str, message: str, sound: str = "Ping") -> None:
+    """Send immediate alert sound and native notification on macOS/Linux without Script Editor."""
+    try:
+        sys_name = platform.system()
+        if sys_name == "Darwin":
+            sound_file = f"/System/Library/Sounds/{sound}.aiff"
+            if os.path.exists(sound_file):
+                subprocess.Popen(["/usr/bin/afplay", sound_file])
+        elif sys_name == "Linux" and os.environ.get("DISPLAY"):
+            subprocess.run(["notify-send", title, message], capture_output=True, timeout=1.0)
+    except Exception as exc:
+        logger.debug("Failed to send direct notification: %s", exc)

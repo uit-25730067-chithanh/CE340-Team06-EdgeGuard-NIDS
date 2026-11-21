@@ -1,48 +1,67 @@
 """Settings Configuration Dialog for EdgeGuard NIDS.
 
-Provides configuration for network capture interfaces, detection thresholds,
-firewall auto-block, and OS-level notifications in WARP/macOS style.
+Provides configuration tabs for detection settings, forensics, feedback and about.
+Structured matching Cloudflare WARP Preferences dialog.
 Course: CE340 - AI for Embedded Systems, UIT.
 Lead: Dang Chi Thanh (25730067).
 """
 
-from pathlib import Path
 from typing import Any, Callable, Dict, Optional
-from PySide6.QtCore import QSize, Signal
+from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDialog, QFrame, QHBoxLayout,
-    QLabel, QPushButton, QVBoxLayout
+    QDialog, QLabel, QMessageBox, QPushButton, QTabWidget, QVBoxLayout
 )
+from .about_view import AboutView
+from .forensic_view import ForensicView
+from .i18n import get_language, tr
+from .settings_general_view import SettingsGeneralView
+from .support_view import SupportView
 from .theme import get_colors, get_stylesheet, is_system_dark_mode
 from ...config import get_resource_path
 
 
 class SettingsWindow(QDialog):
-    """System configuration modal dialog for EdgeGuard NIDS."""
+    """System configuration modal dialog matching Cloudflare WARP Preferences."""
 
     settings_saved = Signal(dict)
-    INTERFACES = ["en0 (Wi-Fi Cục Bộ)", "eth0 (Cáp Mạng)", "Mô phỏng (Simulation)"]
-    THRESHOLDS = ["Tiêu chuẩn (3 luồng / 3s)", "Nhạy cao (2 luồng / 3s)", "Thấp (5 luồng / 5s)"]
+    language_changed = Signal(str)
+    quit_requested = Signal()
+    sig_test_warn = Signal()
+    sig_test_attack = Signal()
 
     def __init__(self, parent=None, is_dark: Optional[bool] = None,
                  initial_settings: Optional[Dict[str, Any]] = None,
-                 on_save: Optional[Callable[[Dict[str, Any]], None]] = None):
+                 on_save: Optional[Callable[[Dict[str, Any]], None]] = None,
+                 on_quit: Optional[Callable[[], None]] = None,
+                 on_open_forensics: Optional[Callable[[], None]] = None):
         super().__init__(parent)
         self._theme_locked = is_dark is not None
         self._is_dark = is_system_dark_mode() if is_dark is None else is_dark
-        self.on_save = on_save
+        self.on_save, self.on_quit, self.on_open_forensics = on_save, on_quit, on_open_forensics
         self.assets_dir = get_resource_path("assets")
-        self.setWindowTitle("EdgeGuard NIDS - Cài Đặt Hệ Thống")
-        self.setFixedSize(380, 360)
+        self.resize(720, 540)
+        self.setMinimumSize(580, 480)
+        self.setSizeGripEnabled(True)
+        self.setWindowFlags(self.windowFlags() | Qt.WindowMinMaxButtonsHint)
         self._build_ui()
         if initial_settings:
             self.set_settings(initial_settings)
         self._apply_theme()
+        self.update_language()
 
     @property
-    def is_dark(self) -> bool:
-        return self._is_dark
+    def is_dark(self) -> bool: return self._is_dark
+    @property
+    def combo_interface(self): return self.general_view.combo_interface
+    @property
+    def combo_threshold(self): return self.general_view.combo_threshold
+    @property
+    def chk_auto_block(self): return self.general_view.chk_auto_block
+    @property
+    def chk_desktop_notify(self): return self.general_view.chk_desktop_notify
+    @property
+    def combo_lang(self): return self.general_view.combo_lang
 
     @is_dark.setter
     def is_dark(self, val: bool) -> None:
@@ -57,110 +76,91 @@ class SettingsWindow(QDialog):
 
     def _apply_theme(self) -> None:
         self.setStyleSheet(get_stylesheet(self.is_dark))
-        colors = get_colors(self.is_dark)
-        s = "_dark" if self.is_dark else ""
-        icon_path = self.assets_dir / f"icon_settings{s}.svg"
-        if not icon_path.exists():
-            icon_path = self.assets_dir / "icon_settings.svg"
+        icon_path = self.assets_dir / "icon_settings.svg"
         if icon_path.exists():
             self.setWindowIcon(QIcon(str(icon_path)))
             self.lbl_icon.setPixmap(QIcon(str(icon_path)).pixmap(QSize(22, 22)))
-        self.btn_save.setStyleSheet(
-            f"background-color: {colors.accent}; color: #FFFFFF; font-weight: 600;"
-            "border: none; border-radius: 8px; padding: 6px 16px;"
-        )
 
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(18, 16, 18, 16)
-        layout.setSpacing(12)
+        layout.setContentsMargins(18, 12, 18, 14); layout.setSpacing(10)
 
-        # Header
-        header = QHBoxLayout()
-        header.setSpacing(10)
-        self.lbl_icon = QLabel(self)
-        self.lbl_icon.setFixedSize(24, 24)
-        title_box = QVBoxLayout()
-        title_box.setSpacing(1)
-        lbl_title, lbl_sub = QLabel("Cài Đặt Hệ Thống", self), QLabel("Cấu hình giám sát biên & tự động hóa", self)
-        lbl_title.setObjectName("titleLabel")
-        lbl_sub.setObjectName("subtitleLabel")
-        title_box.addWidget(lbl_title)
-        title_box.addWidget(lbl_sub)
-        header.addWidget(self.lbl_icon)
-        header.addLayout(title_box)
-        header.addStretch()
-        layout.addLayout(header)
+        # Hidden compatibility labels
+        self.lbl_icon, self.lbl_title, self.lbl_sub = QLabel(self), QLabel(self), QLabel(self)
+        self.lbl_icon.hide(); self.lbl_title.hide(); self.lbl_sub.hide()
 
-        # Settings Card Frame
-        card = QFrame(self)
-        card.setObjectName("telemetryCard")
-        card_layout = QVBoxLayout(card)
-        card_layout.setContentsMargins(14, 12, 14, 12)
-        card_layout.setSpacing(10)
+        # Tab Widget with Native Segmented Control Style (WARP Preferences Tabs)
+        self.tabs = QTabWidget(self)
+        self.tabs.tabBar().setElideMode(Qt.ElideNone)
+        self.tabs.tabBar().setExpanding(False)
 
-        # Network interface
-        lbl_iface = QLabel("Giao tiếp mạng giám sát:", card)
-        lbl_iface.setStyleSheet("font-weight: 600; font-size: 12px;")
-        self.combo_interface = QComboBox(card)
-        self.combo_interface.addItems(self.INTERFACES)
-        card_layout.addWidget(lbl_iface)
-        card_layout.addWidget(self.combo_interface)
+        self.general_view = SettingsGeneralView(self)
+        self.general_view.language_changed.connect(self._on_lang_changed)
+        self.general_view.setting_changed.connect(self._auto_save)
 
-        # Detection threshold
-        lbl_thresh = QLabel("Ngưỡng phát hiện quét cổng:", card)
-        lbl_thresh.setStyleSheet("font-weight: 600; font-size: 12px;")
-        self.combo_threshold = QComboBox(card)
-        self.combo_threshold.addItems(self.THRESHOLDS)
-        card_layout.addWidget(lbl_thresh)
-        card_layout.addWidget(self.combo_threshold)
+        self.forensic_view = ForensicView(self, is_dark=self.is_dark, on_popout=self.on_open_forensics)
+        self.support_view = SupportView(self, on_quit=self._handle_quit)
+        self.about_view = AboutView(self, on_quit=self._handle_quit)
+        self.about_view.sig_test_warn.connect(self.sig_test_warn.emit)
+        self.about_view.sig_test_attack.connect(self.sig_test_attack.emit)
 
-        # Checkboxes
-        self.chk_auto_block = QCheckBox("Tự động kích hoạt tường lửa cô lập IP kẻ tấn công", card)
-        self.chk_auto_block.setChecked(True)
-        self.chk_desktop_notify = QCheckBox("Bật thông báo hệ điều hành khi có nguy cơ", card)
-        self.chk_desktop_notify.setChecked(True)
-        card_layout.addWidget(self.chk_auto_block)
-        card_layout.addWidget(self.chk_desktop_notify)
+        self.tabs.addTab(self.general_view, "")
+        self.tabs.addTab(self.forensic_view, "")
+        self.tabs.addTab(self.support_view, "")
+        self.tabs.addTab(self.about_view, "")
+        layout.addWidget(self.tabs)
 
-        layout.addWidget(card)
-        layout.addStretch()
+        # Footer references from general view
+        self.lbl_version_footer = self.general_view.lbl_version_footer
+        self.btn_check_update = self.general_view.btn_check_update
 
-        # Action Buttons
-        btn_box = QHBoxLayout()
-        btn_box.setSpacing(8)
-        self.btn_close, self.btn_save = QPushButton("Đóng", self), QPushButton("Lưu Cài Đặt", self)
+        # Hidden action buttons for test/programmatic compatibility
+        self.btn_close = QPushButton(self); self.btn_close.hide()
+        self.btn_save = QPushButton(self); self.btn_save.hide()
         self.btn_close.clicked.connect(self.reject)
         self.btn_save.clicked.connect(self.save)
-        btn_box.addStretch()
-        btn_box.addWidget(self.btn_close)
-        btn_box.addWidget(self.btn_save)
-        layout.addLayout(btn_box)
+
+    def _auto_save(self) -> None:
+        cfg = self.get_settings()
+        if self.on_save: self.on_save(cfg)
+        self.settings_saved.emit(cfg)
+
+    def _on_lang_changed(self, lang_code: str) -> None:
+        self.update_language()
+        self.language_changed.emit(lang_code)
+
+    def _handle_quit(self) -> None:
+        self.quit_requested.emit()
+        if self.on_quit: self.on_quit()
+        self.reject()
+
+    def update_language(self) -> None:
+        """Update texts across all tabs according to active language."""
+        self.setWindowTitle("EdgeGuard NIDS - Cài Đặt Hệ Thống (Preferences)" if get_language() == "vi" else "Preferences - EdgeGuard NIDS")
+        self.tabs.setTabText(0, tr("tab_general"))
+        self.tabs.setTabText(1, tr("tab_forensics"))
+        self.tabs.setTabText(2, tr("tab_support"))
+        self.tabs.setTabText(3, tr("tab_about"))
+        self.general_view.update_language()
+        self.forensic_view.update_language()
+        self.support_view.update_language()
+        self.about_view.update_language()
 
     def get_settings(self) -> Dict[str, Any]:
-        """Retrieve current configuration parameters as dictionary."""
-        return {
-            "interface": self.combo_interface.currentText(),
-            "threshold": self.combo_threshold.currentText(),
-            "auto_block": self.chk_auto_block.isChecked(),
-            "desktop_notify": self.chk_desktop_notify.isChecked(),
-        }
+        return self.general_view.get_settings()
 
     def set_settings(self, settings: Dict[str, Any]) -> None:
-        """Apply dictionary configuration values to UI controls."""
-        if "interface" in settings and self.combo_interface.findText(settings["interface"]) >= 0:
-            self.combo_interface.setCurrentIndex(self.combo_interface.findText(settings["interface"]))
-        if "threshold" in settings and self.combo_threshold.findText(settings["threshold"]) >= 0:
-            self.combo_threshold.setCurrentIndex(self.combo_threshold.findText(settings["threshold"]))
-        if "auto_block" in settings:
-            self.chk_auto_block.setChecked(bool(settings["auto_block"]))
-        if "desktop_notify" in settings:
-            self.chk_desktop_notify.setChecked(bool(settings["desktop_notify"]))
+        self.general_view.set_settings(settings)
 
     def save(self) -> None:
-        """Emit saved settings signal and accept dialog."""
-        data = self.get_settings()
-        self.settings_saved.emit(data)
-        if self.on_save:
-            self.on_save(data)
+        cfg = self.get_settings()
+        if self.on_save: self.on_save(cfg)
+        self.settings_saved.emit(cfg)
         self.accept()
+
+    def closeEvent(self, event) -> None:
+        self._auto_save()
+        super().closeEvent(event)
+
+    def add_flow_record(self, record: dict) -> None:
+        self.forensic_view.add_flow_record(record)

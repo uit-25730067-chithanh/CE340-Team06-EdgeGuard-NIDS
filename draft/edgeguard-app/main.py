@@ -40,14 +40,21 @@ def parse_args() -> argparse.Namespace:
 def run_gui_app(args: argparse.Namespace) -> int:
     """Launch PySide6 desktop system tray GUI application."""
     from PySide6.QtCore import QTimer
+    from PySide6.QtGui import QFont
     from PySide6.QtWidgets import QApplication
+    from src.settings_manager import load_user_settings
     from src.ui.gui.app_controller import AppController
+    import platform
 
     app = QApplication.instance() or QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
+    app.setFont(QFont(".AppleSystemUIFont" if platform.system() == "Darwin" else "Segoe UI", 13))
+
+    settings = load_user_settings()
+    iface = args.interface if args.interface != "en0" else settings.get("interface", "en0")
 
     controller = AppController(
-        mode=args.mode, simulate=args.simulate, interface=args.interface,
+        mode=args.mode, simulate=args.simulate, interface=iface,
         dry_run=not getattr(args, "live_firewall", False)
     )
     controller.start()
@@ -63,6 +70,7 @@ def run_gui_app(args: argparse.Namespace) -> int:
 
 def run_cli_app(args: argparse.Namespace) -> int:
     """Run lightweight terminal console daemon."""
+    from src.settings_manager import load_user_settings
     stop_requested = False
 
     def handle_signal(sig, frame):
@@ -79,17 +87,21 @@ def run_cli_app(args: argparse.Namespace) -> int:
             sys.stdout.write(render_alert_box(event) + "\n")
             sys.stdout.flush()
 
+    settings = load_user_settings()
+    iface = args.interface if args.interface != "en0" else settings.get("interface", "en0")
+    thresh = args.threshold if args.threshold != 3 else int(settings.get("threshold", 3))
+
     app = TrayApp(
-        interface=args.interface, mode=args.mode, simulate=args.simulate,
-        threshold=args.threshold, window_sec=args.window, on_alert=on_alert_handler,
+        interface=iface, mode=args.mode, simulate=args.simulate,
+        threshold=thresh, window_sec=args.window, on_alert=on_alert_handler,
     )
 
     model_info = app.engine.get_model_info()
     engine_desc = f"ONNX Runtime CPU {args.mode.upper()} ({model_info['size_kb']} KB)"
     banner_info = {
         "engine_mode": engine_desc, "model_name": model_info["model_name"],
-        "interface": f"{args.interface} [Simulation]" if args.simulate else args.interface,
-        "threshold": args.threshold,
+        "interface": f"{iface} [Simulation]" if args.simulate else iface,
+        "threshold": thresh,
     }
 
     if not args.quiet:

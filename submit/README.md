@@ -33,8 +33,9 @@ submit/
     │   └── bao_cao_tuan/                        # Thư mục chứa biên bản tiến độ tuần
     │       └── CE340_Mau_bao_cao_tuan.docx      # Mẫu biên bản báo cáo tuần
     ├── release/                                 # Ứng dụng Desktop App GUI
-    │   ├── edgeguard-desktop-app.exe            # Binary thực thi độc lập (Win64)
-    │   └── Install_Guide.txt                    # Hướng dẫn cài đặt Npcap/vận hành
+    │   ├── EdgeGuard-Windows.exe                # Binary thực thi độc lập (Win64)
+    │   ├── EdgeGuard-macOS.dmg                  # Gói cài đặt đĩa ảo macOS (DMG)
+    │   └── Install_Guide.txt                    # Hướng dẫn cài đặt Npcap & vận hành
     ├── code/                                    # Mã nguồn thực thi & mô hình Edge AI
     │   ├── models/                              # Trọng số mô hình ONNX
     │   │   ├── edgeguard_fp32.onnx              # Mô hình Baseline FP32

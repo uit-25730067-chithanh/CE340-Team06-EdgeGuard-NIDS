@@ -141,3 +141,15 @@ class ThreatTracker:
                 dq.popleft()
             if not dq:
                 del self._threat_window[ip]
+
+    def reset_ip(self, src_ip: str) -> None:
+        """Reset threat records and alert cooldown for a specific IP."""
+        self._threat_window.pop(src_ip, None)
+        self._ip_last_alert.pop(src_ip, None)
+
+    def clear(self) -> None:
+        """Clear all active threat windows, tracked lengths, and alert history."""
+        self._threat_window.clear()
+        self._flow_pushed_len.clear()
+        self._ip_last_alert.clear()
+        self._total_threats_count = 0

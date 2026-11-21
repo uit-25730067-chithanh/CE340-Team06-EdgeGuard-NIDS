@@ -47,6 +47,7 @@ def create_macos_dmg(dist_dir: Path) -> int:
             "-srcfolder", str(staging_dir),
             "-ov",
             "-format", "UDZO",
+            "-imagekey", "zlib-level=9",
             str(dmg_path),
         ]
         print("\nCreating macOS DMG image via hdiutil...")
@@ -123,6 +124,8 @@ def build_app(dry_run: bool = False, onefile: bool = False, dmg: bool = False) -
     excluded_modules = [
         "torch", "torchvision", "torchaudio", "matplotlib",
         "scipy", "sklearn", "pandas", "tkinter", "IPython", "notebook", "pytest",
+        "cryptography", "PIL", "Pillow", "zstandard",
+        "PySide6.QtNetwork", "PySide6.QtDBus", "prompt_toolkit", "wcwidth",
     ]
     for mod in excluded_modules:
         cmd.append(f"--exclude-module={mod}")

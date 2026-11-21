@@ -20,18 +20,12 @@ class TrayApp:
     """Orchestrates packet sniffing, flow extraction, ONNX inference and security state transitions."""
 
     def __init__(
-        self,
-        interface: str = "en0",
-        mode: str = "int8",
-        simulate: bool = False,
-        threshold: int = 3,
-        window_sec: float = 3.0,
-        model_path: Optional[str] = None,
+        self, interface: str = "en0", mode: str = "int8", simulate: bool = False,
+        threshold: int = 3, window_sec: float = 3.0, model_path: Optional[str] = None,
         on_alert: Optional[Callable[[AlertEvent], None]] = None,
         on_state_change: Optional[Callable[[SecurityState, SecurityState], None]] = None,
         on_flow: Optional[Callable[[Dict[str, Any]], None]] = None,
-        eval_packet_stride: int = 5,
-        enable_os_notification: bool = True,
+        eval_packet_stride: int = 5, enable_os_notification: bool = False,
     ) -> None:
         self.interface, self.mode, self.simulate = interface, mode, simulate
         self.threshold, self.window_sec = max(2, int(threshold)), float(window_sec)
@@ -52,15 +46,13 @@ class TrayApp:
         self._running, self._stop_event = False, threading.Event()
         self._worker_thread: Optional[threading.Thread] = None
         self._last_alert_time, self._alert_cooldown_sec = 0.0, 3.0
-        self._stats = {"packets": 0, "flows": 0, "alerts": 0, "inferences": 0, "max_latency_ms": 0.0}
+        self._stats = {"packets": 0, "flows": 0, "alerts": 0, "inferences": 0, "max_latency_ms": 0.0, "bytes": 0}
 
     @property
     def is_paused(self) -> bool:
         with self._lock: return self._is_paused
-
     def pause(self) -> None:
         with self._lock: self._is_paused = True
-
     def resume(self) -> None:
         with self._lock: self._is_paused = False
 
@@ -84,10 +76,8 @@ class TrayApp:
             count += 1
             with self._lock:
                 self._stats["packets"] += 1
+                self._stats["bytes"] = self._stats.get("bytes", 0) + pkt.get("length", 64)
             self.extractor.add_packet(pkt)
-        with self._lock:
-            if count > 0 and self.state == SecurityState.SECURE:
-                self.set_state(SecurityState.MONITORING)
         return count
 
     def evaluate_flows(self, current_time: Optional[float] = None) -> List[AlertEvent]:
@@ -120,35 +110,38 @@ class TrayApp:
 
             if label == 1:
                 self.tracker.record_threat(now, flow.src_ip, flow.dst_port, prob, flow.dst_ip, flow_id=key)
-                res = self.tracker.check_alert_condition(
-                    flow.src_ip, self.threshold, self._alert_cooldown_sec, now
-                )
+                res = self.tracker.check_alert_condition(flow.src_ip, self.threshold, self._alert_cooldown_sec, now)
                 if res.triggered:
                     targets = getattr(res, "targets", []) or [flow.dst_ip]
                     resp_ms = (time.perf_counter() - t_detect) * 1000.0 + latency_ms
                     ev = AlertEvent(now, flow.src_ip, targets[0], res.ports, len(res.ports), res.confidence, resp_ms, target_ips=targets)
                     emitted_alerts.append(ev)
-                    with self._lock:
-                        self._stats["alerts"] += 1
-                    self._last_alert_time = now
-                    self.set_state(SecurityState.ALERT)
+                    with self._lock: self._stats["alerts"] += 1
+                    self._last_alert_time = now; self.set_state(SecurityState.ALERT)
                     if self.on_alert: self.on_alert(ev)
                     if self.enable_os_notification: dispatch_desktop_notification(ev)
-            elif self.on_flow and (now - self._last_flow_sample_time >= self._flow_sample_interval_sec):
-                self._last_flow_sample_time = now
+                else:
+                    with self._lock:
+                        if self.state == SecurityState.SECURE:
+                            self.set_state(SecurityState.MONITORING)
+
+            if self.on_flow and (label == 1 or (now - self._last_flow_sample_time >= self._flow_sample_interval_sec)):
+                if label == 0: self._last_flow_sample_time = now
                 dur = max(0.0001, flow.last_time - flow.start_time)
                 tot_bytes = flow.totlen_fwd_pkts + flow.totlen_bwd_pkts
                 self.on_flow({
                     "timestamp": now, "src_ip": flow.src_ip, "src_port": flow.src_port,
                     "dst_ip": flow.dst_ip, "dst_port": flow.dst_port, "proto": flow.proto,
-                    "verdict": "BENIGN", "confidence": float(1.0 - prob),
+                    "verdict": "PORTSCAN" if label == 1 else "BENIGN",
+                    "confidence": float(prob if label == 1 else 1.0 - prob),
                     "flow_byts_s": round(tot_bytes / dur, 1), "syn_count": flow.syn_flag_cnt,
                 })
 
         with self._lock: cur_st = self.state
+        has_threats = len(self.tracker._threat_window) > 0
         if cur_st == SecurityState.ALERT and (now - self._last_alert_time > self._alert_cooldown_sec):
-            self.set_state(SecurityState.MONITORING if self.extractor.active_flow_count > 0 else SecurityState.SECURE)
-        elif cur_st == SecurityState.MONITORING and self.extractor.active_flow_count == 0:
+            self.set_state(SecurityState.MONITORING if has_threats else SecurityState.SECURE)
+        elif cur_st == SecurityState.MONITORING and not has_threats:
             self.set_state(SecurityState.SECURE)
 
         self.extractor.cleanup_expired_flows(current_time=now)
@@ -159,14 +152,14 @@ class TrayApp:
     def get_telemetry(self) -> Dict[str, Any]:
         try:
             curr_rss = self._process.memory_info().rss
-            ram_mb = curr_rss / 1048576
-            ram_delta_mb = max(0.0, (curr_rss - self._baseline_rss) / 1048576)
+            ram_mb, ram_delta_mb = curr_rss / 1048576, max(0.0, (curr_rss - self._baseline_rss) / 1048576)
             cpu_pct = self._process.cpu_percent(interval=None)
         except Exception:
             ram_mb, ram_delta_mb, cpu_pct = 0.0, 0.0, 0.0
         with self._lock:
             return {
                 "state": self.state, "packets": self._stats["packets"], "flows": self._stats["flows"],
+                "bytes": self._stats.get("bytes", 0),
                 "alerts": self._stats["alerts"], "inferences": self._stats["inferences"],
                 "ram_mb": round(ram_mb, 2), "ram_delta_mb": round(ram_delta_mb, 2),
                 "cpu_pct": round(cpu_pct, 1), "max_latency_ms": round(self._stats["max_latency_ms"], 3),
@@ -189,6 +182,14 @@ class TrayApp:
         self._running = False; self._stop_event.set(); self.sniffer.stop()
         if self._worker_thread:
             self._worker_thread.join(timeout=2.0); self._worker_thread = None
+
+    def set_interface(self, new_iface: str) -> None:
+        if new_iface == self.interface: return
+        running = self._running
+        if running: self.sniffer.stop()
+        self.interface = new_iface
+        self.sniffer = PacketSniffer(interface=new_iface, simulate=self.simulate)
+        if running: self.sniffer.start()
 
     @property
     def is_running(self) -> bool: return self._running

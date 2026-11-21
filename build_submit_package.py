@@ -95,11 +95,12 @@ def assemble_docs(docs_out: Path) -> None:
 
 def assemble_release_and_demo(release_out: Path, demo_out: Path) -> None:
     """Bundle desktop executable and demo materials only if real files exist."""
-    exe_src = ROOT_DIR / "release" / "edgeguard-desktop-app.exe"
-    if copy_if_exists(exe_src, release_out / "edgeguard-desktop-app.exe"):
-        print("  [+] Bundled release executable: edgeguard-desktop-app.exe")
+    rel_names = ["EdgeGuard-Windows.exe", "EdgeGuard-macOS.dmg", "edgeguard-desktop-app.exe"]
+    found = any(copy_if_exists(ROOT_DIR / "release" / n, release_out / n) for n in rel_names)
+    if found:
+        print("  [+] Bundled desktop release executable")
     else:
-        print("  [INFO] Skipping release/edgeguard-desktop-app.exe (pending build)")
+        print("  [INFO] Skipping release binaries (downloadable from GitHub Releases)")
 
     guide_src = ROOT_DIR / "release" / "Install_Guide.txt"
     if copy_if_exists(guide_src, release_out / "Install_Guide.txt"):
