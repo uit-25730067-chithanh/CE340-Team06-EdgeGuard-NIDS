@@ -40,12 +40,13 @@ It establishes an atomic, cross-platform persistence layer (`settings_manager.py
   * Wired `AppController` startup hydration and save signals.
   * Passed `initial_settings` to `SettingsWindow`.
   * Obeyed `auto_block` and `desktop_notify` flags.
-  * End-to-end regression test suite (128 passed, 0 failures).
+  * Comprehensive bilingual i18n dynamic localization across all views and dialogs.
+  * End-to-end regression test suite (133 passed, 1 skipped, 0 failures).
 
 ---
 
 ## 4. Verification Evidence & Definition of Done
 
-1. Unit Test Suite: 100% pass across all tests: `pytest tests/` (128 passed, 1 skipped).
-2. File Length Compliance: `wc -l` confirms all modified files remain strictly < 200 lines (`app_controller.py`: 192, `tray_app.py`: 195).
-3. Live Persistence Test: Save settings, restart app, verify JSON is loaded and UI controls match.
+1. Unit Test Suite: 100% pass across all tests: `pytest tests/` (133 passed, 1 skipped).
+2. File Length Compliance: `wc -l` confirms all modified files remain strictly < 200 lines (`app_controller.py`: 192, `tray_app.py`: 195, `settings_general_view.py`: 188, `forensic_view.py`: 182, `forensic_window.py`: 173, `i18n.py`: 170).
+3. Live Persistence & Localization Test: Verified persistence across restarts and instantaneous bilingual switching without app reload.
