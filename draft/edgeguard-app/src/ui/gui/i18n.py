@@ -134,7 +134,18 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
     }
 }
 
-_current_language = DEFAULT_LANGUAGE
+def _resolve_initial_language() -> str:
+    try:
+        try:
+            from ...settings_manager import load_user_settings
+        except (ImportError, ValueError):
+            from src.settings_manager import load_user_settings
+        return load_user_settings().get("language", DEFAULT_LANGUAGE)
+    except Exception:
+        return DEFAULT_LANGUAGE
+
+
+_current_language = _resolve_initial_language()
 
 
 def set_language(lang: str) -> None:

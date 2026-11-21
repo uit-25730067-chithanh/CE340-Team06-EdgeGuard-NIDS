@@ -20,18 +20,12 @@ class TrayApp:
     """Orchestrates packet sniffing, flow extraction, ONNX inference and security state transitions."""
 
     def __init__(
-        self,
-        interface: str = "en0",
-        mode: str = "int8",
-        simulate: bool = False,
-        threshold: int = 3,
-        window_sec: float = 3.0,
-        model_path: Optional[str] = None,
+        self, interface: str = "en0", mode: str = "int8", simulate: bool = False,
+        threshold: int = 3, window_sec: float = 3.0, model_path: Optional[str] = None,
         on_alert: Optional[Callable[[AlertEvent], None]] = None,
         on_state_change: Optional[Callable[[SecurityState, SecurityState], None]] = None,
         on_flow: Optional[Callable[[Dict[str, Any]], None]] = None,
-        eval_packet_stride: int = 5,
-        enable_os_notification: bool = False,
+        eval_packet_stride: int = 5, enable_os_notification: bool = False,
     ) -> None:
         self.interface, self.mode, self.simulate = interface, mode, simulate
         self.threshold, self.window_sec = max(2, int(threshold)), float(window_sec)
@@ -57,10 +51,8 @@ class TrayApp:
     @property
     def is_paused(self) -> bool:
         with self._lock: return self._is_paused
-
     def pause(self) -> None:
         with self._lock: self._is_paused = True
-
     def resume(self) -> None:
         with self._lock: self._is_paused = False
 
@@ -160,8 +152,7 @@ class TrayApp:
     def get_telemetry(self) -> Dict[str, Any]:
         try:
             curr_rss = self._process.memory_info().rss
-            ram_mb = curr_rss / 1048576
-            ram_delta_mb = max(0.0, (curr_rss - self._baseline_rss) / 1048576)
+            ram_mb, ram_delta_mb = curr_rss / 1048576, max(0.0, (curr_rss - self._baseline_rss) / 1048576)
             cpu_pct = self._process.cpu_percent(interval=None)
         except Exception:
             ram_mb, ram_delta_mb, cpu_pct = 0.0, 0.0, 0.0
@@ -191,6 +182,14 @@ class TrayApp:
         self._running = False; self._stop_event.set(); self.sniffer.stop()
         if self._worker_thread:
             self._worker_thread.join(timeout=2.0); self._worker_thread = None
+
+    def set_interface(self, new_iface: str) -> None:
+        if new_iface == self.interface: return
+        running = self._running
+        if running: self.sniffer.stop()
+        self.interface = new_iface
+        self.sniffer = PacketSniffer(interface=new_iface, simulate=self.simulate)
+        if running: self.sniffer.start()
 
     @property
     def is_running(self) -> bool: return self._running
