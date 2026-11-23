@@ -19,8 +19,7 @@ def test_dynamic_interface_watcher_lifecycle():
     watcher = DynamicInterfaceWatcher(poll_interval=0.05)
     assert not watcher.is_running
     watcher.start(); assert watcher.is_running
-    time.sleep(0.08)
-    watcher.stop(timeout=1.0)
+    time.sleep(0.08); watcher.stop(timeout=1.0)
     assert not watcher.is_running
 
 
@@ -35,8 +34,7 @@ def test_dynamic_interface_watcher_psutil_exception_resilience():
     """Verify watcher check_interfaces survives psutil or socket exceptions gracefully."""
     watcher = DynamicInterfaceWatcher(poll_interval=0.05)
     with patch("src.capture.interfaces.detect_network_interfaces", side_effect=OSError("Network down")):
-        res = watcher.check_interfaces()
-        assert res == []
+        assert watcher.check_interfaces() == []
 
 
 def test_dynamic_interface_watcher_detects_carrier_loss_and_restoration():
@@ -102,7 +100,10 @@ def test_sniffer_carrier_loss_and_socket_teardown():
     """Verify carrier loss safely tears down capture socket and flags state."""
     sniffer = PacketSniffer(interface="en0", simulate=True)
     sniffer.start(); assert sniffer.is_running and not sniffer.carrier_lost
-    sniffer.handle_carrier_loss(); assert sniffer.carrier_lost
+    real_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sniffer._sniffer = type("DummyLiveSniffer", (), {"s": real_sock, "running": False})()
+    sniffer.handle_carrier_loss()
+    assert sniffer.carrier_lost and sniffer._sniffer is None and real_sock.fileno() == -1
     sniffer.stop(); assert not sniffer.is_running and not sniffer.carrier_lost
 
 
@@ -118,17 +119,14 @@ def test_sniffer_auto_reconnect_resilience():
 
 
 def test_sniffer_socket_fd_release():
-    """Verify _teardown_sniffer_socket releases real OS socket descriptor."""
+    """Verify _teardown_sniffer_socket releases all 4 real OS socket descriptors."""
     sniffer = PacketSniffer(interface="en0", simulate=True)
-    real_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    assert real_sock.fileno() > 0, "Socket must have valid OS descriptor"
-
-    dummy = type("DummySniffer", (), {"s": real_sock, "running": False, "thread": None})()
+    socks = [socket.socket(socket.AF_INET, socket.SOCK_DGRAM) for _ in range(4)]
+    dummy = type("DummySniffer", (), {"s": socks[0], "_socket": socks[1], "ins": socks[2], "outs": socks[3], "running": False})()
     sniffer._teardown_sniffer_socket(dummy)
-
-    assert real_sock.fileno() == -1, "Socket fileno must be -1 after teardown"
-    with pytest.raises(OSError):
-        real_sock.getsockname()
+    for s in socks:
+        assert s.fileno() == -1
+        with pytest.raises(OSError): s.getsockname()
 
 
 def test_sniffer_rapid_start_stop_no_deadlock():
@@ -194,5 +192,6 @@ def test_setup_macos_bpf_perms_script_syntax_and_safety():
 
     content = script_path.read_text(encoding="utf-8")
     assert "/dev/bpf[0-9]*" in content and "admin" in content and "660" in content
+    assert 'name "bpf[0-9]*"' in content
     assert "chmod 660 /dev/bpf*" not in content and "chgrp admin /dev/bpf*" not in content
     assert '[ -c "$dev" ]' in content

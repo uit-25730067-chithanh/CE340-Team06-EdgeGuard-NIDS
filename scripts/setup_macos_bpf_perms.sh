@@ -36,7 +36,7 @@ check_platform() {
 
 check_target_devices() {
     local bpf_count
-    bpf_count="$(find /dev -maxdepth 1 -name "bpf*" 2>/dev/null | wc -l | tr -d ' ')"
+    bpf_count="$(find /dev -maxdepth 1 -name "bpf[0-9]*" 2>/dev/null | wc -l | tr -d ' ')"
     if [[ "$bpf_count" -eq 0 ]]; then
         log_error "No /dev/bpf* devices found on this system. / Không tìm thấy thiết bị /dev/bpf*."
         exit 1

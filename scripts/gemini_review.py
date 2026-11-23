@@ -63,7 +63,7 @@ def call_gemini_api(api_key: str, model: str, system_prompt: str, user_prompt: s
             "HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH",
             "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"]]
     }
-    candidates = [model, "gemini-1.5-flash", "gemini-2.0-flash", "gemini-2.5-flash"]
+    candidates = [model, "gemini-1.5-flash", "gemini-2.0-flash", "gemini-1.5-pro"]
     models_to_try = list(dict.fromkeys([m for m in candidates if m]))
     last_err_code = None
 
