@@ -24,6 +24,21 @@ def test_dynamic_interface_watcher_lifecycle():
     assert not watcher.is_running
 
 
+def test_dynamic_interface_watcher_context_manager():
+    """Verify watcher context manager cleanly starts and stops."""
+    with DynamicInterfaceWatcher(poll_interval=0.05) as watcher:
+        assert watcher.is_running
+    assert not watcher.is_running
+
+
+def test_dynamic_interface_watcher_psutil_exception_resilience():
+    """Verify watcher check_interfaces survives psutil or socket exceptions gracefully."""
+    watcher = DynamicInterfaceWatcher(poll_interval=0.05)
+    with patch("src.capture.interfaces.detect_network_interfaces", side_effect=OSError("Network down")):
+        res = watcher.check_interfaces()
+        assert res == []
+
+
 def test_dynamic_interface_watcher_detects_carrier_loss_and_restoration():
     """Verify watcher detects carrier loss and recovery via callback events."""
     events = []

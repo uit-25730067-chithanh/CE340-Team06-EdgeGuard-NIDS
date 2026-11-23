@@ -28,7 +28,7 @@ check_platform() {
     local os
     os="$(uname -s)"
     if [[ "$os" != "Darwin" ]]; then
-        log_error "This script is tailored specifically for macOS (Darwin). Detected: $os"
+        log_error "This script is tailored specifically for macOS (Darwin). Detected: $os / Script này chỉ dành cho macOS."
         log_info "On Linux, consider setting capabilities: sudo setcap cap_net_raw,cap_net_admin=eip <python_binary>"
         exit 1
     fi
@@ -38,23 +38,24 @@ check_target_devices() {
     local bpf_count
     bpf_count="$(find /dev -maxdepth 1 -name "bpf*" 2>/dev/null | wc -l | tr -d ' ')"
     if [[ "$bpf_count" -eq 0 ]]; then
-        log_error "No /dev/bpf* devices found on this system."
+        log_error "No /dev/bpf* devices found on this system. / Không tìm thấy thiết bị /dev/bpf*."
         exit 1
     fi
-    log_info "Found $bpf_count BPF devices in /dev"
+    log_info "Found $bpf_count BPF devices in /dev / Tìm thấy $bpf_count thiết bị BPF trong /dev."
 }
 
 apply_bpf_permissions() {
     log_info "Applying permissions ($TARGET_PERMS) and group ($TARGET_GROUP) to /dev/bpf*..."
+    log_info "Đang áp dụng quyền $TARGET_PERMS và nhóm $TARGET_GROUP cho các thiết bị /dev/bpf*..."
 
     local sudo_cmd=""
     if [[ $EUID -ne 0 ]]; then
         if ! command -v sudo >/dev/null 2>&1; then
-            log_error "sudo is required to adjust /dev/bpf* device permissions."
+            log_error "sudo is required to adjust /dev/bpf* device permissions. / Cần lệnh sudo để cấp quyền."
             exit 1
         fi
         sudo_cmd="sudo"
-        log_info "Elevating privileges via sudo for /dev/bpf* device configuration..."
+        log_info "Elevating privileges via sudo for /dev/bpf* device configuration... / Đang yêu cầu quyền sudo..."
     fi
 
     # Strictly limit operations to legitimate BSD bpf devices
@@ -79,13 +80,16 @@ apply_bpf_permissions() {
 
     if [[ $total_checked -gt 0 && $accessible -eq $total_checked ]]; then
         log_success "Verified: User $(whoami) has read/write access to $accessible sample BPF devices."
+        log_success "Xác thực thành công: Người dùng $(whoami) có quyền đọc ghi trực tiếp thiết bị BPF."
     else
-        log_info "Permissions applied. Note: User must belong to group '$TARGET_GROUP' to capture packets without root."
+        log_info "Permissions applied. User must belong to group '$TARGET_GROUP' to capture packets without root."
+        log_info "Đã áp dụng quyền. Tài khoản cần thuộc nhóm '$TARGET_GROUP' để bắt gói tin không cần root."
     fi
 }
 
 install_persistent_daemon() {
     log_info "Installing persistent LaunchDaemon for automatic BPF configuration at boot..."
+    log_info "Đang cài đặt LaunchDaemon để tự động áp dụng quyền BPF khi khởi động máy..."
     local sudo_cmd=""
     if [[ $EUID -ne 0 ]]; then
         sudo_cmd="sudo"
@@ -119,6 +123,7 @@ EOF
 
     $sudo_cmd launchctl load -w "$DAEMON_PLIST" 2>/dev/null || true
     log_success "LaunchDaemon installed and loaded: $DAEMON_PLIST"
+    log_success "Đã nạp và kích hoạt thành công LaunchDaemon: $DAEMON_PLIST"
 }
 
 main() {
@@ -130,7 +135,8 @@ main() {
         install_persistent_daemon
     else
         apply_bpf_permissions
-        log_info "Run with '--install-daemon' to persist permissions across system reboots."
+        log_info "Tip: Run with '--install-daemon' to persist permissions across system reboots."
+        log_info "Mẹo: Thêm cờ '--install-daemon' để quyền tự động duy trì sau khi khởi động lại máy."
     fi
 }
 

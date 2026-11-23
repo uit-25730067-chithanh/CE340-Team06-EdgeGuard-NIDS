@@ -7,7 +7,7 @@ Course: CE340 - AI for Embedded Systems, UIT. Lead: Dang Chi Thanh (25730067).
 
 from dataclasses import dataclass
 import platform, socket, subprocess, threading
-from typing import Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 import psutil
 
 
@@ -93,7 +93,7 @@ def detect_network_interfaces() -> List[NetworkInterfaceInfo]:
 class DynamicInterfaceWatcher:
     """Thread-safe watcher monitoring interface carrier status, IP, and default routes."""
 
-    def __init__(self, watched_interface: Optional[str] = None, poll_interval: float = 1.0,
+    def __init__(self, watched_interface: Optional[str] = None, poll_interval: float = 2.0,
                  callback: Optional[Callable[[str, NetworkInterfaceInfo], None]] = None) -> None:
         self.watched_interface, self.poll_interval = watched_interface, poll_interval
         self._listeners: List[Callable[[str, NetworkInterfaceInfo], None]] = [callback] if callback else []
@@ -120,7 +120,8 @@ class DynamicInterfaceWatcher:
 
     def check_interfaces(self) -> List[NetworkInterfaceInfo]:
         """Poll network interfaces and dispatch carrier/IP transition events."""
-        current_list = detect_network_interfaces()
+        try: current_list = detect_network_interfaces()
+        except Exception: return []
         current = {i.device: i for i in current_list if i.device != "simulate"}
         target = self.watched_interface
 
@@ -164,6 +165,12 @@ class DynamicInterfaceWatcher:
         if self._thread and self._thread.is_alive():
             self._thread.join(timeout=timeout)
             self._thread = None
+
+    def __enter__(self) -> "DynamicInterfaceWatcher":
+        self.start(); return self
+
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+        self.stop()
 
     @property
     def is_running(self) -> bool:

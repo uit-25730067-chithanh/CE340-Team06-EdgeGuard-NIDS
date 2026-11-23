@@ -80,7 +80,7 @@ gantt
 
 | PR | Tiêu đề & Nội dung trọng tâm | Trạng thái | Đóng góp kỹ thuật chính |
 | :---: | :--- | :---: | :--- |
-| **#29** | Implement Dynamic Interface Watcher, Socket Hardening, and Non-Root BPF Helper | `In Review` 🟡 | Thiết kế `DynamicInterfaceWatcher`, gia cố `PacketSniffer` chống carrier loss không deadlock, script cấp quyền BPF macOS, 142/142 tests pass. |
+| **#29** | Implement Dynamic Interface Watcher, Socket Hardening, and Non-Root BPF Helper | `In Review` 🟡 | Thiết kế `DynamicInterfaceWatcher`, gia cố `PacketSniffer` chống carrier loss không deadlock, script cấp quyền BPF macOS, 144/144 tests pass. |
 | **#28** | Implement Warp-Style Desktop GUI, Zero-Privilege Sniffer, Persistent Settings, and Bilingual Localization | `Merged` ✅ | Hiện thực hóa giao diện WARP GUI, cài đặt đa ngôn ngữ Anh-Việt, zero-privilege fallback, 133/133 tests pass. |
 | **#27** | Implement Multi-Platform Standalone Packaging and Automated GitHub Actions Release Pipeline | `Merged` ✅ | Đóng gói tự động đa nền tảng macOS (.dmg) và Windows (.exe), GitHub Actions CI/CD release workflow. |
 | **#25** | Implement Desktop System Tray Guard and Real-Time NIDS Pipeline | `Merged` ✅ | Hiện thực hóa ứng dụng khay hệ thống PySide6 Desktop GUI, tích hợp toàn bộ pipeline thời gian thực, máy trạng thái 3 cấp, bộ lọc debounce và module tường lửa, 118/118 tests pass. |
