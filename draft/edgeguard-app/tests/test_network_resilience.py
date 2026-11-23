@@ -1,0 +1,136 @@
+"""EdgeGuard NIDS - Test Suite for Network Resilience and Socket Hardening.
+
+Verifies Dynamic Interface Watcher, Carrier Loss handling, Deadlock-Free
+reconnection, socket FD release, and memory stability across 50 reconnect cycles.
+Course: CE340 - AI for Embedded Systems, UIT. Lead: Dang Chi Thanh (25730067).
+"""
+
+import concurrent.futures, gc, os, subprocess, threading, time
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+import psutil, pytest
+
+from src.capture.interfaces import DynamicInterfaceWatcher, NetworkInterfaceInfo
+from src.capture.sniffer import PacketSniffer
+
+
+def test_dynamic_interface_watcher_lifecycle():
+    """Verify watcher starts, reports status, and stops without lingering threads."""
+    watcher = DynamicInterfaceWatcher(poll_interval=0.05)
+    assert not watcher.is_running
+    watcher.start(); assert watcher.is_running
+    time.sleep(0.08)
+    watcher.stop(timeout=1.0)
+    assert not watcher.is_running
+
+
+def test_dynamic_interface_watcher_detects_carrier_loss_and_restoration():
+    """Verify watcher detects carrier loss and recovery via callback events."""
+    events = []
+    watcher = DynamicInterfaceWatcher(watched_interface="en0", poll_interval=0.05,
+                                      callback=lambda e, i: events.append((e, i.device, i.is_up)))
+    up = NetworkInterfaceInfo(device="en0", name="Wi-Fi", ip="192.168.1.50", is_up=True, is_default=True)
+    down = NetworkInterfaceInfo(device="en0", name="Wi-Fi", ip="192.168.1.50", is_up=False, is_default=True)
+
+    with patch("src.capture.interfaces.detect_network_interfaces") as mock_detect:
+        mock_detect.return_value = [up]; watcher.check_interfaces()
+        assert len(events) == 0
+
+        mock_detect.return_value = [down]; watcher.check_interfaces()
+        assert len(events) == 1 and events[-1] == ("carrier_lost", "en0", False)
+
+        mock_detect.return_value = [up]; watcher.check_interfaces()
+        assert len(events) == 2 and events[-1] == ("carrier_restored", "en0", True)
+
+
+def test_dynamic_interface_watcher_detects_ip_change():
+    """Verify watcher fires ip_changed when DHCP renews or network changes."""
+    events = []
+    watcher = DynamicInterfaceWatcher(watched_interface="en0", callback=lambda e, i: events.append((e, i.ip)))
+    if1 = NetworkInterfaceInfo(device="en0", name="Wi-Fi", ip="192.168.1.50", is_up=True, is_default=True)
+    if2 = NetworkInterfaceInfo(device="en0", name="Wi-Fi", ip="10.0.0.99", is_up=True, is_default=True)
+
+    with patch("src.capture.interfaces.detect_network_interfaces") as mock_detect:
+        mock_detect.return_value = [if1]; watcher.check_interfaces()
+        mock_detect.return_value = [if2]; watcher.check_interfaces()
+
+    assert len(events) == 1 and events[0] == ("ip_changed", "10.0.0.99")
+
+
+def test_sniffer_carrier_loss_and_socket_teardown():
+    """Verify carrier loss safely tears down capture socket and flags state."""
+    sniffer = PacketSniffer(interface="en0", simulate=True)
+    sniffer.start(); assert sniffer.is_running and not sniffer.carrier_lost
+    sniffer.handle_carrier_loss(); assert sniffer.carrier_lost
+    sniffer.stop(); assert not sniffer.is_running and not sniffer.carrier_lost
+
+
+def test_sniffer_auto_reconnect_resilience():
+    """Verify sniffer reconnects safely when carrier is restored."""
+    sniffer = PacketSniffer(interface="en0", simulate=True)
+    sniffer.start(); sniffer.handle_carrier_loss()
+    assert sniffer.carrier_lost and sniffer.reconnect() is True
+    assert not sniffer.carrier_lost and sniffer.is_running
+    stats = sniffer.get_stats()
+    assert stats["is_running"] is True and stats["carrier_lost"] is False
+    sniffer.stop()
+
+
+def test_sniffer_socket_fd_release():
+    """Verify _teardown_sniffer_socket closes all socket descriptors."""
+    sniffer = PacketSniffer(interface="en0", simulate=True)
+    mock_sniffer_obj, mock_sock = MagicMock(), MagicMock()
+    mock_sniffer_obj.s = mock_sock; mock_sniffer_obj.running = True
+    sniffer._teardown_sniffer_socket(mock_sniffer_obj)
+    assert mock_sniffer_obj.stop.called and mock_sock.close.called
+
+
+def test_sniffer_rapid_start_stop_no_deadlock():
+    """Verify high-frequency start/stop/reconnect calls across threads without deadlock."""
+    sniffer = PacketSniffer(interface="en0", simulate=True)
+
+    def worker(action: str) -> None:
+        for _ in range(10):
+            if action == "toggle":
+                sniffer.start(); time.sleep(0.005); sniffer.stop()
+            elif action == "carrier":
+                sniffer.handle_carrier_loss(); time.sleep(0.005); sniffer.handle_carrier_restored()
+            elif action == "reconnect":
+                sniffer.reconnect(); time.sleep(0.005)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
+        futures = [executor.submit(worker, a) for a in ["toggle", "toggle", "carrier", "carrier", "reconnect", "reconnect"]]
+        concurrent.futures.wait(futures, timeout=5.0)
+        for f in futures: assert f.exception() is None
+
+    sniffer.stop(); assert not sniffer.is_running
+
+
+def test_sniffer_reconnect_50_cycles_memory_stability():
+    """Verify 50 consecutive reconnect cycles do not leak RSS memory (< 5.0 MB)."""
+    gc.collect()
+    proc = psutil.Process()
+    initial_rss = proc.memory_info().rss
+
+    sniffer = PacketSniffer(interface="en0", simulate=True)
+    sniffer.start()
+    for _ in range(50):
+        sniffer.handle_carrier_loss(); sniffer.handle_carrier_restored()
+
+    sniffer.stop(); gc.collect()
+    final_rss = proc.memory_info().rss
+    rss_delta_mb = (final_rss - initial_rss) / (1024 * 1024)
+    assert rss_delta_mb < 5.0, f"Memory leak detected: RSS grew by {rss_delta_mb:.2f} MB"
+
+
+def test_setup_macos_bpf_perms_script_syntax_and_safety():
+    """Verify BPF setup shell script syntax and security boundaries."""
+    repo_root = Path(__file__).resolve().parent.parent.parent.parent
+    script_path = repo_root / "scripts" / "setup_macos_bpf_perms.sh"
+    assert script_path.is_file(), f"Script missing at {script_path}"
+
+    res = subprocess.run(["bash", "-n", str(script_path)], capture_output=True, text=True)
+    assert res.returncode == 0, f"Bash syntax check failed: {res.stderr}"
+
+    content = script_path.read_text(encoding="utf-8")
+    assert "/dev/bpf[0-9]*" in content and "admin" in content and "660" in content

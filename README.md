@@ -80,7 +80,10 @@ gantt
 
 | PR | Tiêu đề & Nội dung trọng tâm | Trạng thái | Đóng góp kỹ thuật chính |
 | :---: | :--- | :---: | :--- |
-| **#25** | Implement Desktop System Tray Guard and Real-Time NIDS Pipeline | `In Review` 🟡 | Hiện thực hóa ứng dụng khay hệ thống PySide6 Desktop GUI, tích hợp toàn bộ pipeline thời gian thực, máy trạng thái 3 cấp, bộ lọc debounce và module tường lửa, 118/118 tests pass. |
+| **#29** | Implement Dynamic Interface Watcher, Socket Hardening, and Non-Root BPF Helper | `In Review` 🟡 | Thiết kế `DynamicInterfaceWatcher`, gia cố `PacketSniffer` chống carrier loss không deadlock, script cấp quyền BPF macOS, 142/142 tests pass. |
+| **#28** | Implement Warp-Style Desktop GUI, Zero-Privilege Sniffer, Persistent Settings, and Bilingual Localization | `Merged` ✅ | Hiện thực hóa giao diện WARP GUI, cài đặt đa ngôn ngữ Anh-Việt, zero-privilege fallback, 133/133 tests pass. |
+| **#27** | Implement Multi-Platform Standalone Packaging and Automated GitHub Actions Release Pipeline | `Merged` ✅ | Đóng gói tự động đa nền tảng macOS (.dmg) và Windows (.exe), GitHub Actions CI/CD release workflow. |
+| **#25** | Implement Desktop System Tray Guard and Real-Time NIDS Pipeline | `Merged` ✅ | Hiện thực hóa ứng dụng khay hệ thống PySide6 Desktop GUI, tích hợp toàn bộ pipeline thời gian thực, máy trạng thái 3 cấp, bộ lọc debounce và module tường lửa, 118/118 tests pass. |
 | **#26** | Implement Single-Thread ONNX CPU Inference Engine and Empirical Benchmark Harness | `Merged` ✅ | Đóng gói `InferenceEngine` ONNX CPU tuần tự luồng đơn, xây dựng `BenchmarkHarness` đối chứng A/B 1,000 runs, xuất JSON chuẩn RFC 8259, 87/87 tests pass. |
 | **#24** | Add PR 23 Entry to Progress Log and Sync Expected PR Count | `Merged` ✅ | Bổ sung entry PR #23 vào nhật ký tiến độ học thuật và đồng bộ script kiểm định tự động `verify_progress_log.py` lên mốc 23 PRs. |
 | **#23** | Quantize Baseline to Dynamic INT8 and Fix Negative Feature Normalization | `Merged` ✅ | Lượng tử hóa mô hình sang INT8 dynamic ONNX (`edgeguard_int8.onnx`, 15.61 KB, giảm 50.69% ROM), sửa chuẩn hóa số âm, nghiệm thu Phase 04. |

@@ -39,7 +39,7 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
 ## 2. CÁC MODULE THÀNH PHẦN
 
 ### 2.1. Module Bắt Gói Tin & Bộ Đệm Vòng (Packet Sniffer & Ring Buffer)
-- **Vị trí file:** `draft/edgeguard-app/src/capture/sniffer.py` và `draft/edgeguard-app/src/capture/buffer.py`
+- **Vị trí file:** `draft/edgeguard-app/src/capture/sniffer.py`, `draft/edgeguard-app/src/capture/buffer.py`, `draft/edgeguard-app/src/capture/interfaces.py`, `draft/edgeguard-app/src/capture/packet_utils.py`, `scripts/setup_macos_bpf_perms.sh`.
 - **Bộ đệm vòng an toàn đa luồng (Thread-safe Ring Buffer):**
   - Dung lượng cố định `maxsize = 1000` gói tin.
   - Chính sách xử lý tràn: Drop-oldest (loại bỏ gói tin cũ nhất khi bộ đệm đạt ngưỡng 1.000 gói tin).
@@ -51,6 +51,15 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
   - Độ dài tải trọng tầng 4 (`PacketSniffer.l4_payload_len`, không tính header IP/TCP/UDP và byte đệm Ethernet) và mốc thời gian (`timestamp`). Phương thức này bóc tách chính xác tải trọng tầng 4, loại bỏ hoàn toàn header IP/TCP/UDP và padding Ethernet nhằm đồng bộ với đặc tả chuẩn CIC-IDS2017 (CICFlowMeter).
   - Cờ TCP (`SYN`, `ACK`, `FIN`, `RST`) và kích thước cửa sổ nhận (`tcp_window`).
   - Độ trễ bóc tách header: < 0.10 ms/gói tin (thực nghiệm đạt ~0.006 ms/gói tin).
+- **Cơ chế Giám sát Động & Thích ứng Mạng (Dynamic Interface Watcher):**
+  - Lớp `DynamicInterfaceWatcher` (`src/capture/interfaces.py`) chạy ngầm định kỳ quét các giao diện mạng vật lý qua `psutil.net_if_stats()` và `psutil.net_if_addrs()`.
+  - Tự động phát hiện và phát sự kiện resilience: mất mạng/ngắt cáp (`carrier_lost`), phục hồi kết nối (`carrier_restored`), và thay đổi địa chỉ IP (`ip_changed`).
+- **Gia cố Socket & Tự phục hồi không Deadlock (Resilient Socket Teardown & Deadlock-Free Reconnect):**
+  - Khi phát hiện carrier loss hoặc giao diện bị hạ (Interface Down), `PacketSniffer` lập tức ngắt socket và giải phóng 100% file descriptor/socket thông qua `_teardown_sniffer_socket` (đóng `s`, `_socket`, `ins`, `outs`).
+  - Kiến trúc đồng bộ sử dụng `threading.RLock()` và tách thao tác giải phóng luồng/socket ra ngoài phạm vi giữ khóa (lock-free socket teardown), loại trừ hoàn toàn nguy cơ deadlock khi gọi lồng nhau hoặc kích hoạt từ callback luồng giao diện.
+  - Khi kết nối mạng phục hồi, phương thức `reconnect()` tự động khởi tạo lại AsyncSniffer hoặc chuyển tiếp mượt mà sang chế độ mô phỏng mà không làm gián đoạn tiến trình.
+- **Trợ thủ phân quyền BPF không cần Root trên macOS (`setup_macos_bpf_perms.sh`):**
+  - Cung cấp script shell tự động cấp quyền đọc ghi thiết bị `/dev/bpf*` cho nhóm `admin`/`staff` (`chmod 660`, `chgrp admin`), kiểm tra chặt chẽ biểu thức đường dẫn `/dev/bpf[0-9]*` để phòng vệ leo thang đặc quyền, cho phép ứng dụng EdgeGuard NIDS bắt gói trực tiếp trên macOS mà không cần chạy toàn bộ ứng dụng bằng sudo.
 - **Cơ chế mô phỏng không đặc quyền & Chống sập BPF (Zero-Privilege Fallback):** Tích hợp bộ phát luồng gói tin mô phỏng `simulate_traffic_stream`, `simulate_attack_stream` và `generate_simulated_packets` giúp kiểm thử tại bàn mà không yêu cầu quyền root/admin (`sudo`). Đặc biệt, `PacketSniffer` trang bị cơ chế tự động phát hiện luồng bắt gói ngầm bị hệ điều hành từ chối quyền BPF (`Permission denied: /dev/bpf*` sau 80ms khởi chạy `AsyncSniffer`), tự động kích hoạt chế độ mô phỏng nền liên tục (`_simulate_loop`) và cung cấp phương thức `inject_attack_burst(src_ip, ports)` cho phép bơm gói tin tấn công SYN tức thì để kiểm thử phòng thủ biên. Phát luồng gói tin 2 chiều đối xứng (SYN probe + RST/ACK reply cho PortScan; Client request + Server reply cho Benign) đảm bảo luồng mạng đạt tối thiểu 2 gói tin để FlowExtractor trích xuất đầy đủ 15 đặc trưng luồng trước khi đưa vào mô hình học sâu.
 
 ### 2.2. Module Quản Lý Luồng & Trích Xuất Đặc Trưng (Flow Extractor)
