@@ -163,5 +163,5 @@ TIÊU CHUẨN KIỂM ĐỊNH BẮT GÓI TIN SCAPY & INFERENCE ENGINE:
 > ✅ **NGHIỆM THU HOÀN THÀNH (PR #11 - 10/11/2026 & Gia cố PR #29 - 23/11/2026):**
 > 1. **Kết quả cốt lõi:** Đã hiện thực hóa trọn vẹn `PacketSniffer` (Scapy + Zero-Privilege simulate), `PacketBuffer` (Drop-Oldest, RAM ~0.44 MB) và hệ thống thích ứng mạng `DynamicInterfaceWatcher`.
 > 2. **Gia cố PR #29:** Tự động phát hiện Carrier Loss / Interface Down, ngắt socket và tự phục hồi không deadlock (`threading.RLock()`), kèm script `setup_macos_bpf_perms.sh` cấp quyền BPF cho nhóm admin/staff không cần sudo.
-> 3. **Bộ test suite:** Đạt 144/144 unit tests passed (11/11 tests trong `tests/test_network_resilience.py`).
+> 3. **Bộ test suite:** Đạt 146/146 unit tests passed (13/13 tests trong `tests/test_network_resilience.py` bao gồm kiểm thử socket OS thực tế và dọn dẹp 50 chu kỳ FD).
 > 4. **Cập nhật 14/11/2026 (rà soát pipeline):** `extract_packet_dict` đổi `length` từ độ dài gói IP sang độ dài payload tầng 4 (`PacketSniffer.l4_payload_len`, cả IPv4 và IPv6, không tính byte đệm Ethernet) để khớp CIC-IDS2017; trước khi sửa, recall holdout giảm còn 0.585 và luồng `nmap -sS` chỉ có P(PortScan) ≈ 0.005. Test hồi quy: `tests/test_live_pipeline_regression.py`.

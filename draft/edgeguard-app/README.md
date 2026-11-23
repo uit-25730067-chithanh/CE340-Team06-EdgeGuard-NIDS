@@ -55,7 +55,7 @@ python3 scripts/run_feature_ablation.py
 ```bash
 pytest
 ```
-Runs the full verification suite (144 passed, 1 skipped - 100% test pass rate across engine, sniffer, network resilience watcher, flow buffer, 15-dim feature extractor, firewall blocker, PySide6 Qt GUI widgets, and packaging).
+Runs the full verification suite (146 passed, 1 skipped - 100% test pass rate across engine, sniffer, network resilience watcher, flow buffer, 15-dim feature extractor, firewall blocker, PySide6 Qt GUI widgets, and packaging).
 
 ---
 

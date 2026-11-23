@@ -5,9 +5,9 @@ reconnection, socket FD release, and memory stability across 50 reconnect cycles
 Course: CE340 - AI for Embedded Systems, UIT. Lead: Dang Chi Thanh (25730067).
 """
 
-import concurrent.futures, gc, os, subprocess, threading, time
+import concurrent.futures, gc, os, socket, subprocess, threading, time
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 import psutil, pytest
 
 from src.capture.interfaces import DynamicInterfaceWatcher, NetworkInterfaceInfo
@@ -72,6 +72,32 @@ def test_dynamic_interface_watcher_detects_ip_change():
     assert len(events) == 1 and events[0] == ("ip_changed", "10.0.0.99")
 
 
+def test_dynamic_interface_watcher_async_integration_with_sniffer():
+    """Verify background watcher thread triggers sniffer carrier recovery asynchronously."""
+    sniffer = PacketSniffer(interface="en0", simulate=True)
+    sniffer.start()
+    events = []
+
+    def on_event(evt: str, info: NetworkInterfaceInfo) -> None:
+        events.append(evt)
+        if evt == "carrier_lost": sniffer.handle_carrier_loss()
+        elif evt == "carrier_restored": sniffer.handle_carrier_restored()
+
+    watcher = DynamicInterfaceWatcher(watched_interface="en0", poll_interval=0.03, callback=on_event)
+    up = NetworkInterfaceInfo(device="en0", name="Wi-Fi", ip="192.168.1.50", is_up=True, is_default=True)
+    down = NetworkInterfaceInfo(device="en0", name="Wi-Fi", ip="192.168.1.50", is_up=False, is_default=True)
+
+    with patch("src.capture.interfaces.detect_network_interfaces", side_effect=[[up], [down], [up], [up]]):
+        watcher.start()
+        time.sleep(0.12)
+        watcher.stop(timeout=1.0)
+
+    assert "carrier_lost" in events
+    assert "carrier_restored" in events
+    assert not sniffer.carrier_lost
+    sniffer.stop()
+
+
 def test_sniffer_carrier_loss_and_socket_teardown():
     """Verify carrier loss safely tears down capture socket and flags state."""
     sniffer = PacketSniffer(interface="en0", simulate=True)
@@ -92,12 +118,17 @@ def test_sniffer_auto_reconnect_resilience():
 
 
 def test_sniffer_socket_fd_release():
-    """Verify _teardown_sniffer_socket closes all socket descriptors."""
+    """Verify _teardown_sniffer_socket releases real OS socket descriptor."""
     sniffer = PacketSniffer(interface="en0", simulate=True)
-    mock_sniffer_obj, mock_sock = MagicMock(), MagicMock()
-    mock_sniffer_obj.s = mock_sock; mock_sniffer_obj.running = True
-    sniffer._teardown_sniffer_socket(mock_sniffer_obj)
-    assert mock_sniffer_obj.stop.called and mock_sock.close.called
+    real_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    assert real_sock.fileno() > 0, "Socket must have valid OS descriptor"
+
+    dummy = type("DummySniffer", (), {"s": real_sock, "running": False, "thread": None})()
+    sniffer._teardown_sniffer_socket(dummy)
+
+    assert real_sock.fileno() == -1, "Socket fileno must be -1 after teardown"
+    with pytest.raises(OSError):
+        real_sock.getsockname()
 
 
 def test_sniffer_rapid_start_stop_no_deadlock():
@@ -122,7 +153,7 @@ def test_sniffer_rapid_start_stop_no_deadlock():
 
 
 def test_sniffer_reconnect_50_cycles_memory_stability():
-    """Verify 50 consecutive reconnect cycles do not leak RSS memory (< 5.0 MB)."""
+    """Verify 50 reconnect cycles maintain thread control-loop stability (< 5.0 MB RSS delta)."""
     gc.collect()
     proc = psutil.Process()
     initial_rss = proc.memory_info().rss
@@ -138,8 +169,22 @@ def test_sniffer_reconnect_50_cycles_memory_stability():
     assert rss_delta_mb < 5.0, f"Memory leak detected: RSS grew by {rss_delta_mb:.2f} MB"
 
 
+def test_sniffer_50_cycles_real_socket_fd_cleanup():
+    """Verify 50 consecutive socket teardowns release 100% OS file descriptors without FD leak."""
+    sniffer = PacketSniffer(interface="en0", simulate=True)
+    proc = psutil.Process()
+    initial_fds = proc.num_fds() if hasattr(proc, "num_fds") else 0
+    for _ in range(50):
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        dummy = type("DummySniffer", (), {"s": s, "_socket": None, "ins": None, "outs": None})()
+        sniffer._teardown_sniffer_socket(dummy)
+        assert s.fileno() == -1
+    if hasattr(proc, "num_fds"):
+        assert proc.num_fds() <= initial_fds + 1
+
+
 def test_setup_macos_bpf_perms_script_syntax_and_safety():
-    """Verify BPF setup shell script syntax and security boundaries."""
+    """Verify BPF setup shell script syntax, regex scoping, and LaunchDaemon character device check."""
     repo_root = Path(__file__).resolve().parent.parent.parent.parent
     script_path = repo_root / "scripts" / "setup_macos_bpf_perms.sh"
     assert script_path.is_file(), f"Script missing at {script_path}"
@@ -149,3 +194,5 @@ def test_setup_macos_bpf_perms_script_syntax_and_safety():
 
     content = script_path.read_text(encoding="utf-8")
     assert "/dev/bpf[0-9]*" in content and "admin" in content and "660" in content
+    assert "chmod 660 /dev/bpf*" not in content and "chgrp admin /dev/bpf*" not in content
+    assert '[ -c "$dev" ]' in content

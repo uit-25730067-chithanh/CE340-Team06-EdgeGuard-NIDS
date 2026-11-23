@@ -63,7 +63,7 @@ def call_gemini_api(api_key: str, model: str, system_prompt: str, user_prompt: s
             "HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH",
             "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"]]
     }
-    candidates = ["gemini-3.5-flash-lite", model, "gemini-3-flash-preview", "gemini-2.5-flash", "gemini-1.5-flash", "gemini-2.0-flash"]
+    candidates = [model, "gemini-1.5-flash", "gemini-2.0-flash", "gemini-2.5-flash"]
     models_to_try = list(dict.fromkeys([m for m in candidates if m]))
     last_err_code = None
 
@@ -189,7 +189,7 @@ def main():
 
     base_ref = os.environ.get("BASE_REF", "").strip()
     head_sha = os.environ.get("HEAD_SHA", "").strip() or "HEAD"
-    model = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
+    model = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-1.5-flash"
     pr_num = os.environ.get("PR_NUMBER", "").strip()
     pr_title = os.environ.get("PR_TITLE", "").strip()
     pr_body = os.environ.get("PR_BODY", "").strip()

@@ -23,16 +23,16 @@
   - Soạn thảo script shell `scripts/setup_macos_bpf_perms.sh` cấp quyền đọc ghi `/dev/bpf*` cho nhóm `admin`/`staff`, loại bỏ yêu cầu chạy toàn bộ ứng dụng dưới quyền sudo.
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
   - Vòng 1 (Kiến trúc & An toàn Luồng): Subagent 3 phản biện thiết kế kết nối lại; Subagent 1 áp dụng `threading.RLock()` và tách giải phóng socket `_teardown_sniffer_socket` ra khỏi khóa trạng thái, giải quyết triệt để nguy cơ Deadlock khi gọi stop/start/reconnect lồng nhau.
-  - Vòng 2 (Kiểm chứng Thực nghiệm): Subagent 2 phát triển bộ kiểm thử `tests/test_network_resilience.py` (11 tests mới), chạy `pytest -rs` đạt 144 passed, đo đạc ổn định RAM qua 50 chu kỳ ngắt/nối mạng liên tục với độ phình RSS < 5.0 MB.
-  - Vòng 3 (Chuẩn mực Học thuật): Subagent 3 và 4 rà soát mã nguồn và tài liệu đảm bảo không có ký tự em dash, không có LaTeX raw dollar, typography chuẩn Tiếng Việt và kiểm soát độ dài các file < 200 dòng.
+  - Vòng 2 (Kiểm chứng Thực nghiệm): Subagent 2 phát triển bộ kiểm thử `tests/test_network_resilience.py` (13 tests), chạy `pytest -rs` đạt 146 passed, đo đạc ổn định RAM qua 50 chu kỳ ngắt/nối mạng liên tục với độ phình RSS < 5.0 MB, giải phóng 100% OS socket descriptor thật và kiểm chứng dọn dẹp FD qua 50 chu kỳ.
+  - Vòng 3 (Kiểm toán Đối kháng & An ninh Độc lập): Senior Adversarial Auditor kiểm toán độc lập PR #29, phát hiện rủi ro wildcard LaunchDaemon `/dev/bpf*` và các mock "True === True". Đã khắc phục triệt để bằng việc chuyển LaunchDaemon sang vòng lặp kiểm tra character device `/dev/bpf[0-9]*`, thay thế mock bằng socket OS thật và chuẩn hóa danh sách model trong CI workflow.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
   - Dynamic Interface Watcher & Socket Hardening: `src/capture/interfaces.py`, `src/capture/sniffer.py`, `src/capture/packet_utils.py`, `src/capture/__init__.py`.
-  - Bộ kiểm thử Network Resilience: `tests/test_network_resilience.py`.
+  - Bộ kiểm thử Network Resilience: `tests/test_network_resilience.py` (13/13 tests passed).
   - Script cấp quyền BPF macOS: `scripts/setup_macos_bpf_perms.sh` và `setup_macos_bpf_perms.sh`.
   - Cập nhật tài liệu kiến trúc và nhật ký tiến độ: `docs/edge-nids-architecture.md`, `docs/progress-log.md`, `README.md`.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
-  - 144/144 unit tests passed (1 skipped do thiếu CSV thô), `test_network_resilience.py` 11/11 passed trong 0.82s.
-  - Đo đạc RAM ổn định không rò rỉ qua 50 chu kỳ kết nối lại liên tục.
+  - 146/146 unit tests passed (1 skipped do thiếu CSV thô), `test_network_resilience.py` 13/13 passed trong 0.93s.
+  - Đo đạc RAM ổn định không rò rỉ qua 50 chu kỳ kết nối lại liên tục; kiểm chứng giải phóng hoàn toàn socket descriptor thật (`fileno == -1`).
 
 ---
 

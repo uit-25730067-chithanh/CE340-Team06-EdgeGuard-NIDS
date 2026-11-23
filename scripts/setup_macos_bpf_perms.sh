@@ -108,7 +108,7 @@ install_persistent_daemon() {
     <array>
         <string>/bin/sh</string>
         <string>-c</string>
-        <string>/bin/chmod 660 /dev/bpf* &amp;&amp; /usr/bin/chgrp admin /dev/bpf*</string>
+        <string>for dev in /dev/bpf[0-9]*; do [ -c "$dev" ] &amp;&amp; /bin/chmod 660 "$dev" &amp;&amp; /usr/bin/chgrp admin "$dev"; done</string>
     </array>
     <key>RunAtLoad</key>
     <true/>

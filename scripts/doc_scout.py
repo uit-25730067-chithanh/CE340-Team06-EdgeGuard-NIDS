@@ -520,7 +520,7 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
         "generationConfig": {"temperature": 0.1, "topP": 0.95, "maxOutputTokens": 4096}
     }
 
-    candidate_models = ["gemini-3.5-flash-lite", preferred_model, "gemini-3-flash-preview", "gemini-2.5-flash", "gemini-1.5-flash", "gemini-2.0-flash"]
+    candidate_models = [preferred_model, "gemini-1.5-flash", "gemini-2.0-flash", "gemini-2.5-flash"]
     models_to_try = list(dict.fromkeys([m for m in candidate_models if m]))
     tier2_report = ""
     tier2_has_critical = False
@@ -702,7 +702,7 @@ def main():
 
     base_ref = os.environ.get("BASE_REF", "").strip()
     gemini_api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    preferred_model = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.5-flash"
+    preferred_model = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-1.5-flash"
 
     # Tích hợp phát hiện Doc-Drift dựa trên bán kính tác động
     drift_warnings = check_tier1_doc_drift(ROOT, base_ref)
