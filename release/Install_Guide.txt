@@ -94,7 +94,7 @@ Dành cho giảng viên, sinh viên và lập trình viên kiểm thử mã ngu�
      cd draft/edgeguard-app
      python3 main.py --cli --mode int8 --simulate
 
-   - Chạy bộ kiểm thử tự động (120 passed, 1 skipped):
+   - Chạy bộ kiểm thử tự động (170 passed, 1 skipped):
      python3 -m pytest draft/edgeguard-app/tests
 
    - Đo đạc benchmark thực nghiệm đối chứng (FP32 vs INT8):

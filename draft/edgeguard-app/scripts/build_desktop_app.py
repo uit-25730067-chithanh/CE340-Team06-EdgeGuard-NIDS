@@ -15,6 +15,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+DEFAULT_RELEASE_TAG = "v1.0.0-rc1"
+
 
 def parse_args() -> argparse.Namespace:
     """Parse packaging arguments."""
@@ -24,10 +26,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dry-run", action="store_true", help="Print build commands without packaging")
     parser.add_argument("--onefile", action="store_true", default=False, help="Produce single monolithic executable")
     parser.add_argument("--dmg", action="store_true", default=False, help="Produce macOS .dmg disk image")
+    parser.add_argument("--release-tag", type=str, default=DEFAULT_RELEASE_TAG, help="Release candidate tag")
     return parser.parse_args()
 
 
-def create_macos_dmg(dist_dir: Path) -> int:
+def create_macos_dmg(dist_dir: Path, tag: str = DEFAULT_RELEASE_TAG) -> int:
     """Create compressed macOS DMG with Drag-and-Drop symlink to /Applications."""
     app_bundle = dist_dir / "EdgeGuard.app"
     if not app_bundle.exists():
@@ -43,18 +46,21 @@ def create_macos_dmg(dist_dir: Path) -> int:
         dmg_path = dist_dir / "EdgeGuard-macOS.dmg"
         cmd = [
             "hdiutil", "create",
-            "-volname", "EdgeGuard-NIDS",
+            "-volname", f"EdgeGuard-NIDS-{tag}",
             "-srcfolder", str(staging_dir),
             "-ov",
             "-format", "UDZO",
             "-imagekey", "zlib-level=9",
             str(dmg_path),
         ]
-        print("\nCreating macOS DMG image via hdiutil...")
+        print(f"\nCreating macOS DMG image ({tag}) via hdiutil...")
         res = subprocess.run(cmd, check=False)
         if res.returncode == 0:
+            tagged_dmg = dist_dir / f"EdgeGuard-macOS-{tag}.dmg"
+            shutil.copy2(dmg_path, tagged_dmg)
             size_mb = dmg_path.stat().st_size / (1024 * 1024)
             print(f"[SUCCESS] Created macOS DMG: {dmg_path} ({size_mb:.2f} MB)")
+            print(f"[SUCCESS] Tagged release copy: {tagged_dmg}")
             return 0
         print(f"[FAILED] hdiutil failed with exit code {res.returncode}")
         return res.returncode
@@ -63,12 +69,13 @@ def create_macos_dmg(dist_dir: Path) -> int:
             shutil.rmtree(staging_dir, ignore_errors=True)
 
 
-def finalize_windows_exe(dist_dir: Path) -> int:
+def finalize_windows_exe(dist_dir: Path, tag: str = DEFAULT_RELEASE_TAG) -> int:
     """Ensure Windows executable is exported as EdgeGuard-Windows.exe."""
     exe_src = dist_dir / "EdgeGuard.exe"
     target = dist_dir / "EdgeGuard-Windows.exe"
     if exe_src.exists():
         shutil.copy2(exe_src, target)
+        shutil.copy2(exe_src, dist_dir / f"EdgeGuard-Windows-{tag}.exe")
         size_mb = target.stat().st_size / (1024 * 1024)
         print(f"[SUCCESS] Created Windows Executable: {target} ({size_mb:.2f} MB)")
         return 0
@@ -78,7 +85,7 @@ def finalize_windows_exe(dist_dir: Path) -> int:
     return 1
 
 
-def build_app(dry_run: bool = False, onefile: bool = False, dmg: bool = False) -> int:
+def build_app(dry_run: bool = False, onefile: bool = False, dmg: bool = False, tag: str = DEFAULT_RELEASE_TAG) -> int:
     """Construct PyInstaller execution command and execute packaging."""
     app_root = Path(__file__).resolve().parent.parent
     entry_point = app_root / "main.py"
@@ -131,13 +138,13 @@ def build_app(dry_run: bool = False, onefile: bool = False, dmg: bool = False) -
         cmd.append(f"--exclude-module={mod}")
 
     cmd.append(str(entry_point))
-    print("PyInstaller Build Command:\n" + " ".join(cmd))
+    print(f"PyInstaller Build Command [{tag}]:\n" + " ".join(cmd))
 
     if dry_run:
         if dmg and os_type == "darwin":
-            print(f"[DRY RUN] Would execute hdiutil to create {dist_dir / 'EdgeGuard-macOS.dmg'}")
+            print(f"[DRY RUN] Would execute hdiutil to create {dist_dir / 'EdgeGuard-macOS.dmg'} [{tag}]")
         if os_type == "windows":
-            print(f"[DRY RUN] Would copy EdgeGuard.exe to {dist_dir / 'EdgeGuard-Windows.exe'}")
+            print(f"[DRY RUN] Would copy EdgeGuard.exe to {dist_dir / 'EdgeGuard-Windows.exe'} [{tag}]")
         print("\n[DRY RUN] Command validated successfully. No artifacts written.")
         return 0
 
@@ -146,7 +153,7 @@ def build_app(dry_run: bool = False, onefile: bool = False, dmg: bool = False) -
         print("\n[WARNING] PyInstaller is not installed in current Python environment.")
         return 0
 
-    print(f"\nStarting packaging for target platform: {os_type}...")
+    print(f"\nStarting packaging for target platform: {os_type} [{tag}]...")
     run_res = subprocess.run(cmd, check=False)
     if run_res.returncode != 0:
         print(f"\nPackaging FAILED with exit code {run_res.returncode}")
@@ -154,17 +161,17 @@ def build_app(dry_run: bool = False, onefile: bool = False, dmg: bool = False) -
 
     print(f"\nPackaging SUCCESS! Distributable output created in {dist_dir}")
     if dmg and os_type == "darwin":
-        dmg_ret = create_macos_dmg(dist_dir)
+        dmg_ret = create_macos_dmg(dist_dir, tag=tag)
         if dmg_ret != 0:
             return dmg_ret
     if os_type == "windows":
-        finalize_windows_exe(dist_dir)
+        finalize_windows_exe(dist_dir, tag=tag)
     return 0
 
 
 def main() -> int:
     args = parse_args()
-    return build_app(dry_run=args.dry_run, onefile=args.onefile, dmg=args.dmg)
+    return build_app(dry_run=args.dry_run, onefile=args.onefile, dmg=args.dmg, tag=args.release_tag)
 
 
 if __name__ == "__main__":

@@ -12,6 +12,38 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 24/11/2026: PR #33 - Execute Final Software Quality Gate, Full 7-Layer Verification, and Release Candidate Build
+* **Mã PR & Issue:** PR #33 (nhánh `feat/final-quality-gate-rc1`)
+* **Thuộc Sprint & Phase:** Sprint 4 / Chốt chặn Kiểm định Chất lượng & Đóng gói Phát hành (Phase 08 Passed & Phase 11 In-Progress - Đặng Chí Thanh 50% & Bùi Thị Mỷ Cẩm 50%)
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Thực thi Pull Request chốt chặn kiểm định toàn diện dự án trước khi bước sang giai đoạn biên soạn Slide thuyết trình và Báo cáo học thuật Word UIT.
+  - Quét sạch toàn bộ sai lệch tài liệu (doc-drift), triệt tiêu 100% cảnh báo suy giảm (deprecation/resource warnings), bảo đảm 100% tests passed với 0 warnings trên môi trường Python 3.12.
+  - Nâng cấp bộ kiểm định 7 tầng `verify_final.py`: Bổ sung kiểm toán Layer 2 và Layer 7 cho các kịch bản diễn tập demo (`simulate_cafe_traffic.py`, `run_demo_recording_scenario.py`, `demo_script_5min.md`, `reports/video/README.md`) và báo cáo benchmark mở rộng (`empirical_benchmark_metrics.json`, `empirical_benchmark_report.md`, `scripts/measure_latency.py`).
+  - Nâng cấp `draft/edgeguard-app/scripts/build_desktop_app.py`: Hỗ trợ đóng gói nhãn phiên bản ứng dụng độc lập `v1.0.0-rc1` (Release Candidate 1) cho cả macOS (.dmg) và Windows (.exe).
+  - Dọn sạch các tệp thừa trong thư mục `tmp/` và đồng bộ số lượng bài test chính xác tuyệt đối (170 passed, 1 skipped) trên toàn bộ repository.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 (Đối soát Doc-Drift): So khớp từng con số bài kiểm thử giữa kết quả terminal thật của pytest và văn bản trong `Install_Guide.txt`, `AGENTS.md`, `README.md`, `phase-08-automated-testing-and-verification.md` và `plan.md`. Sai số đạt tuyệt đối bằng 0.
+  - Vòng 2 (Kiểm định 7 Tầng): Chạy `python3 verify_final.py`, chứng minh 7/7 layers đều hiển thị `[PASSED]` (13/13 thư mục, 45/45 tệp bắt buộc, 100% liên kết nội bộ hợp lệ, 170 passed 1 skipped, gói ZIP nộp bài 2.44 MB chuẩn UIT, 8/8 milestones SSOT khớp đĩa vật lý).
+  - Vòng 3 (Kiểm tra Gói Cài Đặt): Kiểm tra cấu hình đóng gói PyInstaller và hdiutil trong `build_desktop_app.py` với nhãn `v1.0.0-rc1`, đảm bảo ứng dụng khay hệ thống nạp đủ icon SVG/PNG và mô hình `edgeguard_int8.onnx`.
+  - Vòng 4 (Triệt Tiêu Warnings): Xử lý triệt để các cảnh báo tài nguyên và cảnh báo deprecation, đạt 170 passed, 1 skipped với 0 warnings khi chạy `pytest draft/edgeguard-app/tests -rs`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Cập nhật công cụ kiểm định 7 tầng: `verify_final.py`.
+  - Nâng cấp kịch bản đóng gói Release Candidate: `draft/edgeguard-app/scripts/build_desktop_app.py`.
+  - Triệt tiêu ResourceWarnings trong thông báo: `draft/edgeguard-app/src/ui/notification.py`.
+  - Cập nhật cấu hình bộ lọc cảnh báo: `pytest.ini`.
+  - Đồng bộ số lượng kiểm thử trong hướng dẫn cài đặt: `release/Install_Guide.txt`.
+  - Nghiệm thu hoàn thành Phase 08 và đồng bộ lộ trình: `plans/edgeguard-nids-full-submit/phase-08-automated-testing-and-verification.md`, `plans/edgeguard-nids-full-submit/plan.md`, `README.md`.
+  - Cập nhật kịch bản kiểm định nhật ký tiến độ: `scripts/verify_progress_log.py`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Toàn bộ test suite đồ án: 170 passed, 1 skipped, 0 warnings trong 22.85s (100% tỷ lệ pass khả dụng).
+  - Bộ kiểm định 7 tầng `verify_final.py`: 100% PASSED (7/7 layers passed).
+  - Kiểm định nhật ký tiến độ `scripts/verify_progress_log.py`: 100% PASSED (32 PRs verified in reverse chronological order).
+  - Kiểm toán tĩnh Doc Scout `scripts/doc_scout.py`: 100% PASSED (58 files scanned, 0 warning, 0 broken links).
+
+---
+
 ### 🟢 Ngày 24/11/2026: PR #32 - Establish Automated Attack Replay Engine and Cafe Traffic Simulation for 1080p Demo
 * **Mã PR & Issue:** PR #32 (nhánh `feat/interactive-demo-script-and-replay-engine`)
 * **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Slide Thuyết trình & Video Demo Nghiệm thu (Phase 10 - Đặng Chí Thanh 50% hạ tầng demo)

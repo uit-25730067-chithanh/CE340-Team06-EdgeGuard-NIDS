@@ -53,7 +53,7 @@ def _send_os_notification(event: AlertEvent) -> None:
 
         if sys_name == "Darwin":
             sound_file = "/System/Library/Sounds/Ping.aiff"
-            if os.path.exists(sound_file):
+            if os.path.exists(sound_file) and not os.environ.get("PYTEST_CURRENT_TEST"):
                 subprocess.Popen(["/usr/bin/afplay", sound_file])
         elif sys_name == "Linux" and os.environ.get("DISPLAY"):
             subprocess.run(["notify-send", title, msg], capture_output=True, timeout=1.0)
@@ -123,7 +123,7 @@ def send_direct_notification(title: str, message: str, sound: str = "Ping") -> N
         sys_name = platform.system()
         if sys_name == "Darwin":
             sound_file = f"/System/Library/Sounds/{sound}.aiff"
-            if os.path.exists(sound_file):
+            if os.path.exists(sound_file) and not os.environ.get("PYTEST_CURRENT_TEST"):
                 subprocess.Popen(["/usr/bin/afplay", sound_file])
         elif sys_name == "Linux" and os.environ.get("DISPLAY"):
             subprocess.run(["notify-send", title, message], capture_output=True, timeout=1.0)

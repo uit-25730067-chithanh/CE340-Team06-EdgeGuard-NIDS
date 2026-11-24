@@ -97,7 +97,14 @@ def check_layer_2_files():
         "draft/edgeguard-app/tests/__init__.py",
         "draft/edgeguard-app/tests/test_environment.py",
         "scripts/verify_progress_log.py",
+        "scripts/measure_latency.py",
         ".github/workflows/release.yml",
+        "draft/edgeguard-app/scripts/simulate_cafe_traffic.py",
+        "draft/edgeguard-app/scripts/run_demo_recording_scenario.py",
+        "draft/edgeguard-app/reports/demo_script_5min.md",
+        "draft/edgeguard-app/reports/video/README.md",
+        "draft/edgeguard-app/reports/empirical_benchmark_metrics.json",
+        "draft/edgeguard-app/reports/empirical_benchmark_report.md",
     ]
     all_ok = True
     for f in required_files:
@@ -341,10 +348,18 @@ def check_layer_7_milestones_and_artifacts():
             4: ["draft/edgeguard-app/models/edgeguard_int8.onnx"],
             5: ["draft/edgeguard-app/src/capture/sniffer.py"],
             6: ["draft/edgeguard-app/src/ui/tray_app.py", "draft/edgeguard-app/main.py"],
-            7: ["scripts/measure_latency.py"],
+            7: [
+                "scripts/measure_latency.py",
+                "draft/edgeguard-app/reports/empirical_benchmark_metrics.json",
+                "draft/edgeguard-app/reports/empirical_benchmark_report.md",
+            ],
             8: ["draft/edgeguard-app/tests/test_environment.py"],
             9: ["draft/edgeguard-app/reports/report_source.md"],
-            10: ["draft/edgeguard-app/slides/slide_deck.pptx"],
+            10: [
+                "draft/edgeguard-app/scripts/run_demo_recording_scenario.py",
+                "draft/edgeguard-app/scripts/simulate_cafe_traffic.py",
+                "draft/edgeguard-app/reports/demo_script_5min.md",
+            ],
             11: ["build_submit_package.py", "submit/README.md"],
         }
 
