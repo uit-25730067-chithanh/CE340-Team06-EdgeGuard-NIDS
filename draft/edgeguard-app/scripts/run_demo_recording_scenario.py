@@ -7,8 +7,8 @@ Sequentially orchestrates the 3 NIDS states for 1080p demo recording:
 Course: CE340 - AI for Embedded Systems, UIT. Lead: Dang Chi Thanh (25730067).
 """
 
-import argparse, socket, sys, threading, time
-from typing import Optional
+import argparse, atexit, signal, socket, sys, threading, time
+from typing import Any, Optional
 
 try:
     from scripts.simulate_cafe_traffic import CafeTrafficSimulator
@@ -29,6 +29,7 @@ class DemoScenarioCoordinator:
         self.traffic_sim = CafeTrafficSimulator()
         self._traffic_thread: Optional[threading.Thread] = None
         self._traffic_running = False
+        atexit.register(self.close)
 
     def send_command(self, action: str, hold_manual: bool = False) -> bool:
         """Send formatted command datagram to running EdgeGuard GUI."""
@@ -124,6 +125,13 @@ def main() -> int:
     print("  Trưởng nhóm Kỹ thuật & UI Architect: Đặng Chí Thanh (25730067)")
     print("  Biên soạn Thuyết minh & Giọng đọc   : Bùi Thị Mỷ Cẩm (25730013)")
     print("=" * 68 + "\033[0m")
+
+    def _sig_handler(signum: int, _frame: Any) -> None:
+        print(f"\n\033[33m[!] Nhận tín hiệu ngắt OS ({signum}), phục hồi an toàn khẩn cấp...\033[0m")
+        coord.phase_4_recovery(); coord.close(); sys.exit(128 + signum)
+
+    signal.signal(signal.SIGINT, _sig_handler)
+    if hasattr(signal, "SIGTERM"): signal.signal(signal.SIGTERM, _sig_handler)
 
     try:
         if args.step_by_step:

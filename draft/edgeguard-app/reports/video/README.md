@@ -77,7 +77,23 @@ python3 draft/edgeguard-app/scripts/run_demo_recording_scenario.py --step-by-ste
 
 ---
 
-## 5. Quy Chuẩn An Toàn Dữ Liệu & Git
+## 5. Quy Chuẩn An Toàn Dữ Liệu & Kiểm Tra Tệp Video (.gitignore Compliance)
 
 * Tệp video ghi hình xuất xưởng (`EdgeGuard_Demo_1080p.mp4` dung lượng >50MB) phải được lưu trữ ngoài Git hoặc trong thư mục đã được cấu hình `.gitignore`.
 * Tuyệt đối không commit tệp video thô vào kho mã nguồn GitHub để tránh làm phình to lịch sử Git của dự án.
+
+### 5.1. Bảng lệnh kiểm tra nhanh an toàn trước khi commit/nộp bài
+1. **Kiểm tra dung lượng tệp ghi hình:**
+   ```bash
+   ls -lh draft/edgeguard-app/reports/video/
+   ```
+2. **Xác thực quy tắc `.gitignore` đã loại trừ tệp video mp4/mov:**
+   ```bash
+   git status --ignored draft/edgeguard-app/reports/video/
+   ```
+   *(Tệp video phải nằm trong nhóm `Ignored files`, tuyệt đối không nằm trong `Untracked files`)*.
+3. **Quét kiểm định tệp lớn toàn bộ kho lưu trữ (> 50MB):**
+   ```bash
+   find . -type f -size +50M -not -path "./.git/*"
+   ```
+   *(Kết quả mong đợi: 0 tệp trả về)*.

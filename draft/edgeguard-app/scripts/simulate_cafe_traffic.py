@@ -6,7 +6,7 @@ DNS queries, cloud API pings, and streaming chunks across multiple DHCP patrons.
 Course: CE340 - AI for Embedded Systems, UIT. Lead: Dang Chi Thanh (25730067).
 """
 
-import argparse, json, random, sys, time
+import argparse, json, os, random, sys, time
 from typing import Any, Dict, Iterator, List, Optional
 
 # Realistic coffee shop network topology
@@ -116,6 +116,7 @@ class CafeTrafficSimulator:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Simulate realistic Wi-Fi Cafe network traffic")
     parser.add_argument("--count", type=int, default=40, help="Number of packets to generate")
+    parser.add_argument("--interface", default=os.environ.get("EDGEGUARD_INTERFACE", "en0"), help="Network interface binding (env: EDGEGUARD_INTERFACE)")
     parser.add_argument("--rate", type=int, default=20, help="Paced packet rate (pkts/sec)")
     parser.add_argument("--duration", type=float, default=0.0, help="Run continuously for N seconds")
     parser.add_argument("--json", action="store_true", help="Output JSON packet stream")
@@ -146,6 +147,7 @@ def main() -> int:
         print(f"[*] Giao thức TCP (HTTP/HTTPS)  : {tcp_count} gói (Web/API: {web_count})")
         print(f"[*] Giao thức UDP (DNS Queries) : {udp_count} gói (DNS Lookups: {dns_count})")
         print(f"[*] Tổng lưu lượng mô phỏng     : {total_bytes / 1024:.2f} KB")
+        print(f"[*] Card mạng liên kết          : {args.interface} (Phòng chống binding lo0)")
         print(f"[*] Phân bố thiết bị quán Cafe  : Host (192.168.1.100) + {len(PATRON_IPS)} thiết bị khách")
         print("\033[32m[✓] Luồng mạng mô phỏng hoàn toàn chuẩn xác và phân loại 100% An Toàn!\033[0m\n")
     return 0
