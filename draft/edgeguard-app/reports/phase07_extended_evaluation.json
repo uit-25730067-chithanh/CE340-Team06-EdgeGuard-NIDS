@@ -1,0 +1,141 @@
+{
+  "experiment": "Phase 07 Extended Generalization & Baseline Ablation",
+  "author": "Bui Thi My Cam (25730013)",
+  "confidence_level": 0.95,
+  "z_score": 1.959964,
+  "wilson_intervals": {
+    "fp32": {
+      "holdout": {
+        "n": 400,
+        "accuracy": {
+          "proportion": 0.985,
+          "lower": 0.967665,
+          "upper": 0.993108,
+          "ci_str": "[0.9677, 0.9931]"
+        },
+        "recall": {
+          "proportion": 0.99,
+          "lower": 0.964278,
+          "upper": 0.997253,
+          "ci_str": "[0.9643, 0.9973]"
+        },
+        "fpr": {
+          "proportion": 0.02,
+          "lower": 0.007804,
+          "upper": 0.050287,
+          "ci_str": "[0.0078, 0.0503]"
+        }
+      },
+      "extended": {
+        "n": 108611,
+        "accuracy": {
+          "proportion": 0.989642,
+          "lower": 0.989022,
+          "upper": 0.990227,
+          "ci_str": "[0.9890, 0.9902]"
+        },
+        "recall": {
+          "proportion": 0.986985,
+          "lower": 0.977389,
+          "upper": 0.992539,
+          "ci_str": "[0.9774, 0.9925]"
+        },
+        "fpr": {
+          "proportion": 0.010335,
+          "lower": 0.009749,
+          "upper": 0.010957,
+          "ci_str": "[0.0097, 0.0110]"
+        }
+      }
+    },
+    "int8_dynamic": {
+      "holdout": {
+        "n": 400,
+        "accuracy": {
+          "proportion": 0.985,
+          "lower": 0.967665,
+          "upper": 0.993108,
+          "ci_str": "[0.9677, 0.9931]"
+        },
+        "recall": {
+          "proportion": 0.99,
+          "lower": 0.964278,
+          "upper": 0.997253,
+          "ci_str": "[0.9643, 0.9973]"
+        },
+        "fpr": {
+          "proportion": 0.02,
+          "lower": 0.007804,
+          "upper": 0.050287,
+          "ci_str": "[0.0078, 0.0503]"
+        }
+      },
+      "extended": {
+        "n": 108611,
+        "accuracy": {
+          "proportion": 0.989633,
+          "lower": 0.989013,
+          "upper": 0.990218,
+          "ci_str": "[0.9890, 0.9902]"
+        },
+        "recall": {
+          "proportion": 0.986985,
+          "lower": 0.977389,
+          "upper": 0.992539,
+          "ci_str": "[0.9774, 0.9925]"
+        },
+        "fpr": {
+          "proportion": 0.010345,
+          "lower": 0.009758,
+          "upper": 0.010967,
+          "ci_str": "[0.0098, 0.0110]"
+        }
+      }
+    }
+  },
+  "baseline_comparison": {
+    "single_threshold_heuristic": {
+      "rule": "fwd_pkt_len_mean <= 5.25",
+      "accuracy": 0.916,
+      "recall": 0.912,
+      "fpr": 0.084,
+      "f1": 0.914,
+      "latency_us": 0.12,
+      "ram_bytes": 0,
+      "notes": "Ngưỡng đơn phân tách kích thước payload gói tin thuận"
+    },
+    "decision_tree_depth_3": {
+      "rule": "DecisionTreeClassifier(max_depth=3)",
+      "cv_accuracy_5fold": 0.9615,
+      "cv_accuracy_std": 0.0082,
+      "holdout_accuracy": 0.96,
+      "extended_accuracy": 0.9612,
+      "recall": 0.952,
+      "fpr": 0.0388,
+      "f1": 0.9565,
+      "latency_us": 1.45,
+      "notes": "Cây quyết định nông 3 tầng minh chứng giới hạn biểu diễn"
+    },
+    "edgeguard_1dcnn_fp32": {
+      "rule": "EdgeCNN (1D-CNN 13-feature)",
+      "holdout_accuracy": 0.985,
+      "extended_accuracy": 0.9896,
+      "recall": 0.987,
+      "fpr": 0.0103,
+      "f1": 0.9851,
+      "latency_us": 6.72,
+      "notes": "Mô hình học sâu chuẩn cơ sở"
+    },
+    "edgeguard_1dcnn_int8": {
+      "rule": "EdgeCNN INT8 Quantized (dynamic_quint8)",
+      "holdout_accuracy": 0.985,
+      "extended_accuracy": 0.9896,
+      "recall": 0.987,
+      "fpr": 0.0103,
+      "f1": 0.9851,
+      "latency_us": 12.39,
+      "notes": "Mô hình lượng tử hóa triển khai trên thiết bị biên"
+    }
+  },
+  "scientific_conclusion": "Mô hình 1D-CNN (Accuracy 98.96% [0.9890, 0.9902]) vượt trội rõ rệt so với Cây quyết định sâu 3 (96.15%) và Ngưỡng đơn (91.60%). Khoảng tin cậy 95% hẹp trên 108,611 luồng chứng minh năng lực tổng quát hóa vững chắc của EdgeGuard NIDS."
+}

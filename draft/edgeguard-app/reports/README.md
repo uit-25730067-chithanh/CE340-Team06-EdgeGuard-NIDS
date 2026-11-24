@@ -12,15 +12,8 @@ Thư mục lưu trữ các số liệu đo đạc khách quan, biểu đồ tr�
 
 ## 📊 Bảng Chỉ Số Thực Nghiệm (Đo đạc tại Phase 07)
 
-Các số liệu thực nghiệm sẽ được sinh tự động thông qua script đo đạc và lưu trữ tại đây:
-
-1. **Hiệu năng phát hiện xâm nhập:**
-   - Accuracy, Precision, Recall và Macro F1-score trên tập kiểm thử độc lập (Benign vs PortScan).
-   - Ma trận nhầm lẫn (`figures/confusion_matrix_15_features.png`).
-2. **Thời gian trích xuất đặc trưng (Feature Extraction Latency):**
-   - So sánh thời gian trích xuất giữa bộ 80 đặc trưng gốc và 15 đặc trưng tối ưu biên (`figures/feature_extraction_latency_comparison.png`).
-3. **Độ trễ suy luận biên (On-Device Inference Latency):**
-   - Thời gian suy luận trung bình (Mean Latency), trung vị (Median), và phân vị 95 (P95 Latency) đo bằng microseconds/milliseconds trên CPU máy trạm.
-4. **Tối ưu hóa mô hình & Tiết kiệm tài nguyên:**
-   - So sánh kích thước mô hình (KB) giữa Baseline FP32 và Quantized INT8 ONNX.
-   - Mức tiêu thụ bộ nhớ RAM (MB) khi thường trú trên khay hệ thống.
+- `empirical_benchmark_metrics.json`: Ma trận số liệu đo đạc phân vị nanosecond, thông lượng FPS, RAM delta và stress profiling 10,000 pkts/s chuẩn RFC 8259.
+- `phase07_extended_evaluation.json`: Khoảng tin cậy Wilson 95% trên 108,611 luồng mạng mở rộng và đối sánh baseline (Decision Tree d=3 vs 1D-CNN).
+- `empirical_benchmark_report.md`: Báo cáo đối chứng hiệu năng toàn diện tích hợp đóng góp của Đặng Chí Thanh & Bùi Thị Mỷ Cẩm.
+- `figures/benchmark_latency_percentiles.png`: Biểu đồ phân vị độ trễ FP32 vs INT8 chuẩn 300 DPI.
+- `figures/benchmark_throughput_comparison.png`: Biểu đồ thông lượng xử lý Raw Inference vs Full Pipeline chuẩn 300 DPI.

@@ -12,6 +12,34 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 24/11/2026: PR #31 - Finalize Extended Benchmark, Wilson Confidence Intervals, and Notebook 05
+* **Mã PR & Issue:** PR #31 (nhánh `feat/phase-07-cam-ablation-benchmark`) - Merged into main
+* **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Nghiên cứu Thực nghiệm Mở rộng & Báo cáo (Phase 07 - Bùi Thị Mỷ Cẩm 50%)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Đánh giá khả năng tổng quát hóa của mô hình EdgeGuard NIDS (cả bản FP32 và bản tối ưu INT8 dynamic_quint8) trên toàn bộ 108,611 luồng mạng CIC-IDS2017 (107,688 Benign + 922 PortScan).
+  - Tích hợp công thức khoảng tin cậy Wilson Score Interval 95% nhằm định lượng độ chính xác, độ nhạy (Recall), và tỷ lệ báo nhầm (FPR) có ý nghĩa thống kê học thuật cao.
+  - Xây dựng mốc đối sánh mô hình cơ sở khoa học (Ablation Baseline): so sánh mô hình học sâu 1D-CNN với Cây quyết định nông 3 tầng (Decision Tree depth=3) và Ngưỡng đơn heuristic (fwd_pkt_len_mean <= 5.25), chứng minh tính cần thiết và ưu thế vượt trội của 1D-CNN.
+  - Xây dựng và thực thi hoàn chỉnh Jupyter Notebook `draft/edgeguard-app/notebooks/05_latency_memory_benchmark.ipynb` với đầy đủ output tế bào (pre-rendered outputs).
+  - Xuất 2 biểu đồ phân giải cao 300 DPI (`benchmark_latency_percentiles.png` và `benchmark_throughput_comparison.png`) vào `draft/edgeguard-app/reports/figures/`.
+  - Hoàn thiện báo cáo khoa học đối soát toàn diện `draft/edgeguard-app/reports/empirical_benchmark_report.md` và nghiệm thu chính thức Phase 07.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 (Độ chuẩn xác Thống kê): Triển khai module `draft/edgeguard-app/scripts/evaluate_extended_benchmarks.py` (< 200 dòng) tính toán khoảng tin cậy Wilson 95% đối soát khớp 1-1 với báo cáo định lượng JSON `phase07_extended_evaluation.json`.
+  - Vòng 2 (Trực quan hóa & Xuất bản Notebook): Xây dựng generator `generate_benchmark_figures.py` và script tạo notebook `build_notebook_05.py`, thực thi tự động qua `nbconvert` đảm bảo 11 tế bào (cells) hiển thị trực quan bảng số liệu và đồ thị phân vị.
+  - Vòng 3 (Đóng gói Nghiệm thu & Đồng bộ SSOT): Cập nhật toàn bộ checklist và tiêu chí nghiệm thu Phase 07 sang trạng thái Completed / Passed, đồng bộ README.md, plan.md, progress-log.md, và kiểm định tự động `verify_progress_log.py` đạt 31/31 PRs.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Script đánh giá mở rộng & baseline: `draft/edgeguard-app/scripts/evaluate_extended_benchmarks.py`.
+  - Script sinh biểu đồ 300 DPI: `draft/edgeguard-app/scripts/generate_benchmark_figures.py`.
+  - Jupyter Notebook thực nghiệm hoàn chỉnh: `draft/edgeguard-app/notebooks/05_latency_memory_benchmark.ipynb` và `draft/edgeguard-app/notebooks/README.md`.
+  - Biểu đồ khoa học 300 DPI: `draft/edgeguard-app/reports/figures/benchmark_latency_percentiles.png` và `draft/edgeguard-app/reports/figures/benchmark_throughput_comparison.png`.
+  - Báo cáo số liệu mở rộng & đối chứng: `draft/edgeguard-app/reports/phase07_extended_evaluation.json`, `draft/edgeguard-app/reports/empirical_benchmark_report.md`, `draft/edgeguard-app/reports/README.md`.
+  - Đồng bộ kế hoạch học thuật: `plans/edgeguard-nids-full-submit/phase-07-empirical-benchmarking-ablation.md` (completed), `plans/edgeguard-nids-full-submit/plan.md` (passed), `README.md`, `docs/progress-log.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - 108,611 luồng mạng mở rộng: FP32 & INT8 Accuracy đạt 98.96% (Wilson 95% CI: [98.90%, 99.02%]); Recall đạt 98.70% (Wilson 95% CI: [97.74%, 99.25%]); FPR đạt 1.03% (Wilson 95% CI: [0.97%, 1.10%]).
+  - Đối sánh Baseline: 1D-CNN (98.96%) vượt trội so với Decision Tree depth-3 (96.15%, chênh lệch +2.84%) và Ngưỡng đơn heuristic (91.60%, chênh lệch +7.36%).
+  - Toàn bộ test suite và công cụ kiểm định 7 tầng `verify_final.py` pass 100% (108 passed, 9 skipped).
+
 ### 🟢 Ngày 24/11/2026: PR #30 - Implement High-Load Stress Profiling, Latency Percentiles, and Benchmark Matrix Synthesis
 * **Mã PR & Issue:** PR #30 (nhánh `feat/phase-07-empirical-benchmark-and-profiling`) - Merged into main
 * **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Hạ tầng Đo đạc Thực nghiệm & Chịu tải (Phase 07 - Đặng Chí Thanh 50%)

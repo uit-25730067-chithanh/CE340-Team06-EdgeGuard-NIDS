@@ -39,6 +39,8 @@ draft/edgeguard-app/assets/*.png
 draft/edgeguard-app/reports/screenshots/*.png
 draft/edgeguard-app/reports/figures/*.png
 !draft/edgeguard-app/reports/figures/feature_importance_top15.png
+!draft/edgeguard-app/reports/figures/benchmark_latency_percentiles.png
+!draft/edgeguard-app/reports/figures/benchmark_throughput_comparison.png
 
 # Submission packages & ZIP archives (Generated on demand, do not commit)
 *.zip
