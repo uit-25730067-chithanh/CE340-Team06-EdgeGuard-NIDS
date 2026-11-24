@@ -120,3 +120,14 @@ def test_rfc8259_strict_json_serialization(engines, sample_vectors, tmp_path):
     content = p.read_text(encoding="utf-8")
     assert "NaN" not in content and "Infinity" not in content
     assert '"ram_rss_delta_mb": null' in content
+
+
+def test_stress_profiler_invalid_arguments():
+    """Verify input validation for stress test rates, durations, and buffer capacity."""
+    with pytest.raises(ValueError, match="target_rate must be positive"):
+        StressProfiler.run_stress_test(target_rate=0)
+    with pytest.raises(ValueError, match="duration_sec must be positive"):
+        StressProfiler.run_stress_test(duration_sec=-1.0)
+    with pytest.raises(ValueError, match="buffer_capacity must be positive"):
+        StressProfiler.run_stress_test(buffer_capacity=0)
+

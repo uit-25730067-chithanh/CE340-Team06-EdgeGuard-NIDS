@@ -82,6 +82,8 @@ class StressProfiler:
             raise ValueError(f"target_rate must be positive, got {target_rate}")
         if duration_sec <= 0:
             raise ValueError(f"duration_sec must be positive, got {duration_sec}")
+        if buffer_capacity <= 0:
+            raise ValueError(f"buffer_capacity must be positive, got {buffer_capacity}")
 
         proc = psutil.Process()
         cpu_normal = cls.sample_cpu_normal(duration_sec=0.2)
