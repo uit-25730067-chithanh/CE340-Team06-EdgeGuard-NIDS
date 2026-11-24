@@ -90,12 +90,15 @@ class DemoScenarioCoordinator:
 
     def close(self) -> None:
         self.stop_background_traffic()
+        if self._traffic_thread and self._traffic_thread.is_alive():
+            self._traffic_thread.join(timeout=0.5)
         try: self.sock.close()
         except OSError: pass
 
 
 def prompt_step(msg: str) -> None:
-    print(f"\n\033[35m👉 [OBS RECORDING CUE] {msg}\033[0m")
+    now_str = time.strftime("%H:%M:%S")
+    print(f"\n\033[35m👉 [{now_str} | OBS RECORDING CUE] {msg}\033[0m")
     try: input("   Nhấn [ENTER] để chuyển cảnh tiếp theo (hoặc Ctrl+C để thoát)...")
     except EOFError: pass
 
