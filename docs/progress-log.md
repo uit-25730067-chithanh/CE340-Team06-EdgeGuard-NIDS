@@ -22,7 +22,7 @@
   - Quét sạch toàn bộ sai lệch tài liệu (doc-drift), triệt tiêu 100% cảnh báo suy giảm (deprecation/resource warnings), bảo đảm 100% tests passed với 0 warnings trên môi trường Python 3.12.
   - Nâng cấp bộ kiểm định 7 tầng `verify_final.py`: Bổ sung kiểm toán Layer 2 và Layer 7 cho các kịch bản diễn tập demo (`simulate_cafe_traffic.py`, `run_demo_recording_scenario.py`, `demo_script_5min.md`, `draft/edgeguard-app/reports/video/README.md`) và báo cáo benchmark mở rộng (`empirical_benchmark_metrics.json`, `empirical_benchmark_report.md`, `scripts/measure_latency.py`).
   - Nâng cấp `draft/edgeguard-app/scripts/build_desktop_app.py`: Hỗ trợ đóng gói nhãn phiên bản ứng dụng độc lập `v1.0.0-rc1` (Release Candidate 1) cho cả macOS (.dmg) và Windows (.exe).
-  - Dọn sạch các tệp thừa trong thư mục `tmp/` và đồng bộ số lượng bài test chính xác tuyệt đối (170 passed, 1 skipped) trên toàn bộ repository.
+  - Dọn sạch các tệp thừa trong thư mục `tmp/` và đồng bộ số lượng bài test chính xác tuyệt đối (181 passed, 1 skipped) trên toàn bộ repository.
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
   - Vòng 1 (Đối soát Doc-Drift): So khớp từng con số bài kiểm thử giữa kết quả terminal thật của pytest và văn bản trong `Install_Guide.txt`, `AGENTS.md`, `README.md`, `phase-08-automated-testing-and-verification.md` và `plan.md`. Sai số đạt tuyệt đối bằng 0.
   - Vòng 2 (Kiểm định 7 Tầng): Chạy `python3 verify_final.py`, chứng minh 7/7 layers đều hiển thị `[PASSED]` (13/13 thư mục, 45/45 tệp bắt buộc, 100% liên kết nội bộ hợp lệ, 170 passed 1 skipped, gói ZIP nộp bài 2.44 MB chuẩn UIT, 8/8 milestones SSOT khớp đĩa vật lý).
@@ -30,6 +30,7 @@
   - Vòng 4 (Triệt Tiêu Warnings): Xử lý triệt để các cảnh báo tài nguyên và cảnh báo deprecation, đạt 170 passed, 1 skipped với 0 warnings khi chạy `pytest draft/edgeguard-app/tests -rs`.
   - Vòng 5 (Phản Biện Độc Lập - Adversarial Quality Audit): Senior Auditor & CI Gatekeeper rà soát gai góc bằng chuỗi kỹ năng ak-code-review, uit:project-audit, uu:ci-reviewer, chỉ ra 5 điểm cần hoàn thiện: hỗ trợ native Windows sound winsound, loại bỏ PYTEST_CURRENT_TEST trong business logic, tối ưu in-place memory np.maximum(arr, NEGATIVE_FLOOR, out=arr), bổ sung Mục 5 OOD Defense trong báo cáo benchmark thực nghiệm, và sửa doc-drift dòng 23.
   - Vòng 6 (Khắc Phục Toàn Diện & Tái Kiểm Định): Thực hiện commit 30f9736, giải quyết triệt để 5/5 khiếm khuyết. Chạy lại 100% test suite đạt 170 passed, 1 skipped (0 warnings); chạy verify_final.py đạt 7/7 layers passed; GitHub Actions CI Run 45431677290 xanh lá 100% cả 2 jobs; Auditor thẩm định lại và cấp phán quyết APPROVE.
+  - Vòng 7 (Kiểm Thử Độc Lập & Triệt Tiêu Luồn Lách Mocks): Tiếp thu toàn diện khuyến nghị từ Gemini Code Review và chỉ đạo kiểm toán chuyên sâu: Xây dựng 2 bộ kiểm thử độc lập mới `test_notification.py` và `test_packaging_cli.py` (+11 unit tests mới) chứng minh thực nghiệm nhánh Windows audio winsound, an toàn tiêm nhiễm IP, in-place clipping và kiểm định chặn tệp nhị phân trong `.gitignore`. Bộ kiểm thử đạt 181 passed, 1 skipped (0 warnings) trên Python 3.12.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
   - Cập nhật công cụ kiểm định 7 tầng: `verify_final.py`.
   - Nâng cấp kịch bản đóng gói Release Candidate: `draft/edgeguard-app/scripts/build_desktop_app.py`.
@@ -41,8 +42,10 @@
   - Hỗ trợ âm thanh native Windows và tinh chỉnh kiến trúc thông báo: `draft/edgeguard-app/src/ui/notification.py`.
   - Tối ưu hóa bộ nhớ trích xuất đặc trưng in-place: `draft/edgeguard-app/src/features/flow_extractor.py`.
   - Bổ sung đánh giá tính bền vững OOD Defense: `draft/edgeguard-app/reports/empirical_benchmark_report.md`.
+  - Bộ kiểm thử thông báo đa nền tảng & kiểm toán đóng gói: `draft/edgeguard-app/tests/test_notification.py`, `draft/edgeguard-app/tests/test_packaging_cli.py`.
+  - Chặn triệt để tệp nhị phân đóng gói: `.gitignore` (bổ sung `*.dmg`, `*.exe`, `*.app`, `*.pkg`).
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
-  - Toàn bộ test suite đồ án: 170 passed, 1 skipped, 0 warnings trong 22.85s (100% tỷ lệ pass khả dụng).
+  - Toàn bộ test suite đồ án: 181 passed, 1 skipped, 0 warnings trong 22.69s (100% tỷ lệ pass khả dụng trên Python 3.12).
   - Bộ kiểm định 7 tầng `verify_final.py`: 100% PASSED (7/7 layers passed).
   - Kiểm định nhật ký tiến độ `scripts/verify_progress_log.py`: 100% PASSED (32 PRs verified in reverse chronological order).
   - Kiểm toán tĩnh Doc Scout `scripts/doc_scout.py`: 100% PASSED (58 files scanned, 0 warning, 0 broken links).

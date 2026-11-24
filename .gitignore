@@ -46,6 +46,12 @@ draft/edgeguard-app/reports/figures/*.png
 *.tar.gz
 submit/*.zip
 
+# Standalone Binary & Packaging Artifacts (Never commit binaries)
+*.dmg
+*.exe
+*.app
+*.pkg
+
 # Large Media & Video Captures (Never commit heavy video assets)
 *.mp4
 *.mov
