@@ -79,7 +79,7 @@ ce340/assignments/final_exam/
 
 ## 4. DANH MỤC KIỂM TRA (CHECKLIST)
 
-### A. Phân hệ Hạ tầng Đo đạc & Chịu tải (Đặng Chí Thanh - PR #30, In Review)
+### A. Phân hệ Hạ tầng Đo đạc & Chịu tải (Đặng Chí Thanh - PR #30, Merged)
 - [x] Tái cấu trúc `scripts/measure_latency.py`, hỗ trợ đo đạc độc lập FP32, INT8 và xen kẽ (Interleaved A/B).
 - [x] Chạy tối thiểu 1,000 vòng lặp đo đạc xen kẽ loại trừ biến thiên nhiệt độ CPU (Warm-up 100 + Measurement 1,000).
 - [x] Đo đạc các thông số phân vị thời gian nanosecond: Mean, Median (P50), P90, P95, và P99 Latency.
@@ -121,5 +121,5 @@ ce340/assignments/final_exam/
 ## 6. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
 > 🟡 **TIẾN TRÌNH PHASE 07 (IN-PROGRESS):**
-> 1. **Phân hệ Đặng Chí Thanh (50%):** Đã hoàn tất hạ tầng đo đạc xen kẽ, phân vị nanosecond, stress profiling dồn dập 10,000 pkts/s, test suite `test_benchmark_stress.py` (9/9 passed) tại PR #30 (In Review).
+> 1. **Phân hệ Đặng Chí Thanh (50%):** Đã hoàn tất hạ tầng đo đạc xen kẽ, phân vị nanosecond, stress profiling dồn dập 10,000 pkts/s, test suite `test_benchmark_stress.py` (9/9 passed) tại PR #30 (Merged into main).
 > 2. **Phân hệ Bùi Thị Mỷ Cẩm (50%):** Tiếp tục triển khai đánh giá trên tập 108,610 luồng mở rộng (Wilson CI 95%), đối sánh mô hình đơn giản Decision Tree, hoàn thiện Jupyter Notebook `05_latency_memory_benchmark.ipynb` và đồng tác giả báo cáo thực nghiệm. Phase 07 chỉ được nghiệm thu sang `passed` khi cả hai phân hệ hoàn thành.
