@@ -82,7 +82,7 @@ gantt
 
 | PR | Tiêu đề & Nội dung trọng tâm | Trạng thái | Đóng góp kỹ thuật chính |
 | :---: | :--- | :---: | :--- |
-| **#31** | Establish Automated Attack Replay Engine and Cafe Traffic Simulation for 1080p Demo | `Under Review` 🟡 | Xây dựng bộ điều phối kịch bản diễn tập 4 phân cảnh (`run_demo_recording_scenario.py`), giả lập lưu lượng Wi-Fi Cafe chân thực (`simulate_cafe_traffic.py`), mở rộng UDP 49152, hướng dẫn quay video 1080p 60fps và kịch bản 5 phút, 165/165 tests pass. |
+| **#32** | Establish Automated Attack Replay Engine and Cafe Traffic Simulation for 1080p Demo | `Under Review` 🟡 | Xây dựng bộ điều phối kịch bản diễn tập 4 phân cảnh (`run_demo_recording_scenario.py`), giả lập lưu lượng Wi-Fi Cafe chân thực (`simulate_cafe_traffic.py`), mở rộng UDP 49152, hướng dẫn quay video 1080p 60fps và kịch bản 5 phút, 165/165 tests pass. |
 | **#30** | Implement High-Load Stress Profiling, Latency Percentiles, and Benchmark Matrix Synthesis | `Merged` ✅ | Nâng cấp đo đạc phân vị xen kẽ (12.39 us), kiểm thử dồn dập 10,000 pkts/s (CPU 2.50%, RAM delta 0.06 MB), mô phỏng Concurrent Producer-Consumer chứng minh drop-oldest, xuất JSON RFC 8259, 155/155 tests pass. |
 | **#29** | Implement Dynamic Interface Watcher, Socket Hardening, and Non-Root BPF Helper | `Merged` ✅ | Thiết kế `DynamicInterfaceWatcher`, gia cố `PacketSniffer` chống carrier loss không deadlock, script cấp quyền BPF macOS, 146/146 tests pass. |
 | **#28** | Implement Warp-Style Desktop GUI, Zero-Privilege Sniffer, Persistent Settings, and Bilingual Localization | `Merged` ✅ | Hiện thực hóa giao diện WARP GUI, cài đặt đa ngôn ngữ Anh-Việt, zero-privilege fallback, 133/133 tests pass. |
