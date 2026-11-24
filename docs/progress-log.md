@@ -28,6 +28,8 @@
   - Vòng 2 (Kiểm định 7 Tầng): Chạy `python3 verify_final.py`, chứng minh 7/7 layers đều hiển thị `[PASSED]` (13/13 thư mục, 45/45 tệp bắt buộc, 100% liên kết nội bộ hợp lệ, 170 passed 1 skipped, gói ZIP nộp bài 2.44 MB chuẩn UIT, 8/8 milestones SSOT khớp đĩa vật lý).
   - Vòng 3 (Kiểm tra Gói Cài Đặt): Kiểm tra cấu hình đóng gói PyInstaller và hdiutil trong `build_desktop_app.py` với nhãn `v1.0.0-rc1`, đảm bảo ứng dụng khay hệ thống nạp đủ icon SVG/PNG và mô hình `edgeguard_int8.onnx`.
   - Vòng 4 (Triệt Tiêu Warnings): Xử lý triệt để các cảnh báo tài nguyên và cảnh báo deprecation, đạt 170 passed, 1 skipped với 0 warnings khi chạy `pytest draft/edgeguard-app/tests -rs`.
+  - Vòng 5 (Phản Biện Độc Lập - Adversarial Quality Audit): Senior Auditor & CI Gatekeeper rà soát gai góc bằng chuỗi kỹ năng ak-code-review, uit:project-audit, uu:ci-reviewer, chỉ ra 5 điểm cần hoàn thiện: hỗ trợ native Windows sound winsound, loại bỏ PYTEST_CURRENT_TEST trong business logic, tối ưu in-place memory np.maximum(arr, NEGATIVE_FLOOR, out=arr), bổ sung Mục 5 OOD Defense trong báo cáo benchmark thực nghiệm, và sửa doc-drift dòng 23.
+  - Vòng 6 (Khắc Phục Toàn Diện & Tái Kiểm Định): Thực hiện commit 30f9736, giải quyết triệt để 5/5 khiếm khuyết. Chạy lại 100% test suite đạt 170 passed, 1 skipped (0 warnings); chạy verify_final.py đạt 7/7 layers passed; GitHub Actions CI Run 45431677290 xanh lá 100% cả 2 jobs; Auditor thẩm định lại và cấp phán quyết APPROVE.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
   - Cập nhật công cụ kiểm định 7 tầng: `verify_final.py`.
   - Nâng cấp kịch bản đóng gói Release Candidate: `draft/edgeguard-app/scripts/build_desktop_app.py`.
@@ -36,11 +38,15 @@
   - Đồng bộ số lượng kiểm thử trong hướng dẫn cài đặt: `release/Install_Guide.txt`.
   - Nghiệm thu hoàn thành Phase 08 và đồng bộ lộ trình: `plans/edgeguard-nids-full-submit/phase-08-automated-testing-and-verification.md`, `plans/edgeguard-nids-full-submit/plan.md`, `README.md`.
   - Cập nhật kịch bản kiểm định nhật ký tiến độ: `scripts/verify_progress_log.py`.
+  - Hỗ trợ âm thanh native Windows và tinh chỉnh kiến trúc thông báo: `draft/edgeguard-app/src/ui/notification.py`.
+  - Tối ưu hóa bộ nhớ trích xuất đặc trưng in-place: `draft/edgeguard-app/src/features/flow_extractor.py`.
+  - Bổ sung đánh giá tính bền vững OOD Defense: `draft/edgeguard-app/reports/empirical_benchmark_report.md`.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
   - Toàn bộ test suite đồ án: 170 passed, 1 skipped, 0 warnings trong 22.85s (100% tỷ lệ pass khả dụng).
   - Bộ kiểm định 7 tầng `verify_final.py`: 100% PASSED (7/7 layers passed).
   - Kiểm định nhật ký tiến độ `scripts/verify_progress_log.py`: 100% PASSED (32 PRs verified in reverse chronological order).
   - Kiểm toán tĩnh Doc Scout `scripts/doc_scout.py`: 100% PASSED (58 files scanned, 0 warning, 0 broken links).
+  - GitHub Actions CI (Run 45431677290): 2/2 Jobs SUCCESS (Doc Scout & SSOT Guard: 2m13s, Gemini PR Code Review: 5m38s).
 
 ---
 

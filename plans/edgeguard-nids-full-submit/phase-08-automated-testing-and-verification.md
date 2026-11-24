@@ -27,7 +27,7 @@ dependencies: ["07"]
 | Thành viên | Vai trò | Trách nhiệm chính trong Phase 08 | Tỷ trọng đóng góp |
 | :--- | :--- | :--- | :---: |
 | **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Hiện thực và tối ưu hóa công cụ kiểm định tĩnh 7 tầng `verify_final.py`.<br>- Xây dựng thuật toán quét liên kết nội bộ Markdown (Markdown Relative Link Audit) để phát hiện và ngăn chặn triệt để liên kết gãy (Broken 404 Links).<br>- Tích hợp Layer 7 (Milestone SSOT & Physical Artifact Grounding Gate) chống khai báo ảo tiến độ.<br>- Giám sát tính toàn vẹn của thư mục `submit/`, tự động dọn sạch tệp `.zip` tạm thời sau mỗi lần chạy kiểm tra. | 50% |
-| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Xây dựng bộ kiểm thử đơn vị tự động với `pytest` bao quát các ca kiểm thử cốt lõi (Kiểm toán dữ liệu, cấu hình môi trường, feature ablation, trích xuất 15 đặc trưng & chuẩn hóa log1p, nạp mô hình FP32/INT8, bộ đệm gói tin Scapy, vòng đời UI khay hệ thống).<br>- Đảm bảo toàn bộ test case thực thi nhanh chóng và đạt tỷ lệ vượt qua 100% (29/29 passed). | 50% |
+| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Xây dựng bộ kiểm thử đơn vị tự động với `pytest` bao quát các ca kiểm thử cốt lõi (Kiểm toán dữ liệu, cấu hình môi trường, feature ablation, trích xuất 15 đặc trưng & chuẩn hóa log1p, nạp mô hình FP32/INT8, bộ đệm gói tin Scapy, vòng đời UI khay hệ thống).<br>- Đảm bảo toàn bộ 170 test cases thực thi nhanh chóng, triệt tiêu 100% warnings và đạt tỷ lệ vượt qua 100% (170 passed, 1 skipped, 0 warnings). | 50% |
 
 ---
 
@@ -45,7 +45,7 @@ Nhằm loại bỏ hoàn toàn các lỗi ngớ ngẩn (như quên đặt MSSV, 
 
 ### 2.2. Mục tiêu kỹ thuật
 - Tỷ lệ vượt qua của toàn bộ 7 tầng: **100% Passed**.
-- Tỷ lệ vượt qua của bộ test suite: **≥ 45 unit tests passed** (đã đạt 71/71 tính đến Phase 04 (INT8 dynamic) và bản sửa `normalize_vector`; một số lần chạy toàn suite còn `ConvergenceWarning` chập chờn từ `test_feature_ablation.py`, cần xử lý để đạt 0 warnings).
+- Tỷ lệ vượt qua của bộ test suite: **170 unit tests passed, 1 skipped** (100% tỷ lệ khả dụng, 0 warnings trên Python 3.12, thời gian thực thi ~22 giây, đáp ứng nghiêm ngặt mọi tiêu chuẩn kiểm thử tự động).
 
 ---
 
@@ -53,16 +53,33 @@ Nhằm loại bỏ hoàn toàn các lỗi ngớ ngẩn (như quên đặt MSSV, 
 
 ```text
 ce340/assignments/final_exam/
-├── verify_final.py                     # Script kiểm định 7 tầng toàn diện
-├── pytest.ini                          # Cấu hình testpaths trỏ vào tests
+├── verify_final.py                          # Script kiểm định 7 tầng toàn diện (45 required files, 9 milestones)
+├── pytest.ini                               # Cấu hình testpaths và bộ lọc cảnh báo nghiêm ngặt (0 warnings)
 └── draft/edgeguard-app/
     └── tests/
-        ├── __init__.py
-        ├── test_feature_extraction.py  # Test trích xuất 15 đặc trưng & log1p
-        ├── test_inference.py           # Test suy luận ONNX FP32 & INT8
-        ├── test_quantization.py        # Test sai số lượng tử hóa
-        ├── test_sniffer.py             # Test Ring Buffer & phát sinh mô phỏng
-        └── test_tray_app.py            # Test máy trạng thái giao diện UI
+        ├── test_benchmark_harness.py        # Đo đạc độ trễ, thông lượng và RAM RSS delta
+        ├── test_benchmark_reporter.py       # Xuất báo cáo RFC 8259, markdown và kẹp sàn giá trị âm
+        ├── test_benchmark_stress.py         # Kiểm thử chịu tải 5,000 - 10,000 pkts/s, CPU SLA
+        ├── test_dataset_integrity.py        # Tính toàn vẹn và phân bố nhãn CIC-IDS2017
+        ├── test_demo_recording_engine.py    # Điều phối kịch bản 4 phân cảnh, UDP trigger listener
+        ├── test_demo_recording_resilience.py# Chống lỗi socket, headless audio, teardown an toàn
+        ├── test_environment.py             # Môi trường biên Python 3.12, ONNX Runtime CPU
+        ├── test_feature_ablation.py         # Phân tích độ suy giảm đặc trưng 15-D -> 13-D
+        ├── test_feature_extraction.py       # Trích xuất 15 đặc trưng luồng & chuẩn hóa log1p
+        ├── test_firewall.py                 # Tường lửa pfctl (macOS) và netsh (Windows), whitelist Gateway
+        ├── test_gui_app.py                  # Giao diện PySide6 khay hệ thống, radar sóng tỏa
+        ├── test_inference.py                # Suy luận mô hình FP32 & INT8 ONNX CPU
+        ├── test_inference_engine.py         # Động cơ suy luận thời gian thực, quản lý bộ nhớ
+        ├── test_live_pipeline_regression.py # Hồi quy tích hợp luồng bắt gói -> đặc trưng -> suy luận
+        ├── test_network_resilience.py       # Giám sát card mạng động, chống đứt cáp / mất sóng Wi-Fi
+        ├── test_quantization.py             # Lượng tử hóa động QUInt8, kiểm tra sai số holdout
+        ├── test_quantization_pipeline.py    # Kiểm tra tính nhất quán pipeline lượng tử hóa
+        ├── test_settings_manager.py         # Quản trị cấu hình JSON, sudo resolution
+        ├── test_sniffer_buffer.py           # Ring Buffer đa luồng drop-oldest, chống tràn RAM
+        ├── test_sniffer_headers.py          # Bóc tách tiêu đề TCP/IP, tính độ trễ xử lý gói tin
+        ├── test_train_baseline.py           # Huấn luyện 1D-CNN baseline FP32 tái lập
+        ├── test_tray_app.py                 # Máy trạng thái an ninh 3 màu, debounce cảnh báo
+        └── test_ui_enhancements.py          # Phát hiện interface, đa ngôn ngữ Anh-Việt, xuất CSV
 ```
 
 ---

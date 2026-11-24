@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Team-Thanh%20%26%20C%E1%BA%A9m-purple.svg" alt="Team" />
   <img src="https://img.shields.io/badge/Edge%20AI-ONNX%20INT8-success.svg" alt="Edge AI" />
   <img src="https://img.shields.io/badge/Tests-170%20passed%2C%201%20skipped-brightgreen.svg" alt="Tests" />
-  <img src="https://img.shields.io/badge/Phases-7%2F12%20Passed-blue.svg" alt="Phases" />
+  <img src="https://img.shields.io/badge/Phases-8%2F12%20Passed-blue.svg" alt="Phases" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-lightgrey.svg" alt="License" /></a>
 </p>
 
