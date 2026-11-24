@@ -143,6 +143,10 @@ def main() -> int:
         print("\n\033[33m[!] Nhận lệnh hủy, tiến hành phục hồi an toàn...\033[0m")
         coord.phase_4_recovery()
         return 130
+    except Exception as e:
+        print(f"\n\033[31m[!] Phát hiện lỗi ngoại lệ: {e}, phục hồi an toàn khẩn cấp...\033[0m")
+        coord.phase_4_recovery()
+        return 1
     finally:
         coord.close()
 

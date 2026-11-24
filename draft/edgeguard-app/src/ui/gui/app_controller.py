@@ -99,12 +99,9 @@ class AppController(QObject):
             self.settings_win = SettingsWindow(is_dark=self.popup.is_dark, initial_settings=self.settings,
                                                on_quit=self.stop, on_open_forensics=self.open_forensics)
             for rec in self.flow_history: self.settings_win.add_flow_record(rec)
-            self.settings_win.settings_saved.connect(self._on_settings_saved)
-            self.settings_win.language_changed.connect(self._on_language_changed)
-            self.settings_win.quit_requested.connect(self.stop)
-            self.settings_win.sig_test_warn.connect(lambda: self.trigger_warning_scenario())
-            self.settings_win.sig_test_attack.connect(lambda: self.trigger_test_attack())
-            self.settings_win.forensic_view.btn_clear.clicked.connect(self.flow_history.clear)
+            self.settings_win.settings_saved.connect(self._on_settings_saved); self.settings_win.language_changed.connect(self._on_language_changed)
+            self.settings_win.quit_requested.connect(self.stop); self.settings_win.sig_test_warn.connect(lambda: self.trigger_warning_scenario())
+            self.settings_win.sig_test_attack.connect(lambda: self.trigger_test_attack()); self.settings_win.forensic_view.btn_clear.clicked.connect(self.flow_history.clear)
         else:
             self.settings_win.is_dark = self.popup.is_dark
         self.settings_win.show(); self.settings_win.raise_(); self.settings_win.activateWindow()
@@ -137,7 +134,9 @@ class AppController(QObject):
         self.popup._pinned_for_alert = True; self.popup.update_security_state(SecurityState.ALERT, ev)
         self.tray.set_security_state(SecurityState.ALERT, threat_count=5)
         self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
-        if self.auto_block and not self.firewall.is_blocked(src_ip): self.firewall.block_ip(src_ip)
+        if self.auto_block and not self.firewall.is_blocked(src_ip):
+            try: self.firewall.block_ip(src_ip)
+            except ValueError: pass
         if self.desktop_notify: send_direct_notification(tr("notify_alert_title"), tr("notify_alert_body", ip=src_ip, count=5), sound="Ping")
         if auto_revert_sec > 0: QTimer.singleShot(int(auto_revert_sec * 1000), lambda: self.revert_test_attack(src_ip))
 
