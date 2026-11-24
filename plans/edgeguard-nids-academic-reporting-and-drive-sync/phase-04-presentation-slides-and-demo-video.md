@@ -1,7 +1,7 @@
 ---
 phase: "04"
 title: "Slide Thuyết Trình 10 Phút & Video Demo Thực Nghiệm 2 - 5 Phút"
-status: not-started
+status: in-progress
 priority: P1
 effort: "8h"
 sprint: "Sprint 4 (08/12/2026 - 15/12/2026)"
@@ -62,7 +62,8 @@ Biên soạn kịch bản slide Markdown tại `docs/academic/5-slide-bao-cao.md
 ## 4. DANH MỤC KIỂM TRA (CHECKLIST)
 
 - [ ] Hoàn thiện bộ slide 16:9 với 13-15 slide cô đọng, thời lượng thuyết trình 10 phút.
-- [ ] Soạn kịch bản và quay video demo từ 2 đến 5 phút chia đôi màn hình đối chứng.
+- [x] Soạn kịch bản và tài liệu kỹ thuật quay video demo chia đôi màn hình 1080p 60fps ([reports/demo_script_5min.md](../../draft/edgeguard-app/reports/demo_script_5min.md), [reports/video/README.md](../../draft/edgeguard-app/reports/video/README.md)).
+- [ ] Quay và biên tập video demo từ 2 đến 5 phút chia đôi màn hình đối chứng (chạy script `run_demo_recording_scenario.py`).
 - [ ] Xuất file `Slide báo cáo đồ án - Nhóm 6.pptx` và lưu vào `docs/formal-artifacts/`.
 - [ ] Tải slide và video demo lên thư mục Google Drive Nhóm 6.
 - [ ] Đăng ký ngày báo cáo (9/12 hoặc 16/12) trên Google Form của thầy khi mở link.
