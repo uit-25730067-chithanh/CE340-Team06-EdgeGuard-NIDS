@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
-from typing import Any, Callable, Dict, Optional, Union
+from typing import Any, Callable, Dict, List, Optional, Union
 import psutil
 
 from src.capture.buffer import PacketBuffer
@@ -51,6 +51,24 @@ class StressProfiler:
         time.sleep(duration_sec)
         return float(proc.cpu_percent(interval=None))
 
+    @staticmethod
+    def _create_packet_pool(pool_size: int = 128) -> List[Dict[str, Any]]:
+        """Pre-allocate reusable packet pool to eliminate GC allocation churn on embedded CPUs."""
+        now = time.time()
+        return [
+            {
+                "src_ip": f"192.168.1.{10 + (i % 240)}",
+                "dst_ip": "10.0.0.1",
+                "src_port": 40000 + (i % 20000),
+                "dst_port": 80 if i % 2 == 0 else 443,
+                "proto": "TCP",
+                "length": 64,
+                "timestamp": now,
+                "tcp_flags": {"SYN": 1, "ACK": 0},
+            }
+            for i in range(pool_size)
+        ]
+
     @classmethod
     def run_stress_test(
         cls,
@@ -74,20 +92,21 @@ class StressProfiler:
         chunk_size = max(10, min(100, target_rate // 100))
         chunk_interval_ns = int((chunk_size / float(target_rate)) * 1_000_000_000)
 
-        base_pkt = {
-            "src_ip": "192.168.1.100", "dst_ip": "10.0.0.1", "src_port": 45000, "dst_port": 80,
-            "proto": "TCP", "length": 64, "timestamp": time.time(), "tcp_flags": {"SYN": 1, "ACK": 0},
-        }
+        # Pre-allocate packet pool to eliminate GC jitter during high-load flood
+        pool_size = 128
+        pkt_pool = cls._create_packet_pool(pool_size)
 
         pushed, processed = 0, 0
         proc.cpu_percent(interval=None)
+        cpu_samples: List[float] = []
         t_start_ns = time.perf_counter_ns()
         next_chunk_ns = t_start_ns
+        chunk_idx = 0
 
         while pushed < total_target_pkts:
             batch_count = min(chunk_size, total_target_pkts - pushed)
             for _ in range(batch_count):
-                buffer.push(base_pkt)
+                buffer.push(pkt_pool[pushed % pool_size])
                 pushed += 1
 
             while True:
@@ -98,6 +117,10 @@ class StressProfiler:
                 if packet_consumer:
                     packet_consumer(item)
 
+            chunk_idx += 1
+            if chunk_idx % 10 == 0:
+                cpu_samples.append(float(proc.cpu_percent(interval=None)))
+
             next_chunk_ns += chunk_interval_ns
             now_ns = time.perf_counter_ns()
             if next_chunk_ns > now_ns:
@@ -105,7 +128,10 @@ class StressProfiler:
 
         t_end_ns = time.perf_counter_ns()
         elapsed_sec = (t_end_ns - t_start_ns) / 1_000_000_000.0
-        cpu_stress = float(proc.cpu_percent(interval=None))
+        final_sample = float(proc.cpu_percent(interval=None))
+        cpu_samples.append(final_sample)
+        cpu_stress = max(cpu_samples) if cpu_samples else final_sample
+
         ram_end_mb = proc.memory_info().rss / (1024.0 * 1024.0)
         ram_delta_mb = max(0.0, ram_end_mb - ram_start_mb)
         dropped = buffer.dropped_count
