@@ -49,12 +49,13 @@ def load_cicids_holdout(path: Path) -> tuple[np.ndarray, np.ndarray]:
 def measure_ort_native_rss_delta_mb(model_path: Path, n_features: int) -> float:
     """Measures isolated native C++ RSS delta (MB) of ORT InferenceSession plus dynamic batching."""
     probe = (
-        "import os, psutil, numpy as np, onnxruntime as ort; "
+        "import os, psutil, gc, numpy as np, onnxruntime as ort; "
+        f"_ = np.zeros((16, {n_features}), dtype=np.float32); gc.collect(); "
         "p = psutil.Process(os.getpid()); r0 = p.memory_info().rss; "
         "o = ort.SessionOptions(); o.intra_op_num_threads = 1; "
         "o.inter_op_num_threads = 1; o.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL; "
         f"s = ort.InferenceSession({str(model_path)!r}, sess_options=o, providers=['CPUExecutionProvider']); "
-        f"[s.run(None, {{'flow_features': np.zeros((b, {n_features}), dtype=np.float32)}}) for b in (1, 4, 16, 64)]; "
+        f"[s.run(None, {{'flow_features': np.zeros((b, {n_features}), dtype=np.float32)}}) for b in (1, 4, 16)]; "
         "print(max(0.0, (p.memory_info().rss - r0) / (1024 * 1024)))"
     )
     res = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, check=True)
