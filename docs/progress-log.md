@@ -12,8 +12,35 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
-### 🟡 Ngày 23/11/2026: PR #29 - Implement Dynamic Interface Watcher, Socket Hardening, and Non-Root BPF Helper
-* **Mã PR & Issue:** PR #29 (nhánh `feat/network-resilience-and-zero-privilege-hardening`) - Open / In Review
+### 🟡 Ngày 24/11/2026: PR #30 - Implement High-Load Stress Profiling, Latency Percentiles, and Benchmark Matrix Synthesis
+* **Mã PR & Issue:** PR #30 (nhánh `feat/phase-07-empirical-benchmark-and-profiling`) - Open / In Review
+* **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Đo đạc Thực nghiệm Đối chứng & Phân tích Chịu tải (Phase 07 System Closure)
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Nâng cấp động cơ đo đạc hiệu năng CPU `src/engine/benchmark.py` và script thực thi `scripts/measure_latency.py`, chuyển đổi từ đo đạc tuần tự sang phương pháp đo đạc phân vị xen kẽ (Interleaved A/B Benchmarking) nhằm loại trừ hoàn toàn biến thiên nhiệt độ CPU và xung nhịp của hệ điều hành.
+  - Tích hợp đầy đủ các thông số phân vị độ trễ thời gian thực với độ phân giải nanosecond qua `time.perf_counter_ns()`: Mean, Median (P50), P90, P95, và P99 qua 1,000 - 5,000 lần suy luận lặp.
+  - Xây dựng phân hệ kiểm thử chịu tải dồn dập (`StressProfiler` trong `src/engine/benchmark_stress.py`) với chế độ `--stress-test` (5,000 - 10,000 pkts/s), kiểm chứng cơ chế Drop-Oldest của hàng đợi `PacketBuffer`, đo đạc mức tải CPU vi xử lý (%) và độ phình bộ nhớ Dynamic RAM delta qua `psutil`.
+  - Chuẩn hóa cấu trúc dữ liệu JSON tuân thủ tuyệt đối tiêu chuẩn RFC 8259 (xử lý an toàn toàn bộ giá trị NaN, +Infinity, -Infinity thành `null`).
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 (Độ chuẩn xác số liệu & Chuẩn hóa Module): Subagent 3 kiểm toán công thức tính phân vị percentile và phương pháp đo thời gian `time.perf_counter_ns()`, chứng minh 100% vòng lặp warm-up được tách biệt và loại bỏ hoàn toàn khỏi thống kê độ trễ; tái cấu trúc tách module `benchmark_stress.py` giúp toàn bộ các tệp mã nguồn duy trì nghiêm ngặt < 200 dòng.
+  - Vòng 2 (Chịu tải thực tế & Giới hạn Tài nguyên): Subagent 2 bơm luồng gói tin dồn dập 10,000 pkts/s trong 2.0s (tổng 20,000 gói tin) vào hàng đợi `PacketBuffer`; chứng minh CPU background đạt 0.00% (thỏa SLA < 1.5%), CPU chịu tải đạt 1.90% (thỏa SLA <= 25.0%), Dynamic RAM delta duy trì 0.00 MB (thỏa SLA <= 10.0 MB), không sập ứng dụng và tỷ lệ rớt gói 0.00%.
+  - Vòng 3 (Đóng gói báo cáo & Đối soát Nhất quán): Subagent 4 kiểm toán đối soát số liệu khớp từng chữ số giữa `empirical_benchmark_metrics.json` và `empirical_benchmark_report.md`, đồng bộ checklist Phase 07 sang trạng thái `completed`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Động cơ đo đạc phân vị và chịu tải: `src/engine/benchmark.py`, `src/engine/benchmark_stress.py`, `src/engine/benchmark_types.py`, `src/engine/benchmark_reporter.py`, `src/engine/__init__.py`.
+  - Script điều phối benchmark: `scripts/measure_latency.py` và `draft/edgeguard-app/scripts/measure_latency.py`.
+  - Bộ kiểm thử chịu tải và phân vị: `draft/edgeguard-app/tests/test_benchmark_stress.py` (6/6 tests passed).
+  - Báo cáo và ma trận số liệu thực nghiệm: `draft/edgeguard-app/reports/empirical_benchmark_report.md` và `draft/edgeguard-app/reports/empirical_benchmark_metrics.json`.
+  - Đồng bộ kế hoạch học thuật: `plans/edgeguard-nids-full-submit/phase-07-empirical-benchmarking-ablation.md`, `plans/edgeguard-nids-full-submit/plan.md`, `docs/progress-log.md`, `README.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Toàn bộ 152/152 unit tests passed 100% (1 skipped do thiếu CSV thô), trong đó `test_benchmark_stress.py` 6/6 tests passed trong 4.14s.
+  - Đo đạc thực nghiệm 1,000 runs xen kẽ: Mean latency FP32 7.01 us, INT8 12.75 us; P95 FP32 7.12 us, INT8 13.17 us (< 1,500 us SLA); Raw Throughput 142k / 78k fps; Pipeline Throughput 46k / 34k fps; Dynamic RAM delta 0.00 MB; Prediction Agreement 99.60% (>= 98.0% SLA).
+  - Stress test 10,000 pkts/s (20,000 gói tin): CPU background 0.00% (< 1.5%), CPU stress 1.90% (<= 25.0%), Dynamic RAM delta 0.00 MB (<= 10.0 MB), tỷ lệ rớt gói 0.00%.
+
+---
+
+### 🟢 Ngày 23/11/2026: PR #29 - Implement Dynamic Interface Watcher, Socket Hardening, and Non-Root BPF Helper
+* **Mã PR & Issue:** PR #29 (nhánh `feat/network-resilience-and-zero-privilege-hardening`) - Merged into main (Commit `b7e1fc2`)
 * **Thuộc Sprint & Phase:** Sprint 3 / Phân hệ Bắt Gói tin & Thích ứng Mạng (Network Capture & Resilience Hardening, Phase 05)
 * **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
 * **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
