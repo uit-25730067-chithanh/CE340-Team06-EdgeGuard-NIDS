@@ -4,70 +4,22 @@ Team: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
 Phase: Phase 07 (Stress Testing & Performance Profiling)
 """
 
-from pathlib import Path
-import subprocess
-import sys
+import threading
 import time
-from typing import Any, Callable, Dict, List, Optional, Union
+from typing import Any, Callable, Dict, Optional
 import psutil
 
 from src.capture.buffer import PacketBuffer
+from .benchmark_memory import create_packet_pool, measure_rss_delta_mb, sample_cpu_normal
 from .benchmark_types import StressTestMetrics
 
 
 class StressProfiler:
     """Profiles system CPU load and RAM delta under high-load packet flooding (5,000 - 10,000 pkts/s)."""
 
-    @staticmethod
-    def measure_rss_delta_mb(model_path: Union[str, Path], input_dim: int = 13) -> float:
-        """Measure clean on-device RAM RSS delta in an isolated sub-process with single-thread options."""
-        p = Path(model_path)
-        if not p.is_file():
-            raise FileNotFoundError(f"Target model file not found: {p}")
-        code = (
-            "import psutil, sys, numpy as np, onnxruntime as ort\n"
-            "p = psutil.Process(); m0 = p.memory_info().rss\n"
-            "opts = ort.SessionOptions()\n"
-            "opts.intra_op_num_threads = 1; opts.inter_op_num_threads = 1\n"
-            "opts.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL\n"
-            "s = ort.InferenceSession(sys.argv[1], sess_options=opts, providers=['CPUExecutionProvider'])\n"
-            "s.run(None, {s.get_inputs()[0].name: np.zeros((1, int(sys.argv[2])), dtype=np.float32)})\n"
-            "print((psutil.Process().memory_info().rss - m0) / (1024.0 * 1024.0))\n"
-        )
-        try:
-            res = subprocess.run(
-                [sys.executable, "-c", code, str(p), str(input_dim)],
-                capture_output=True, text=True, check=True, timeout=30.0,
-            )
-            return max(0.0, round(float(res.stdout.strip()), 2))
-        except Exception as e:
-            raise RuntimeError(f"Subprocess memory profiling failed: {e}") from e
-
-    @staticmethod
-    def sample_cpu_normal(duration_sec: float = 0.2) -> float:
-        """Sample idle/background CPU utilization rate (%) across interval."""
-        proc = psutil.Process()
-        proc.cpu_percent(interval=None)
-        time.sleep(duration_sec)
-        return float(proc.cpu_percent(interval=None))
-
-    @staticmethod
-    def _create_packet_pool(pool_size: int = 128) -> List[Dict[str, Any]]:
-        """Pre-allocate reusable packet pool to eliminate GC allocation churn on embedded CPUs."""
-        now = time.time()
-        return [
-            {
-                "src_ip": f"192.168.1.{10 + (i % 240)}",
-                "dst_ip": "10.0.0.1",
-                "src_port": 40000 + (i % 20000),
-                "dst_port": 80 if i % 2 == 0 else 443,
-                "proto": "TCP",
-                "length": 64,
-                "timestamp": now,
-                "tcp_flags": {"SYN": 1, "ACK": 0},
-            }
-            for i in range(pool_size)
-        ]
+    measure_rss_delta_mb = staticmethod(measure_rss_delta_mb)
+    sample_cpu_normal = staticmethod(sample_cpu_normal)
+    _create_packet_pool = staticmethod(create_packet_pool)
 
     @classmethod
     def run_stress_test(
@@ -88,27 +40,23 @@ class StressProfiler:
         proc = psutil.Process()
         cpu_normal = cls.sample_cpu_normal(duration_sec=0.2)
         ram_start_mb = proc.memory_info().rss / (1024.0 * 1024.0)
-
         buffer = PacketBuffer(maxsize=buffer_capacity)
         total_target_pkts = int(target_rate * duration_sec)
         chunk_size = max(10, min(100, target_rate // 100))
         chunk_interval_ns = int((chunk_size / float(target_rate)) * 1_000_000_000)
-
-        # Pre-allocate packet pool to eliminate GC jitter during high-load flood
-        pool_size = 128
-        pkt_pool = cls._create_packet_pool(pool_size)
+        pkt_pool = cls._create_packet_pool(128)
 
         pushed, processed = 0, 0
         proc.cpu_percent(interval=None)
-        cpu_samples: List[float] = []
+        cpu_samples = []
         t_start_ns = time.perf_counter_ns()
         next_chunk_ns = t_start_ns
         chunk_idx = 0
 
         while pushed < total_target_pkts:
-            batch_count = min(chunk_size, total_target_pkts - pushed)
-            for _ in range(batch_count):
-                buffer.push(pkt_pool[pushed % pool_size])
+            batch = min(chunk_size, total_target_pkts - pushed)
+            for _ in range(batch):
+                buffer.push(pkt_pool[pushed % 128])
                 pushed += 1
 
             while True:
@@ -128,15 +76,10 @@ class StressProfiler:
             if next_chunk_ns > now_ns:
                 time.sleep((next_chunk_ns - now_ns) / 1_000_000_000.0)
 
-        t_end_ns = time.perf_counter_ns()
-        elapsed_sec = (t_end_ns - t_start_ns) / 1_000_000_000.0
+        elapsed_sec = (time.perf_counter_ns() - t_start_ns) / 1_000_000_000.0
         final_sample = float(proc.cpu_percent(interval=None))
-        cpu_samples.append(final_sample)
         cpu_stress = max(cpu_samples) if cpu_samples else final_sample
-
         ram_end_mb = proc.memory_info().rss / (1024.0 * 1024.0)
-        ram_delta_mb = max(0.0, ram_end_mb - ram_start_mb)
-        dropped = buffer.dropped_count
 
         return StressTestMetrics(
             packet_rate_target=target_rate,
@@ -144,13 +87,97 @@ class StressProfiler:
             duration_sec=elapsed_sec,
             total_packets=pushed,
             processed_packets=processed,
-            dropped_packets=dropped,
-            drop_rate_pct=(float(dropped) / max(1, pushed)) * 100.0,
+            dropped_packets=buffer.dropped_count,
+            drop_rate_pct=(float(buffer.dropped_count) / max(1, pushed)) * 100.0,
             cpu_percent_normal=cpu_normal,
             cpu_percent_stress=cpu_stress,
             ram_rss_start_mb=ram_start_mb,
             ram_rss_end_mb=ram_end_mb,
-            ram_rss_delta_mb=ram_delta_mb,
+            ram_rss_delta_mb=max(0.0, ram_end_mb - ram_start_mb),
             queue_max_size=buffer_capacity,
-            queue_overflow_count=dropped,
+            queue_overflow_count=buffer.dropped_count,
+        )
+
+    @classmethod
+    def run_concurrent_stress_test(
+        cls,
+        target_rate: int = 10000,
+        duration_sec: float = 1.0,
+        buffer_capacity: int = 500,
+        consumer_delay_sec: float = 0.0002,
+        packet_consumer: Optional[Callable[[Dict[str, Any]], None]] = None,
+    ) -> StressTestMetrics:
+        """Asymmetric Producer-Consumer stress test validating thread safety and drop-oldest bounds."""
+        if target_rate <= 0 or duration_sec <= 0 or buffer_capacity <= 0 or consumer_delay_sec < 0:
+            raise ValueError("Invalid parameters for concurrent stress test")
+
+        proc = psutil.Process()
+        cpu_normal = cls.sample_cpu_normal(duration_sec=0.2)
+        ram_start_mb = proc.memory_info().rss / (1024.0 * 1024.0)
+        buffer = PacketBuffer(maxsize=buffer_capacity)
+        total_target_pkts = int(target_rate * duration_sec)
+        chunk_size = max(10, min(100, target_rate // 100))
+        chunk_interval_ns = int((chunk_size / float(target_rate)) * 1_000_000_000)
+        pkt_pool = cls._create_packet_pool(128)
+
+        pushed, processed = 0, 0
+        stop_event = threading.Event()
+
+        def producer_worker():
+            nonlocal pushed
+            next_chunk_ns = time.perf_counter_ns()
+            while pushed < total_target_pkts and not stop_event.is_set():
+                batch = min(chunk_size, total_target_pkts - pushed)
+                for _ in range(batch):
+                    buffer.push(pkt_pool[pushed % 128])
+                    pushed += 1
+                next_chunk_ns += chunk_interval_ns
+                now_ns = time.perf_counter_ns()
+                if next_chunk_ns > now_ns:
+                    time.sleep((next_chunk_ns - now_ns) / 1_000_000_000.0)
+
+        def consumer_worker():
+            nonlocal processed
+            while not stop_event.is_set() or not buffer.is_empty():
+                item = buffer.pop_nowait()
+                if item is not None:
+                    processed += 1
+                    if packet_consumer:
+                        packet_consumer(item)
+                    if consumer_delay_sec > 0:
+                        time.sleep(consumer_delay_sec)
+                else:
+                    time.sleep(0.001)
+
+        proc.cpu_percent(interval=None)
+        t_start_ns = time.perf_counter_ns()
+        prod_th = threading.Thread(target=producer_worker, daemon=True)
+        cons_th = threading.Thread(target=consumer_worker, daemon=True)
+        prod_th.start()
+        cons_th.start()
+
+        prod_th.join(timeout=duration_sec * 2.0)
+        time.sleep(0.05)
+        stop_event.set()
+        cons_th.join(timeout=1.0)
+        elapsed_sec = (time.perf_counter_ns() - t_start_ns) / 1_000_000_000.0
+
+        cpu_stress = float(proc.cpu_percent(interval=None))
+        ram_end_mb = proc.memory_info().rss / (1024.0 * 1024.0)
+
+        return StressTestMetrics(
+            packet_rate_target=target_rate,
+            packet_rate_achieved=pushed / max(0.001, elapsed_sec),
+            duration_sec=elapsed_sec,
+            total_packets=pushed,
+            processed_packets=processed,
+            dropped_packets=buffer.dropped_count,
+            drop_rate_pct=(float(buffer.dropped_count) / max(1, pushed)) * 100.0,
+            cpu_percent_normal=cpu_normal,
+            cpu_percent_stress=cpu_stress,
+            ram_rss_start_mb=ram_start_mb,
+            ram_rss_end_mb=ram_end_mb,
+            ram_rss_delta_mb=max(0.0, ram_end_mb - ram_start_mb),
+            queue_max_size=buffer_capacity,
+            queue_overflow_count=buffer.dropped_count,
         )

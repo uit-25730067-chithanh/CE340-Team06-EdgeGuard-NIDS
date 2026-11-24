@@ -174,5 +174,6 @@ class BenchmarkHarness:
         )
 
     run_stress_test = staticmethod(StressProfiler.run_stress_test)
+    run_concurrent_stress_test = staticmethod(StressProfiler.run_concurrent_stress_test)
     export_json = staticmethod(BenchmarkReporter.export_json)
     export_markdown = staticmethod(BenchmarkReporter.export_markdown)

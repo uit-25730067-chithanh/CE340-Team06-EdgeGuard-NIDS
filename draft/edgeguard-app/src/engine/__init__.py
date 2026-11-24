@@ -11,6 +11,7 @@ from .benchmark import (
     LatencyStats,
     StressTestMetrics,
 )
+from .benchmark_memory import measure_rss_delta_mb
 from .benchmark_reporter import BenchmarkReporter
 from .benchmark_stress import StressProfiler
 from .benchmark_types import compute_latency_stats
@@ -26,4 +27,5 @@ __all__ = [
     "StressTestMetrics",
     "StressProfiler",
     "compute_latency_stats",
+    "measure_rss_delta_mb",
 ]

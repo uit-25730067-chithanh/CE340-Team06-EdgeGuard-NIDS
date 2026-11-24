@@ -32,6 +32,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--stress-test", action="store_true", default=False, help="Run packet flood stress test")
     parser.add_argument("--stress-rate", type=int, default=10000, help="Stress target rate in pkts/s (default: 10000)")
     parser.add_argument("--stress-duration", type=float, default=1.5, help="Stress duration in seconds (default: 1.5)")
+    parser.add_argument("--concurrent", action="store_true", default=False, help="Run asymmetric concurrent stress test")
+    parser.add_argument("--consumer-delay", type=float, default=0.0002, help="Consumer delay in seconds (default: 0.0002)")
     return parser.parse_args()
 
 
@@ -103,10 +105,17 @@ def main() -> int:
 
     stress_metrics = None
     if args.stress_test:
-        print(f"Executing high-load stress test ({args.stress_rate:,} pkts/s, duration={args.stress_duration:.1f}s)...")
-        stress_metrics = BenchmarkHarness.run_stress_test(
-            target_rate=args.stress_rate, duration_sec=args.stress_duration
-        )
+        if args.concurrent:
+            print(f"Executing concurrent stress test ({args.stress_rate:,} pkts/s, delay={args.consumer_delay:.4f}s)...")
+            stress_metrics = BenchmarkHarness.run_concurrent_stress_test(
+                target_rate=args.stress_rate, duration_sec=args.stress_duration,
+                consumer_delay_sec=args.consumer_delay,
+            )
+        else:
+            print(f"Executing high-load stress test ({args.stress_rate:,} pkts/s, duration={args.stress_duration:.1f}s)...")
+            stress_metrics = BenchmarkHarness.run_stress_test(
+                target_rate=args.stress_rate, duration_sec=args.stress_duration
+            )
 
     if args.mode == "both":
         eng_fp32 = InferenceEngine(mode="fp32")
