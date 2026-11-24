@@ -1,10 +1,10 @@
 # Hướng Dẫn Kỹ Thuật Ghi Hình Video Demo 1080p 60fps Đồ Án EdgeGuard NIDS
 
-> **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - UIT ĐHQG-HCM  
-> **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  
-> **Nhóm sinh viên thực hiện (50% - 50%):**  
-> - Đặng Chí Thanh (`25730067`): Lead System & UI Architect (Phụ trách hạ tầng kỹ thuật ghi hình & kịch bản điều phối)  
-> - Bùi Thị Mỷ Cẩm (`25730013`): Edge AI & Optimization Lead (Phụ trách thuyết minh giọng đọc & dàn ý kịch bản)  
+Học phần: **Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT)** - Khoa Kỹ thuật Máy tính, UIT  
+Giảng viên hướng dẫn: **ThS. Phan Đình Duy**  
+Nhóm sinh viên thực hiện: **Nhóm 06 (Team 06)**
+* **Đặng Chí Thanh** - MSSV: `25730067`
+* **Bùi Thị Mỷ Cẩm** - MSSV: `25730013`
 
 ---
 
@@ -13,13 +13,14 @@
 Tài liệu này đặc tả quy trình và thông số kỹ thuật phục vụ ghi hình Video Demo nghiệm thu đồ án **EdgeGuard NIDS** theo chuẩn xuất bản học thuật UIT:
 
 * **Độ phân giải video:** 1080p Full HD (`1920x1080`), tốc độ khung hình 60 fps mượt mà, triệt tiêu giật lag trên màn hình Retina 2x.
-* **Thời lượng video:** Đúng 5:00 phút (dao động trong khoảng 4:30 - 5:30 phút theo yêu cầu nghiệm thu).
+* **Thời lượng video:** Khoảng 05 phút (300 giây, dao động trong khoảng 4:30 - 5:30 phút theo yêu cầu nghiệm thu).
 * **Bố cục chia đôi màn hình (Split-Screen 50/50):**
-  - **Nửa trái:** Terminal Replay Engine thực thi kịch bản điều phối thời gian thực (`run_demo_recording_scenario.py`) và bộ sinh luồng mạng quán cafe (`simulate_cafe_traffic.py`).
-  - **Nửa phải:** Giao diện người dùng EdgeGuard NIDS trên thanh Menu Bar macOS (Icon trạng thái, Popup 340x460px bung nở hoa, và Cửa sổ Nhật ký Forensic Inspection).
+  - **Nửa trái (960x1080):** Terminal Replay Engine thực thi kịch bản điều phối thời gian thực (`run_demo_recording_scenario.py`) và bộ sinh luồng mạng quán cafe (`simulate_cafe_traffic.py`).
+  - **Nửa phải (960x1080):** Giao diện người dùng EdgeGuard NIDS trên thanh Menu Bar macOS (Icon trạng thái, Popup 340x460px bung nở hoa, và Cửa sổ Nhật ký Forensic Inspection).
+* **Quy trình ghi hình (Single Take):** 01 người thực hiện quay toàn trình từ đầu đến cuối trong một lượt liên tục, vừa thuyết minh tự nhiên vừa nhấn Enter chuyển cảnh đồng bộ trên Terminal, không chia ca hay đổi phiên.
 * **Âm thanh đối chứng:**
   - Kênh 1 (System Audio): Ghi lại tiếng chuông native `Ping` phát ra từ macOS khi hệ thống phát hiện tấn công rà quét dồn dập.
-  - Kênh 2 (Voiceover Audio): Giọng đọc thuyết minh học thuật truyền cảm do Bùi Thị Mỷ Cẩm thu âm.
+  - Kênh 2 (Voiceover Audio): Giọng đọc thuyết minh tự nhiên, rõ ràng, không lẫn tạp âm qua micro.
 
 ---
 
@@ -43,16 +44,16 @@ Tài liệu này đặc tả quy trình và thông số kỹ thuật phục vụ
 
 ---
 
-## 3. Timeline Kỹ Thuật 5 Phút (Phối Hợp Thanh & Cẩm)
+## 3. Timeline Kỹ Thuật Ghi Hình 5 Phút (Quy Trình 1 Lượt Quay)
 
-| Mốc Thời Gian | Phân Cảnh | Trạng Thái Hệ Thống | Thuyết Minh (Bùi Thị Mỷ Cẩm) | Thao Tác Kỹ Thuật (Đặng Chí Thanh) |
+| Mốc Thời Gian | Phân Cảnh | Trạng Thái Hệ Thống | Lời Thoại Tự Nhiên | Thao Tác Kỹ Thuật (Terminal & GUI) |
 | :--- | :--- | :---: | :--- | :--- |
-| **0:00 - 0:45** | Cảnh 1: Khởi động bảo vệ quán Cafe | 🟢 `SECURE` (Xanh lá) | Giới thiệu bối cảnh an ninh mạng Wi-Fi công cộng, rủi ro bị do thám tại quán cafe; giới thiệu kiến trúc AI biên EdgeGuard NIDS. | Chạy ứng dụng EdgeGuard, hiển thị icon khay hệ thống, kích hoạt luồng HTTP/DNS quán cafe chân thực. |
+| **0:00 - 0:45** | Cảnh 1: Khởi động bảo vệ quán Cafe | 🟢 `SECURE` (Xanh lá) | Giới thiệu bối cảnh an ninh mạng Wi-Fi công cộng, rủi ro quét cổng tại quán cafe; giới thiệu kiến trúc AI biên EdgeGuard NIDS. | Chạy ứng dụng EdgeGuard, hiển thị icon khay hệ thống, kích hoạt luồng HTTP/DNS quán cafe chân thực. |
 | **0:45 - 1:30** | Cảnh 2: Thăm dò rà quét nhẹ đơn cổng | 🟡 `MONITORING` (Vàng cam) | Phân tích cơ chế Debounce: Khi kẻ tấn công gửi gói tin thăm dò đơn lẻ (1 cổng), hệ thống không báo động giả gây phiền toái. | Nhấn Enter trên kịch bản điều phối gửi `WARN:192.168.1.189`. Icon đổi sang màu Vàng cam, bảng Forensic ghi nhận luồng. |
 | **1:30 - 2:30** | Cảnh 3: Tấn công dồn dập PortScan | 🔴 `ALERT` (Đỏ) | Thuyết minh đợt rà quét dồn dập vượt ngưỡng 3 cổng trong 3 giây. Mô hình 1D-CNN INT8 nhận diện 99.4% tin cậy, độ trễ < 0.5ms. | Nhấn Enter gửi `ATTACK:192.168.1.189`. Icon đỏ rực, chuông Ping native vang lên, popup nở hoa, tường lửa kích hoạt cô lập IP. |
 | **2:30 - 3:15** | Cảnh 4: Phục hồi an toàn Clean Teardown | 🟢 `SECURE` (Xanh lá) | Giải thích quy trình tự động dỡ bỏ lệnh chặn, khôi phục mạng an toàn, bảo vệ người dùng không bị gián đoạn kết nối. | Nhấn Enter gửi `RESET:192.168.1.189`. Tường lửa unblock IP, xóa cache rà quét, icon trở về Xanh lá an toàn 100%. |
-| **3:15 - 4:00** | Cảnh 5: Đối chứng Benchmark định lượng | Trực quan hóa số liệu | Trình bày bảng so sánh FP32 vs INT8: Mô hình thu nhỏ 74.2% (15.8 KB), độ trễ 0.448ms, RAM tiêu thụ chỉ 42.1 MB. | Mở tệp báo cáo `reports/empirical_benchmark_report.md` và slide đối chứng số liệu. |
-| **4:00 - 5:00** | Cảnh 6: Kết luận & Định hướng | Tổng kết đề tài | Tóm tắt các đóng góp kỹ thuật, khả năng triển khai thực tế trên vi điều khiển nhúng/Raspberry Pi; gửi lời cảm ơn ThS. Phan Đình Duy. | Dọn dẹp môi trường ghi hình sạch sẽ, kết thúc phiên quay. |
+| **3:15 - 4:15** | Cảnh 5: Đối chứng Benchmark định lượng | Trực quan hóa số liệu | Trình bày bảng so sánh FP32 vs INT8: Mô hình thu nhỏ 74.2% (15.8 KB), độ trễ 0.448ms, RAM tiêu thụ chỉ 42.1 MB. | Mở tệp báo cáo `reports/empirical_benchmark_report.md` và slide đối chứng số liệu. |
+| **4:15 - 5:00** | Cảnh 6: Kết luận & Định hướng | Tổng kết đề tài | Tóm tắt các đóng góp kỹ thuật, khả năng triển khai thực tế trên thiết bị biên; gửi lời cảm ơn ThS. Phan Đình Duy. | Dọn dẹp môi trường ghi hình sạch sẽ, kết thúc phiên quay. |
 
 ---
 
@@ -71,9 +72,9 @@ Trên thanh Menu Bar, nhấp vào biểu tượng EdgeGuard -> Chọn **Khảo s
 ```bash
 python3 draft/edgeguard-app/scripts/run_demo_recording_scenario.py --step-by-step --with-traffic
 ```
-* **Khi Cẩm bắt đầu nói về việc thăm dò:** Nhấn `[Enter]` để kích hoạt Cảnh 2.
-* **Khi Cẩm bắt đầu nói về đợt tấn công rà quét dồn dập:** Nhấn `[Enter]` để kích hoạt Cảnh 3.
-* **Khi Cẩm chuyển sang phần phục hồi hệ thống:** Nhấn `[Enter]` để chuyển sang Cảnh 4.
+* **Khi thuyết minh về việc thăm dò (Cảnh 2):** Nhấn `[Enter]` để kích hoạt Cảnh 2.
+* **Khi thuyết minh về đợt tấn công rà quét dồn dập (Cảnh 3):** Nhấn `[Enter]` để kích hoạt Cảnh 3.
+* **Khi chuyển sang phần phục hồi hệ thống (Cảnh 4):** Nhấn `[Enter]` để chuyển sang Cảnh 4.
 
 ---
 
