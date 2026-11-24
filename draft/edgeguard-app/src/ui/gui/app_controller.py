@@ -111,8 +111,15 @@ class AppController(QObject):
 
     def _on_cli_trigger(self, cmd: str) -> None:
         parts = cmd.split(":")
-        act, ip = parts[0].strip().upper(), parts[1].strip() if len(parts) > 1 else "192.168.1.189"
-        self.trigger_warning_scenario(src_ip=ip) if "WARN" in act or "PROBE" in act else self.trigger_test_attack(src_ip=ip)
+        act = parts[0].strip().upper()
+        ip = parts[1].strip() if len(parts) > 1 and parts[1].strip() else "192.168.1.189"
+        sec = float(parts[2].strip()) if (len(parts) > 2 and parts[2].strip().replace(".", "", 1).isdigit()) else None
+        if any(k in act for k in ("RESET", "SECURE", "NORMAL", "REVERT")):
+            self.revert_test_attack(src_ip=ip)
+        elif any(k in act for k in ("WARN", "PROBE")):
+            self.trigger_warning_scenario(src_ip=ip, auto_revert_sec=6.0 if sec is None else sec)
+        else:
+            self.trigger_test_attack(src_ip=ip, auto_revert_sec=8.0 if sec is None else sec)
 
     def trigger_warning_scenario(self, src_ip: str = "192.168.1.189", auto_revert_sec: float = 6.0) -> None:
         """Inject simulated single-port reconnaissance probe (Warning / Yellow state)."""
@@ -120,7 +127,7 @@ class AppController(QObject):
         self.popup._pinned_for_alert = True; self.popup.update_security_state(SecurityState.MONITORING)
         self.tray.set_security_state(SecurityState.MONITORING, threat_count=1)
         self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
-        if self.desktop_notify: send_direct_notification(tr("notify_warn_title"), tr("notify_warn_body", ip=src_ip))
+        if self.desktop_notify: send_direct_notification(tr("notify_warn_title"), tr("notify_warn_body", ip=src_ip), sound="")
         if auto_revert_sec > 0: QTimer.singleShot(int(auto_revert_sec * 1000), lambda: self.revert_test_attack(src_ip))
 
     def trigger_test_attack(self, src_ip: str = "192.168.1.189", auto_revert_sec: float = 8.0) -> None:
@@ -172,7 +179,7 @@ class AppController(QObject):
         self.tray.set_security_state(state, threat_count=self.tray_app.tracker.total_threats)
         if state == SecurityState.MONITORING:
             self.popup._pinned_for_alert = True
-            if self.desktop_notify: send_direct_notification(tr("notify_warn_title"), tr("notify_warn_body", ip="network"))
+            if self.desktop_notify: send_direct_notification(tr("notify_warn_title"), tr("notify_warn_body", ip="network"), sound="")
             self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
         elif state == SecurityState.ALERT and event:
             self.popup._pinned_for_alert = True
