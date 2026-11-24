@@ -14,7 +14,7 @@
 
 ### 🟢 Ngày 24/11/2026: PR #33 - Execute Final Software Quality Gate, Full 7-Layer Verification, and Release Candidate Build
 * **Mã PR & Issue:** PR #33 (nhánh `feat/final-quality-gate-rc1`)
-* **Thuộc Sprint & Phase:** Sprint 4 / Chốt chặn Kiểm định Chất lượng & Đóng gói Phát hành (Phase 08 Passed & Phase 11 In-Progress - Đặng Chí Thanh 50% & Bùi Thị Mỷ Cẩm 50%)
+* **Thuộc Sprint & Phase:** Sprint 4 / Chốt chặn Kiểm định Chất lượng & Đóng gói Phát hành (Phase 08 & Phase 11 In-Progress - Phân hệ Đặng Chí Thanh 50% hoàn tất 100%)
 * **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
 * **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
 * **Khởi đầu & Động lực (Initial Scope):**
@@ -31,13 +31,14 @@
   - Vòng 5 (Phản Biện Độc Lập - Adversarial Quality Audit): Senior Auditor & CI Gatekeeper rà soát gai góc bằng chuỗi kỹ năng ak-code-review, uit:project-audit, uu:ci-reviewer, chỉ ra 5 điểm cần hoàn thiện: hỗ trợ native Windows sound winsound, loại bỏ PYTEST_CURRENT_TEST trong business logic, tối ưu in-place memory np.maximum(arr, NEGATIVE_FLOOR, out=arr), bổ sung Mục 5 OOD Defense trong báo cáo benchmark thực nghiệm, và sửa doc-drift dòng 23.
   - Vòng 6 (Khắc Phục Toàn Diện & Tái Kiểm Định): Thực hiện commit 30f9736, giải quyết triệt để 5/5 khiếm khuyết. Chạy lại 100% test suite đạt 170 passed, 1 skipped (0 warnings); chạy verify_final.py đạt 7/7 layers passed; GitHub Actions CI Run 45431677290 xanh lá 100% cả 2 jobs; Auditor thẩm định lại và cấp phán quyết APPROVE.
   - Vòng 7 (Kiểm Thử Độc Lập & Triệt Tiêu Luồn Lách Mocks): Tiếp thu toàn diện khuyến nghị từ Gemini Code Review và chỉ đạo kiểm toán chuyên sâu: Xây dựng 2 bộ kiểm thử độc lập mới `test_notification.py` và `test_packaging_cli.py` (+11 unit tests mới) chứng minh thực nghiệm nhánh Windows audio winsound, an toàn tiêm nhiễm IP, in-place clipping và kiểm định chặn tệp nhị phân trong `.gitignore`. Bộ kiểm thử đạt 181 passed, 1 skipped (0 warnings) trên Python 3.12.
+  - Vòng 8 (Đối Soát Ranh Giới Nhiệm Vụ & Chuẩn Hóa Phân Hệ): Tiếp thu phản biện từ Lead Architect về ranh giới công việc giữa Đặng Chí Thanh và Bùi Thị Mỷ Cẩm: (1) Rà soát triệt để không tự ý nghiệm thu đóng Phase 08 khi phân hệ kiểm thử mở rộng của Cẩm (đồng bộ cùng Phase 07) vẫn đang tiến hành; chuyển trạng thái Phase 08 sang in-progress 🟡; (2) Phân tách độc lập checklist kiểm định 7 tầng của Thanh (127 tests hệ thống) và checklist kiểm thử AI của Cẩm (54 tests AI cốt lõi); (3) Chuẩn hóa tiến độ dự án 7/12 phases passed, cập nhật lộ trình Gantt Phase 08 sang :active; (4) Đồng bộ phân tách trách nhiệm trong Phase 10 và Phase 11.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
   - Cập nhật công cụ kiểm định 7 tầng: `verify_final.py`.
   - Nâng cấp kịch bản đóng gói Release Candidate: `draft/edgeguard-app/scripts/build_desktop_app.py`.
   - Triệt tiêu ResourceWarnings trong thông báo: `draft/edgeguard-app/src/ui/notification.py`.
   - Cập nhật cấu hình bộ lọc cảnh báo: `pytest.ini`.
   - Đồng bộ số lượng kiểm thử trong hướng dẫn cài đặt: `release/Install_Guide.txt`.
-  - Nghiệm thu hoàn thành Phase 08 và đồng bộ lộ trình: `plans/edgeguard-nids-full-submit/phase-08-automated-testing-and-verification.md`, `plans/edgeguard-nids-full-submit/plan.md`, `README.md`.
+  - Nghiệm thu phân hệ Đặng Chí Thanh và đồng bộ lộ trình: `plans/edgeguard-nids-full-submit/phase-08-automated-testing-and-verification.md`, `plans/edgeguard-nids-full-submit/plan.md`, `README.md`.
   - Cập nhật kịch bản kiểm định nhật ký tiến độ: `scripts/verify_progress_log.py`.
   - Hỗ trợ âm thanh native Windows và tinh chỉnh kiến trúc thông báo: `draft/edgeguard-app/src/ui/notification.py`.
   - Tối ưu hóa bộ nhớ trích xuất đặc trưng in-place: `draft/edgeguard-app/src/features/flow_extractor.py`.

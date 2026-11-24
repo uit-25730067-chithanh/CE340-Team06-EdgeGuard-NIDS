@@ -1,7 +1,7 @@
 ---
 phase: "08"
 title: "Kiểm Thử Tự Động (Pytest) & Bộ Kiểm Định 7 Tầng Repo"
-status: completed
+status: in-progress
 priority: P0
 effort: "5h"
 sprint: "Sprint 4 (03/12/2026 - 09/12/2026 | Tuần 7)"
@@ -26,8 +26,8 @@ dependencies: ["07"]
 
 | Thành viên | Vai trò | Trách nhiệm chính trong Phase 08 | Tỷ trọng đóng góp |
 | :--- | :--- | :--- | :---: |
-| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Hiện thực và tối ưu hóa công cụ kiểm định tĩnh 7 tầng `verify_final.py`.<br>- Xây dựng thuật toán quét liên kết nội bộ Markdown (Markdown Relative Link Audit) để phát hiện và ngăn chặn triệt để liên kết gãy (Broken 404 Links).<br>- Tích hợp Layer 7 (Milestone SSOT & Physical Artifact Grounding Gate) chống khai báo ảo tiến độ.<br>- Giám sát tính toàn vẹn của thư mục `submit/`, tự động dọn sạch tệp `.zip` tạm thời sau mỗi lần chạy kiểm tra. | 50% |
-| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Xây dựng bộ kiểm thử đơn vị tự động với `pytest` bao quát các ca kiểm thử cốt lõi (Kiểm toán dữ liệu, cấu hình môi trường, feature ablation, trích xuất 15 đặc trưng & chuẩn hóa log1p, nạp mô hình FP32/INT8, bộ đệm gói tin Scapy, vòng đời UI khay hệ thống).<br>- Đảm bảo toàn bộ 181 test cases thực thi nhanh chóng, triệt tiêu 100% warnings và đạt tỷ lệ vượt qua 100% (181 passed, 1 skipped, 0 warnings). | 50% |
+| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Hiện thực và tối ưu hóa công cụ kiểm định tĩnh 7 tầng `verify_final.py`.<br>- Xây dựng thuật toán quét liên kết nội bộ Markdown (Markdown Relative Link Audit) để phát hiện và ngăn chặn triệt để liên kết gãy (Broken 404 Links).<br>- Tích hợp Layer 7 (Milestone SSOT & Physical Artifact Grounding Gate) chống khai báo ảo tiến độ.<br>- Giám sát tính toàn vẹn của thư mục `submit/`, tự động dọn sạch tệp `.zip` tạm thời sau mỗi lần chạy kiểm tra.<br>- Lập trình 127 unit tests cho phân hệ kiến trúc, bắt gói tin, khay hệ thống, khả năng chịu tải dồn dập, thông báo đa nền tảng và CLI đóng gói. | 50% |
+| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Xây dựng bộ kiểm thử đơn vị tự động với `pytest` cho phân hệ AI cốt lõi (54 tests): Kiểm toán dữ liệu, cấu hình môi trường, feature ablation, trích xuất 15 đặc trưng & chuẩn hóa log1p, nạp mô hình FP32/INT8, kiểm thử suy luận ONNX CPU.<br>- Đảm bảo kiểm thử mô hình AI thực thi nhanh chóng, triệt tiêu 100% warnings và sẵn sàng tích hợp tập kiểm thử mở rộng 108k luồng CIC-IDS2017 (Phase 07). | 50% |
 
 ---
 
@@ -102,12 +102,19 @@ python3 verify_final.py
 
 ## 5. DANH MỤC KIỂM TRA (CHECKLIST)
 
-- [x] Cấu hình file `pytest.ini` định tuyến chính xác vào `draft/edgeguard-app/tests`.
-- [x] Lập trình unit tests kiểm tra toàn diện mọi module thành phần (181 passed, 1 skipped).
-- [x] Hoàn thiện kịch bản kiểm tra liên kết Markdown trong `verify_final.py`.
-- [x] Cấu hình bỏ qua thư mục rác `tmp/`, `.venv`, `.pytest_cache` khi quét link.
-- [x] Chạy `pytest` đạt toàn bộ 181 tests passed (0 warnings) trong thời gian < 25 giây.
+### A. Phân hệ Hạ tầng Kiểm định 7 Tầng & Architecture Test Suite (Đặng Chí Thanh - 50% - PR #33)
+- [x] Cấu hình file `pytest.ini` định tuyến chính xác vào `draft/edgeguard-app/tests` và triệt tiêu 100% deprecation warnings.
+- [x] Lập trình 127 unit tests chuyên trách kiến trúc, hệ thống, thông báo, đóng gói, bắt gói tin, khay hệ thống và khả năng chịu tải dồn dập (100% passed).
+- [x] Hiện thực và tối ưu hóa bộ công cụ kiểm định tĩnh 7 tầng `verify_final.py` (Layer 1 - Layer 7: Cấu trúc, Tệp bắt buộc, Metadata nhóm, Relative Links, Pytest, Packaging ZIP, Milestone Grounding).
+- [x] Xây dựng thuật toán quét liên kết tương đối Markdown (Markdown Relative Link Audit), loại bỏ triệt để 404 broken links.
+- [x] Tích hợp Layer 7 đối soát trạng thái Gantt trong `README.md` với tiến độ SSOT `plan.md` và tệp vật lý trên đĩa.
+- [x] Xây dựng các bộ kiểm thử độc lập: `test_notification.py` (8 tests) và `test_packaging_cli.py` (3 tests) kiểm toán an toàn đa nền tảng và tệp nhị phân trong `.gitignore`.
 - [x] Chạy `verify_final.py` đạt 100% Passed ở toàn bộ 7 tầng kiểm định.
+
+### B. Phân hệ Kiểm thử Mô hình AI & Tối ưu hóa Biên (Bùi Thị Mỷ Cẩm - 50% - Đang thực hiện 🟡)
+- [x] Lập trình 54 unit tests kiểm toán dữ liệu, môi trường, đặc trưng, baseline 1D-CNN và lượng tử hóa INT8 (`test_dataset_integrity.py`, `test_environment.py`, `test_feature_ablation.py`, `test_feature_extraction.py`, `test_train_baseline.py`, `test_inference.py`, `test_quantization.py`, `test_quantization_pipeline.py`).
+- [ ] Tích hợp kiểm thử đánh giá mở rộng trên toàn bộ 108,610 luồng CIC-IDS2017 và kiểm toán khoảng tin cậy Wilson 95% (đồng bộ nghiệm thu cùng Phase 07).
+- [ ] Thẩm định và ký duyệt nghiệm thu chính thức toàn bộ test suite trước khi đóng Phase 08.
 
 ---
 
@@ -119,7 +126,7 @@ python3 verify_final.py
 | **Layer 2: Required Files** | 45 tệp tài liệu, code, model, demo, benchmark | 100% tồn tại | ✅ PASSED |
 | **Layer 3: Student IDs & Team** | MSSV 25730067, 25730013, GV Duy | Xuất hiện trên 6 tệp chính | ✅ PASSED |
 | **Layer 4: Markdown Links** | Liên kết nội bộ tương đối | 0 broken link (404) | ✅ PASSED |
-| **Layer 5: Test Suite (Pytest)** | Unit tests tự động | 181 passed, 1 skipped (0 warnings), exit code 0 | ✅ PASSED |
+| **Layer 5: Test Suite (Pytest)** | Unit tests tự động | 181 passed, 1 skipped (0 warnings), exit code 0 | ✅ PASSED (Phân hệ Thanh & Cẩm) |
 | **Layer 6: Package Integrity** | Đóng gói zip root `25730067_25730013/` | File sạch, dọn sau test | ✅ PASSED |
 | **Layer 7: Milestone SSOT** | Đối soát tiến độ và cú pháp Mermaid Gantt | Khớp 100% đĩa thực tế | ✅ PASSED |
 
@@ -143,6 +150,6 @@ TIÊU CHUẨN KIỂM ĐỊNH TOÀN DIỆN 7 TẦNG (VERIFY_FINAL.PY):
 
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
-> ✅ **NGHIỆM THU PHASE 08 (Sprint 4 - 24/11/2026):**
-> 1. **Kết quả đạt được:** Hoàn thành bộ kiểm thử tự động pytest đạt 181 passed, 1 skipped với 0 warnings, cùng bộ công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
-> 2. **Chỉ dẫn cho Agent tiếp theo:** Kế thừa toàn bộ kết quả kiểm định 7 tầng và gói phát hành `v1.0.0-rc1` để bước vào khâu hoàn thiện Slide thuyết trình (Phase 10) và Báo cáo học thuật Word (Phase 09).
+> 🟡 **TIẾN TRÌNH PHASE 08 (IN-PROGRESS):**
+> 1. **Phân hệ Đặng Chí Thanh (50%):** Đã hoàn tất 100% hạ tầng kiểm định 7 tầng `verify_final.py`, 127 tests kiến trúc/hệ thống, triệt tiêu toàn bộ warnings, và kiểm thử độc lập cho thông báo đa nền tảng và CLI đóng gói.
+> 2. **Phân hệ Bùi Thị Mỷ Cẩm (50%):** Đã hoàn thành 54 tests AI cốt lõi (100% pass, 0 warnings); tiếp tục hoàn thiện kiểm thử đánh giá mở rộng đồng bộ với Phase 07. Phase 08 sẽ được nghiệm thu đóng chính thức khi cả hai phân hệ hoàn tất.

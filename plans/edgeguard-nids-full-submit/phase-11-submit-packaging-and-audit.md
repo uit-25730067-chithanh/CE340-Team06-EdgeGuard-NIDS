@@ -87,12 +87,19 @@ python3 verify_final.py
 
 ## 5. DANH MỤC KIỂM TRA (CHECKLIST)
 
-- [ ] Lập trình hoàn thiện script `build_submit_package.py` tự động đóng gói.
-- [ ] Cấu hình danh mục loại trừ: `.git`, `.venv`, `__pycache__`, `*.pyc`, `.pytest_cache`, `.DS_Store`.
-- [ ] Tự động tính toán mã băm SHA256 và lưu vào `submit/checksums.sha256`.
-- [ ] Kiểm tra cấu trúc tệp zip: Chứa đầy đủ `docs/`, `release/`, `code/`, `demo/`, `SUBMIT.md`.
-- [ ] Cấu hình `.gitignore` chặn `*.zip` để không bao giờ commit file nén lên GitHub.
-- [ ] Kiểm định Layer 6 trong `verify_final.py` đạt chuẩn `[PASSED]`.
+### A. Phân hệ Hạ tầng Đóng gói Tự động & Quản trị Tệp Nhị phân (Đặng Chí Thanh - 50% - PR #33)
+- [x] Lập trình hoàn thiện script `build_submit_package.py` tự động đóng gói theo tiêu chuẩn SE104 & CS315.
+- [x] Thiết lập cơ chế lồng thư mục gốc nén `25730067_25730013/` để khi giải nén không làm tràn tệp ra ngoài.
+- [x] Tự động tính toán mã băm SHA256 checksum lưu vào `submit/checksums.sha256`.
+- [x] Kiểm định Layer 6 trong `verify_final.py` đạt chuẩn `[PASSED]` (gói ZIP 2.44 MB, 76 tệp, tự dọn sau test).
+- [x] Cấu hình `.gitignore` chặn `*.zip`, `*.dmg`, `*.exe`, `*.app`, `*.pkg`.
+- [x] Viết unit tests kiểm toán tham số CLI đóng gói và quy tắc loại trừ nhị phân (`test_packaging_cli.py`).
+
+### B. Phân hệ Hồ sơ Học vụ & Thẩm định Nghiệm thu Cuối kỳ (Bùi Thị Mỷ Cẩm - 50% - Đang thực hiện 🟡)
+- [ ] Rà soát danh mục loại trừ: Chặn triệt để `.venv`, `__pycache__`, `.pytest_cache`, thư mục `.git`, các tệp tạm thời `tmp/` và checkpoint mô hình nặng >50MB.
+- [ ] Cập nhật hồ sơ nghiệm thu đề tài `SUBMIT.md` và tệp hướng dẫn nộp bài học vụ tại `submit/README.md`.
+- [ ] Kiểm tra tính toàn vẹn của gói ZIP cuối cùng khi có đủ Báo cáo Word 20 trang (Phase 09) và Slide PPTX (Phase 10).
+- [ ] Thẩm định và ký nhận gói nộp bài Moodle chính thức trước ngày 16/12/2026.
 
 ---
 
