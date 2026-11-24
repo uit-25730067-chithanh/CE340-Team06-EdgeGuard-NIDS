@@ -54,7 +54,25 @@ def get_git_diff(base_ref: str) -> tuple[list[str], str]:
     return filtered, diff_text
 
 
-def call_gemini_api(api_key: str, model: str, system_prompt: str, user_prompt: str) -> tuple[str, str, int | None]:
+def parse_api_keys(raw: str | list[str]) -> list[str]:
+    """Parse and deduplicate API keys from string (comma/newline/space separated) or list."""
+    if isinstance(raw, list):
+        items = raw
+    else:
+        items = re.split(r"[,\n;\s]+", raw or "")
+    keys = []
+    for item in items:
+        k = item.strip().strip("'\"")
+        if k and k not in keys:
+            keys.append(k)
+    return keys
+
+
+def call_gemini_api(api_keys: str | list[str], model: str, system_prompt: str, user_prompt: str) -> tuple[str, str, int | None]:
+    keys = parse_api_keys(api_keys)
+    if not keys:
+        return "", "", None
+
     payload = {
         "systemInstruction": {"parts": [{"text": system_prompt}]},
         "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
@@ -63,38 +81,54 @@ def call_gemini_api(api_key: str, model: str, system_prompt: str, user_prompt: s
             "HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH",
             "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"]]
     }
-    candidates = [model, "gemini-1.5-flash", "gemini-2.0-flash", "gemini-1.5-pro"]
+    candidates = [model, "gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-flash-lite-latest"]
     models_to_try = list(dict.fromkeys([m for m in candidates if m]))
     last_err_code = None
 
     for m in models_to_try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
-        for attempt, delay in enumerate([0, 15, 30], start=1):
-            if delay:
-                time.sleep(delay)
-            req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": api_key}, method="POST")
-            try:
-                with urllib.request.urlopen(req, timeout=120) as resp:
-                    data = json.loads(resp.read().decode())
-                cand = data.get("candidates", [])
-                if cand:
-                    parts = cand[0].get("content", {}).get("parts", [])
-                    txt = "".join(p.get("text", "") for p in parts if not p.get("thought", False)).strip()
-                    if txt:
-                        h = re.search(r"^#{1,3}\s*🤖?\s*Gemini PR Code Review", txt, flags=re.MULTILINE)
-                        return (txt[h.start():] if h else txt), m, None
-            except urllib.error.HTTPError as e:
-                last_err_code = e.code
-                print(f"[Gemini Review] Model '{m}' attempt {attempt} gặp HTTP {e.code}: {e.reason}")
-                if e.code == 404:
-                    break
-                if e.code == 429 or e.code in (500, 502, 503, 504):
+        for key_idx, key in enumerate(keys, start=1):
+            key_mask = f"{key[:4]}...{key[-4:]}" if len(key) >= 10 else "***"
+            for attempt, delay in enumerate([0, 5, 10], start=1):
+                if delay:
+                    time.sleep(delay)
+                req = urllib.request.Request(
+                    url,
+                    data=json.dumps(payload).encode(),
+                    headers={"Content-Type": "application/json", "x-goog-api-key": key},
+                    method="POST"
+                )
+                try:
+                    with urllib.request.urlopen(req, timeout=60) as resp:
+                        data = json.loads(resp.read().decode())
+                    cand = data.get("candidates", [])
+                    if cand:
+                        parts = cand[0].get("content", {}).get("parts", [])
+                        txt = "".join(p.get("text", "") for p in parts if not p.get("thought", False)).strip()
+                        if txt:
+                            h = re.search(r"^#{1,3}\s*🤖?\s*Gemini PR Code Review", txt, flags=re.MULTILINE)
+                            return (txt[h.start():] if h else txt), m, None
+                except urllib.error.HTTPError as e:
+                    last_err_code = e.code
+                    err_msg = ""
+                    try:
+                        err_data = json.loads(e.read().decode())
+                        err_msg = err_data.get("error", {}).get("message", "")
+                    except Exception:
+                        pass
+                    print(f"[Gemini Review] Model '{m}' Key {key_idx}/{len(keys)} ({key_mask}) attempt {attempt} gặp HTTP {e.code}: {e.reason} {err_msg[:60]}")
+                    if e.code == 404:
+                        break
+                    if e.code in (429, 403):
+                        if key_idx < len(keys):
+                            print(f"[Gemini Review] 🔄 Xoay key (Key Rotation): Key {key_idx} chạm hạn mức, chuyển sang Key {key_idx + 1}/{len(keys)}...")
+                        break
                     if attempt == 3:
                         break
-            except Exception as e:
-                print(f"[Gemini Review] Model '{m}' attempt {attempt} gặp lỗi: {e}")
-                if attempt == 3:
-                    break
+                except Exception as e:
+                    print(f"[Gemini Review] Model '{m}' Key {key_idx}/{len(keys)} attempt {attempt} gặp lỗi: {e}")
+                    if attempt == 3:
+                        break
     return "", "", last_err_code
 
 
@@ -158,9 +192,18 @@ def run_negative_self_tests() -> bool:
     has_fallback_crit = bool(re.search(r"(?:^|\n)\s*[-*•]?\s*\[CRITICAL\](?!\s*(?:0|không|none|zero|passed))", fallback_text, re.IGNORECASE))
     is_fallback_rejected = bool(re.search(r"REQUEST\s+CHANGES", fallback_text, re.IGNORECASE))
     if not has_fallback_crit and not is_fallback_rejected:
-        print("✅ [5/5] Cơ chế Graceful Fallback tạo báo cáo an toàn (COMMENT), không gây nghẽn PR khi quota hết")
+        print("✅ [5/6] Cơ chế Graceful Fallback tạo báo cáo an toàn (COMMENT), không gây nghẽn PR khi quota hết")
     else:
-        print("❌ [5/5] Thất bại cơ chế Graceful Fallback")
+        print("❌ [5/6] Thất bại cơ chế Graceful Fallback")
+        all_passed = False
+
+    # 6. Test Multi-Key Rotation Parser
+    parsed_single = parse_api_keys("AIzaSyKeyOne")
+    parsed_multi = parse_api_keys("AIzaSyKeyOne, AIzaSyKeyTwo\nAIzaSyKeyThree; AIzaSyKeyOne")
+    if len(parsed_single) == 1 and len(parsed_multi) == 3 and parsed_multi == ["AIzaSyKeyOne", "AIzaSyKeyTwo", "AIzaSyKeyThree"]:
+        print("✅ [6/6] Trình phân tích đa Key và cơ chế xoay vòng (Multi-Key Rotation Parser) hoạt động chuẩn xác")
+    else:
+        print("❌ [6/6] Thất bại kiểm thử Multi-Key Rotation Parser")
         all_passed = False
 
     print("\n👉 Kết quả Self-Test:", "100% PASS - Toàn bộ kiểm thử thực nghiệm đều chính xác." if all_passed else "FAIL")
@@ -177,9 +220,10 @@ def main():
     if args.test:
         sys.exit(0 if run_negative_self_tests() else 1)
 
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    raw_keys = os.environ.get("GEMINI_API_KEYS", "").strip() or os.environ.get("GEMINI_API_KEY", "").strip()
+    api_keys = parse_api_keys(raw_keys)
     is_ci = os.environ.get("GITHUB_ACTIONS") == "true"
-    if not api_key:
+    if not api_keys:
         print("ℹ️ [AI ADVISORY SKIPPED] GEMINI_API_KEY chưa được cấu hình. Bỏ qua bước review AI tự động.")
         comment = (f"{HEADER_MARKER}\n\n## 🤖 Gemini PR Code Review\n\n"
                    "> ℹ️ **GEMINI REVIEW SKIPPED**: `GEMINI_API_KEY` chưa được cấu hình. "
@@ -189,7 +233,7 @@ def main():
 
     base_ref = os.environ.get("BASE_REF", "").strip()
     head_sha = os.environ.get("HEAD_SHA", "").strip() or "HEAD"
-    model = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-1.5-flash"
+    model = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
     pr_num = os.environ.get("PR_NUMBER", "").strip()
     pr_title = os.environ.get("PR_TITLE", "").strip()
     pr_body = os.environ.get("PR_BODY", "").strip()
@@ -260,7 +304,7 @@ def main():
         + f"{repo_files_summary}\n\nGit Diff:\n```diff\n{diff_text}\n```"
     )
 
-    review_text, active_model, last_err_code = call_gemini_api(api_key, model, system_prompt, user_prompt)
+    review_text, active_model, last_err_code = call_gemini_api(api_keys, model, system_prompt, user_prompt)
     if not review_text:
         print(f"::warning::Could not generate review using candidate models (HTTP {last_err_code}). Proceeding with graceful fallback.")
         review_text = (

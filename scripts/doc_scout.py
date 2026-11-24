@@ -423,8 +423,23 @@ def check_tier1_static(root: Path) -> tuple[list[str], list[str], int]:
     return issues, warnings, len(all_md)
 
 
-def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: str) -> tuple[str, bool]:
+def parse_api_keys(raw: str | list[str]) -> list[str]:
+    """Parse and deduplicate API keys from string (comma/newline/space separated) or list."""
+    if isinstance(raw, list):
+        items = raw
+    else:
+        items = re.split(r"[,\n;\s]+", raw or "")
+    keys = []
+    for item in items:
+        k = item.strip().strip("'\"")
+        if k and k not in keys:
+            keys.append(k)
+    return keys
+
+
+def check_tier2_semantic(base_ref: str, gemini_api_key: str | list[str], preferred_model: str) -> tuple[str, bool]:
     """Tier 2 Semantic Audit: Grounded in CE340 SSOT, detecting Duplicate, Conflict, and Spec-Drift."""
+    keys = parse_api_keys(gemini_api_key)
     target_base = f"origin/{base_ref}" if base_ref else "HEAD~1"
 
     try:
@@ -442,7 +457,7 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
     if not md_diff:
         return "ℹ️ Không có thay đổi nội dung Markdown trong PR để thẩm định ngữ nghĩa.", False
 
-    if not gemini_api_key:
+    if not keys:
         warn_msg = (
             "ℹ️ [AI ADVISORY SKIPPED] `GEMINI_API_KEY` chưa được cung cấp. "
             "Đã hoàn thành 100% các tầng kiểm toán Tĩnh (Static Guard, Khế ước SSOT & Impact Radius)."
@@ -520,48 +535,61 @@ def check_tier2_semantic(base_ref: str, gemini_api_key: str, preferred_model: st
         "generationConfig": {"temperature": 0.1, "topP": 0.95, "maxOutputTokens": 4096}
     }
 
-    candidate_models = [preferred_model, "gemini-1.5-flash", "gemini-2.0-flash", "gemini-1.5-pro"]
+    candidate_models = [preferred_model, "gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-flash-lite-latest"]
     models_to_try = list(dict.fromkeys([m for m in candidate_models if m]))
     tier2_report = ""
     tier2_has_critical = False
-    delays = [0, 15, 30]
+    delays = [0, 5, 10]
 
     for model in models_to_try:
         api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        for attempt, delay in enumerate(delays, 1):
-            if delay > 0:
-                time.sleep(delay)
-            req = urllib.request.Request(
-                api_url,
-                data=json.dumps(payload).encode("utf-8"),
-                headers={"Content-Type": "application/json", "x-goog-api-key": gemini_api_key},
-                method="POST"
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=120) as resp:
-                    res_data = json.loads(resp.read().decode("utf-8"))
-                candidates = res_data.get("candidates", [])
-                if candidates:
-                    parts = candidates[0].get("content", {}).get("parts", [])
-                    review_parts = [p.get("text", "") for p in parts if not p.get("thought", False)]
-                    if not review_parts:
-                        review_parts = [p.get("text", "") for p in parts]
-                    tier2_report = "".join(review_parts).strip()
-                    if any(tag in tier2_report for tag in ["[CONFLICT]", "[SPEC-DRIFT]", "[UNGROUNDED-CLAIM]"]):
-                        tier2_has_critical = True
-                    print(f"[Tier 2] Thẩm định thành công với model '{model}'.")
-                    break
-            except urllib.error.HTTPError as err:
-                print(f"[Tier 2] Model '{model}' attempt {attempt} gặp HTTP {err.code}: {err.reason}")
-                if err.code == 404:
-                    break
-                if err.code == 429 or err.code in (500, 502, 503, 504):
+        for key_idx, key in enumerate(keys, start=1):
+            key_mask = f"{key[:4]}...{key[-4:]}" if len(key) >= 10 else "***"
+            for attempt, delay in enumerate(delays, 1):
+                if delay > 0:
+                    time.sleep(delay)
+                req = urllib.request.Request(
+                    api_url,
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json", "x-goog-api-key": key},
+                    method="POST"
+                )
+                try:
+                    with urllib.request.urlopen(req, timeout=60) as resp:
+                        res_data = json.loads(resp.read().decode("utf-8"))
+                    candidates = res_data.get("candidates", [])
+                    if candidates:
+                        parts = candidates[0].get("content", {}).get("parts", [])
+                        review_parts = [p.get("text", "") for p in parts if not p.get("thought", False)]
+                        if not review_parts:
+                            review_parts = [p.get("text", "") for p in parts]
+                        tier2_report = "".join(review_parts).strip()
+                        if any(tag in tier2_report for tag in ["[CONFLICT]", "[SPEC-DRIFT]", "[UNGROUNDED-CLAIM]"]):
+                            tier2_has_critical = True
+                        print(f"[Tier 2] Thẩm định thành công với model '{model}' (Key {key_idx}/{len(keys)}).")
+                        break
+                except urllib.error.HTTPError as err:
+                    err_msg = ""
+                    try:
+                        err_data = json.loads(err.read().decode())
+                        err_msg = err_data.get("error", {}).get("message", "")
+                    except Exception:
+                        pass
+                    print(f"[Tier 2] Model '{model}' Key {key_idx}/{len(keys)} ({key_mask}) attempt {attempt} gặp HTTP {err.code}: {err.reason} {err_msg[:60]}")
+                    if err.code == 404:
+                        break
+                    if err.code in (429, 403):
+                        if key_idx < len(keys):
+                            print(f"[Tier 2] 🔄 Xoay key (Key Rotation): Key {key_idx} chạm hạn mức, chuyển sang Key {key_idx + 1}/{len(keys)}...")
+                        break
                     if attempt == len(delays):
                         break
-            except Exception as err:
-                print(f"[Tier 2] Model '{model}' attempt {attempt} thất bại: {err}")
-                if attempt == len(delays):
-                    break
+                except Exception as err:
+                    print(f"[Tier 2] Model '{model}' Key {key_idx}/{len(keys)} attempt {attempt} thất bại: {err}")
+                    if attempt == len(delays):
+                        break
+            if tier2_report:
+                break
         if tier2_report:
             break
 
@@ -677,10 +705,18 @@ def run_negative_self_tests() -> bool:
 
         issues, warnings, _ = check_tier1_static(tmp_path)
         if any("Mâu thuẫn số lượng đặc trưng" in i for i in issues):
-            print("✅ [8/8] Bắt thành công mâu thuẫn đặc trưng mạng giữa architecture.md và config.py (2 vs 3 features)")
+            print("✅ [8/9] Bắt thành công mâu thuẫn đặc trưng mạng giữa architecture.md và config.py (2 vs 3 features)")
         else:
-            print("❌ [8/8] Thất bại bắt mâu thuẫn đặc trưng mạng")
+            print("❌ [8/9] Thất bại bắt mâu thuẫn đặc trưng mạng")
             all_passed = False
+
+    # 9. Test Multi-Key Rotation Parser
+    parsed = parse_api_keys("key_a, key_b\nkey_c; key_a")
+    if parsed == ["key_a", "key_b", "key_c"]:
+        print("✅ [9/9] Trình phân tích đa Key và xoay vòng API Keys (Multi-Key Rotation Parser) hoạt động chính xác")
+    else:
+        print("❌ [9/9] Thất bại kiểm thử Multi-Key Parser")
+        all_passed = False
 
     print("\n👉 Kết quả Self-Test:", "100% PASS - Toàn bộ kiểm thử thực nghiệm trên đĩa đều chính xác." if all_passed else "FAIL")
     return all_passed
@@ -701,14 +737,14 @@ def main():
     tier1_issues, tier1_warnings, scanned_count = check_tier1_static(ROOT)
 
     base_ref = os.environ.get("BASE_REF", "").strip()
-    gemini_api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    preferred_model = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-1.5-flash"
+    raw_keys = os.environ.get("GEMINI_API_KEYS", "").strip() or os.environ.get("GEMINI_API_KEY", "").strip()
+    preferred_model = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
 
     # Tích hợp phát hiện Doc-Drift dựa trên bán kính tác động
     drift_warnings = check_tier1_doc_drift(ROOT, base_ref)
     tier1_warnings.extend(drift_warnings)
 
-    tier2_report, tier2_has_critical = check_tier2_semantic(base_ref, gemini_api_key, preferred_model)
+    tier2_report, tier2_has_critical = check_tier2_semantic(base_ref, raw_keys, preferred_model)
 
     # Tổng hợp báo cáo
     has_failure = bool(tier1_issues or tier2_has_critical)
