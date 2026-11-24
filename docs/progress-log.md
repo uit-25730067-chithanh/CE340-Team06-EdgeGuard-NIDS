@@ -12,8 +12,32 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
-### 🟡 Ngày 20/11/2026: PR #28 - Overhaul Warp-Style Desktop GUI, Zero-Privilege Packet Sniffer, and Interactive Test Intrusion Scenarios
-* **Mã PR & Issue:** PR #28 (nhánh `docs/fix-installation-guides`) - Open / In Review, không có Issue liên kết
+### 🟡 Ngày 23/11/2026: PR #29 - Implement Dynamic Interface Watcher, Socket Hardening, and Non-Root BPF Helper
+* **Mã PR & Issue:** PR #29 (nhánh `feat/network-resilience-and-zero-privilege-hardening`) - Open / In Review
+* **Thuộc Sprint & Phase:** Sprint 3 / Phân hệ Bắt Gói tin & Thích ứng Mạng (Network Capture & Resilience Hardening, Phase 05)
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Thiết kế lớp Dynamic Interface Watcher trong `src/capture/interfaces.py` giám sát trạng thái vật lý của card mạng, tự động bắt sự kiện Carrier Loss, Carrier Restored và IP Renewal.
+  - Gia cố `PacketSniffer` trong `src/capture/sniffer.py` tự động phát hiện Carrier Loss / Interface Down, ngắt socket an toàn và tự kết nối lại khi có mạng mà không gây tắc nghẽn luồng (deadlock-free).
+  - Soạn thảo script shell `scripts/setup_macos_bpf_perms.sh` cấp quyền đọc ghi `/dev/bpf*` cho nhóm `admin`/`staff`, loại bỏ yêu cầu chạy toàn bộ ứng dụng dưới quyền sudo.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 (Kiến trúc & An toàn Luồng): Subagent 3 phản biện thiết kế kết nối lại; Subagent 1 áp dụng `threading.RLock()` và tách giải phóng socket `_teardown_sniffer_socket` ra khỏi khóa trạng thái, giải quyết triệt để nguy cơ Deadlock khi gọi stop/start/reconnect lồng nhau.
+  - Vòng 2 (Kiểm chứng Thực nghiệm): Subagent 2 phát triển bộ kiểm thử `tests/test_network_resilience.py` (13 tests), chạy `pytest -rs` đạt 146 passed, đo đạc ổn định RAM qua 50 chu kỳ ngắt/nối mạng liên tục với độ phình RSS < 5.0 MB, giải phóng 100% OS socket descriptor thật và kiểm chứng dọn dẹp FD qua 50 chu kỳ.
+  - Vòng 3 (Kiểm toán Đối kháng & An ninh Độc lập): Senior Adversarial Auditor kiểm toán độc lập PR #29, phát hiện rủi ro wildcard LaunchDaemon `/dev/bpf*` và các mock "True === True". Đã khắc phục triệt để bằng việc chuyển LaunchDaemon sang vòng lặp kiểm tra character device `/dev/bpf[0-9]*`, thay thế mock bằng socket OS thật và chuẩn hóa danh sách model trong CI workflow.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Dynamic Interface Watcher & Socket Hardening: `src/capture/interfaces.py`, `src/capture/sniffer.py`, `src/capture/packet_utils.py`, `src/capture/__init__.py`.
+  - Bộ kiểm thử Network Resilience: `tests/test_network_resilience.py` (13/13 tests passed).
+  - Script cấp quyền BPF macOS: `scripts/setup_macos_bpf_perms.sh` và `setup_macos_bpf_perms.sh`.
+  - Cập nhật tài liệu kiến trúc và nhật ký tiến độ: `docs/edge-nids-architecture.md`, `docs/progress-log.md`, `README.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - 146/146 unit tests passed (1 skipped do thiếu CSV thô), `test_network_resilience.py` 13/13 passed trong 0.93s.
+  - Đo đạc RAM ổn định không rò rỉ qua 50 chu kỳ kết nối lại liên tục; kiểm chứng giải phóng hoàn toàn socket descriptor thật (`fileno == -1`).
+
+---
+
+### 🟢 Ngày 20/11/2026: PR #28 - Overhaul Warp-Style Desktop GUI, Zero-Privilege Packet Sniffer, and Interactive Test Intrusion Scenarios
+* **Mã PR & Issue:** PR #28 (nhánh `docs/fix-installation-guides`) - Merged into main (Commit `871a5b3`)
 * **Thuộc Sprint & Phase:** Sprint 3 / Nâng cấp Giao diện Đồ họa WARP-Style, Cơ chế Bắt Gói tin Biên & Kịch bản Thử nghiệm (Phase 06, kéo sớm Phase 08 & Phase 11)
 * **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
 * **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
