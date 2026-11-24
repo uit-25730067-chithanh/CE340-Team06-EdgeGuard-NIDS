@@ -48,11 +48,12 @@ Mọi đặc tả kỹ thuật, kế hoạch và giao kèo thiết kế được
 Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 📋 **Bản đồ lộ trình tổng thể:** [`plans/plan.md`](./plans/plan.md)
 * 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
-* 📅 **Tiến độ hiện tại (Ngày 23/11/2026):** Phase 00, 01, 02, 03, 04, 05, 06 (`passed` ✅) | PR #25, #26, #27, #28 (`merged` ✅) | Phân hệ Bắt gói tin & Thích ứng mạng gia cố (PR #29 `in-review` 🟡) | Phase 07-11 (`pending` 🔲)
+* 📅 **Tiến độ hiện tại (Ngày 24/11/2026):** Phase 00, 01, 02, 03, 04, 05, 06 (`passed` ✅) | Phase 07 (`in-progress` 🟡) | PR #25 - #30 (`merged` ✅) | Phase 08-11 (`pending` 🔲)
+* ⚡ **Phase 07 Empirical Benchmark & Stress Profiling:** Hạ tầng `BenchmarkHarness` đo đạc 1,000 runs xen kẽ (Interleaved A/B) xác nhận: Raw Latency FP32 mean 7.01 µs vs INT8 mean 12.39 µs; P95 FP32 7.12 µs vs INT8 13.17 µs (< 1,500 µs SLA nhúng); Pipeline Throughput FP32 46,882 fps vs INT8 34,734 fps; Dynamic RAM delta 0.00 MB khi stress test. Động cơ chịu tải dồn dập `StressProfiler` bơm 10,000 pkts/s (20,000 gói tin): CPU background 0.00% (< 1.5% SLA), CPU stress 1.90% - 2.50% (<= 25.0% SLA), kiểm thử Producer-Consumer đa luồng bất đối xứng chứng minh cơ chế drop-oldest hoạt động tin cậy không rò rỉ bộ nhớ (RAM delta 0.06 MB), xuất báo cáo RFC 8259.
 * 🧮 **Phase 04 INT8 & Benchmark Harness:** Mô hình lượng tử hóa động (dynamic `QUInt8`) `edgeguard_int8.onnx` (15.61 KB, trọng số 7,868 B, giảm 3.86x trọng số và 50.69% dung lượng so với FP32), holdout đạt accuracy 98.50%, trên 108,611 luồng CIC đồng thuận nhãn 99.97% với FP32. Hạ tầng `BenchmarkHarness` đo đạc 1,000 runs độc lập xác nhận: Raw Model Latency FP32 mean 6.55 µs (152,671 fps) vs INT8 mean 12.40 µs (80,645 fps); Pipeline Throughput FP32 47,869.8 fps vs INT8 34,626.0 fps; Dynamic RAM RSS delta đơn luồng tuần tự đạt FP32 6.12 MB vs INT8 6.55 MB (đạt chuẩn nhúng <= 10.0 MB), xuất báo cáo JSON chuẩn RFC 8259.
 * 🛡️ **Phase 06 Tray Guard:** hoàn thiện ứng dụng khay hệ thống đồ họa PySide6 Desktop GUI (`src/ui/gui/`), cửa sổ Pop-up 340x460px với Radar sóng tỏa động độc bản, cửa sổ Cài Đặt Hệ Thống 380x360px, cửa sổ Forensic Log 820x500px hiển thị 15 đặc trưng & xuất CSV, module chặn tường lửa `FirewallBlocker` (macOS/Windows) với cơ chế bảo vệ Gateway/DNS, bộ vector assets SVG gốc, máy trạng thái an ninh (🟢 SECURE, 🟡 MONITORING, 🔴 ALERT) kèm trạng thái Tạm dừng bảo vệ, bộ 8 ảnh Retina 2x kiểm định toàn diện, đáp ứng nghiêm ngặt SLA RAM <= 35.0 MB và độ trễ phản hồi cảnh báo 0.022 ms (< 50 ms).
 * 🩹 **Sửa chuẩn hóa (16/11/2026):** `FlowExtractor.normalize_vector` cắt giá trị < -1 về -1 thay vì giữ nguyên số âm (10 luồng CIC lỗi từng đưa giá trị tới -1.93e8 vào mô hình). Train và holdout không có giá trị < -1, nên mô hình FP32 huấn luyện lại trùng từng byte với bản trước.
-* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đang thẩm định và hoàn thiện 7/12 phase (Phase 00, 01, 02, 03, 04, 05, 06 đã nghiệm thu; PR #25, #26, #27, #28 đã merged; Phase 05 Network Resilience Hardening đang mở tại PR #29). Bộ kiểm thử tự động đạt **146 passed, 1 skipped trên tổng 147 test items (100% tỷ lệ pass khả dụng)** khi chạy local (18/18 test lượng tử hóa INT8, 10/10 test inference ONNX CPU, 8/8 test inference engine, 9/9 test benchmark harness & RFC 8259, 10/10 test tường lửa, 11/11 test headless GUI & settings controller, 15/15 test khay hệ thống TrayApp & máy trạng thái hợp nhất, 3/3 test sniffer ring buffer, 6/6 test sniffer headers, 13/13 test network resilience & socket hardening, 9/9 test flow extractor 15 chiều, 4/4 test hồi quy live pipeline, 7/7 test huấn luyện baseline, 5/5 test feature ablation, 7/7 test environment, 3/3 test dataset integrity). Công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
+* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đang thẩm định và hoàn thiện 7/12 phase đã nghiệm thu (Phase 00, 01, 02, 03, 04, 05, 06; PR #25 - #30 đã merged); Phase 07 (Thanh & Cẩm) đang thực hiện 🟡 (Thanh đã merge PR #30; Cẩm đang triển khai phân hệ tập mở rộng & notebook 05). Bộ kiểm thử tự động đạt **155 passed, 1 skipped trên tổng 156 test items (100% tỷ lệ pass khả dụng)** khi chạy local (9/9 test stress testing & latency percentiles, 18/18 test lượng tử hóa INT8, 10/10 test inference ONNX CPU, 8/8 test inference engine, 9/9 test benchmark harness & RFC 8259, 10/10 test tường lửa, 11/11 test headless GUI & settings controller, 15/15 test khay hệ thống TrayApp & máy trạng thái hợp nhất, 3/3 test sniffer ring buffer, 6/6 test sniffer headers, 13/13 test network resilience & socket hardening, 9/9 test flow extractor 15 chiều, 4/4 test hồi quy live pipeline, 7/7 test huấn luyện baseline, 5/5 test feature ablation, 7/7 test environment, 3/3 test dataset integrity). Công cụ kiểm định 7 tầng `verify_final.py` đạt 100% Passed.
 
 ```mermaid
 gantt
@@ -68,9 +69,9 @@ gantt
     Phase 04 - INT8 Quantization & ONNX Export            :done, p4, 2026-11-15, 2026-11-16
     Phase 05 - Scapy Sniffer & Engine (Hoàn thành sớm)    :done, p5, 2026-11-08, 2026-11-10
     Phase 06 - Desktop System Tray App (Merged PR #25-28) :done, p6, 2026-11-18, 2026-11-20
-    Phase 05 - Network Resilience & BPF Hardening (PR #29):active, p5h, 2026-11-21, 2026-11-23
+    Phase 05 - Network Resilience & BPF Hardening (PR #29):done, p5h, 2026-11-21, 2026-11-23
     section Sprint 4: Verification & Report
-    Phase 07 - Empirical Benchmarking & Ablation          :p7, 2026-12-03, 2026-12-06
+    Phase 07 - Empirical Benchmarking & Profiling (PR #30):active, p7, 2026-11-24, 2026-12-02
     Phase 08 - Test Suite & 7-Layer Verification          :p8, 2026-12-07, 2026-12-09
     Phase 09 - Academic Report (Word UIT)                 :p9, 2026-12-03, 2026-12-09
     Phase 10 - Presentation Slides & Demo Video           :p10, 2026-12-10, 2026-12-14
@@ -81,7 +82,8 @@ gantt
 
 | PR | Tiêu đề & Nội dung trọng tâm | Trạng thái | Đóng góp kỹ thuật chính |
 | :---: | :--- | :---: | :--- |
-| **#29** | Implement Dynamic Interface Watcher, Socket Hardening, and Non-Root BPF Helper | `In Review` 🟡 | Thiết kế `DynamicInterfaceWatcher`, gia cố `PacketSniffer` chống carrier loss không deadlock, script cấp quyền BPF macOS, 144/144 tests pass. |
+| **#30** | Implement High-Load Stress Profiling, Latency Percentiles, and Benchmark Matrix Synthesis | `Merged` ✅ | Nâng cấp đo đạc phân vị xen kẽ (12.39 us), kiểm thử dồn dập 10,000 pkts/s (CPU 2.50%, RAM delta 0.06 MB), mô phỏng Concurrent Producer-Consumer chứng minh drop-oldest, xuất JSON RFC 8259, 155/155 tests pass. |
+| **#29** | Implement Dynamic Interface Watcher, Socket Hardening, and Non-Root BPF Helper | `Merged` ✅ | Thiết kế `DynamicInterfaceWatcher`, gia cố `PacketSniffer` chống carrier loss không deadlock, script cấp quyền BPF macOS, 146/146 tests pass. |
 | **#28** | Implement Warp-Style Desktop GUI, Zero-Privilege Sniffer, Persistent Settings, and Bilingual Localization | `Merged` ✅ | Hiện thực hóa giao diện WARP GUI, cài đặt đa ngôn ngữ Anh-Việt, zero-privilege fallback, 133/133 tests pass. |
 | **#27** | Implement Multi-Platform Standalone Packaging and Automated GitHub Actions Release Pipeline | `Merged` ✅ | Đóng gói tự động đa nền tảng macOS (.dmg) và Windows (.exe), GitHub Actions CI/CD release workflow. |
 | **#25** | Implement Desktop System Tray Guard and Real-Time NIDS Pipeline | `Merged` ✅ | Hiện thực hóa ứng dụng khay hệ thống PySide6 Desktop GUI, tích hợp toàn bộ pipeline thời gian thực, máy trạng thái 3 cấp, bộ lọc debounce và module tường lửa, 118/118 tests pass. |
@@ -192,7 +194,5 @@ Gói nghiệm thu chính thức của nhóm được đóng gói tự động th
 
 **Quy tắc Git Clean:** Thư mục `submit/` trên Git **CHỈ ĐƯỢC CHỨA DUY NHẤT** [`submit/README.md`](./submit/README.md). Tệp nén `.zip` được sinh on-demand qua `build_submit_package.py`, script chỉ copy tệp thật khi tồn tại, tuyệt đối không sinh file dummy/stub rác.
 
-* 📋 **Quy cách nộp bài chi tiết:** [`submit/README.md`](./submit/README.md)
-* 🚀 **Kế hoạch đóng gói chi tiết:** [Phase 11: Final Packaging & Submission Audit](./plans/edgeguard-nids-full-submit/phase-11-submit-packaging-and-audit.md)
-* ⚡ **Lệnh thực thi đóng gói:** `python3 build_submit_package.py`
+* 📋 **Quy cách & Kế hoạch:** [`submit/README.md`](./submit/README.md) | [Phase 11: Final Packaging & Submission Audit](./plans/edgeguard-nids-full-submit/phase-11-submit-packaging-and-audit.md) (`python3 build_submit_package.py`)
 

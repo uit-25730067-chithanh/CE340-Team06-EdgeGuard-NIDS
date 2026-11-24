@@ -281,7 +281,7 @@ def main():
             rel_parts = p.parts
         if p.is_file() and not any(part in EXCLUDE_DIRS for part in rel_parts) and not any(part.startswith(".git") for part in rel_parts):
             repo_files.append(str(p.as_posix()))
-    repo_files_summary = "\n".join(f"- {f}" for f in sorted(repo_files)[:200])
+    repo_files_summary = "\n".join(f"- {f}" for f in sorted(repo_files)[:500])
 
     # Ground Truth Context Bundle
     gt_docs = []
