@@ -97,6 +97,14 @@ Dành cho giảng viên, sinh viên và lập trình viên kiểm thử mã ngu�
    - Chạy bộ kiểm thử tự động (170 passed, 1 skipped):
      python3 -m pytest draft/edgeguard-app/tests
 
+   - Bảng tóm tắt định lượng hiệu năng Edge AI (INT8 vs FP32 Snapshot):
+     + Kích thước mô hình (Model Size) : 15.61 KB (INT8) vs 31.66 KB (FP32) [-50.69%]
+     + Độ trễ suy luận (Inference Time): 12.39 us (INT8) vs 7.01 us (FP32) [SLA < 1,500 us]
+     + Thông lượng xử lý (Throughput)  : 34,734 fps (INT8) vs 46,882 fps (FP32)
+     + RAM bộ nhớ suy luận (Engine RSS): ~6.55 MB (INT8) [SLA <= 10.0 MB]
+     + Độ chính xác phân loại (F1 Score): 98.51% (Holdout Test 400 mẫu)
+     + Tỷ lệ kiểm thử tự động (Pytest) : 170 passed, 1 skipped (0 warnings)
+
    - Đo đạc benchmark thực nghiệm đối chứng (FP32 vs INT8):
      python3 scripts/measure_latency.py
 
