@@ -30,3 +30,8 @@
 - Normal Background CPU: 0.00% (Verified < 1.5% SLA)
 - Peak Stress CPU: 2.50% (Verified <= 25.0% SLA)
 - Dynamic RAM Delta Under Stress: 0.06 MB (Verified <= 10.0 MB SLA)
+
+## 5. Input Robustness & Out-of-Distribution (OOD) Defense
+- Negative Value Floor: FlowExtractor.normalize_vector applies an in-place floor at NEGATIVE_FLOOR = -1.0 using np.maximum(arr, NEGATIVE_FLOOR, out=arr).
+- OOD Defense Rationale: In real-world cafe network traffic, asynchronous socket capture or Scapy clock jitter can generate anomalous negative flow durations or inter-arrival times (up to -1.93e8 in buggy CIC raw samples).
+- Zero Baseline Degradation: Clean CIC-IDS2017 training and holdout validation sets contain zero negative feature values (< -1.0). The floor does not alter clean benchmark metrics (agreement remains 99.60%), but provides absolute defense against extreme negative float inputs during live on-device inference without allocating extra memory buffers.

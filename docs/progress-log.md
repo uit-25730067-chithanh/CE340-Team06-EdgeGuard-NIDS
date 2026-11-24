@@ -20,7 +20,7 @@
 * **Khởi đầu & Động lực (Initial Scope):**
   - Thực thi Pull Request chốt chặn kiểm định toàn diện dự án trước khi bước sang giai đoạn biên soạn Slide thuyết trình và Báo cáo học thuật Word UIT.
   - Quét sạch toàn bộ sai lệch tài liệu (doc-drift), triệt tiêu 100% cảnh báo suy giảm (deprecation/resource warnings), bảo đảm 100% tests passed với 0 warnings trên môi trường Python 3.12.
-  - Nâng cấp bộ kiểm định 7 tầng `verify_final.py`: Bổ sung kiểm toán Layer 2 và Layer 7 cho các kịch bản diễn tập demo (`simulate_cafe_traffic.py`, `run_demo_recording_scenario.py`, `demo_script_5min.md`, `reports/video/README.md`) và báo cáo benchmark mở rộng (`empirical_benchmark_metrics.json`, `empirical_benchmark_report.md`, `scripts/measure_latency.py`).
+  - Nâng cấp bộ kiểm định 7 tầng `verify_final.py`: Bổ sung kiểm toán Layer 2 và Layer 7 cho các kịch bản diễn tập demo (`simulate_cafe_traffic.py`, `run_demo_recording_scenario.py`, `demo_script_5min.md`, `draft/edgeguard-app/reports/video/README.md`) và báo cáo benchmark mở rộng (`empirical_benchmark_metrics.json`, `empirical_benchmark_report.md`, `scripts/measure_latency.py`).
   - Nâng cấp `draft/edgeguard-app/scripts/build_desktop_app.py`: Hỗ trợ đóng gói nhãn phiên bản ứng dụng độc lập `v1.0.0-rc1` (Release Candidate 1) cho cả macOS (.dmg) và Windows (.exe).
   - Dọn sạch các tệp thừa trong thư mục `tmp/` và đồng bộ số lượng bài test chính xác tuyệt đối (170 passed, 1 skipped) trên toàn bộ repository.
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**

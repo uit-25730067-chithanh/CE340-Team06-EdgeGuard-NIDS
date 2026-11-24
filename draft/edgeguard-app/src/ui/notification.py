@@ -53,8 +53,14 @@ def _send_os_notification(event: AlertEvent) -> None:
 
         if sys_name == "Darwin":
             sound_file = "/System/Library/Sounds/Ping.aiff"
-            if os.path.exists(sound_file) and not os.environ.get("PYTEST_CURRENT_TEST"):
+            if os.path.exists(sound_file):
                 subprocess.Popen(["/usr/bin/afplay", sound_file])
+        elif sys_name == "Windows":
+            try:
+                import winsound
+                winsound.MessageBeep(winsound.MB_ICONEXCLAMATION)
+            except Exception:
+                pass
         elif sys_name == "Linux" and os.environ.get("DISPLAY"):
             subprocess.run(["notify-send", title, msg], capture_output=True, timeout=1.0)
         else:
@@ -118,14 +124,24 @@ def dispatch_desktop_notification(event: AlertEvent) -> None:
 
 
 def send_direct_notification(title: str, message: str, sound: str = "Ping") -> None:
-    """Send immediate alert sound and native notification on macOS/Linux without Script Editor."""
+    """Send immediate alert sound and native notification on macOS/Linux/Windows."""
+    if not _is_os_notification_enabled():
+        return
     try:
         sys_name = platform.system()
         if sys_name == "Darwin":
             sound_file = f"/System/Library/Sounds/{sound}.aiff"
-            if os.path.exists(sound_file) and not os.environ.get("PYTEST_CURRENT_TEST"):
+            if os.path.exists(sound_file):
                 subprocess.Popen(["/usr/bin/afplay", sound_file])
+        elif sys_name == "Windows":
+            try:
+                import winsound
+                winsound.MessageBeep(winsound.MB_ICONEXCLAMATION)
+            except Exception:
+                pass
         elif sys_name == "Linux" and os.environ.get("DISPLAY"):
             subprocess.run(["notify-send", title, message], capture_output=True, timeout=1.0)
+        else:
+            logger.debug("Direct notification skipped on %s", sys_name)
     except Exception as exc:
         logger.debug("Failed to send direct notification: %s", exc)
