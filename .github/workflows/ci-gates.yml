@@ -57,6 +57,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           HEAD_REF: ${{ github.head_ref }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: python3 scripts/doc_scout.py --output doc_scout_report.md
 
       - name: Post or Update Doc Scout Comment

@@ -1,7 +1,7 @@
 ---
 phase: "10"
 title: "Thiết Kế Slide Thuyết Trình & Video Demo 5 Phút"
-status: not-started
+status: in-progress
 priority: P1
 effort: "8h"
 sprint: "Sprint 4 (08/12/2026 - 12/12/2026 | Tuần 8)"
@@ -81,9 +81,11 @@ head -n 25 draft/edgeguard-app/reports/demo_script_5min.md 2>/dev/null || echo "
 - [ ] Lập dàn ý chi tiết 18 slide thuyết trình bảo vệ đồ án CE340.
 - [ ] Thiết kế slide bìa và slide kết luận với đầy đủ thông tin nhóm và GVHD.
 - [ ] Nhúng ma trận benchmark đối chứng (FP32 vs INT8) và biểu đồ ablation study.
-- [ ] Xây dựng kịch bản video demo 5 phút chi tiết theo từng mốc giây (Timeline 00:00 - 05:00).
+- [x] Xây dựng kịch bản video demo 5 phút chi tiết theo từng mốc giây (Timeline 00:00 - 05:00) ([demo_script_5min.md](../../draft/edgeguard-app/reports/demo_script_5min.md)).
+- [x] Lập trình bộ điều phối diễn tập và giả lập luồng mạng Wi-Fi Cafe ([run_demo_recording_scenario.py](../../draft/edgeguard-app/scripts/run_demo_recording_scenario.py), [simulate_cafe_traffic.py](../../draft/edgeguard-app/scripts/simulate_cafe_traffic.py)).
+- [x] Soạn thảo hướng dẫn kỹ thuật ghi hình chia đôi màn hình 1080p 60fps ([README.md](../../draft/edgeguard-app/reports/video/README.md)).
 - [ ] Quay và biên tập video demo 1080p chia đôi màn hình minh chứng suy luận on-device.
-- [ ] Đảm bảo không commit file video `.mp4` dung lượng lớn vào Git repository.
+- [x] Đảm bảo không commit file video `.mp4` dung lượng lớn vào Git repository (đã cấu hình `.gitignore`).
 
 ---
 

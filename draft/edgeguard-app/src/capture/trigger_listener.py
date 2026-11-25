@@ -39,7 +39,7 @@ class TriggerListener:
             try:
                 data, _ = self._sock.recvfrom(1024)
                 cmd = data.decode("utf-8", errors="ignore").strip().upper()
-                if any(k in cmd for k in ("ATTACK", "SCAN", "WARN", "PROBE")):
+                if any(k in cmd for k in ("ATTACK", "SCAN", "WARN", "PROBE", "SECURE", "RESET", "NORMAL", "REVERT")):
                     self.on_trigger(cmd)
             except socket.timeout:
                 continue

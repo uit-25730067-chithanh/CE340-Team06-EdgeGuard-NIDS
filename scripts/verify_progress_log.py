@@ -17,10 +17,10 @@ LOG_FILE = BASE_DIR / "docs" / "progress-log.md"
 MANDATORY_MERGED_PRS = set(range(1, 31))
 
 # Permissible active / open / under-audit PRs that may appear during branch development
-PERMISSIBLE_AUDIT_PRS = set()
+PERMISSIBLE_AUDIT_PRS = {32}
 
 PR_SAME_DAY_RANK = {
-    30: 300, 29: 290, 28: 280, 27: 270, 26: 260, 25: 250, 24: 240, 23: 230, 22: 220, 21: 210, 20: 200,
+    32: 320, 30: 300, 29: 290, 28: 280, 27: 270, 26: 260, 25: 250, 24: 240, 23: 230, 22: 220, 21: 210, 20: 200,
     16: 160, 19: 159, 17: 158, 18: 157, 15: 150, 14: 149, 13: 148,
     12: 147, 11: 146, 10: 145, 8: 80, 7: 79, 9: 78, 6: 77, 4: 41,
     5: 40, 3: 30, 2: 20, 1: 10,

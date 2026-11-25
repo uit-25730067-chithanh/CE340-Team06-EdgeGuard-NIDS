@@ -13,20 +13,15 @@ from ..firewall_blocker import FirewallBlocker
 from ..notification import send_direct_notification
 from ..state import AlertEvent, SecurityState
 from ..tray_app import TrayApp
-from .forensic_window import ForensicWindow
-from .i18n import set_language, tr
-from .popup_window import PopupWindow
-from .settings_window import SettingsWindow
-from .tray_icon import EdgeGuardTrayIcon
+from .forensic_window import ForensicWindow; from .i18n import set_language, tr
+from .popup_window import PopupWindow; from .settings_window import SettingsWindow; from .tray_icon import EdgeGuardTrayIcon
 
 
 class AppController(QObject):
     """Thread-safe glue controller connecting network pipeline to Qt desktop UI."""
 
-    sig_telemetry = Signal(float, int, float, float, float)
-    sig_state_changed = Signal(object, object)
-    sig_flow_logged = Signal(dict)
-    sig_cli_trigger = Signal(str)
+    sig_telemetry = Signal(float, int, float, float, float); sig_state_changed = Signal(object, object)
+    sig_flow_logged = Signal(dict); sig_cli_trigger = Signal(str)
 
     def __init__(self, mode: str = "int8", simulate: bool = True, interface: Optional[str] = None, dry_run: bool = True):
         super().__init__()
@@ -59,8 +54,7 @@ class AppController(QObject):
         # Wire Signals
         for sig, slot in ((self.sig_telemetry, self.popup.update_telemetry), (self.sig_state_changed, self._on_state_changed), (self.sig_flow_logged, self._on_flow_logged)): sig.connect(slot)
         for act, slot in ((self.tray.action_forensics, self.open_forensics), (self.tray.action_settings, self.open_settings), (self.tray.action_quit, self.stop)): act.triggered.connect(slot)
-        self.tray.action_toggle_guard.triggered.connect(lambda: self.toggle_guard(self.tray_app.is_paused))
-        self.tray.messageClicked.connect(self.toggle_popup)
+        self.tray.action_toggle_guard.triggered.connect(lambda: self.toggle_guard(self.tray_app.is_paused)); self.tray.messageClicked.connect(self.toggle_popup)
         self.timer = QTimer(self); self.timer.timeout.connect(self._emit_telemetry)
 
     def start(self) -> None:
@@ -99,20 +93,29 @@ class AppController(QObject):
             self.settings_win = SettingsWindow(is_dark=self.popup.is_dark, initial_settings=self.settings,
                                                on_quit=self.stop, on_open_forensics=self.open_forensics)
             for rec in self.flow_history: self.settings_win.add_flow_record(rec)
-            self.settings_win.settings_saved.connect(self._on_settings_saved)
-            self.settings_win.language_changed.connect(self._on_language_changed)
-            self.settings_win.quit_requested.connect(self.stop)
-            self.settings_win.sig_test_warn.connect(lambda: self.trigger_warning_scenario())
-            self.settings_win.sig_test_attack.connect(lambda: self.trigger_test_attack())
-            self.settings_win.forensic_view.btn_clear.clicked.connect(self.flow_history.clear)
+            self.settings_win.settings_saved.connect(self._on_settings_saved); self.settings_win.language_changed.connect(self._on_language_changed)
+            self.settings_win.quit_requested.connect(self.stop); self.settings_win.sig_test_warn.connect(lambda: self.trigger_warning_scenario())
+            self.settings_win.sig_test_attack.connect(lambda: self.trigger_test_attack()); self.settings_win.forensic_view.btn_clear.clicked.connect(self.flow_history.clear)
         else:
             self.settings_win.is_dark = self.popup.is_dark
         self.settings_win.show(); self.settings_win.raise_(); self.settings_win.activateWindow()
 
     def _on_cli_trigger(self, cmd: str) -> None:
         parts = cmd.split(":")
-        act, ip = parts[0].strip().upper(), parts[1].strip() if len(parts) > 1 else "192.168.1.189"
-        self.trigger_warning_scenario(src_ip=ip) if "WARN" in act or "PROBE" in act else self.trigger_test_attack(src_ip=ip)
+        act = parts[0].strip().upper()
+        ip = parts[1].strip() if len(parts) > 1 and parts[1].strip() else "192.168.1.189"
+        sec = float(parts[2].strip()) if (len(parts) > 2 and parts[2].strip().replace(".", "", 1).isdigit()) else None
+        if any(k in act for k in ("RESET", "SECURE", "NORMAL", "REVERT")):
+            self.revert_test_attack(src_ip=ip)
+        elif any(k in act for k in ("WARN", "PROBE")):
+            self.trigger_warning_scenario(src_ip=ip, auto_revert_sec=6.0 if sec is None else sec)
+        else:
+            self.trigger_test_attack(src_ip=ip, auto_revert_sec=8.0 if sec is None else sec)
+
+    def _safe_notify(self, title: str, body: str, sound: str = "") -> None:
+        if self.desktop_notify:
+            try: send_direct_notification(title, body, sound=sound)
+            except Exception: pass
 
     def trigger_warning_scenario(self, src_ip: str = "192.168.1.189", auto_revert_sec: float = 6.0) -> None:
         """Inject simulated single-port reconnaissance probe (Warning / Yellow state)."""
@@ -120,7 +123,7 @@ class AppController(QObject):
         self.popup._pinned_for_alert = True; self.popup.update_security_state(SecurityState.MONITORING)
         self.tray.set_security_state(SecurityState.MONITORING, threat_count=1)
         self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
-        if self.desktop_notify: send_direct_notification(tr("notify_warn_title"), tr("notify_warn_body", ip=src_ip))
+        self._safe_notify(tr("notify_warn_title"), tr("notify_warn_body", ip=src_ip), sound="")
         if auto_revert_sec > 0: QTimer.singleShot(int(auto_revert_sec * 1000), lambda: self.revert_test_attack(src_ip))
 
     def trigger_test_attack(self, src_ip: str = "192.168.1.189", auto_revert_sec: float = 8.0) -> None:
@@ -130,8 +133,10 @@ class AppController(QObject):
         self.popup._pinned_for_alert = True; self.popup.update_security_state(SecurityState.ALERT, ev)
         self.tray.set_security_state(SecurityState.ALERT, threat_count=5)
         self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
-        if self.auto_block and not self.firewall.is_blocked(src_ip): self.firewall.block_ip(src_ip)
-        if self.desktop_notify: send_direct_notification(tr("notify_alert_title"), tr("notify_alert_body", ip=src_ip, count=5), sound="Ping")
+        if self.auto_block and not self.firewall.is_blocked(src_ip):
+            try: self.firewall.block_ip(src_ip)
+            except ValueError: pass
+        self._safe_notify(tr("notify_alert_title"), tr("notify_alert_body", ip=src_ip, count=5), sound="Ping")
         if auto_revert_sec > 0: QTimer.singleShot(int(auto_revert_sec * 1000), lambda: self.revert_test_attack(src_ip))
 
     def revert_test_attack(self, src_ip: str = "192.168.1.189") -> None:
@@ -172,13 +177,14 @@ class AppController(QObject):
         self.tray.set_security_state(state, threat_count=self.tray_app.tracker.total_threats)
         if state == SecurityState.MONITORING:
             self.popup._pinned_for_alert = True
-            if self.desktop_notify: send_direct_notification(tr("notify_warn_title"), tr("notify_warn_body", ip="network"))
+            self._safe_notify(tr("notify_warn_title"), tr("notify_warn_body", ip="network"), sound="")
             self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
         elif state == SecurityState.ALERT and event:
             self.popup._pinned_for_alert = True
-            if self.auto_block and not self.firewall.is_blocked(event.src_ip): self.firewall.block_ip(event.src_ip)
-            if self.desktop_notify:
-                send_direct_notification(tr("notify_alert_title"), tr("notify_alert_body", ip=event.src_ip, count=int(event.flow_count)), sound="Ping")
+            if self.auto_block and not self.firewall.is_blocked(event.src_ip):
+                try: self.firewall.block_ip(event.src_ip)
+                except ValueError: pass
+            self._safe_notify(tr("notify_alert_title"), tr("notify_alert_body", ip=event.src_ip, count=int(event.flow_count)), sound="Ping")
             self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
 
     def _emit_telemetry(self) -> None:

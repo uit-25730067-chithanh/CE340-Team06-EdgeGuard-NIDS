@@ -96,7 +96,7 @@ Kế hoạch này được xây dựng bám sát 100% các chỉ đạo và quy 
 | **01** | [Proposal & 7-Week Schedule](./phase-01-proposal-and-semester-schedule.md) | Thanh & Cẩm | **Tuần 3** | File 1 (`.docx`) & File 2 (`.xlsx`) | `passed` ✅: Hoàn thiện bản thảo Markdown, xuất 2 tệp Office và đồng bộ Google Drive |
 | **02** | [Weekly Progress Reports (Tuần 4 - 7)](./phase-02-weekly-progress-reports.md) | Thanh & Cẩm | **Thứ Bảy hàng tuần** | File 3 (`.docx`) & File 2 (`.xlsx`) | Nộp đúng hạn 4 báo cáo tuần kèm ảnh minh chứng thực nghiệm và cập nhật file Excel |
 | **03** | [Final Thesis Report (30 - 70 trang)](./phase-03-final-thesis-report-uit.md) | Thanh & Cẩm | **Tuần 8** (Trước 08/12) | File 4 (`.docx` & `.pdf`) | Báo cáo 5 chương chuẩn UIT từ 30 đến 70 trang, 100% Black typography, số liệu khớp Phase 07 |
-| **04** | [Presentation Slides & Demo Video](./phase-04-presentation-slides-and-demo-video.md) | Cẩm (lead) + Thanh | **Tuần 8 - 9** (Trước bảo vệ) | File 5 (`.pptx`) & `demo.mp4` | Bộ slide 16:9 báo cáo 10 phút, kịch bản chia đôi màn hình, video demo 2 - 5 phút |
+| **04** | [Presentation Slides & Demo Video](./phase-04-presentation-slides-and-demo-video.md) | Cẩm (lead) + Thanh | **Tuần 8 - 9** (Trước bảo vệ) | File 5 (`.pptx`) & `demo.mp4` | `in-progress` 🟡: Kịch bản demo 5 phút & hạ tầng replay hoàn tất (PR #32); Cẩm đang biên soạn slide 16:9 |
 | **05** | [Packaging, Drive Archive & Defense Audit](./phase-05-final-submission-and-defense-audit.md) | Thanh & Cẩm | **Tuần 9** (16/12) | ZIP package & Drive SSOT | Kiểm toán gói nén `25730067_25730013.zip` (<5MB) kèm SHA256, đồng bộ toàn bộ tài liệu lên Drive |
 
 ---

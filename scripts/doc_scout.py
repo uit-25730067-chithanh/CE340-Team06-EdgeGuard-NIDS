@@ -125,6 +125,15 @@ def check_tier1_static(root: Path) -> tuple[list[str], list[str], int]:
         else:
             warnings.append(entry)
 
+    # 1.0 PR Title Convention Audit (development-rules.md & pull_request_template.md)
+    pr_title = os.environ.get("PR_TITLE", "").strip()
+    if pr_title:
+        commit_prefix_pattern = r"^(feat|fix|chore|docs|refactor|test|perf|style|build|ci)(\([^\)]+\))?\s*:"
+        if re.search(commit_prefix_pattern, pr_title, re.IGNORECASE):
+            flag("CRITICAL", f"Tiêu đề PR vi phạm quy chuẩn (chứa tiền tố commit '{pr_title}'). Tiêu đề PR bắt buộc viết bằng Tiếng Anh Title Case, bắt đầu bằng Động từ mệnh lệnh (Imperative Verb), TUYỆT ĐỐI KHÔNG dùng tiền tố commit (development-rules.md, pull_request_template.md).")
+        elif not pr_title[0].isupper():
+            flag("CRITICAL", f"Tiêu đề PR phải bắt đầu bằng chữ hoa (Title Case, Imperative Verb): '{pr_title}'.")
+
     # 1.1 Em-dash check (work-rules.md typography standard)
     em_dash = "\u2014"
     for md in all_md:
@@ -713,10 +722,32 @@ def run_negative_self_tests() -> bool:
     # 9. Test Multi-Key Rotation Parser
     parsed = parse_api_keys("key_a, key_b\nkey_c; key_a")
     if parsed == ["key_a", "key_b", "key_c"]:
-        print("✅ [9/9] Trình phân tích đa Key và xoay vòng API Keys (Multi-Key Rotation Parser) hoạt động chính xác")
+        print("✅ [9/10] Trình phân tích đa Key và xoay vòng API Keys (Multi-Key Rotation Parser) hoạt động chính xác")
     else:
-        print("❌ [9/9] Thất bại kiểm thử Multi-Key Parser")
+        print("❌ [9/10] Thất bại kiểm thử Multi-Key Parser")
         all_passed = False
+
+    # 10. Test PR Title Convention Gate (Anti-Conventional Commits in PR Title)
+    old_pr_title = os.environ.get("PR_TITLE")
+    try:
+        os.environ["PR_TITLE"] = "feat(demo): Establish Automated Attack Replay Engine"
+        issues, _, _ = check_tier1_static(tmp_path)
+        caught_invalid = any("Tiêu đề PR vi phạm quy chuẩn" in i for i in issues)
+
+        os.environ["PR_TITLE"] = "Establish Automated Attack Replay Engine"
+        issues_clean, _, _ = check_tier1_static(tmp_path)
+        clean_passed = not any("Tiêu đề PR vi phạm quy chuẩn" in i for i in issues_clean)
+
+        if caught_invalid and clean_passed:
+            print("✅ [10/10] Bắt thành công lỗi tiền tố commit trong tiêu đề PR và cho qua tiêu đề Title Case hợp lệ")
+        else:
+            print("❌ [10/10] Thất bại kiểm thử PR Title Convention Gate")
+            all_passed = False
+    finally:
+        if old_pr_title is not None:
+            os.environ["PR_TITLE"] = old_pr_title
+        else:
+            os.environ.pop("PR_TITLE", None)
 
     print("\n👉 Kết quả Self-Test:", "100% PASS - Toàn bộ kiểm thử thực nghiệm trên đĩa đều chính xác." if all_passed else "FAIL")
     return all_passed

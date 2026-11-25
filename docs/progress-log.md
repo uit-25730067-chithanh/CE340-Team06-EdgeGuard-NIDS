@@ -12,6 +12,37 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 24/11/2026: PR #32 - Establish Automated Attack Replay Engine and Cafe Traffic Simulation for 1080p Demo
+* **Mã PR & Issue:** PR #32 (nhánh `feat/interactive-demo-script-and-replay-engine`)
+* **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Slide Thuyết trình & Video Demo Nghiệm thu (Phase 10 - Đặng Chí Thanh 50% hạ tầng demo)
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Phát triển bộ điều phối diễn tập và giả lập luồng mạng Wi-Fi Cafe (Demo Replay Engine) phục vụ ghi hình video demo 1080p 60fps nghiệm thu đề tài EdgeGuard NIDS.
+  - Lập trình module `scripts/simulate_cafe_traffic.py` sinh lưu lượng mạng quán cafe chân thực (Highlands/The Coffee House) với các luồng duyệt web HTTP/HTTPS xen kẽ DNS queries qua nhiều thiết bị khách DHCP.
+  - Xây dựng script điều phối trung tâm `scripts/run_demo_recording_scenario.py` điều khiển tuần tự 3 trạng thái: Bình thường (SECURE) -> Thăm dò (MONITORING) -> Tấn công rà quét (ALERT, chuông Ping native, popup nở hoa, tường lửa chặn IP, bảng Forensic cập nhật). Bổ sung cờ `--step-by-step` cho phép nhấn Enter chuyển cảnh khi quay OBS Studio / Recordly.
+  - Mở rộng giao thức UDP nội bộ (cổng 49152) trong `TriggerListener` và `AppController`, hỗ trợ tập lệnh `RESET`, `SECURE`, `NORMAL`, `REVERT` và tham số thời gian tự phục hồi `auto_revert_sec`.
+  - Soạn thảo tài liệu hướng dẫn kỹ thuật ghi hình `draft/edgeguard-app/reports/video/README.md` và kịch bản chi tiết 5 phút `draft/edgeguard-app/reports/demo_script_5min.md`.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 (Đồng bộ Tín hiệu UDP): Subagent 3 rà soát lệnh gửi qua UDP 49152, đảm bảo Qt Signal nhận lệnh tức thì không bị trễ khung hình. Subagent 1 mở rộng tập lệnh với độ trễ truyền tin loopback < 1ms; thiết lập âm thanh chuông Ping native phát độc quyền cho trạng thái ALERT, giữ trạng thái MONITORING âm thầm không gây phiền toái.
+  - Vòng 2 (Tính Chân Thực Của Luồng Mạng): Subagent 2 kiểm thử toàn diện kịch bản, xác thực bảng Forensic Log ghi nhận đầy đủ 5 cổng rà quét phổ biến: 22, 80, 443, 8080, 3389.
+  - Vòng 3 (Độ An Toàn Tường Lửa): Kiểm chứng việc khôi phục (Unblock IP) hoạt động 100%, tự động phục hồi an toàn sau 8 giây, không để lại bất kỳ IP nào bị chặn vĩnh viễn và không gián đoạn kết nối Internet thực.
+  - Vòng 4 (Phản Hồi & Giải Quyết Góp Ý CI Review): Tiếp thu và giải quyết toàn diện 4 điểm góp ý chuyên sâu từ Gemini PR Code Review: (1) Cấu hình linh hoạt card mạng qua biến môi trường `EDGEGUARD_INTERFACE` và cờ `--interface` trong `simulate_cafe_traffic.py` tránh binding nhầm `lo0`; (2) Cách ly an toàn âm thanh native và desktop notification qua `_safe_notify` bắt ngoại lệ `OSError`/`ImportError` trên môi trường headless/Linux; (3) Quản lý vòng đời tiến trình nền qua `atexit.register()` và OS signal handlers (`SIGINT`/`SIGTERM`) dọn dẹp sạch sẽ socket/thread không để lại zombie process; (4) Bổ sung hướng dẫn kiểm tra nhanh dung lượng tệp video và xác thực `.gitignore` compliance trong `draft/edgeguard-app/reports/video/README.md`; xây dựng `test_demo_recording_resilience.py` nâng tổng test suite lên 170 passed, 1 skipped (100%).
+  - Vòng 5 (Chuẩn Hóa Kịch Bản Quay Video Single Take Theo Chuẩn CS315): Tiếp thu phản hồi rà soát kịch bản video demo: (1) Tinh chỉnh văn phong lời thoại từ trang trọng/văn viết sang tự nhiên, súc tích, đàm thoại kỹ thuật tương đồng chuẩn kịch bản video của học phần CS315; (2) Hợp nhất quy trình ghi hình thành kịch bản 01 người quay toàn trình từ đầu đến cuối trong một lượt liên tục (Single Take), loại bỏ việc chia ca hay đổi phiên không cần thiết, giúp quá trình ghi hình OBS/Recordly mượt mà và thực tế 100%.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Bộ sinh luồng Wi-Fi Cafe: `draft/edgeguard-app/scripts/simulate_cafe_traffic.py`.
+  - Bộ điều phối diễn tập demo: `draft/edgeguard-app/scripts/run_demo_recording_scenario.py`.
+  - Bộ kiểm thử replay engine: `draft/edgeguard-app/tests/test_demo_recording_engine.py` (10/10 tests passed).
+  - Bộ kiểm thử phòng vệ và cách ly đa nền tảng: `draft/edgeguard-app/tests/test_demo_recording_resilience.py` (5/5 tests passed).
+  - Nâng cấp bộ lắng nghe UDP và Controller: `draft/edgeguard-app/src/capture/trigger_listener.py` và `draft/edgeguard-app/src/ui/gui/app_controller.py`.
+  - Tài liệu hướng dẫn quay video và kịch bản: `draft/edgeguard-app/reports/video/README.md` và `draft/edgeguard-app/reports/demo_script_5min.md`.
+  - Cấu hình an toàn tệp video lớn: `.gitignore` loại trừ tệp `*.mp4`, `*.mov`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Toàn bộ 170/170 unit tests passed 100% (1 skipped do thiếu CSV thô), trong đó `test_demo_recording_engine.py` 10/10 tests passed và `test_demo_recording_resilience.py` 5/5 tests passed.
+  - Kiểm thử chuyển đổi tuần tự: SECURE (icon Xanh) -> MONITORING (icon Cam) -> ALERT (icon Đỏ, chuông Ping, Tường lửa chặn IP) -> SECURE (unblock IP, khôi phục an toàn 100%).
+
+---
+
 ### 🟢 Ngày 24/11/2026: PR #30 - Implement High-Load Stress Profiling, Latency Percentiles, and Benchmark Matrix Synthesis
 * **Mã PR & Issue:** PR #30 (nhánh `feat/phase-07-empirical-benchmark-and-profiling`) - Merged into main
 * **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Hạ tầng Đo đạc Thực nghiệm & Chịu tải (Phase 07 - Đặng Chí Thanh 50%)

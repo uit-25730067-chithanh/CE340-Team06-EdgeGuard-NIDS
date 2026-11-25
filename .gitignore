@@ -46,6 +46,14 @@ draft/edgeguard-app/reports/figures/*.png
 *.tar.gz
 submit/*.zip
 
+# Large Media & Video Captures (Never commit heavy video assets)
+*.mp4
+*.mov
+*.mkv
+*.avi
+draft/edgeguard-app/reports/video/*.mp4
+draft/edgeguard-app/reports/video/*.mov
+
 # Local Agent Configuration & Skills (Never commit to Git)
 .agentkit/
 .agents/
