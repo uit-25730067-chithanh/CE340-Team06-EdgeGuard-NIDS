@@ -70,16 +70,19 @@ def create_macos_dmg(dist_dir: Path, tag: str = DEFAULT_RELEASE_TAG) -> int:
 
 
 def finalize_windows_exe(dist_dir: Path, tag: str = DEFAULT_RELEASE_TAG) -> int:
-    """Ensure Windows executable is exported as EdgeGuard-Windows.exe."""
+    """Ensure Windows executable is exported as EdgeGuard-Windows.exe and tagged copy."""
     exe_src = dist_dir / "EdgeGuard.exe"
     target = dist_dir / "EdgeGuard-Windows.exe"
+    tagged = dist_dir / f"EdgeGuard-Windows-{tag}.exe"
     if exe_src.exists():
         shutil.copy2(exe_src, target)
-        shutil.copy2(exe_src, dist_dir / f"EdgeGuard-Windows-{tag}.exe")
+        shutil.copy2(exe_src, tagged)
         size_mb = target.stat().st_size / (1024 * 1024)
         print(f"[SUCCESS] Created Windows Executable: {target} ({size_mb:.2f} MB)")
         return 0
     if target.exists():
+        if not tagged.exists():
+            shutil.copy2(target, tagged)
         return 0
     print(f"[WARNING] Windows executable not found at {exe_src}")
     return 1
@@ -150,8 +153,8 @@ def build_app(dry_run: bool = False, onefile: bool = False, dmg: bool = False, t
 
     res = subprocess.run([sys.executable, "-m", "PyInstaller", "--version"], capture_output=True, text=True, check=False)
     if res.returncode != 0:
-        print("\n[WARNING] PyInstaller is not installed in current Python environment.")
-        return 0
+        print("\n[ERROR] PyInstaller is not installed in current Python environment.")
+        return 1
 
     print(f"\nStarting packaging for target platform: {os_type} [{tag}]...")
     run_res = subprocess.run(cmd, check=False)
@@ -165,7 +168,9 @@ def build_app(dry_run: bool = False, onefile: bool = False, dmg: bool = False, t
         if dmg_ret != 0:
             return dmg_ret
     if os_type == "windows":
-        finalize_windows_exe(dist_dir, tag=tag)
+        win_ret = finalize_windows_exe(dist_dir, tag=tag)
+        if win_ret != 0:
+            return win_ret
     return 0
 
 
