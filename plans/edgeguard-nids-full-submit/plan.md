@@ -34,7 +34,7 @@ Xây dựng hệ thống học máy biên hoàn chỉnh (On-Device Edge AI) bả
 | **Sprint 1** | 21/10 - 04/11 (Tuần 1 & 2) | Setup môi trường biên, Scapy, ONNX, kiểm định `verify_final.py` (Phase 00 Passed ✅); Khảo sát tập dữ liệu CIC-IDS2017 & gán nhãn PortScan/Benign 2,000 mẫu (Phase 01 Passed ✅). |
 | **Sprint 2** | 05/11 - 18/11 (Tuần 3 & 4) | Kỹ nghệ 15 đặc trưng luồng mạng biên & chuẩn hóa log1p (Phase 02 Passed ✅ - Tuần 3: 05/11 - 11/11), Huấn luyện 1D-CNN Baseline FP32 & kiểm thử suy luận ONNX CPU (Phase 03 Passed ✅ - hoàn thành sớm 11/11). |
 | **Sprint 3** | 19/11 - 02/12 (Tuần 5 & 6) | Lượng tử hóa INT8 ONNX CPU (Phase 04 Passed ✅ làm sớm 16/11 - lịch gốc Tuần 5: 19/11 - 25/11), Bắt gói tin Scapy & Ring Buffer (Phase 05 Passed ✅ làm sớm - Tuần 6), Ứng dụng Desktop khay hệ thống Tray UI (Phase 06 - Tuần 6: 26/11 - 02/12). |
-| **Sprint 4** | 03/12 - 16/12 (Tuần 7 & Nghiệm thu) | Đo đạc thực nghiệm đối chứng 4 chỉ số (Phase 07), Bộ test suite pytest tự động & kiểm định 7 tầng (Phase 08), Báo cáo Word UIT (Phase 09), Slide PPTX & Video demo 5 phút (Phase 10), Đóng gói hồ sơ nghiệm thu cuối kỳ (Phase 11). |
+| **Sprint 4** | 03/12 - 16/12 (Tuần 7 & Nghiệm thu) | Đo đạc thực nghiệm đối chứng 4 chỉ số (Phase 07), Bộ test suite pytest tự động & kiểm định 7 tầng (Phase 08 Passed ✅), Báo cáo Word UIT (Phase 09), Slide PPTX & Video demo 5 phút (Phase 10), Đóng gói hồ sơ nghiệm thu cuối kỳ (Phase 11). |
 
 ---
 
@@ -58,7 +58,7 @@ Xây dựng hệ thống học máy biên hoàn chỉnh (On-Device Edge AI) bả
 | 05 | [Scapy Sniffer & Engine](./phase-05-scapy-sniffer-and-engine.md) | **Thanh** (lead) + **Cẩm** | Sprint 3 | `passed` ✅ | Bắt gói tin socket, Ring Buffer Drop-Oldest, Zero-Privilege; Gia cố PR #29 DynamicInterfaceWatcher, tự phục hồi không deadlock, helper BPF macOS |
 | 06 | [Desktop Tray UI Application](./phase-06-desktop-tray-ui-application.md) | **Thanh** (lead) + **Cẩm** | Sprint 3 | `passed` ✅ | Ứng dụng khay hệ thống PySide6 phong cách WARP, 4 tab cài đặt, bắt gói không đặc quyền BPF fallback, kịch bản thử tấn công, SLA RAM <= 35MB |
 | 07 | [Empirical Benchmarking & Ablation](./phase-07-empirical-benchmarking-ablation.md) | **Thanh** & **Cẩm** | Sprint 4 | `planned` 🔲 | Đo đạc đối chứng 4 chỉ số, stress profiling, Wilson CI trên tập mở rộng 108,611 luồng, Decision Tree baseline & notebook 05 |
-| 08 | [Automated Testing & Verification](./phase-08-automated-testing-and-verification.md) | **Thanh** (lead) + **Cẩm** | Sprint 4 | `planned` 🔲 | Bộ kiểm thử tự động pytest 183 tests (0 ResourceWarning), test GUI pass, bộ kiểm định 7 tầng `verify_final.py` pass 100% |
+| 08 | [Automated Testing & Verification](./phase-08-automated-testing-and-verification.md) | **Thanh** (lead) + **Cẩm** | Sprint 4 | `passed` ✅ | Đạt 183 passed, 1 skipped (0 ResourceWarning), test GUI pass, bộ kiểm định 7 tầng `verify_final.py` pass 100% |
 | 09 | [Academic Report Documentation (Word UIT)](./phase-09-academic-report-documentation.md) | **Thanh** (lead) + **Cẩm** | Sprint 4 | `planned` 🔲 | Báo cáo Word ≥ 20 trang chuẩn UIT, Times New Roman 13pt, Black typography |
 | 10 | [Presentation Slides & Demo Video](./phase-10-presentation-slides-and-demo.md) | **Cẩm** (lead) + **Thanh** | Sprint 4 | `planned` 🔲 | Bộ Slide 16:9 chuẩn UIT, kịch bản 5 phút, hạ tầng replay tự động & video demo hoàn chỉnh |
 | 11 | [Submit Packaging & Audit](./phase-11-submit-packaging-and-audit.md) | **Thanh** (lead) + **Cẩm** | Sprint 4 | `planned` 🔲 | Đóng gói nộp bài chuẩn UIT `build_submit_package.py`, macOS DMG RC1 (52.97 MB) & Windows EXE |

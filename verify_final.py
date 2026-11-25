@@ -358,6 +358,7 @@ def check_layer_7_milestones_and_artifacts():
                 "draft/edgeguard-app/reports/empirical_benchmark_metrics.json",
                 "draft/edgeguard-app/reports/empirical_benchmark_report.md",
                 "draft/edgeguard-app/notebooks/05_latency_memory_benchmark.ipynb",
+                "draft/edgeguard-app/reports/phase07_extended_evaluation.json",
             ],
             8: [
                 "verify_final.py",
@@ -365,7 +366,6 @@ def check_layer_7_milestones_and_artifacts():
                 "draft/edgeguard-app/tests/test_notification.py",
                 "draft/edgeguard-app/tests/test_packaging_cli.py",
                 "draft/edgeguard-app/tests/test_benchmark_stress.py",
-                "draft/edgeguard-app/reports/phase07_extended_evaluation.json",
             ],
             9: ["docs/CE340_Bao_cao_do_an.docx", "draft/edgeguard-app/reports/report_source.md"],
             10: [
