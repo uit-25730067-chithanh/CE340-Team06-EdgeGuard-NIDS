@@ -132,7 +132,8 @@ class FlowExtractor:
         arr = np.nan_to_num(np.array(features, dtype=np.float32, copy=True), nan=0.0, posinf=0.0, neginf=NEGATIVE_FLOOR)
         mask = arr >= 0.0
         arr[mask] = np.log1p(arr[mask])
-        return np.maximum(arr, NEGATIVE_FLOOR)
+        np.maximum(arr, NEGATIVE_FLOOR, out=arr)
+        return arr
 
     def _lookup_flow(self, *args, **kwargs) -> Optional[FlowRecord]:
         if args and isinstance(args[0], tuple) and len(args[0]) == 5:

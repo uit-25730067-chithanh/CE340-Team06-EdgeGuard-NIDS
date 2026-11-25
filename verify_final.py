@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Comprehensive 6-Layer Verification Script for CE340 Final Project Repository.
+Comprehensive 7-Layer Verification Script for CE340 Final Project Repository.
 Author: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
 Course: Trí tuệ nhân tạo cho hệ thống nhúng (CE340) - ThS. Phan Đình Duy
 
@@ -11,6 +11,7 @@ Layers:
 4. Markdown Relative Link Audit (Zero broken relative links)
 5. Test Suite & Code Execution (Pytest on edgeguard-app)
 6. Packaging & Zip Archive Validation (with clean-up)
+7. Milestone SSOT & Physical Artifact Grounding Gate
 """
 
 import os
@@ -97,7 +98,14 @@ def check_layer_2_files():
         "draft/edgeguard-app/tests/__init__.py",
         "draft/edgeguard-app/tests/test_environment.py",
         "scripts/verify_progress_log.py",
+        "scripts/measure_latency.py",
         ".github/workflows/release.yml",
+        "draft/edgeguard-app/scripts/simulate_cafe_traffic.py",
+        "draft/edgeguard-app/scripts/run_demo_recording_scenario.py",
+        "draft/edgeguard-app/reports/demo_script_5min.md",
+        "draft/edgeguard-app/reports/video/README.md",
+        "draft/edgeguard-app/reports/empirical_benchmark_metrics.json",
+        "draft/edgeguard-app/reports/empirical_benchmark_report.md",
     ]
     all_ok = True
     for f in required_files:
@@ -192,10 +200,10 @@ def check_layer_4_markdown_links():
 
 def check_layer_5_pytest():
     print_header("LAYER 5: Test Suite & Code Execution")
-    cmd = [sys.executable, "-m", "pytest", "draft/edgeguard-app/tests"]
+    cmd = [sys.executable, "-m", "pytest", "draft/edgeguard-app/tests", "-rs", "-W", "error::ResourceWarning"]
     res = subprocess.run(cmd, cwd=BASE_DIR, capture_output=True, text=True)
     if res.returncode == 0:
-        print("  [PASSED] pytest draft/edgeguard-app/tests succeeded!")
+        print("  [PASSED] pytest draft/edgeguard-app/tests (-rs -W error::ResourceWarning) succeeded!")
         lines = [line for line in res.stdout.splitlines() if "passed" in line and " in " in line]
         if lines:
             print(f"  [DETAILS] {lines[-1].strip()}")
@@ -239,7 +247,8 @@ def check_layer_6_packaging():
             "25730067_25730013/docs/CE340_Slide_bao_cao.pptx",
             "25730067_25730013/docs/CE340_De_cuong_chi_tiet.docx",
             "25730067_25730013/docs/CE340_Ke_hoach_thuc_hien.xlsx",
-            "25730067_25730013/docs/bao_cao_tuan/CE340_Mau_bao_cao_tuan.docx",
+            "25730067_25730013/docs/bao_cao_tuan/3.1-bao-cao-tuan-1.docx",
+            "25730067_25730013/docs/bao_cao_tuan/3.4-bao-cao-tuan-4.docx",
             "25730067_25730013/code/src/config.py",
             "25730067_25730013/code/requirements.txt",
         ]
@@ -254,8 +263,10 @@ def check_layer_6_packaging():
         conditional_files = [
             (BASE_DIR / "docs" / "CE340_Bao_cao_do_an.pdf", "25730067_25730013/docs/CE340_Bao_cao_do_an.pdf"),
             (BASE_DIR / "docs" / "CE340_Slide_bao_cao.pdf", "25730067_25730013/docs/CE340_Slide_bao_cao.pdf"),
-            (BASE_DIR / "release" / "edgeguard-desktop-app.exe", "25730067_25730013/release/edgeguard-desktop-app.exe"),
+            (BASE_DIR / "release" / "EdgeGuard-Windows.exe", "25730067_25730013/release/EdgeGuard-Windows.exe"),
+            (BASE_DIR / "release" / "EdgeGuard-macOS.dmg", "25730067_25730013/release/EdgeGuard-macOS.dmg"),
             (BASE_DIR / "release" / "Install_Guide.txt", "25730067_25730013/release/Install_Guide.txt"),
+            (BASE_DIR / "scripts" / "setup_macos_bpf_perms.sh", "25730067_25730013/code/scripts/setup_macos_bpf_perms.sh"),
             (BASE_DIR / "draft/edgeguard-app/models/edgeguard_int8.onnx", "25730067_25730013/code/models/edgeguard_int8.onnx"),
             (BASE_DIR / "draft/edgeguard-app/models/edgeguard_fp32.onnx", "25730067_25730013/code/models/edgeguard_fp32.onnx"),
             (BASE_DIR / "demo" / "Link_video_demo.txt", "25730067_25730013/demo/Link_video_demo.txt"),
@@ -327,11 +338,12 @@ def check_layer_7_milestones_and_artifacts():
                 ssot_status[int(m.group(1))] = m.group(2).strip()
 
         readme_text = readme_path.read_text(encoding="utf-8")
-        gantt_done_phases = []
+        gantt_done_phases = set()
         for line in readme_text.splitlines():
             m = re.search(r"Phase\s*(\d{2})\s*-[^:]+:\s*(?:crit,\s*)?done,\s*p\d+", line)
             if m:
-                gantt_done_phases.append(int(m.group(1)))
+                gantt_done_phases.add(int(m.group(1)))
+        gantt_done_list = sorted(gantt_done_phases)
 
         phase_artifacts = {
             0: ["draft/edgeguard-app/requirements.txt", "pytest.ini"],
@@ -341,14 +353,32 @@ def check_layer_7_milestones_and_artifacts():
             4: ["draft/edgeguard-app/models/edgeguard_int8.onnx"],
             5: ["draft/edgeguard-app/src/capture/sniffer.py"],
             6: ["draft/edgeguard-app/src/ui/tray_app.py", "draft/edgeguard-app/main.py"],
-            7: ["scripts/measure_latency.py"],
-            8: ["draft/edgeguard-app/tests/test_environment.py"],
-            9: ["draft/edgeguard-app/reports/report_source.md"],
-            10: ["draft/edgeguard-app/slides/slide_deck.pptx"],
+            7: [
+                "scripts/measure_latency.py",
+                "draft/edgeguard-app/reports/empirical_benchmark_metrics.json",
+                "draft/edgeguard-app/reports/empirical_benchmark_report.md",
+                "draft/edgeguard-app/notebooks/05_latency_memory_benchmark.ipynb",
+                "draft/edgeguard-app/reports/phase07_extended_evaluation.json",
+            ],
+            8: [
+                "verify_final.py",
+                "scripts/verify_progress_log.py",
+                "draft/edgeguard-app/tests/test_notification.py",
+                "draft/edgeguard-app/tests/test_packaging_cli.py",
+                "draft/edgeguard-app/tests/test_benchmark_stress.py",
+            ],
+            9: ["docs/CE340_Bao_cao_do_an.docx", "draft/edgeguard-app/reports/report_source.md"],
+            10: [
+                "docs/CE340_Slide_bao_cao.pptx",
+                "draft/edgeguard-app/scripts/run_demo_recording_scenario.py",
+                "draft/edgeguard-app/scripts/simulate_cafe_traffic.py",
+                "draft/edgeguard-app/reports/demo_script_5min.md",
+                "demo/Link_video_demo.txt",
+            ],
             11: ["build_submit_package.py", "submit/README.md"],
         }
 
-        for p in gantt_done_phases:
+        for p in gantt_done_list:
             stat = ssot_status.get(p, "unknown")
             if stat not in ("passed", "done", "completed"):
                 print(f"  [PREMATURE MILESTONE] Phase {p:02d} is marked :done in README Gantt, but SSOT status is '{stat}'!")
@@ -359,7 +389,7 @@ def check_layer_7_milestones_and_artifacts():
                     all_ok = False
 
         if all_ok:
-            print(f"  [PASSED] All {len(gantt_done_phases)} completed milestones verified against SSOT plan and physical disk artifacts.")
+            print(f"  [PASSED] All {len(gantt_done_list)} completed milestones verified against SSOT plan and physical disk artifacts.")
             print("  [PASSED] 100% of Mermaid Gantt diagram blocks have valid token separation.")
 
     return all_ok

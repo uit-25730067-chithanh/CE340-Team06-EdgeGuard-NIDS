@@ -75,44 +75,38 @@ def assemble_docs(docs_out: Path) -> None:
                 rel_path = real_alt.name
             print(f"  [+] Bundled doc (genuine source): {rel_path} -> docs/{fname}")
         elif fallback and copy_if_exists(fallback, docs_out / fname):
-            print(f"  [+] Bundled doc (template baseline): docs/{fname}")
+            print(f"  [INFO] Using pending Phase 09/10 template placeholder: docs/{fname}")
         else:
             print(f"  [INFO] Skipping docs/{fname} (pending generation)")
 
     weekly_dir = docs_out / "bao_cao_tuan"
     src_weekly = ROOT_DIR / "docs" / "bao_cao_tuan"
+    alt_weekly = ROOT_DIR / "docs" / "weekly-reports"
     if src_weekly.exists() and any(src_weekly.iterdir()):
         weekly_dir.mkdir(parents=True, exist_ok=True)
         copy_filtered_dir(src_weekly, weekly_dir)
         print("  [+] Bundled weekly reports from docs/bao_cao_tuan/")
+    elif alt_weekly.exists() and any(alt_weekly.iterdir()):
+        weekly_dir.mkdir(parents=True, exist_ok=True)
+        copy_filtered_dir(alt_weekly, weekly_dir)
+        print("  [+] Bundled genuine weekly reports from docs/weekly-reports/")
     elif (templates / "3_mau_bao_cao_tuan.docx").is_file():
         weekly_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy2(templates / "3_mau_bao_cao_tuan.docx", weekly_dir / "CE340_Mau_bao_cao_tuan.docx")
-        print("  [+] Bundled weekly report template baseline")
+        print("  [INFO] Bundled weekly report template baseline")
     else:
         print("  [INFO] Skipping docs/bao_cao_tuan/ (pending completion)")
 
 
 def assemble_release_and_demo(release_out: Path, demo_out: Path) -> None:
-    """Bundle desktop executable and demo materials only if real files exist."""
+    """Bundle desktop binaries and demo references when genuine files exist."""
     rel_names = ["EdgeGuard-Windows.exe", "EdgeGuard-macOS.dmg", "edgeguard-desktop-app.exe"]
-    found = any(copy_if_exists(ROOT_DIR / "release" / n, release_out / n) for n in rel_names)
-    if found:
+    if any(copy_if_exists(ROOT_DIR / "release" / n, release_out / n) for n in rel_names):
         print("  [+] Bundled desktop release executable")
-    else:
-        print("  [INFO] Skipping release binaries (downloadable from GitHub Releases)")
-
-    guide_src = ROOT_DIR / "release" / "Install_Guide.txt"
-    if copy_if_exists(guide_src, release_out / "Install_Guide.txt"):
+    if copy_if_exists(ROOT_DIR / "release" / "Install_Guide.txt", release_out / "Install_Guide.txt"):
         print("  [+] Bundled release guide: Install_Guide.txt")
-    else:
-        print("  [INFO] Skipping release/Install_Guide.txt (pending completion)")
-
-    demo_src = ROOT_DIR / "demo" / "Link_video_demo.txt"
-    if copy_if_exists(demo_src, demo_out / "Link_video_demo.txt"):
+    if copy_if_exists(ROOT_DIR / "demo" / "Link_video_demo.txt", demo_out / "Link_video_demo.txt"):
         print("  [+] Bundled demo link: Link_video_demo.txt")
-    else:
-        print("  [INFO] Skipping demo/Link_video_demo.txt (pending completion)")
 
 
 def assemble_code_and_submit(code_out: Path, submit_file: Path) -> None:
@@ -121,18 +115,16 @@ def assemble_code_and_submit(code_out: Path, submit_file: Path) -> None:
     app_dir = ROOT_DIR / "draft" / "edgeguard-app"
     models_out = code_out / "models"
     models_out.mkdir(parents=True, exist_ok=True)
-
     for fname in ["edgeguard_fp32.onnx", "edgeguard_int8.onnx"]:
-        src_model = app_dir / "models" / fname
-        if copy_if_exists(src_model, models_out / fname):
+        if copy_if_exists(app_dir / "models" / fname, models_out / fname):
             print(f"  [+] Bundled model: code/models/{fname}")
-        else:
-            print(f"  [INFO] Skipping code/models/{fname} (pending training/export)")
-
-    copy_filtered_dir(app_dir / "src", code_out / "src")
-    copy_filtered_dir(app_dir / "assets", code_out / "assets")
-    copy_if_exists(app_dir / "main.py", code_out / "main.py")
-    copy_if_exists(app_dir / "run_gui.sh", code_out / "run_gui.sh")
+    for sub in ("src", "assets"):
+        copy_filtered_dir(app_dir / sub, code_out / sub)
+    for root_f in ("main.py", "run_gui.sh"):
+        copy_if_exists(app_dir / root_f, code_out / root_f)
+    bpf_src = ROOT_DIR / "scripts" / "setup_macos_bpf_perms.sh"
+    if copy_if_exists(bpf_src, code_out / "scripts" / "setup_macos_bpf_perms.sh"):
+        print("  [+] Bundled code/scripts/setup_macos_bpf_perms.sh")
     req_src = app_dir / "requirements.txt" if (app_dir / "requirements.txt").exists() else ROOT_DIR / "requirements.txt"
     if copy_if_exists(req_src, code_out / "requirements.txt"):
         print("  [+] Bundled code/requirements.txt")

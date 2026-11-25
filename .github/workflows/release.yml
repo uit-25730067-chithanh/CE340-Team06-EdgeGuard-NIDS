@@ -52,7 +52,7 @@ jobs:
 
       - name: Build Standalone Application (${{ matrix.platform }})
         run: |
-          python draft/edgeguard-app/scripts/build_desktop_app.py ${{ matrix.build-args }}
+          python draft/edgeguard-app/scripts/build_desktop_app.py ${{ matrix.build-args }} --release-tag "${{ github.ref_name }}"
 
       - name: Verify Distributable Artifact
         shell: bash

@@ -106,7 +106,7 @@ Hệ thống **EdgeGuard NIDS** được thiết kế theo triết lý **Local-F
 - **Vị trí file:** `draft/edgeguard-app/src/ui/gui/` (`tray_icon.py`, `popup_window.py`, `settings_window.py`, `forensic_view.py`, `about_view.py`, `app_controller.py`), `src/ui/tray_app.py`, `state.py`, `banner.py`, `notification.py` và điểm khởi chạy `draft/edgeguard-app/main.py`.
 - **Ngôn ngữ thiết kế Cloudflare WARP tối giản:**
   - `PopupWindow`: Cửa sổ tiện ích không viền bo góc 14px neo Menu Bar/Taskbar kèm mũi tên neo dynamic offset, hiệu ứng nở hoa (blossom animation), đóng mở dạng toggle trên tray icon, nút Tạm dừng bảo vệ bo cong 8px đổi trạng thái SECURE <-> PAUSED, nút `⚡ Thử Tấn Công` kích hoạt rà quét on-demand.
-  - `SettingsWindow`: Cửa sổ cài đặt 480x420px bố cục thoáng đãng gồm 4 tab chuẩn WARP: Cài đặt chung (General), Nhật ký DNS & Luồng mạng (DNS Logs), Đóng góp ý kiến (Feedback), Nâng cao (Advanced). Quản lý lịch sử luồng mạng (`flow_history` 500 bản ghi) tự động đồng bộ sang bảng DNS Logs khi mở cài đặt.
+  - `SettingsWindow`: Cửa sổ cài đặt 720x540px (kích thước tối thiểu 580x480px) bố cục thoáng đãng gồm 4 tab chuẩn WARP: Cài đặt chung (General), Nhật ký DNS & Luồng mạng (DNS Logs), Đóng góp ý kiến (Feedback), Nâng cao (Advanced). Quản lý lịch sử luồng mạng (`flow_history` 500 bản ghi) tự động đồng bộ sang bảng DNS Logs khi mở cài đặt.
 - **Máy trạng thái an ninh 3 cấp độ (Security State Machine):**
   - 🟢 **SECURE:** Lưu lượng mạng bình thường, an toàn (duyệt web, DNS, HTTPS).
   - 🟡 **MONITORING:** Đang lắng nghe gói tin trên card mạng, trích xuất đặc trưng luồng và gom cửa sổ giám sát.

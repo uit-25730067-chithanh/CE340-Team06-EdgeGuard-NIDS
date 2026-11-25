@@ -26,7 +26,7 @@ dependencies: ["03", "04"]
 
 | Thành viên | Trách nhiệm chính trong Phase 05 | Tỷ trọng đóng góp |
 | :--- | :--- | :---: |
-| **Đặng Chí Thanh** (`25730067`) | - Chạy script `build_submit_package.py` đóng gói toàn bộ mã nguồn và tài liệu thành tệp nén chuẩn UIT `25730067_25730013.zip`.<br>- Tính toán mã băm SHA256 checksum lưu vào `submit/checksums.sha256`.<br>- Rà soát kiểm toán toàn bộ thư mục [Nhóm 6 trên Google Drive](https://drive.google.com/drive/folders/1pSPRGyh3sj83dzIwuuS2zbn-Qzt_rgPz), đảm bảo đầy đủ các sản phẩm học thuật. | 50% |
+| **Đặng Chí Thanh** (`25730067`) | - Chạy script `build_submit_package.py` đóng gói toàn bộ mã nguồn và tài liệu thành tệp nén chuẩn UIT `25730067_25730013.zip`.<br>- Ghi nhận mã băm SHA256 checksum từ stdout đóng gói (không thêm file lạ ngoài `README.md` trong `submit/`).<br>- Rà soát kiểm toán toàn bộ thư mục [Nhóm 6 trên Google Drive](https://drive.google.com/drive/folders/1pSPRGyh3sj83dzIwuuS2zbn-Qzt_rgPz), đảm bảo đầy đủ các sản phẩm học thuật. | 50% |
 | **Bùi Thị Mỷ Cẩm** (`25730013`) | - Rà soát kỷ luật Git: Chặn triệt để file trọng số thô >50MB, virtualenv, cache và file zip tạm thời.<br>- Kiểm tra lại toàn bộ biên bản báo cáo tuần và cập nhật tỷ lệ hoàn thành 100% trong file Excel tracking.<br>- Phối hợp ôn tập chuẩn bị cho bài thi trắc nghiệm online cuối kỳ của ThS. Phan Đình Duy. | 50% |
 
 ---

@@ -1,7 +1,7 @@
 ---
 phase: "10"
 title: "Thiết Kế Slide Thuyết Trình & Video Demo 5 Phút"
-status: in-progress
+status: planned
 priority: P1
 effort: "8h"
 sprint: "Sprint 4 (08/12/2026 - 12/12/2026 | Tuần 8)"
@@ -78,14 +78,18 @@ head -n 25 draft/edgeguard-app/reports/demo_script_5min.md 2>/dev/null || echo "
 
 ## 5. DANH MỤC KIỂM TRA (CHECKLIST)
 
-- [ ] Lập dàn ý chi tiết 18 slide thuyết trình bảo vệ đồ án CE340.
-- [ ] Thiết kế slide bìa và slide kết luận với đầy đủ thông tin nhóm và GVHD.
+### A. Phân hệ Hạ tầng Diễn tập Demo & Video Demo 1080p (Đặng Chí Thanh - 50% - Đang thực hiện 🟡)
+- [x] Xây dựng kịch bản video demo 5 phút chi tiết theo từng mốc giây (Timeline 00:00 - 05:00) ([demo_script_5min.md](../../draft/edgeguard-app/reports/demo_script_5min.md)) *(PR #32 - Under Review)*.
+- [x] Lập trình bộ điều phối diễn tập và giả lập luồng mạng Wi-Fi Cafe ([run_demo_recording_scenario.py](../../draft/edgeguard-app/scripts/run_demo_recording_scenario.py), [simulate_cafe_traffic.py](../../draft/edgeguard-app/scripts/simulate_cafe_traffic.py)) *(PR #32 - Under Review)*.
+- [x] Soạn thảo hướng dẫn kỹ thuật ghi hình chia đôi màn hình 1080p 60fps ([README.md](../../draft/edgeguard-app/reports/video/README.md)) *(PR #32 - Under Review)*.
+- [x] Cấu hình an toàn tệp video lớn trong `.gitignore` (đã cấu hình `*.mp4`, `*.mov`).
+- [x] Lập trình 15 unit tests chuyên trách replay engine và phòng vệ đa nền tảng (`test_demo_recording_engine.py`, `test_demo_recording_resilience.py`) *(PR #32 - Under Review)*.
+- [ ] Quay và biên tập video demo 1080p chia đôi màn hình minh chứng suy luận on-device, xuất liên kết vào `demo/Link_video_demo.txt`.
+
+### B. Phân hệ Bộ Slide Thuyết trình 16:9 (Bùi Thị Mỷ Cẩm - 50% - Đang thực hiện 🟡)
+- [ ] Lập dàn ý chi tiết bộ slide thuyết trình bảo vệ đồ án CE340.
+- [ ] Thiết kế slide bìa và slide kết luận với đầy đủ thông tin nhóm và GVHD ThS. Phan Đình Duy, xuất ra `docs/CE340_Slide_bao_cao.pptx`.
 - [ ] Nhúng ma trận benchmark đối chứng (FP32 vs INT8) và biểu đồ ablation study.
-- [x] Xây dựng kịch bản video demo 5 phút chi tiết theo từng mốc giây (Timeline 00:00 - 05:00) ([demo_script_5min.md](../../draft/edgeguard-app/reports/demo_script_5min.md)).
-- [x] Lập trình bộ điều phối diễn tập và giả lập luồng mạng Wi-Fi Cafe ([run_demo_recording_scenario.py](../../draft/edgeguard-app/scripts/run_demo_recording_scenario.py), [simulate_cafe_traffic.py](../../draft/edgeguard-app/scripts/simulate_cafe_traffic.py)).
-- [x] Soạn thảo hướng dẫn kỹ thuật ghi hình chia đôi màn hình 1080p 60fps ([README.md](../../draft/edgeguard-app/reports/video/README.md)).
-- [ ] Quay và biên tập video demo 1080p chia đôi màn hình minh chứng suy luận on-device.
-- [x] Đảm bảo không commit file video `.mp4` dung lượng lớn vào Git repository (đã cấu hình `.gitignore`).
 
 ---
 

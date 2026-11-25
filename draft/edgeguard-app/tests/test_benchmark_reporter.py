@@ -50,6 +50,7 @@ def test_benchmark_export_json_and_markdown(engines, sample_vectors, tmp_path):
     assert "# EdgeGuard NIDS: Empirical Inference Benchmark Report" in content
     assert "Quantitative Performance Comparison" in content
     assert "CE340 Architectural Verification" in content
+    assert "Input Robustness & Out-of-Distribution (OOD) Defense" in content
 
 
 def test_benchmark_export_json_rfc8259_nan_and_inf_handling(engines, sample_vectors, tmp_path):

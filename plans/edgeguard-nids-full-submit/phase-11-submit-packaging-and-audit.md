@@ -1,7 +1,7 @@
 ---
 phase: "11"
 title: "Đóng Gói Hồ Sơ Nghiệm Thu & Kiểm Toán Nộp Bài"
-status: not-started
+status: planned
 priority: P0
 effort: "4h"
 sprint: "Sprint 4 (14/12/2026 - 16/12/2026 | Nghiệm thu)"
@@ -47,7 +47,7 @@ Khi nộp bài nghiệm thu cuối kỳ trên hệ thống Moodle UIT, giảng v
 ### 2.2. Mục tiêu kỹ thuật
 - Tự động hóa 100% quá trình tạo gói nộp bài với 1 lệnh duy nhất.
 - Dung lượng tệp zip tối ưu: **< 5.0 MB** (nhờ loại trừ cache và virtualenv).
-- Sinh mã băm SHA256 checksum lưu vào `submit/checksums.sha256`.
+- Tự động tính toán và in mã băm SHA256 checksum của tệp `.zip` ra stdout khi chạy `build_submit_package.py`, đồng thời sinh `checksums.sha256` trên GitHub Releases cho bộ cài đặt độc lập (thư mục `submit/` trên Git chỉ giữ duy nhất `submit/README.md` theo Layer 6).
 
 ---
 
@@ -87,12 +87,20 @@ python3 verify_final.py
 
 ## 5. DANH MỤC KIỂM TRA (CHECKLIST)
 
-- [ ] Lập trình hoàn thiện script `build_submit_package.py` tự động đóng gói.
-- [ ] Cấu hình danh mục loại trừ: `.git`, `.venv`, `__pycache__`, `*.pyc`, `.pytest_cache`, `.DS_Store`.
-- [ ] Tự động tính toán mã băm SHA256 và lưu vào `submit/checksums.sha256`.
-- [ ] Kiểm tra cấu trúc tệp zip: Chứa đầy đủ `docs/`, `release/`, `code/`, `demo/`, `SUBMIT.md`.
-- [ ] Cấu hình `.gitignore` chặn `*.zip` để không bao giờ commit file nén lên GitHub.
-- [ ] Kiểm định Layer 6 trong `verify_final.py` đạt chuẩn `[PASSED]`.
+### A. Phân hệ Hạ tầng Đóng gói Tự động & Quản trị Tệp Nhị phân (Đặng Chí Thanh - 50% - PR #33)
+- [x] Hoàn thiện script `build_submit_package.py` đóng gói chuẩn SE104 & CS315 và bổ sung gom báo cáo tuần thật từ `docs/weekly-reports/` cùng `scripts/setup_macos_bpf_perms.sh` trong PR #33.
+- [x] Thiết lập cơ chế lồng thư mục gốc nén `25730067_25730013/` để khi giải nén không làm tràn tệp ra ngoài.
+- [x] Tự động tính toán và in mã băm SHA256 checksum ra stdout khi chạy `build_submit_package.py` (không ghi thêm tệp ngoài `README.md` vào `submit/` theo chuẩn Layer 6).
+- [x] Kiểm định Layer 6 trong `verify_final.py` đạt chuẩn `[PASSED]` (tự kiểm định ZIP, tự dọn sạch sau test).
+- [x] Cấu hình `.gitignore` chặn `*.zip`, `*.dmg`, `*.exe`, `*.app`, `*.pkg` (và giữ `!draft/edgeguard-app/models/*.onnx`).
+- [x] Viết 5 unit tests kiểm toán CLI đóng gói, quy tắc `.gitignore` qua `git check-ignore`, dry-run và Windows binary copy (`test_packaging_cli.py`).
+- [x] Build thử nghiệm và kiểm chứng mount thực tế `EdgeGuard-macOS-v1.0.0-rc1.dmg` (kiểm tra icon, model ONNX và thực thi CLI `--simulate` trong app bundle, dọn sạch sau test).
+
+### B. Phân hệ Hồ sơ Học vụ & Thẩm định Nghiệm thu Cuối kỳ (Bùi Thị Mỷ Cẩm - 50% - Đang thực hiện 🟡)
+- [ ] Rà soát danh mục loại trừ: Chặn triệt để `.venv`, `__pycache__`, `.pytest_cache`, thư mục `.git`, các tệp tạm thời `tmp/` và checkpoint mô hình nặng >50MB.
+- [ ] Cập nhật hồ sơ nghiệm thu đề tài `SUBMIT.md` và tệp hướng dẫn nộp bài học vụ tại `submit/README.md`.
+- [ ] Kiểm tra tính toàn vẹn của gói ZIP cuối cùng khi có đủ Báo cáo Word 20 trang (Phase 09) và Slide PPTX (Phase 10).
+- [ ] Thẩm định và ký nhận gói nộp bài Moodle chính thức trước ngày 16/12/2026.
 
 ---
 
