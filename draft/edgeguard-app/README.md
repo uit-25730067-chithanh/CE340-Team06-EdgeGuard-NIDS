@@ -15,8 +15,8 @@ pip install -r requirements.txt
 
 ### 2. Trained ONNX Models
 Model artifacts available in `models/`:
-- `models/edgeguard_fp32.onnx`: Baseline FP32 1D-CNN model (31.66 KB, latency 6.55 µs/flow).
-- `models/edgeguard_int8.onnx`: Dynamic Quantized INT8 model (15.61 KB, latency 12.40 µs/flow, 50.69% reduction).
+- `models/edgeguard_fp32.onnx`: Baseline FP32 1D-CNN model (31.66 KB, mean latency 10.96 µs/flow across 1,000 interleaved runs).
+- `models/edgeguard_int8.onnx`: Dynamic Quantized INT8 model (15.61 KB, mean latency 20.37 µs/flow, 50.69% file reduction, 3.86x weight compression).
 
 ### 3. Run Application
 
@@ -53,9 +53,9 @@ python3 scripts/run_feature_ablation.py
 
 ### 4. Run Automated Unit Tests
 ```bash
-pytest
+python3 -m pytest tests -rs
 ```
-Runs the full verification suite (146 passed, 1 skipped - 100% test pass rate across engine, sniffer, network resilience watcher, flow buffer, 15-dim feature extractor, firewall blocker, PySide6 Qt GUI widgets, and packaging).
+Runs the full verification suite on Python 3.12 (183 passed, 1 skipped across 184 collected items in 25 test modules - 100% pass rate of runnable tests covering engine, sniffer, network resilience watcher, flow buffer, 15-dim feature extractor, firewall blocker, PySide6 Qt GUI widgets, notification, demo replay, and packaging).
 
 ---
 
@@ -71,7 +71,7 @@ draft/edgeguard-app/
 │   ├── engine/           # ONNX Runtime CPU inference engine
 │   └── ui/               # System tray status, popup dashboard & forensic log
 ├── scripts/              # Packaging (build_desktop_app.py) & ablation scripts
-├── tests/                # Automated pytest unit verification suite (145 tests)
+├── tests/                # Automated pytest unit verification suite (184 test items, 25 modules)
 ├── main.py               # Main dual-mode application entry point (GUI/CLI)
 ├── run_gui.sh            # One-click desktop GUI launcher script
 ├── requirements.txt      # Python dependencies specification

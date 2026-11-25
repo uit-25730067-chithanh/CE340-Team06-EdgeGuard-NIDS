@@ -12,50 +12,42 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
-### 🟢 Ngày 24/11/2026: PR #33 - Execute Final Software Quality Gate, Full 7-Layer Verification, and Release Candidate Build
-* **Mã PR & Issue:** PR #33 (nhánh `feat/final-quality-gate-rc1`)
-* **Thuộc Sprint & Phase:** Sprint 4 / Chốt chặn Kiểm định Chất lượng & Đóng gói Phát hành (Phase 08 & Phase 11 In-Progress - Phân hệ Đặng Chí Thanh 50% hoàn tất 100%)
+### 🟡 Ngày 24/11/2026: PR #33 - Execute Final Software Quality Gate, Full 7-Layer Verification, and Release Candidate Build
+* **Mã PR & Issue:** PR #33 (nhánh `feat/final-quality-gate-rc1`, stacked trên PR #32 `5d5f447`) - Đang mở (OPEN - Pending Review & Merge), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Chốt chặn Kiểm định Chất lượng & Đóng gói Phát hành (Phase 07, 08, 10, 11 `in-progress` 🟡; phân hệ phần mềm/kiểm định của Đặng Chí Thanh)
 * **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
-* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067 - Self Quality Gate & Independent Agent Audit), Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
 * **Khởi đầu & Động lực (Initial Scope):**
-  - Thực thi Pull Request chốt chặn kiểm định toàn diện dự án trước khi bước sang giai đoạn biên soạn Slide thuyết trình và Báo cáo học thuật Word UIT.
-  - Quét sạch toàn bộ sai lệch tài liệu (doc-drift), triệt tiêu 100% cảnh báo suy giảm (deprecation/resource warnings), bảo đảm 100% tests passed với 0 warnings trên môi trường Python 3.12.
-  - Nâng cấp bộ kiểm định 7 tầng `verify_final.py`: Bổ sung kiểm toán Layer 2 và Layer 7 cho các kịch bản diễn tập demo (`simulate_cafe_traffic.py`, `run_demo_recording_scenario.py`, `demo_script_5min.md`, `draft/edgeguard-app/reports/video/README.md`) và báo cáo benchmark mở rộng (`empirical_benchmark_metrics.json`, `empirical_benchmark_report.md`, `scripts/measure_latency.py`).
-  - Nâng cấp `draft/edgeguard-app/scripts/build_desktop_app.py`: Hỗ trợ đóng gói nhãn phiên bản ứng dụng độc lập `v1.0.0-rc1` (Release Candidate 1) cho cả macOS (.dmg) và Windows (.exe).
-  - Dọn sạch các tệp thừa trong thư mục `tmp/` và đồng bộ số lượng bài test chính xác tuyệt đối (181 passed, 1 skipped) trên toàn bộ repository.
+  - Thực thi Pull Request chốt chặn kiểm định phần mềm trước khi nhóm bước sang hoàn thiện báo cáo Word (Phase 09), Slide 16:9 & Video Demo (Phase 10) và phần đánh giá AI mở rộng của Cẩm (Phase 07/08).
+  - Rà soát và xử lý toàn diện sai lệch tài liệu (doc-drift), cách ly cảnh báo tài nguyên subprocess/test environment, bảo đảm test suite chạy sạch với 0 `ResourceWarning` trên Python 3.12.
+  - Nâng cấp công cụ kiểm định 7 tầng `verify_final.py`: Bổ sung kiểm toán Layer 2 cho kịch bản diễn tập demo và báo cáo benchmark, siết chặt Layer 6 & Layer 7 chống khai báo vội vàng.
+  - Nâng cấp `draft/edgeguard-app/scripts/build_desktop_app.py`: Đóng gói ứng dụng độc lập nhãn `v1.0.0-rc1`, đồng bộ cờ `--release-tag` trong `.github/workflows/release.yml`, kiểm chứng thực tế build + mount + chạy thử `EdgeGuard-macOS-v1.0.0-rc1.dmg`, và dọn sạch tệp tạm phát sinh sau test (`dist/`, `build/`, `EdgeGuard.spec`, `submit/*.zip`; giữ nguyên dữ liệu nghiên cứu trong `tmp/` theo `.gitignore`).
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
-  - Vòng 1 (Đối soát Doc-Drift): So khớp từng con số bài kiểm thử giữa kết quả terminal thật của pytest và văn bản trong `Install_Guide.txt`, `AGENTS.md`, `README.md`, `phase-08-automated-testing-and-verification.md` và `plan.md`. Sai số đạt tuyệt đối bằng 0.
-  - Vòng 2 (Kiểm định 7 Tầng): Chạy `python3 verify_final.py`, chứng minh 7/7 layers đều hiển thị `[PASSED]` (13/13 thư mục, 45/45 tệp bắt buộc, 100% liên kết nội bộ hợp lệ, 170 passed 1 skipped, gói ZIP nộp bài 2.44 MB chuẩn UIT, 8/8 milestones SSOT khớp đĩa vật lý).
-  - Vòng 3 (Kiểm tra Gói Cài Đặt): Kiểm tra cấu hình đóng gói PyInstaller và hdiutil trong `build_desktop_app.py` với nhãn `v1.0.0-rc1`, đảm bảo ứng dụng khay hệ thống nạp đủ icon SVG/PNG và mô hình `edgeguard_int8.onnx`.
-  - Vòng 4 (Triệt Tiêu Warnings): Xử lý triệt để các cảnh báo tài nguyên và cảnh báo deprecation, đạt 170 passed, 1 skipped với 0 warnings khi chạy `pytest draft/edgeguard-app/tests -rs`.
-  - Vòng 5 (Phản Biện Độc Lập - Adversarial Quality Audit): Senior Auditor & CI Gatekeeper rà soát gai góc bằng chuỗi kỹ năng ak-code-review, uit:project-audit, uu:ci-reviewer, chỉ ra 5 điểm cần hoàn thiện: hỗ trợ native Windows sound winsound, loại bỏ PYTEST_CURRENT_TEST trong business logic, tối ưu in-place memory np.maximum(arr, NEGATIVE_FLOOR, out=arr), bổ sung Mục 5 OOD Defense trong báo cáo benchmark thực nghiệm, và sửa doc-drift dòng 23.
-  - Vòng 6 (Khắc Phục Toàn Diện & Tái Kiểm Định): Thực hiện commit 30f9736, giải quyết triệt để 5/5 khiếm khuyết. Chạy lại 100% test suite đạt 170 passed, 1 skipped (0 warnings); chạy verify_final.py đạt 7/7 layers passed; GitHub Actions CI Run 45431677290 xanh lá 100% cả 2 jobs; Auditor thẩm định lại và cấp phán quyết APPROVE.
-  - Vòng 7 (Kiểm Thử Độc Lập & Triệt Tiêu Luồn Lách Mocks): Tiếp thu toàn diện khuyến nghị từ Gemini Code Review và chỉ đạo kiểm toán chuyên sâu: Xây dựng 2 bộ kiểm thử độc lập mới `test_notification.py` và `test_packaging_cli.py` (+11 unit tests mới) chứng minh thực nghiệm nhánh Windows audio winsound, an toàn tiêm nhiễm IP, in-place clipping và kiểm định chặn tệp nhị phân trong `.gitignore`. Bộ kiểm thử đạt 181 passed, 1 skipped (0 warnings) trên Python 3.12.
-  - Vòng 8 (Đối Soát Ranh Giới Nhiệm Vụ & Chuẩn Hóa Phân Hệ): Tiếp thu phản biện từ Lead Architect về ranh giới công việc giữa Đặng Chí Thanh và Bùi Thị Mỷ Cẩm: (1) Rà soát triệt để không tự ý nghiệm thu đóng Phase 08 khi phân hệ kiểm thử mở rộng của Cẩm (đồng bộ cùng Phase 07) vẫn đang tiến hành; chuyển trạng thái Phase 08 sang in-progress 🟡; (2) Phân tách độc lập checklist kiểm định 7 tầng của Thanh (127 tests hệ thống) và checklist kiểm thử AI của Cẩm (54 tests AI cốt lõi); (3) Chuẩn hóa tiến độ dự án 7/12 phases passed, cập nhật lộ trình Gantt Phase 08 sang :active; (4) Đồng bộ phân tách trách nhiệm trong Phase 10 và Phase 11.
+  - Vòng 1 - 4 (Khởi tạo & Đóng gói RC1): Bổ sung Layer 2 (45 tệp), Layer 7 Artifact Grounding, cập nhật `build_desktop_app.py` với `--release-tag v1.0.0-rc1` và `Install_Guide.txt`.
+  - Vòng 5 - 6 (Adversarial Audit & Commit `30f9736`): Sửa tham chiếu doc-drift tại dòng 23, bổ sung hỗ trợ `winsound` Windows trong `notification.py`, tối ưu `np.maximum(arr, NEGATIVE_FLOOR, out=arr)` trong `FlowExtractor.normalize_vector`, bổ sung Mục 5 OOD Defense trong `empirical_benchmark_report.md`.
+  - Vòng 7 - 8 (Commit `4270df4` & `708b38f`): Gỡ bộ lọc warning ẩn khỏi `pytest.ini`, thêm `test_notification.py` & `test_packaging_cli.py`, chuyển Phase 08 về `in-progress` 🟡 và phân tách trách nhiệm Thanh (50%) / Cẩm (50%).
+  - Vòng 9 (Zero-Trust Audit & Remediation - Phiên kiểm toán toàn diện):
+    1. Sửa triệt để lỗi rò rỉ `Popen` và loại bỏ `"pytest" not in sys.modules` khỏi mã nguồn sản phẩm `notification.py`: chuyển sang `tests/conftest.py` (`EDGEGUARD_ENABLE_OS_NOTIFICATION=0`), gom helper `_play_platform_alert()` dùng chung, bổ sung `_reap_sound_procs()` + `atexit` triệt tiêu gốc rễ `ResourceWarning`, và chặn probe `/.aiff` khi `sound=""`.
+    2. Cập nhật `test_packaging_cli.py` (nâng từ 3 lên 5 tests): kiểm tra thực sự `*.dmg`, `*.exe`, `*.app`, `*.pkg`, `!draft/edgeguard-app/models/*.onnx` bằng `git check-ignore`, kiểm thử `build_app(dry_run=True)` và `finalize_windows_exe(tmp_path)`. Sửa `build_desktop_app.py` trả exit code 1 khi thiếu PyInstaller / lỗi Windows binary, truyền `--release-tag` vào `release.yml`.
+    3. Tích hợp Mục 5 OOD Defense trực tiếp vào `BenchmarkReporter.export_markdown()` (`benchmark_reporter.py`) và chạy lại thực nghiệm 1,000 interleaved runs (`measure_latency.py`), nâng cấp `verify_final.py` kiểm định thực chất (bắt `-W error::ResourceWarning`, khôi phục gate `05_latency_memory_benchmark.ipynb`, `phase07_extended_evaluation.json`, `CE340_Slide_bao_cao.pptx`, `Link_video_demo.txt`, gom đúng 4 báo cáo tuần thật `docs/weekly-reports/` trong `build_submit_package.py`).
+    4. Thực hiện build thật `EdgeGuard-macOS-v1.0.0-rc1.dmg` (52.97 MB, SHA-256 `f4cfdabe07f23e645542fe6230a91bf999faedfa8a333327e4fcdf157185332d`), mount `/Volumes/EdgeGuard-NIDS-v1.0.0-rc1`, xác minh icon/ONNX trong `EdgeGuard.app`, chạy thử CLI `--simulate --duration 1` (exit 0, 96 packets, RAM delta 6.78 MB), và dọn sạch `dist/`, `build/`, `EdgeGuard.spec`.
+    5. Triệt tiêu toàn bộ sai lệch quyền sở hữu & số liệu trên `plans/`, `README.md`, `draft/edgeguard-app/reports/demo_script_5min.md`, `draft/edgeguard-app/reports/video/README.md`, `release/Install_Guide.txt`, `docs/progress-log.md`: trả nhiệm vụ quay video demo về đúng Section A của Thanh (`phase-10`), sửa split git-verified **150 tests Thanh / 34 tests Cẩm (33 passed, 1 skipped)** trong `phase-08`, bỏ `submit/checksums.sha256` ảo trong `phase-11`, sửa trạng thái `PR #25 -> Merged`, `PR #32/#33 -> OPEN`, và ghi nhận `PR #31 (Closed)` vào Phụ lục.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
-  - Cập nhật công cụ kiểm định 7 tầng: `verify_final.py`.
-  - Nâng cấp kịch bản đóng gói Release Candidate: `draft/edgeguard-app/scripts/build_desktop_app.py`.
-  - Triệt tiêu ResourceWarnings trong thông báo: `draft/edgeguard-app/src/ui/notification.py`.
-  - Cập nhật cấu hình bộ lọc cảnh báo: `pytest.ini`.
-  - Đồng bộ số lượng kiểm thử trong hướng dẫn cài đặt: `release/Install_Guide.txt`.
-  - Nghiệm thu phân hệ Đặng Chí Thanh và đồng bộ lộ trình: `plans/edgeguard-nids-full-submit/phase-08-automated-testing-and-verification.md`, `plans/edgeguard-nids-full-submit/plan.md`, `README.md`.
-  - Cập nhật kịch bản kiểm định nhật ký tiến độ: `scripts/verify_progress_log.py`.
-  - Hỗ trợ âm thanh native Windows và tinh chỉnh kiến trúc thông báo: `draft/edgeguard-app/src/ui/notification.py`.
-  - Tối ưu hóa bộ nhớ trích xuất đặc trưng in-place: `draft/edgeguard-app/src/features/flow_extractor.py`.
-  - Bổ sung đánh giá tính bền vững OOD Defense: `draft/edgeguard-app/reports/empirical_benchmark_report.md`.
-  - Bộ kiểm thử thông báo đa nền tảng & kiểm toán đóng gói: `draft/edgeguard-app/tests/test_notification.py`, `draft/edgeguard-app/tests/test_packaging_cli.py`.
-  - Chặn triệt để tệp nhị phân đóng gói: `.gitignore` (bổ sung `*.dmg`, `*.exe`, `*.app`, `*.pkg`).
+  - Hiện trạng: **Đang mở (OPEN - Pending Review & Merge, stacked trên PR #32 `5d5f447`)**; các tệp thuộc phạm vi PR #33:
+  - Công cụ kiểm định & đóng gói: `verify_final.py`, `build_submit_package.py`, `draft/edgeguard-app/scripts/build_desktop_app.py`, `.github/workflows/release.yml`, `.gitignore`.
+  - Mã nguồn & cách ly kiểm thử: `draft/edgeguard-app/src/ui/notification.py`, `draft/edgeguard-app/src/features/flow_extractor.py`, `draft/edgeguard-app/src/engine/benchmark_reporter.py`, `draft/edgeguard-app/tests/conftest.py`, `test_notification.py` (8 tests), `test_packaging_cli.py` (5 tests), `test_benchmark_reporter.py` (5 tests).
+  - Số liệu benchmark 1,000 runs & tài liệu SSOT: `draft/edgeguard-app/reports/empirical_benchmark_metrics.json`, `draft/edgeguard-app/reports/empirical_benchmark_report.md`, `draft/edgeguard-app/reports/demo_script_5min.md`, `draft/edgeguard-app/reports/video/README.md`, `release/Install_Guide.txt`, `docs/edge-nids-architecture.md`, `draft/edgeguard-app/README.md`, `README.md`, `plans/edgeguard-nids-full-submit/` (`plan.md`, `phase-07`, `phase-08`, `phase-10`, `phase-11`), `docs/progress-log.md`.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
-  - Toàn bộ test suite đồ án: 181 passed, 1 skipped, 0 warnings trong 22.69s (100% tỷ lệ pass khả dụng trên Python 3.12).
-  - Bộ kiểm định 7 tầng `verify_final.py`: 100% PASSED (7/7 layers passed).
-  - Kiểm định nhật ký tiến độ `scripts/verify_progress_log.py`: 100% PASSED (32 PRs verified in reverse chronological order).
-  - Kiểm toán tĩnh Doc Scout `scripts/doc_scout.py`: 100% PASSED (58 files scanned, 0 warning, 0 broken links).
-  - GitHub Actions CI (Run 45431677290): 2/2 Jobs SUCCESS (Doc Scout & SSOT Guard: 2m13s, Gemini PR Code Review: 5m38s).
+  - Toàn bộ test suite (`python3 -m pytest draft/edgeguard-app/tests -rs -W error::ResourceWarning` trên Python 3.12.3): **183 passed, 1 skipped** (184 collected, 0 `ResourceWarning`; 1 skipped ở `test_quantization.py:184` do thiếu CSV CIC-IDS2017 gốc trong `tmp/`).
+  - Bộ kiểm định 7 tầng (`python3 verify_final.py`): **100% PASSED** trên cả 7 tầng (Layer 1 - Layer 7; Layer 4 kiểm toán 123 liên kết trên 59 tệp `.md`; Layer 6 xác minh ZIP có đủ 4 báo cáo tuần thật & dọn sạch `submit/`; Layer 7 đối soát 7 milestone hoàn thành khớp đĩa vật lý).
+  - Kiểm định nhật ký tiến độ (`python3 scripts/verify_progress_log.py`): **PASSED** (`32 PRs verified in reverse chronological order`).
+  - Benchmark 1,000 interleaved runs (`measure_latency.py --iterations 1000 --stress-test --concurrent`): FP32 mean 10.96 us (P95 14.09 us, RAM 6.12 MB) vs INT8 mean 20.37 us (P95 25.71 us, RAM 6.50 MB), Pipeline 42,123.0 / 36,390.1 fps, Agreement 99.60%; Stress 10k pkts/s target đạt 7,329.0 pkts/s, stress CPU 5.80%, RAM delta 0.08 MB.
+  - Build & Mount DMG `EdgeGuard-macOS-v1.0.0-rc1.dmg` (52.97 MB): Mounted `/Volumes/EdgeGuard-NIDS-v1.0.0-rc1`, kiểm tra đủ icon/ONNX và thực thi binary `--cli --simulate --duration 1` thành công (exit 0, 96 packets, RAM delta 6.78 MB), sau đó dọn sạch `dist/`, `build/`, `EdgeGuard.spec`.
 
 ---
 
-### 🟢 Ngày 24/11/2026: PR #32 - Establish Automated Attack Replay Engine and Cafe Traffic Simulation for 1080p Demo
-* **Mã PR & Issue:** PR #32 (nhánh `feat/interactive-demo-script-and-replay-engine`)
+### 🟡 Ngày 24/11/2026: PR #32 - Establish Automated Attack Replay Engine and Cafe Traffic Simulation for 1080p Demo
+* **Mã PR & Issue:** PR #32 (nhánh `feat/interactive-demo-script-and-replay-engine`) - Đang mở (OPEN - Pending Merge), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Slide Thuyết trình & Video Demo Nghiệm thu (Phase 10 - Đặng Chí Thanh 50% hạ tầng demo)
 * **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
 * **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
@@ -72,7 +64,7 @@
   - Vòng 4 (Phản Hồi & Giải Quyết Góp Ý CI Review): Tiếp thu và giải quyết toàn diện 4 điểm góp ý chuyên sâu từ Gemini PR Code Review: (1) Cấu hình linh hoạt card mạng qua biến môi trường `EDGEGUARD_INTERFACE` và cờ `--interface` trong `simulate_cafe_traffic.py` tránh binding nhầm `lo0`; (2) Cách ly an toàn âm thanh native và desktop notification qua `_safe_notify` bắt ngoại lệ `OSError`/`ImportError` trên môi trường headless/Linux; (3) Quản lý vòng đời tiến trình nền qua `atexit.register()` và OS signal handlers (`SIGINT`/`SIGTERM`) dọn dẹp sạch sẽ socket/thread không để lại zombie process; (4) Bổ sung hướng dẫn kiểm tra nhanh dung lượng tệp video và xác thực `.gitignore` compliance trong `draft/edgeguard-app/reports/video/README.md`; xây dựng `test_demo_recording_resilience.py` nâng tổng test suite lên 170 passed, 1 skipped (100%).
   - Vòng 5 (Chuẩn Hóa Kịch Bản Quay Video Single Take Theo Chuẩn CS315): Tiếp thu phản hồi rà soát kịch bản video demo: (1) Tinh chỉnh văn phong lời thoại từ trang trọng/văn viết sang tự nhiên, súc tích, đàm thoại kỹ thuật tương đồng chuẩn kịch bản video của học phần CS315; (2) Hợp nhất quy trình ghi hình thành kịch bản 01 người quay toàn trình từ đầu đến cuối trong một lượt liên tục (Single Take), loại bỏ việc chia ca hay đổi phiên không cần thiết, giúp quá trình ghi hình OBS/Recordly mượt mà và thực tế 100%.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
-  - Bộ sinh luồng Wi-Fi Cafe: `draft/edgeguard-app/scripts/simulate_cafe_traffic.py`.
+  - Hiện trạng: **Đang mở (OPEN - Pending Review & Merge)**; bộ sinh luồng Wi-Fi Cafe: `draft/edgeguard-app/scripts/simulate_cafe_traffic.py`.
   - Bộ điều phối diễn tập demo: `draft/edgeguard-app/scripts/run_demo_recording_scenario.py`.
   - Bộ kiểm thử replay engine: `draft/edgeguard-app/tests/test_demo_recording_engine.py` (10/10 tests passed).
   - Bộ kiểm thử phòng vệ và cách ly đa nền tảng: `draft/edgeguard-app/tests/test_demo_recording_resilience.py` (5/5 tests passed).
@@ -233,8 +225,8 @@
 
 ---
 
-### 🟡 Ngày 19/11/2026: PR #25 - Implement Desktop System Tray Guard and Real-Time NIDS Pipeline
-* **Mã PR & Issue:** PR #25 (nhánh `feat/desktop-tray-guard-integration`) - Đang mở (In Review / Sẵn sàng nghiệm thu), không có Issue liên kết
+### 🟢 Ngày 19/11/2026: PR #25 - Implement Desktop System Tray Guard and Real-Time NIDS Pipeline
+* **Mã PR & Issue:** PR #25 (nhánh `feat/desktop-tray-guard-integration`) - Merged 19/11/2026 (Squash and Merge vào `main`, commit `ea304d4`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 3 / Phase 06 (Desktop Tray UI Application & Pipeline Integration)
 * **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
 * **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini Code Reviewer
@@ -289,7 +281,7 @@
   - Kiểm toán cú pháp và tài liệu `python3 scripts/doc_scout.py`: 0 em-dash, 0 raw LaTeX dollar.
   - Mức tiêu thụ bộ nhớ RAM: Delta RSS đạt **6.59 MB** (đáp ứng nghiêm ngặt cam kết SLA nhúng <= 10.0 MB).
   - Độ trễ phản hồi cảnh báo: Đạt **0.055 ms** (đáp ứng nghiêm ngặt cam kết SLA < 50 ms).
-  - Trạng thái PR #25: Đang mở (In Review / Sẵn sàng nghiệm thu), đã xử lý dứt điểm toàn bộ các yêu cầu phản biện của Vòng 6.
+  - Trạng thái PR #25: Đã hợp nhất vào nhánh `main` (Merged `ea304d4`, 19/11/2026; các ảnh chụp màn hình sau đó tiếp tục được cập nhật thành 9 tệp `01..09` tại `docs/screenshots/`).
 
 ---
 
@@ -824,7 +816,7 @@
 
 | Mã PR | Tiêu đề PR | Nhánh phát triển | Tác giả | Ngày đóng | Lý do đóng & Hướng giải quyết thay thế |
 | :---: | :--- | :--- | :---: | :---: | :--- |
-| **N/A** | *Hiện tại chưa có Pull Request nào bị đóng (Closed) mà không được merge.* | `main` | Team 06 | N/A | Toàn bộ 21 PRs đã tạo đều được review, hoàn thiện và nghiệm thu (Merged) 100%. |
+| **PR #31** | `Finalize Extended Benchmark, Wilson Confidence Intervals, and Notebook 05` | `feat/phase-07-cam-ablation-benchmark` | Bùi Thị Mỷ Cẩm (`25730013`) | 24/11/2026 | Đóng chưa hợp nhất (Closed unmerged lúc 11:12:50Z) khi đang tách phần nghiên cứu thực nghiệm Phase 07; phân hệ Thanh được tách riêng tại PR #30 (Merged), còn phân hệ Cẩm (Notebook 05, Wilson CI 108,611 luồng, Decision Tree baseline) sẽ mở PR thay thế để hoàn thiện trước khi đóng Phase 07. |
 
 > **Quy chế kiểm toán Phụ lục (Audit Protocol):**
-> Trường hợp có Pull Request bị đóng mà không merge trong tương lai, bắt buộc ghi nhận vào bảng trên kèm lý do cụ thể và giải pháp thay thế. Tuyệt đối cấm đưa PR đã đóng vào danh mục Merged ở phần thân chính.
+> Tổng kiểm kê kho GitHub ghi nhận 33 PR đã tạo: 30 PR đã hợp nhất (`MERGED`: PR #1 - #30), 1 PR đã đóng chưa hợp nhất (`CLOSED`: PR #31), và 2 PR đang mở chờ duyệt (`OPEN`: PR #32, PR #33). Tuyệt đối cấm đưa PR đã đóng vào danh mục Merged ở phần thân chính.

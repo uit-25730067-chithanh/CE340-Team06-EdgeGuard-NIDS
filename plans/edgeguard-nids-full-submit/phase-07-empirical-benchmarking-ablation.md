@@ -27,7 +27,7 @@ dependencies: ["06"]
 | Thành viên | Vai trò | Trách nhiệm chính trong Phase 07 | Tỷ trọng đóng góp |
 | :--- | :--- | :--- | :---: |
 | **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Hiện thực kịch bản đo đạc định lượng trong `scripts/measure_latency.py` sử dụng đồng hồ phân giải cao `time.perf_counter_ns()`.<br>- Tích hợp thư viện `psutil` đo đạc mức tiêu thụ bộ nhớ RAM thực (Resident Set Size - RSS) và tỷ lệ tải CPU chạy nền.<br>- Đo đạc các thông số phân vị độ trễ: Mean, Median, P90, P95, và P99 Latency qua 1,000 lần suy luận xen kẽ (Interleaved A/B).<br>- Xây dựng phân hệ kiểm thử chịu tải dồn dập 5,000 - 10,000 pkts/s tại PR #30. | 50% |
-| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Đánh giá mô hình trên tập mở rộng 108,610 luồng CIC kèm khoảng tin cậy 95% (Wilson CI).<br>- Đối sánh mốc chuẩn đơn giản: Cây quyết định sâu 3 (Decision Tree) vs 1D-CNN.<br>- Xây dựng Jupyter Notebook `draft/edgeguard-app/notebooks/05_latency_memory_benchmark.ipynb` xuất biểu đồ 300 DPI.<br>- Đồng tác giả soạn thảo báo cáo thực nghiệm tại `draft/edgeguard-app/reports/empirical_benchmark_report.md`. | 50% |
+| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Đánh giá mô hình trên tập mở rộng 108,611 luồng CIC kèm khoảng tin cậy 95% (Wilson CI).<br>- Đối sánh mốc chuẩn đơn giản: Cây quyết định sâu 3 (Decision Tree) vs 1D-CNN.<br>- Xây dựng Jupyter Notebook `draft/edgeguard-app/notebooks/05_latency_memory_benchmark.ipynb` xuất biểu đồ 300 DPI.<br>- Đồng tác giả soạn thảo & ký duyệt báo cáo thực nghiệm tại `draft/edgeguard-app/reports/empirical_benchmark_report.md`. | 50% |
 
 ---
 
@@ -44,7 +44,7 @@ Theo quy chế làm việc `work-rules.md` và tinh thần học thuật của T
   4. **Kích thước mô hình:** Giảm **≥ 3x** trọng số sau khi lượng tử hóa INT8.
 
 ### 2.3. Yêu cầu học thuật bổ sung (Phân hệ Edge AI của Cẩm)
-- **Tập kiểm thử mở rộng:** Đánh giá FP32 và INT8 trên toàn bộ 108,610 luồng CIC chưa dùng, tính khoảng tin cậy Wilson 95%.
+- **Tập kiểm thử mở rộng:** Đánh giá FP32 và INT8 trên toàn bộ 108,611 luồng CIC chưa dùng, tính khoảng tin cậy Wilson 95%.
 - **Mốc so sánh đơn giản:** Cây quyết định sâu 3 và ngưỡng `fwd_pkt_len_mean ≤ 5.25` chứng minh giá trị của 1D-CNN.
 - **Jupyter Notebook thực nghiệm:** Xuất bản `05_latency_memory_benchmark.ipynb` chứa biểu đồ phân vị độ trễ.
 
@@ -89,10 +89,10 @@ ce340/assignments/final_exam/
 - [x] Kiểm thử tự động chuyên sâu qua test suite `test_benchmark_stress.py` (9/9 tests passed).
 
 ### B. Phân hệ Nghiên cứu Thực nghiệm Mở rộng & Báo cáo (Bùi Thị Mỷ Cẩm)
-- [ ] Đánh giá FP32 và INT8 trên tập kiểm thử mở rộng (107,688 BENIGN, 922 PortScan), kèm khoảng tin cậy 95% (Wilson CI).
+- [ ] Đánh giá FP32 và INT8 trên tập kiểm thử mở rộng (107,689 BENIGN, 922 PortScan = 108,611 luồng), kèm khoảng tin cậy 95% (Wilson CI).
 - [ ] Báo cáo mốc so sánh đơn giản: Cây quyết định sâu 3 (96.15%) và ngưỡng `fwd_pkt_len_mean ≤ 5.25` (91.6%).
 - [ ] Xây dựng Jupyter Notebook `draft/edgeguard-app/notebooks/05_latency_memory_benchmark.ipynb` kèm biểu đồ 300 DPI.
-- [ ] Hoàn thiện báo cáo đối soát khoa học toàn diện `draft/edgeguard-app/reports/empirical_benchmark_report.md`.
+- [ ] Hoàn thiện & đồng ký duyệt báo cáo đối soát khoa học toàn diện `draft/edgeguard-app/reports/empirical_benchmark_report.md`.
 
 ---
 
@@ -104,16 +104,16 @@ ce340/assignments/final_exam/
 | **Kích thước file ONNX** | **31.66 KB** | **15.61 KB** | Không dùng làm tiêu chí nén | ✅ 2.03x (Phase 04) |
 | **Recall / báo nhầm, tập CIC mở rộng** | 0.9870 / 1.03% | 0.9870 / 1.03% | Báo cáo kèm Wilson CI 95% | 🔲 PENDING (Cẩm) |
 | **Mốc đối sánh Decision Tree vs 1D-CNN** | Depth-3: 96.15% | 1D-CNN: 98.50% | Minh chứng tính cần thiết | 🔲 PENDING (Cẩm) |
-| **Độ trễ suy luận trung bình** | **6.72 us** | **12.39 us** | **< 2,000 us (2.0 ms)** | ✅ PASSED (PR #30) |
-| **Độ trễ phân vị P95** | **7.04 us** | **13.72 us** | **< 3,000 us (3.0 ms)** | ✅ PASSED (PR #30) |
-| **Độ trễ phân vị P99** | **7.94 us** | **14.84 us** | Giới hạn đuôi trễ | ✅ PASSED (PR #30) |
-| **Thông lượng thô (FPS)** | **148,809 fps** | **80,710 fps** | **> 1,000 fps** | ✅ PASSED (PR #30) |
-| **Thông lượng Pipeline (FPS)** | **44,345 fps** | **38,328 fps** | **> 1,000 fps** | ✅ PASSED (PR #30) |
-| **Dynamic RAM RSS Delta** | **6.23 MB** | **6.59 MB** | **< 10.0 MB** | ✅ PASSED (PR #30) |
-| **Tải CPU Nền (Normal)** | **0.00%** | **0.00%** | **< 1.5%** | ✅ PASSED (PR #30) |
-| **Tải CPU Chịu Tải (Stress 10k pkts/s)** | **-** | **2.50%** | **<= 25.0%** | ✅ PASSED (PR #30) |
-| **Độ ổn định Hàng đợi Stress** | **-** | **Drop 63.46% (an toàn)** | Không tràn RAM, không crash | ✅ PASSED (PR #30) |
-| **Độ tương đồng phán đoán** | **-** | **99.60%** | **>= 98.0%** | ✅ PASSED (PR #30) |
+| **Độ trễ suy luận trung bình (1,000 runs)** | **10.96 us** | **20.37 us** | **< 2,000 us (2.0 ms)** | ✅ PASSED (PR #30 + #33 rerun) |
+| **Độ trễ phân vị P95 (1,000 runs)** | **14.09 us** | **25.71 us** | **< 3,000 us (3.0 ms)** | ✅ PASSED |
+| **Độ trễ phân vị P99 (1,000 runs)** | **15.17 us** | **29.42 us** | Giới hạn đuôi trễ | ✅ PASSED |
+| **Thông lượng thô (FPS)** | **91,240.9 fps** | **49,091.8 fps** | **> 1,000 fps** | ✅ PASSED |
+| **Thông lượng Pipeline (FPS)** | **42,123.0 fps** | **36,390.1 fps** | **> 1,000 fps** | ✅ PASSED |
+| **Dynamic RAM RSS Delta** | **6.12 MB** | **6.50 MB** | **< 10.0 MB** | ✅ PASSED |
+| **Tải CPU Nền (Normal)** | **0.00%** | **0.00%** | **< 1.5%** | ✅ PASSED |
+| **Tải CPU Chịu Tải (Stress 10k pkts/s)** | **-** | **5.80%** | **<= 25.0%** | ✅ PASSED |
+| **Độ ổn định Hàng đợi Stress** | **-** | **Drop 62.54% (an toàn)** | Không tràn RAM, không crash | ✅ PASSED |
+| **Độ tương đồng phán đoán** | **-** | **99.60%** | **>= 98.0%** | ✅ PASSED |
 | **Jupyter Notebook 05 trực quan** | - | Đồ thị phân vị 300 DPI | Đã chạy có outputs | 🔲 PENDING (Cẩm) |
 
 ---
@@ -121,5 +121,5 @@ ce340/assignments/final_exam/
 ## 6. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
 > 🟡 **TIẾN TRÌNH PHASE 07 (IN-PROGRESS):**
-> 1. **Phân hệ Đặng Chí Thanh (50%):** Đã hoàn tất hạ tầng đo đạc xen kẽ, phân vị nanosecond, stress profiling dồn dập 10,000 pkts/s, test suite `test_benchmark_stress.py` (9/9 passed) tại PR #30 (Merged into main).
-> 2. **Phân hệ Bùi Thị Mỷ Cẩm (50%):** Tiếp tục triển khai đánh giá trên tập 108,610 luồng mở rộng (Wilson CI 95%), đối sánh mô hình đơn giản Decision Tree, hoàn thiện Jupyter Notebook `05_latency_memory_benchmark.ipynb` và đồng tác giả báo cáo thực nghiệm. Phase 07 chỉ được nghiệm thu sang `passed` khi cả hai phân hệ hoàn thành.
+> 1. **Phân hệ Đặng Chí Thanh (50%):** Đã hoàn tất hạ tầng đo đạc xen kẽ 1,000 runs, phân vị nanosecond, stress profiling dồn dập 10,000 pkts/s, OOD Section 5 trong `BenchmarkReporter`, test suite `test_benchmark_stress.py` (9/9 passed).
+> 2. **Phân hệ Bùi Thị Mỷ Cẩm (50%):** Tiếp tục triển khai đánh giá trên tập 108,611 luồng mở rộng (Wilson CI 95%), đối sánh mô hình đơn giản Decision Tree, hoàn thiện Jupyter Notebook `05_latency_memory_benchmark.ipynb` và đồng ký duyệt báo cáo thực nghiệm. Phase 07 chỉ được nghiệm thu sang `passed` khi cả hai phân hệ hoàn thành.

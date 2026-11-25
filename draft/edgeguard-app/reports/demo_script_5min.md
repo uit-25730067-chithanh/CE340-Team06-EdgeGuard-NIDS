@@ -93,7 +93,7 @@ Nhóm sinh viên thực hiện: **Nhóm 06 (Team 06)**
 
 | Thời gian | Lời thoại tự nhiên | Thao tác trên màn hình (Terminal & GUI) |
 | :--- | :--- | :--- |
-| **3:15 - 4:15** (60s) | "Để mô hình có thể chạy nhẹ nhàng trên thiết bị cá nhân, nhóm đã tối ưu hóa mạng 1D-CNN qua kỹ thuật lượng tử hóa INT8 sau huấn luyện. Kết quả đo đạc thực tế cho thấy kích thước mô hình giảm từ 61.3 KB xuống chỉ còn 15.8 KB, tiết kiệm hơn 74% bộ nhớ. Độ trễ suy luận trên CPU chỉ mất khoảng 0.45 mili-giây cho mỗi luồng, trong khi bộ nhớ RAM tiêu thụ duy trì ở mức 42 MB, hoàn toàn đáp ứng yêu cầu xử lý thời gian thực của môn học." | Mở bảng đối chứng benchmark định lượng, rê chuột lần lượt qua 4 chỉ số cốt lõi: Dung lượng mô hình (15.8 KB), Độ trễ CPU (0.448ms), F1-Score (0.994) và Bộ nhớ RAM tiêu thụ (42.1 MB). |
+| **3:15 - 4:15** (60s) | "Để mô hình có thể chạy nhẹ nhàng trên thiết bị cá nhân, nhóm đã tối ưu hóa mạng 1D-CNN qua kỹ thuật lượng tử hóa INT8 động sau huấn luyện. Kết quả đo đạc thực nghiệm cho thấy trọng số giảm 3.86 lần và dung lượng tệp ONNX giảm từ 31.66 KB xuống chỉ còn 15.61 KB (tiết kiệm 50.69%). Độ trễ suy luận trung bình trên CPU đạt khoảng 0.020 mili-giây (20.37 micro-giây/luồng qua 1,000 vòng đo xen kẽ), trong khi RAM delta suy luận duy trì ở mức 6.50 MB, đáp ứng nghiêm ngặt SLA < 1.5 ms và <= 10.0 MB của môn học." | Mở bảng đối chứng `empirical_benchmark_report.md`, rê chuột lần lượt qua 4 chỉ số cốt lõi: Dung lượng tệp (15.61 KB), Độ trễ CPU INT8 (20.37 us / 0.020 ms), F1 Holdout (0.9851 / 99.97% đồng thuận FP32 trên 108,611 luồng) và Dynamic RAM Delta (6.50 MB). |
 
 ---
 
