@@ -1,7 +1,7 @@
 ---
 phase: "10"
 title: "Thiết Kế Slide Thuyết Trình & Video Demo 5 Phút"
-status: in-progress
+status: planned
 priority: P1
 effort: "8h"
 sprint: "Sprint 4 (08/12/2026 - 12/12/2026 | Tuần 8)"

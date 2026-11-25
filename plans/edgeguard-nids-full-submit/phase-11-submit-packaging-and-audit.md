@@ -1,7 +1,7 @@
 ---
 phase: "11"
 title: "Đóng Gói Hồ Sơ Nghiệm Thu & Kiểm Toán Nộp Bài"
-status: in-progress
+status: planned
 priority: P0
 effort: "4h"
 sprint: "Sprint 4 (14/12/2026 - 16/12/2026 | Nghiệm thu)"

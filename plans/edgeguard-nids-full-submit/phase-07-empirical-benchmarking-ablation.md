@@ -1,7 +1,7 @@
 ---
 phase: "07"
 title: "Đo Đạc Thực Nghiệm Đối Chứng & Ma Trận Benchmark"
-status: in-progress
+status: planned
 priority: P0
 effort: "6h"
 sprint: "Sprint 4 (03/12/2026 - 09/12/2026 | Tuần 7)"
@@ -118,8 +118,8 @@ ce340/assignments/final_exam/
 
 ---
 
-## 6. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
+## 6. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO (PHASE SPECIFICATION & HANDOFF NOTES)
 
-> 🟡 **TIẾN TRÌNH PHASE 07 (IN-PROGRESS):**
-> 1. **Phân hệ Đặng Chí Thanh (50%):** Đã hoàn tất hạ tầng đo đạc xen kẽ 1,000 runs, phân vị nanosecond, stress profiling dồn dập 10,000 pkts/s, OOD Section 5 trong `BenchmarkReporter`, test suite `test_benchmark_stress.py` (9/9 passed).
-> 2. **Phân hệ Bùi Thị Mỷ Cẩm (50%):** Tiếp tục triển khai đánh giá trên tập 108,611 luồng mở rộng (Wilson CI 95%), đối sánh mô hình đơn giản Decision Tree, hoàn thiện Jupyter Notebook `05_latency_memory_benchmark.ipynb` và đồng ký duyệt báo cáo thực nghiệm. Phase 07 chỉ được nghiệm thu sang `passed` khi cả hai phân hệ hoàn thành.
+> 🔲 **ĐẶC TẢ KẾ HOẠCH PHASE 07:**
+> 1. **Phân hệ Đặng Chí Thanh (50%):** Hoàn tất hạ tầng đo đạc xen kẽ 1,000 runs, phân vị nanosecond, stress profiling dồn dập 10,000 pkts/s, OOD Section 5 trong `BenchmarkReporter`, test suite `test_benchmark_stress.py` (9/9 passed).
+> 2. **Phân hệ Bùi Thị Mỷ Cẩm (50%):** Triển khai đánh giá trên tập 108,611 luồng mở rộng (Wilson CI 95%), đối sánh mô hình đơn giản Decision Tree, hoàn thiện Jupyter Notebook `05_latency_memory_benchmark.ipynb` và đồng ký duyệt báo cáo thực nghiệm. Phase 07 nghiệm thu khi cả hai phân hệ hoàn thành.

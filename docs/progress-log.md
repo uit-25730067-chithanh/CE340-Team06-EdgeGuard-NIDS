@@ -13,8 +13,8 @@
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
 ### 🟡 Ngày 24/11/2026: PR #33 - Execute Final Software Quality Gate, Full 7-Layer Verification, and Release Candidate Build
-* **Mã PR & Issue:** PR #33 (nhánh `feat/final-quality-gate-rc1`, stacked trên PR #32 `5d5f447`) - Đang mở (OPEN - Pending Review & Merge), không có Issue liên kết
-* **Thuộc Sprint & Phase:** Sprint 4 / Chốt chặn Kiểm định Chất lượng & Đóng gói Phát hành (Phase 07, 08, 10, 11 `in-progress` 🟡; phân hệ phần mềm/kiểm định của Đặng Chí Thanh)
+* **Mã PR & Issue:** PR #33 (nhánh `feat/final-quality-gate-rc1`, rebase trên `origin/main` `6b9df97`) - Đang mở (OPEN - Sẵn sàng Squash-Merge), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Chốt chặn Kiểm định Chất lượng & Đóng gói Phát hành (Phân hệ phần mềm & kiểm định 7 tầng của Đặng Chí Thanh)
 * **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
 * **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067 - Self Quality Gate & Independent Agent Audit), Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
 * **Khởi đầu & Động lực (Initial Scope):**
@@ -32,6 +32,7 @@
     3. Tích hợp Mục 5 OOD Defense trực tiếp vào `BenchmarkReporter.export_markdown()` (`benchmark_reporter.py`) và chạy lại thực nghiệm 1,000 interleaved runs (`measure_latency.py`), nâng cấp `verify_final.py` kiểm định thực chất (bắt `-W error::ResourceWarning`, khôi phục gate `05_latency_memory_benchmark.ipynb`, `phase07_extended_evaluation.json`, `CE340_Slide_bao_cao.pptx`, `Link_video_demo.txt`, gom đúng 4 báo cáo tuần thật `docs/weekly-reports/` trong `build_submit_package.py`).
     4. Thực hiện build thật `EdgeGuard-macOS-v1.0.0-rc1.dmg` (52.97 MB, SHA-256 `f4cfdabe07f23e645542fe6230a91bf999faedfa8a333327e4fcdf157185332d`), mount `/Volumes/EdgeGuard-NIDS-v1.0.0-rc1`, xác minh icon/ONNX trong `EdgeGuard.app`, chạy thử CLI `--simulate --duration 1` (exit 0, 96 packets, RAM delta 6.78 MB), và dọn sạch `dist/`, `build/`, `EdgeGuard.spec`.
     5. Triệt tiêu toàn bộ sai lệch quyền sở hữu & số liệu trên `plans/`, `README.md`, `draft/edgeguard-app/reports/demo_script_5min.md`, `draft/edgeguard-app/reports/video/README.md`, `release/Install_Guide.txt`, `docs/progress-log.md`: trả nhiệm vụ quay video demo về đúng Section A của Thanh (`phase-10`), sửa split git-verified **150 tests Thanh / 34 tests Cẩm (33 passed, 1 skipped)** trong `phase-08`, bỏ `submit/checksums.sha256` ảo trong `phase-11`, sửa trạng thái `PR #25 -> Merged`, `PR #32/#33 -> OPEN`, và ghi nhận `PR #31 (Closed)` vào Phụ lục.
+  - Vòng 10 (Tinh Giản Kiến Trúc Roadmap & Loại Bỏ Trạng Thái Churning): Tiếp thu chỉ đạo sâu sắc về quản trị tài liệu học thuật, loại bỏ triệt để các trạng thái volatile `in-progress` khỏi `plans/` và `README.md`, phân định rõ ràng giữa kế hoạch đặc tả (Specifications) và nhật ký thực thi (Event Log); cập nhật PR #32 sang Merged (`6b9df97`) và chuẩn bị sẵn sàng cho bước squash-merge PR #33.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
   - Hiện trạng: **Đang mở (OPEN - Pending Review & Merge, stacked trên PR #32 `5d5f447`)**; các tệp thuộc phạm vi PR #33:
   - Công cụ kiểm định & đóng gói: `verify_final.py`, `build_submit_package.py`, `draft/edgeguard-app/scripts/build_desktop_app.py`, `.github/workflows/release.yml`, `.gitignore`.
@@ -46,8 +47,8 @@
 
 ---
 
-### 🟡 Ngày 24/11/2026: PR #32 - Establish Automated Attack Replay Engine and Cafe Traffic Simulation for 1080p Demo
-* **Mã PR & Issue:** PR #32 (nhánh `feat/interactive-demo-script-and-replay-engine`) - Đang mở (OPEN - Pending Merge), không có Issue liên kết
+### 🟢 Ngày 24/11/2026: PR #32 - Establish Automated Attack Replay Engine and Cafe Traffic Simulation for 1080p Demo (Merged)
+* **Mã PR & Issue:** PR #32 (nhánh `feat/interactive-demo-script-and-replay-engine`) - Đã merge vào `origin/main` (commit `6b9df97`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Slide Thuyết trình & Video Demo Nghiệm thu (Phase 10 - Đặng Chí Thanh 50% hạ tầng demo)
 * **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
 * **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer

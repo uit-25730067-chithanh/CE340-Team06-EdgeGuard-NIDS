@@ -1,7 +1,7 @@
 ---
 phase: "08"
 title: "Kiểm Thử Tự Động (Pytest) & Bộ Kiểm Định 7 Tầng Repo"
-status: in-progress
+status: planned
 priority: P0
 effort: "5h"
 sprint: "Sprint 4 (03/12/2026 - 09/12/2026 | Tuần 7)"
@@ -153,8 +153,8 @@ Kết quả thực tế khi thực thi `python3 verify_final.py`:
 
 ---
 
-## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
+## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO (PHASE SPECIFICATION & HANDOFF NOTES)
 
-> 🟡 **TIẾN TRÌNH PHASE 08 (IN-PROGRESS):**
-> 1. **Phân hệ Đặng Chí Thanh (50%):** Đã hoàn tất 100% hạ tầng kiểm định 7 tầng `verify_final.py`, 150 tests kiến trúc/hệ thống, cách ly `conftest.py` không `ResourceWarning`, và kiểm thử độc lập cho thông báo đa nền tảng và CLI đóng gói.
-> 2. **Phân hệ Bùi Thị Mỷ Cẩm (50%):** Đã hoàn thành 33 passed, 1 skipped (34 items) cho 5 module AI/Lượng tử hóa; tiếp tục hoàn thiện kiểm thử đánh giá mở rộng đồng bộ với Phase 07. Phase 08 sẽ được nghiệm thu đóng chính thức khi cả hai phân hệ hoàn tất.
+> 🔲 **ĐẶC TẢ KẾ HOẠCH PHASE 08:**
+> 1. **Phân hệ Đặng Chí Thanh (50%):** Hoàn tất 100% hạ tầng kiểm định 7 tầng `verify_final.py`, 150 tests kiến trúc/hệ thống, cách ly `conftest.py` không `ResourceWarning`, và kiểm thử độc lập cho thông báo đa nền tảng và CLI đóng gói.
+> 2. **Phân hệ Bùi Thị Mỷ Cẩm (50%):** Hoàn thành 33 passed, 1 skipped (34 items) cho 5 module AI/Lượng tử hóa; tiếp tục hoàn thiện kiểm thử đánh giá mở rộng đồng bộ với Phase 07. Phase 08 nghiệm thu khi cả hai phân hệ hoàn tất.
