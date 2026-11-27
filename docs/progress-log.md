@@ -12,8 +12,8 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
-### 🟡 Ngày 24/11/2026: PR #33 - Execute Final Software Quality Gate, Full 7-Layer Verification, and Release Candidate Build
-* **Mã PR & Issue:** PR #33 (nhánh `feat/final-quality-gate-rc1`, rebase trên `origin/main` `6b9df97`) - Đang mở (OPEN - Sẵn sàng Squash-Merge), không có Issue liên kết
+### 🟢 Ngày 25/11/2026: PR #33 - Execute Final Software Quality Gate, Full 7-Layer Verification, and Release Candidate Build (Merged)
+* **Mã PR & Issue:** PR #33 (nhánh `feat/final-quality-gate-rc1`) - Đã merge vào `origin/main` (commit `fdb2163`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Chốt chặn Kiểm định Chất lượng & Đóng gói Phát hành (Phân hệ phần mềm & kiểm định 7 tầng của Đặng Chí Thanh)
 * **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
 * **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067 - Self Quality Gate & Independent Agent Audit), Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
@@ -32,9 +32,9 @@
     3. Tích hợp Mục 5 OOD Defense trực tiếp vào `BenchmarkReporter.export_markdown()` (`benchmark_reporter.py`) và chạy lại thực nghiệm 1,000 interleaved runs (`measure_latency.py`), nâng cấp `verify_final.py` kiểm định thực chất (bắt `-W error::ResourceWarning`, khôi phục gate `05_latency_memory_benchmark.ipynb`, `phase07_extended_evaluation.json`, `CE340_Slide_bao_cao.pptx`, `Link_video_demo.txt`, gom đúng 4 báo cáo tuần thật `docs/weekly-reports/` trong `build_submit_package.py`).
     4. Thực hiện build thật `EdgeGuard-macOS-v1.0.0-rc1.dmg` (52.97 MB, SHA-256 `f4cfdabe07f23e645542fe6230a91bf999faedfa8a333327e4fcdf157185332d`), mount `/Volumes/EdgeGuard-NIDS-v1.0.0-rc1`, xác minh icon/ONNX trong `EdgeGuard.app`, chạy thử CLI `--simulate --duration 1` (exit 0, 96 packets, RAM delta 6.78 MB), và dọn sạch `dist/`, `build/`, `EdgeGuard.spec`.
     5. Triệt tiêu toàn bộ sai lệch quyền sở hữu & số liệu trên `plans/`, `README.md`, `draft/edgeguard-app/reports/demo_script_5min.md`, `draft/edgeguard-app/reports/video/README.md`, `release/Install_Guide.txt`, `docs/progress-log.md`: trả nhiệm vụ quay video demo về đúng Section A của Thanh (`phase-10`), sửa split git-verified **150 tests Thanh / 34 tests Cẩm (33 passed, 1 skipped)** trong `phase-08`, bỏ `submit/checksums.sha256` ảo trong `phase-11`, sửa trạng thái `PR #25 -> Merged`, `PR #32/#33 -> OPEN`, và ghi nhận `PR #31 (Closed)` vào Phụ lục.
-  - Vòng 10 (Tinh Giản Kiến Trúc Roadmap & Loại Bỏ Trạng Thái Churning): Tiếp thu chỉ đạo sâu sắc về quản trị tài liệu học thuật, loại bỏ triệt để các trạng thái volatile `in-progress` khỏi `plans/` và `README.md`, phân định rõ ràng giữa kế hoạch đặc tả (Specifications) và nhật ký thực thi (Event Log); cập nhật PR #32 sang Merged (`6b9df97`) và chuẩn bị sẵn sàng cho bước squash-merge PR #33.
+  - Vòng 10 (Tinh Giản Kiến Trúc Roadmap & Loại Bỏ Trạng Thái Churning): Tiếp thu chỉ đạo sâu sắc về quản trị tài liệu học thuật, loại bỏ triệt để các trạng thái volatile `in-progress` khỏi `plans/` và `README.md`, phân định rõ ràng giữa kế hoạch đặc tả (Specifications) và nhật ký thực thi (Event Log); cập nhật PR #32 và PR #33 sang Merged (commit `fdb2163`).
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
-  - Hiện trạng: **Đang mở (OPEN - Pending Review & Merge, stacked trên PR #32 `5d5f447`)**; các tệp thuộc phạm vi PR #33:
+  - Hiện trạng: **Đã merge vào origin/main (commit fdb2163)**; các tệp thuộc phạm vi PR #33:
   - Công cụ kiểm định & đóng gói: `verify_final.py`, `build_submit_package.py`, `draft/edgeguard-app/scripts/build_desktop_app.py`, `.github/workflows/release.yml`, `.gitignore`.
   - Mã nguồn & cách ly kiểm thử: `draft/edgeguard-app/src/ui/notification.py`, `draft/edgeguard-app/src/features/flow_extractor.py`, `draft/edgeguard-app/src/engine/benchmark_reporter.py`, `draft/edgeguard-app/tests/conftest.py`, `test_notification.py` (8 tests), `test_packaging_cli.py` (5 tests), `test_benchmark_reporter.py` (5 tests).
   - Số liệu benchmark 1,000 runs & tài liệu SSOT: `draft/edgeguard-app/reports/empirical_benchmark_metrics.json`, `draft/edgeguard-app/reports/empirical_benchmark_report.md`, `draft/edgeguard-app/reports/demo_script_5min.md`, `draft/edgeguard-app/reports/video/README.md`, `release/Install_Guide.txt`, `docs/edge-nids-architecture.md`, `draft/edgeguard-app/README.md`, `README.md`, `plans/edgeguard-nids-full-submit/` (`plan.md`, `phase-07`, `phase-08`, `phase-10`, `phase-11`), `docs/progress-log.md`.
@@ -42,7 +42,7 @@
   - Toàn bộ test suite (`python3 -m pytest draft/edgeguard-app/tests -rs -W error::ResourceWarning` trên Python 3.12.3): **183 passed, 1 skipped** (184 collected, 0 `ResourceWarning`; 1 skipped ở `test_quantization.py:184` do thiếu CSV CIC-IDS2017 gốc trong `tmp/`).
   - Bộ kiểm định 7 tầng (`python3 verify_final.py`): **100% PASSED** trên cả 7 tầng (Layer 1 - Layer 7; Layer 4 kiểm toán 123 liên kết trên 59 tệp `.md`; Layer 6 xác minh ZIP có đủ 4 báo cáo tuần thật & dọn sạch `submit/`; Layer 7 đối soát 7 milestone hoàn thành khớp đĩa vật lý).
   - Kiểm định nhật ký tiến độ (`python3 scripts/verify_progress_log.py`): **PASSED** (`32 PRs verified in reverse chronological order`).
-  - Benchmark 1,000 interleaved runs (`measure_latency.py --iterations 1000 --stress-test --concurrent`): FP32 mean 10.96 us (P95 14.09 us, RAM 6.12 MB) vs INT8 mean 20.37 us (P95 25.71 us, RAM 6.50 MB), Pipeline 42,123.0 / 36,390.1 fps, Agreement 99.60%; Stress 10k pkts/s target đạt 7,329.0 pkts/s, stress CPU 5.80%, RAM delta 0.08 MB.
+  - Đo đạc thực nghiệm chuẩn hóa 1.000 runs xen kẽ (lưu chính thức tại reports/empirical_benchmark_metrics.json): FP32 mean 10.96 us (P95 14.09 us, RAM 6.12 MB) vs INT8 mean 20.37 us (P95 25.71 us, RAM 6.50 MB), Pipeline 42,123.0 / 36,390.1 fps, Agreement 99.60%; Stress 10k pkts/s target đạt 7,329.0 pkts/s, stress CPU 5.80%, RAM delta 0.08 MB (chuẩn hóa toàn diện ma trận đo đạc thay cho 100 runs đo sơ bộ trước đó tại PR #30).
   - Build & Mount DMG `EdgeGuard-macOS-v1.0.0-rc1.dmg` (52.97 MB): Mounted `/Volumes/EdgeGuard-NIDS-v1.0.0-rc1`, kiểm tra đủ icon/ONNX và thực thi binary `--cli --simulate --duration 1` thành công (exit 0, 96 packets, RAM delta 6.78 MB), sau đó dọn sạch `dist/`, `build/`, `EdgeGuard.spec`.
 
 ---
@@ -102,7 +102,7 @@
   - Đồng bộ kế hoạch học thuật: `plans/edgeguard-nids-full-submit/phase-07-empirical-benchmarking-ablation.md` (in-progress), `plans/edgeguard-nids-full-submit/plan.md` (in-progress), `docs/progress-log.md`, `README.md`.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
   - Toàn bộ 155/155 unit tests passed 100% (1 skipped do thiếu CSV thô), trong đó `test_benchmark_stress.py` 9/9 tests passed trong 4.49s.
-  - Đo đạc thực nghiệm 1,000 runs xen kẽ: Mean latency FP32 6.72 us, INT8 12.39 us; P95 FP32 7.04 us, INT8 13.72 us (< 1,500 us SLA); Raw Throughput 148k / 80k fps; Pipeline Throughput 44k / 38k fps; Dynamic RAM delta -0.36 MB; Prediction Agreement 99.60% (>= 98.0% SLA).
+  - Đo đạc thực nghiệm sơ bộ 100 runs xen kẽ: Mean latency FP32 6.72 us, INT8 12.39 us; P95 FP32 7.04 us, INT8 13.72 us (< 1,500 us SLA); Raw Throughput 148k / 80k fps; Pipeline Throughput 44k / 38k fps; Dynamic RAM delta -0.36 MB; Prediction Agreement 99.60% (>= 98.0% SLA). (Lưu ý: Bộ số liệu sơ bộ này sau đó đã được PR #33 đo chuẩn hóa lại với 1.000 lần lặp xen kẽ và lưu chính thức tại reports/empirical_benchmark_metrics.json).
   - Stress test dồn dập 10,000 pkts/s đồng thời: Producer 10,000 pkts/s, Consumer trễ 0.3ms; dropped 3,173/5,000 pkts (63.46%), CPU normal 0.00% (< 1.5%), CPU stress 2.50% (<= 25.0%), Dynamic RAM delta 0.06 MB (<= 10.0 MB).
 
 ---
@@ -820,4 +820,4 @@
 | **PR #31** | `Finalize Extended Benchmark, Wilson Confidence Intervals, and Notebook 05` | `feat/phase-07-cam-ablation-benchmark` | Bùi Thị Mỷ Cẩm (`25730013`) | 24/11/2026 | Đóng chưa hợp nhất (Closed unmerged lúc 11:12:50Z) khi đang tách phần nghiên cứu thực nghiệm Phase 07; phân hệ Thanh được tách riêng tại PR #30 (Merged), còn phân hệ Cẩm (Notebook 05, Wilson CI 108,611 luồng, Decision Tree baseline) sẽ mở PR thay thế để hoàn thiện trước khi đóng Phase 07. |
 
 > **Quy chế kiểm toán Phụ lục (Audit Protocol):**
-> Tổng kiểm kê kho GitHub ghi nhận 33 PR đã tạo: 30 PR đã hợp nhất (`MERGED`: PR #1 - #30), 1 PR đã đóng chưa hợp nhất (`CLOSED`: PR #31), và 2 PR đang mở chờ duyệt (`OPEN`: PR #32, PR #33). Tuyệt đối cấm đưa PR đã đóng vào danh mục Merged ở phần thân chính.
+> Tổng kiểm kê kho GitHub ghi nhận 33 PR đã tạo: 32 PR đã hợp nhất (`MERGED`: PR #1 - #30, PR #32, PR #33) và 1 PR đã đóng chưa hợp nhất (`CLOSED`: PR #31). Tuyệt đối cấm đưa PR đã đóng vào danh mục Merged ở phần thân chính.

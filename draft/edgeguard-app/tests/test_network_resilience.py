@@ -5,7 +5,7 @@ reconnection, socket FD release, and memory stability across 50 reconnect cycles
 Course: CE340 - AI for Embedded Systems, UIT. Lead: Dang Chi Thanh (25730067).
 """
 
-import concurrent.futures, gc, os, socket, subprocess, threading, time
+import concurrent.futures, gc, os, socket, subprocess, sys, threading, time
 from pathlib import Path
 from unittest.mock import patch
 import psutil, pytest
@@ -181,6 +181,7 @@ def test_sniffer_50_cycles_real_socket_fd_cleanup():
         assert proc.num_fds() <= initial_fds + 1
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="macOS BPF setup script requires bash on Unix/macOS")
 def test_setup_macos_bpf_perms_script_syntax_and_safety():
     """Verify BPF setup shell script syntax, regex scoping, and LaunchDaemon character device check."""
     repo_root = Path(__file__).resolve().parent.parent.parent.parent
