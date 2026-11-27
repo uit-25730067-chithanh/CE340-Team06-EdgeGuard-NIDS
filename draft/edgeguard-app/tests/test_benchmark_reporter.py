@@ -105,6 +105,21 @@ def test_cli_measure_latency_subprocess_single_mode(tmp_path):
     assert "Model:" in proc.stdout and "INT8" in proc.stdout and "Latency:" in proc.stdout
 
 
+def test_export_markdown_appends_extended_section_only_when_json_exists(engines, sample_vectors, tmp_path):
+    """Verify Section 6 is rendered from the Phase 07 JSON and omitted when no JSON is given."""
+    from src.engine.benchmark_reporter import DEFAULT_EXTENDED_JSON, EXTENDED_HEADING
+
+    if not DEFAULT_EXTENDED_JSON.is_file():
+        pytest.skip("Phase 07 extended evaluation JSON not generated")
+    eng_fp32, eng_int8 = engines
+    comp = BenchmarkHarness.compare_ab(eng_fp32, eng_int8, sample_vectors, iterations=5, warmup=1)
+    with_section, without = tmp_path / "with.md", tmp_path / "without.md"
+    BenchmarkHarness.export_markdown(comp, with_section)
+    BenchmarkHarness.export_markdown(comp, without, extended_json=None)
+    assert with_section.read_text(encoding="utf-8").count(EXTENDED_HEADING) == 1
+    assert EXTENDED_HEADING not in without.read_text(encoding="utf-8")
+
+
 def test_13_dim_negative_floor_clamping(engines):
     """Verify that 13-dim input vector with negative values is floored at -1.0."""
     _, eng_int8 = engines
