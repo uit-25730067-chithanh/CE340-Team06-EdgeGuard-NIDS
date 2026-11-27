@@ -6,6 +6,7 @@ Lead: Dang Chi Thanh (25730067).
 """
 
 import json
+import sys
 from pathlib import Path
 from unittest.mock import patch
 import pytest
@@ -96,6 +97,7 @@ def test_missing_file_returns_defaults(tmp_path: Path):
         assert loaded == DEFAULT_SETTINGS
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="pwd module is only available on Unix")
 def test_sudo_user_resolution():
     """Verify SUDO_USER environment variable correctly redirects user home."""
     with patch.dict("os.environ", {"SUDO_USER": "testuser"}):
