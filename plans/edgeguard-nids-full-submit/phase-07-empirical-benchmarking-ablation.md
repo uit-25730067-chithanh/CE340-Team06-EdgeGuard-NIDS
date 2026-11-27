@@ -89,10 +89,10 @@ ce340/assignments/final_exam/
 - [x] Kiểm thử tự động chuyên sâu qua test suite `test_benchmark_stress.py` (9/9 tests passed).
 
 ### B. Phân hệ Nghiên cứu Thực nghiệm Mở rộng & Báo cáo (Bùi Thị Mỷ Cẩm)
-- [ ] Đánh giá FP32 và INT8 trên tập kiểm thử mở rộng (107,689 BENIGN, 922 PortScan = 108,611 luồng), kèm khoảng tin cậy 95% (Wilson CI).
-- [ ] Báo cáo mốc so sánh đơn giản: Cây quyết định sâu 3 (96.15%) và ngưỡng `fwd_pkt_len_mean ≤ 5.25` (91.6%).
-- [ ] Xây dựng Jupyter Notebook `draft/edgeguard-app/notebooks/05_latency_memory_benchmark.ipynb` kèm biểu đồ 300 DPI.
-- [ ] Hoàn thiện & đồng ký duyệt báo cáo đối soát khoa học toàn diện `draft/edgeguard-app/reports/empirical_benchmark_report.md`.
+- [x] Đánh giá FP32 và INT8 trên tập kiểm thử mở rộng (107,689 BENIGN, 922 PortScan = 108,611 luồng), kèm khoảng tin cậy 95% (Wilson CI): `scripts/evaluate_extended.py` -> `reports/phase07_extended_evaluation.json`.
+- [x] Báo cáo mốc so sánh đơn giản trên cùng holdout và tập mở rộng, hai mốc chỉ học trên 1,600 mẫu train: cây quyết định sâu 3 (holdout 97.75%, mở rộng 96.56%, báo nhầm 3.45%) và ngưỡng `fwd_pkt_len_mean ≤ 5.25` (holdout 91.00%, mở rộng 89.99%, báo nhầm 10.05%). Hai số 96.15% và 91.6% trước đây tính trên toàn bộ 2,000 mẫu (kiểm định chéo 5 fold và accuracy toàn tập), không cùng tập với 98.50% của 1D-CNN.
+- [x] Xây dựng Jupyter Notebook `draft/edgeguard-app/notebooks/05_latency_memory_benchmark.ipynb` kèm biểu đồ 300 DPI (`reports/figures/phase07_latency_distribution.png`, `phase07_extended_accuracy_ci.png`), đã thực thi có output.
+- [ ] Hoàn thiện & đồng ký duyệt báo cáo đối soát khoa học toàn diện `draft/edgeguard-app/reports/empirical_benchmark_report.md` (đã bổ sung mục 6 sinh tự động từ `phase07_extended_evaluation.json`; chờ ký duyệt).
 
 ---
 
@@ -102,8 +102,9 @@ ce340/assignments/final_exam/
 | :--- | :---: | :---: | :---: | :---: |
 | **Kích thước trọng số** | **30,408 B** (7,602 tham số) | **7,868 B** | Giảm ≥ 3.0x | ✅ 3.86x (Phase 04) |
 | **Kích thước file ONNX** | **31.66 KB** | **15.61 KB** | Không dùng làm tiêu chí nén | ✅ 2.03x (Phase 04) |
-| **Recall / báo nhầm, tập CIC mở rộng** | 0.9870 / 1.03% | 0.9870 / 1.03% | Báo cáo kèm Wilson CI 95% | 🔲 PENDING (Cẩm) |
-| **Mốc đối sánh Decision Tree vs 1D-CNN** | Depth-3: 96.15% | 1D-CNN: 98.50% | Minh chứng tính cần thiết | 🔲 PENDING (Cẩm) |
+| **Recall / báo nhầm, tập CIC mở rộng (argmax)** | 0.9870 [0.977, 0.993] / 1.03% [0.97, 1.10] | 0.9870 [0.977, 0.993] / 1.03% [0.98, 1.10] | Báo cáo kèm Wilson CI 95% | ✅ Đã đo (Cẩm) |
+| **Recall / báo nhầm, tập CIC mở rộng (ngưỡng triển khai 0.70)** | 0.9859 [0.976, 0.992] / 0.85% [0.79, 0.90] | 0.9783 [0.967, 0.986] / 0.85% [0.79, 0.90] | Đối chiếu FP32 và INT8 ở ngưỡng ứng dụng dùng | ✅ Đã đo (Cẩm); INT8 bỏ sót 20 so với 13 luồng, McNemar p = 0.27 |
+| **Mốc đối sánh Decision Tree vs 1D-CNN (báo nhầm, tập mở rộng)** | Depth-3: 3.45% [3.34, 3.56] | 1D-CNN FP32: 1.03% [0.97, 1.10] | Minh chứng tính cần thiết | ✅ Đã đo (Cẩm); holdout 97.75% vs 98.50% chồng lấn CI |
 | **Độ trễ suy luận trung bình (1,000 runs)** | **10.96 us** | **20.37 us** | **< 2,000 us (2.0 ms)** | ✅ PASSED (PR #30 + #33 rerun) |
 | **Độ trễ phân vị P95 (1,000 runs)** | **14.09 us** | **25.71 us** | **< 3,000 us (3.0 ms)** | ✅ PASSED |
 | **Độ trễ phân vị P99 (1,000 runs)** | **15.17 us** | **29.42 us** | Giới hạn đuôi trễ | ✅ PASSED |
@@ -114,7 +115,7 @@ ce340/assignments/final_exam/
 | **Tải CPU Chịu Tải (Stress 10k pkts/s)** | **-** | **5.80%** | **<= 25.0%** | ✅ PASSED |
 | **Độ ổn định Hàng đợi Stress** | **-** | **Drop 62.54% (an toàn)** | Không tràn RAM, không crash | ✅ PASSED |
 | **Độ tương đồng phán đoán** | **-** | **99.60%** | **>= 98.0%** | ✅ PASSED |
-| **Jupyter Notebook 05 trực quan** | - | Đồ thị phân vị 300 DPI | Đã chạy có outputs | 🔲 PENDING (Cẩm) |
+| **Jupyter Notebook 05 trực quan** | - | Đồ thị phân vị 300 DPI | Đã chạy có outputs | ✅ Đã thực thi (Cẩm) |
 
 ---
 
