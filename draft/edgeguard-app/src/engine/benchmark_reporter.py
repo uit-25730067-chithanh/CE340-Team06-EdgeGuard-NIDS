@@ -5,7 +5,69 @@ CE340: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013) - Phase 
 import json
 import math
 from pathlib import Path
-from typing import Any, Union
+from typing import Any, Optional, Union
+
+DEFAULT_EXTENDED_JSON = Path(__file__).resolve().parents[2] / "reports" / "phase07_extended_evaluation.json"
+EXTENDED_HEADING = "## 6. Extended Accuracy Evaluation with Wilson 95% CI"
+MODEL_LABELS = {
+    "fp32_1dcnn": "1D-CNN FP32", "int8_1dcnn": "1D-CNN INT8 (dynamic QUInt8)",
+    "decision_tree_depth3": "Decision tree, depth 3", "threshold_fwd_pkt_len_mean": "Single threshold on fwd_pkt_len_mean",
+}
+
+
+def _rate(r: dict) -> str:
+    lo, hi = r["ci95"]
+    return "N/A" if r["value"] is None else f"{r['value'] * 100:.2f}% [{lo * 100:.2f}, {hi * 100:.2f}]"
+
+
+def _p(test: dict) -> str:
+    """Exact McNemar p; below ~5e-324 it underflows to 0.0, so print the exact log10 value instead."""
+    return f"log10 p = {test['log10_p_value']:.0f}" if test["p_value"] < 1e-16 else f"p = {test['p_value']:.3g}"
+
+
+def _row(label: str, m: dict) -> str:
+    h, e = m["holdout"], m["extended"]
+    f1 = "N/A" if e["f1"] is None else f"{e['f1']:.4f}"
+    return (f"| {label} | {_rate(h['accuracy'])} | {_rate(e['accuracy'])} | {_rate(e['recall'])} | "
+            f"{_rate(e['precision'])} | {_rate(e['false_positive_rate'])} | {f1} |")
+
+
+def render_extended_section(data: dict) -> str:
+    """Section 6 of the benchmark report, rendered from reports/phase07_extended_evaluation.json."""
+    d, dep = data["data"], data["deployed_threshold"]
+    header = ["| Model | Holdout Accuracy | Extended Accuracy | Extended Recall | Extended Precision | Extended FPR "
+              "| Extended F1 |", "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |"]
+    t, q = data["paired_tests"]["extended"]["fp32_vs_tree"], data["paired_tests"]["extended"]["fp32_vs_int8"]
+    qd, ref = dep["paired_tests"]["extended"]["fp32_vs_int8"], data["plan_reference"]
+    fn = {k: dep["models"][k]["extended"]["confusion"]["fn"] for k in dep["models"]}
+    return "\n".join([
+        EXTENDED_HEADING,
+        f"- Data: {d['holdout']}-row holdout and {d['extended']:,} unused CIC-IDS2017 flows ({d['extended_benign']:,} BENIGN, "
+        f"{d['extended_portscan']:,} PortScan). Baselines are fit on the {d['train']:,} training rows only. Batch "
+        f"{data['method']['batch']}; intervals are Wilson 95% CIs (F1 is a point estimate).",
+        f"- Decision rule (main table): {data['method']['decision_rule']}.",
+        "",
+        *header,
+        *[_row(label, data["models"][key]) for key, label in MODEL_LABELS.items()],
+        "",
+        f"- Paired test on the extended set (exact McNemar): 1D-CNN FP32 alone correct on {t['only_a_correct']:,} flows, "
+        f"depth-3 tree alone on {t['only_b_correct']:,} ({_p(t)}).",
+        f"- FP32 vs INT8 on the extended set: FP32 alone correct on {q['only_a_correct']:,} flows, INT8 alone on "
+        f"{q['only_b_correct']:,} ({_p(q)}).",
+        "",
+        f"At the deployed threshold P(PortScan) >= {dep['value']:g} ({dep['source']}):",
+        "",
+        *header,
+        *[_row(MODEL_LABELS[key], dep["models"][key]) for key in dep["models"]],
+        "",
+        f"- At the deployed threshold, INT8 misses {fn['int8_1dcnn']} of {d['extended_portscan']} extended PortScan flows "
+        f"versus {fn['fp32_1dcnn']} for FP32; FP32 alone correct on {qd['only_a_correct']:,} flows, INT8 alone on "
+        f"{qd['only_b_correct']:,} ({_p(qd)}).",
+        f"- Plan reference: the 96.15% / 91.6% baseline figures in the Phase 07 plan reproduce as a 5-fold CV on all 2,000 rows "
+        f"({ref['tree_depth3_5fold_cv_on_all_2000']['mean'] * 100:.2f}%) and accuracy on all 2,000 rows "
+        f"({ref['threshold_accuracy_on_all_2000'] * 100:.2f}%); they are not on the same rows as the 1D-CNN holdout figure.",
+        f"- Limitation: {data['method']['limitation']}",
+    ])
 
 
 class BenchmarkReporter:
@@ -20,8 +82,8 @@ class BenchmarkReporter:
             json.dump(comp.to_dict(), f, indent=2, allow_nan=False)
 
     @staticmethod
-    def export_markdown(comp: Any, path: Union[str, Path]) -> None:
-        """Export publication-grade benchmark report with two-tier memory and stress breakdown."""
+    def export_markdown(comp: Any, path: Union[str, Path], extended_json: Optional[Path] = DEFAULT_EXTENDED_JSON) -> None:
+        """Export publication-grade benchmark report; appends Section 6 when the Phase 07 evaluation JSON exists."""
         target, b, o = Path(path), comp.baseline, comp.optimized
         target.parent.mkdir(parents=True, exist_ok=True)
         s_txt = f"{comp.speedup_ratio:.2f}x faster" if comp.speedup_ratio >= 1.0 else f"{1.0 / max(0.001, comp.speedup_ratio):.2f}x slower"
@@ -78,5 +140,7 @@ class BenchmarkReporter:
 - Negative Value Floor: FlowExtractor.normalize_vector enforces NEGATIVE_FLOOR = -1.0 via np.maximum(arr, NEGATIVE_FLOOR, out=arr) after log1p(x >= 0) without a secondary output array allocation.
 - OOD Defense Rationale: Live socket jitter or malformed CIC-IDS2017 telemetry (10 negative BENIGN anomalies down to -1.93e8 across 108,611 extended flows) is clamped safely before ONNX Runtime inference.
 - Baseline Fidelity Preserved: Holdout and clean benchmark vectors remain untouched by the floor (current benchmark agreement {comp.agreement_rate_pct:.2f}%)."""
+        if extended_json is not None and Path(extended_json).is_file():
+            md = md.strip() + "\n\n" + render_extended_section(json.loads(Path(extended_json).read_text(encoding="utf-8")))
         with open(target, "w", encoding="utf-8") as f:
             f.write(md.strip() + "\n")
