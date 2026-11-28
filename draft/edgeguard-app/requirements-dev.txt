@@ -13,6 +13,7 @@
 # Offline Feature Ablation & Report Figures (Phase 02, Phase 07)
 scikit-learn>=1.3.0             # Random Forest importance, MLP proxy, stratified k-fold
 matplotlib>=3.7.0               # 300 DPI report figures (reports/figures/)
+scipy>=1.10.0                   # Phase 07 exact McNemar test; Wilson CI cross-check in tests
 
 # Offline 1D-CNN Training & ONNX Export (Phase 03)
 # Bản CPU: pip install torch --index-url https://download.pytorch.org/whl/cpu

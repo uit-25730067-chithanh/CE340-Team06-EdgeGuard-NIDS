@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/Instructor-ThS.%20Phan%20%C4%90%C3%ACnh%20Duy-orange.svg" alt="Instructor" />
   <img src="https://img.shields.io/badge/Team-Thanh%20%26%20C%E1%BA%A9m-purple.svg" alt="Team" />
   <img src="https://img.shields.io/badge/Edge%20AI-ONNX%20INT8-success.svg" alt="Edge AI" />
-  <img src="https://img.shields.io/badge/Tests-183%20passed%2C%201%20skipped-brightgreen.svg" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-206%20passed%2C%202%20skipped-brightgreen.svg" alt="Tests" />
   <img src="https://img.shields.io/badge/Phases-8%2F12%20Passed-blue.svg" alt="Phases" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-lightgrey.svg" alt="License" /></a>
 </p>
@@ -48,12 +48,13 @@ Mọi đặc tả kỹ thuật, kế hoạch và giao kèo thiết kế được
 Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 📋 **Bản đồ lộ trình tổng thể:** [`plans/plan.md`](./plans/plan.md)
 * 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
-* 📅 **Tiến độ hiện tại (Ngày 25/11/2026):** Phase 00 - 06, 08 (Hoàn tất & Nghiệm thu ✅) | Phase 07, 09, 10, 11 (Kế hoạch triển khai & Báo cáo cuối kỳ 🔲) | PR #1 - #33 (Merged ✅)
+* 📅 **Tiến độ hiện tại (Ngày 28/11/2026):** Phase 00 - 06, 08 (Hoàn tất & Nghiệm thu ✅) | Phase 07 (hạ tầng đo đạc và phần đánh giá mở rộng xong, chờ ký duyệt 🔲) | Phase 09, 10, 11 (Kế hoạch triển khai & Báo cáo cuối kỳ 🔲) | PR #1 - #33, #35 (Merged ✅) | PR #34 (đang mở)
 * ⚡ **Phase 07 Empirical Benchmark & Stress Profiling:** Hạ tầng `BenchmarkHarness` đo đạc 1,000 runs xen kẽ (Interleaved A/B) xác nhận: Raw Latency FP32 mean 10.96 µs vs INT8 mean 20.37 µs; P95 FP32 14.09 µs vs INT8 25.71 µs (< 1,500 µs SLA nhúng); Pipeline Throughput FP32 42,123.0 fps vs INT8 36,390.1 fps; Dynamic RAM delta FP32 6.12 MB vs INT8 6.50 MB (<= 10.0 MB SLA), tích hợp mục OOD Defense trong `BenchmarkReporter`. Động cơ chịu tải dồn dập `StressProfiler` (10,000 pkts/s target, 7,329.0 pkts/s thực đạt): CPU normal 0.00% (< 1.5%), peak stress 5.80% (<= 25.0%), drop-oldest 62.54% không sập, RAM delta 0.08 MB, xuất JSON chuẩn RFC 8259.
+* 🎯 **Phase 07 Đánh giá mở rộng (phân hệ Edge AI):** `scripts/evaluate_extended.py` đánh giá trên 108,611 luồng CIC chưa dùng kèm khoảng tin cậy Wilson 95% (`reports/phase07_extended_evaluation.json`, mục 6 của `empirical_benchmark_report.md`): ở luật argmax như Phase 04, tỷ lệ báo nhầm 1D-CNN FP32 1.03% [0.97, 1.10], cây quyết định sâu 3 3.45% [3.34, 3.56], ngưỡng `fwd_pkt_len_mean <= 5.25` 10.05%; precision của 1D-CNN chỉ 0.45 do lớp lệch khoảng 117:1. Trên holdout 400 mẫu, 1D-CNN 98.50% và cây 97.75% có khoảng tin cậy chồng lấn. Ở ngưỡng triển khai 0.70 của `InferenceEngine`, báo nhầm giảm còn 0.85% nhưng INT8 bỏ sót 20/922 luồng PortScan so với 13 của FP32 (McNemar p = 0.27, chưa có ý nghĩa thống kê). Notebook `05_latency_memory_benchmark.ipynb` đo độ trễ 5 đợt x 2,000 lượt (INT8/FP32 khoảng 1.7 lần ở trung vị) và RSS tăng thêm (FP32 khoảng 5.6 MB, INT8 khoảng 5.9 đến 6.0 MB qua các lần chạy), biểu đồ 300 DPI tại `reports/figures/`.
 * 🧮 **Phase 04 INT8 Quantization & Export:** Mô hình lượng tử hóa động (`dynamic_quint8`) `edgeguard_int8.onnx` (15.61 KB, trọng số 7,868 B, nén 3.86x trọng số và giảm 50.69% dung lượng tệp so với FP32 31.66 KB), holdout accuracy 98.50% (F1 0.9851), trên 108,611 luồng CIC mở rộng đạt đồng thuận nhãn 99.97% với FP32.
 * 🛡️ **Phase 06 Tray Guard:** Ứng dụng khay hệ thống PySide6 Desktop GUI (`src/ui/gui/`), cửa sổ Pop-up 340x460px với Radar sóng tỏa động, cửa sổ Cài Đặt `SettingsWindow` 720x540px (min 580x480px), cửa sổ Forensic Log 820x500px hiển thị 15 đặc trưng & xuất CSV, `FirewallBlocker` bảo vệ Gateway/DNS, vector SVG, 3 trạng thái an ninh (`SECURE`, `MONITORING`, `ALERT`) + Paused, 9 ảnh chụp kiểm định tại `docs/screenshots/`, đáp ứng SLA RAM <= 10.0 MB delta & phản hồi cảnh báo < 50 ms.
 * 🩹 **Sửa chuẩn hóa (16/11/2026):** `FlowExtractor.normalize_vector` kẹp sàn < -1 về `NEGATIVE_FLOOR = -1.0` tại chỗ bằng `np.maximum(arr, NEGATIVE_FLOOR, out=arr)` (10 luồng CIC lỗi từng có giá trị tới -1.93e8; train/holdout không có giá trị < -1).
-* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 8/12 phase (Phase 00 - 06, 08; PR #1 - #33 merged). Bộ kiểm thử tự động trên Python 3.12 đạt **183 passed, 1 skipped trên 184 test items (0 ResourceWarning)** qua 25 module (Phân hệ Đặng Chí Thanh: 150 tests qua 20 module; Phân hệ Bùi Thị Mỷ Cẩm: 34 tests qua 5 module AI/Lượng tử hóa [33 passed, 1 skipped do thiếu CSV CIC-IDS2017 gốc] + đóng góp kiểm thử dữ liệu/suy luận). Công cụ `verify_final.py` đạt 7/7 tầng PASSED.
+* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 8/12 phase (Phase 00 - 06, 08; PR #1 - #33, #35 merged). Bộ kiểm thử tự động trên Python 3.12 có **208 test items (206 passed, 2 skipped, 0 ResourceWarning)**, đo ngày 28/11/2026 trên Windows có PySide6 và CSV CIC-IDS2017 gốc, qua 26 module (Phân hệ Đặng Chí Thanh: 150 tests qua 20 module; Phân hệ Bùi Thị Mỷ Cẩm: 57 tests qua 6 module AI/Lượng tử hóa/Đánh giá mở rộng, cộng 1 test cho mục 6 trong `test_benchmark_reporter.py`). Số test skipped tùy môi trường: trên Windows có 2 test chỉ chạy trên Unix; khi thiếu CSV CIC-IDS2017 gốc có thêm 2 test cần tập mở rộng (Windows không có CSV: 4 skipped; Linux không có CSV: 2 skipped). Công cụ `verify_final.py` đạt 7/7 tầng PASSED trên CI (Ubuntu).
 
 ```mermaid
 gantt
@@ -147,7 +148,7 @@ CE340-Team06-EdgeGuard-NIDS/
 pip install -r requirements.txt
 ```
 
-### 2. Chạy Kiểm Thử Tự Động (Python 3.12 - 183 Passed, 1 Skipped)
+### 2. Chạy Kiểm Thử Tự Động (Python 3.12 - 206 Passed, 2 Skipped)
 ```bash
 python3 -m pytest draft/edgeguard-app/tests -rs
 # Hoặc chạy trong thư mục draft/edgeguard-app/:
