@@ -12,6 +12,41 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 28/11/2026: PR #36 - Evaluate Models on Extended CIC Set with Wilson Intervals and Simple Baselines
+* **Mã PR & Issue:** PR #36 (nhánh `feat/phase-07-cam-extended-evaluation`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Nghiên cứu Thực nghiệm Mở rộng & Báo cáo Đối soát Khoa học (Phase 07 - Bùi Thị Mỷ Cẩm 50% phân hệ Edge AI)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Hoàn thành phần việc Edge AI của Phase 07 (mục B trong `phase-07-empirical-benchmarking-ablation.md`): đánh giá mô hình 1D-CNN FP32 và INT8 trên tập kiểm thử mở rộng gồm 108,611 luồng CIC-IDS2017 chưa dùng (107,689 BENIGN, 922 PortScan) kèm khoảng tin cậy Wilson 95%.
+  - Khắc phục triệt để điểm lệch dữ liệu lịch sử trong kế hoạch: Hai mốc so sánh ban đầu (Cây quyết định sâu 3 96.15% và Ngưỡng `fwd_pkt_len_mean` 91.6%) được tính trên toàn bộ 2,000 mẫu (5-fold CV và accuracy toàn tập), không cùng tập đánh giá với 98.50% của 1D-CNN (400 mẫu holdout). PR này tái lập việc huấn luyện hai mốc đối sánh CHỈ trên 1,600 mẫu train (cùng seed 42 và phân tầng 80/20), giúp việc so sánh trên 400 mẫu holdout và 108,611 luồng mở rộng hoàn toàn khách quan, không rò rỉ dữ liệu.
+  - Xây dựng module tính toán chỉ số thống kê `scripts/phase07_metrics.py`: Hiện thực khoảng tin cậy Wilson cho tỷ lệ nhị thức k/n (accuracy, recall, precision, false positive rate) và kiểm định McNemar chính xác hai phía kèm log10 p-value qua logsumexp chống tràn số float dưới 0.0.
+  - Xây dựng script đánh giá mở rộng `scripts/evaluate_extended.py`: Chạy suy luận batch 1 đối chứng FP32, INT8 và 2 mốc so sánh theo 2 luật quyết định (argmax P > 0.5 và ngưỡng triển khai 0.70 của `InferenceEngine` đang tích hợp trong `TrayApp`). Xuất dữ liệu JSON RFC 8259 tại `reports/phase07_extended_evaluation.json`.
+  - Tích hợp Mục 6 vào `src/engine/benchmark_reporter.py` và `reports/empirical_benchmark_report.md`: Hàm `render_extended_section()` tự động chèn Mục 6 khi có tệp JSON mở rộng, bảo đảm khi chạy lại `measure_latency.py` không làm mất dữ liệu.
+  - Xây dựng và thực thi Jupyter Notebook `notebooks/05_latency_memory_benchmark.ipynb`: Đo đạc độ trễ xen kẽ 5 đợt x 2,000 lượt, kiểm chứng mức phình Dynamic RSS delta < 10 MB, xuất biểu đồ chất lượng cao 300 DPI tại `reports/figures/`, tích hợp ô tự kiểm 10 mệnh đề thực nghiệm và phần nhận xét khoa học trung thực.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 (Khảo Sát & Khắc Phục Data Leakage): Nhận diện sự không tương đương giữa các tập dữ liệu mốc so sánh cũ; thiết lập class `ThresholdBaseline` và `fit_baselines()` học nghiêm ngặt trên 1,600 mẫu train.
+  - Vòng 2 (Toán Học & Độ Ổn Định Số Thực): Kiểm chứng `wilson_ci()` và `mcnemar_exact()` đối chiếu 1-1 với SciPy `stats.binomtest()`. Áp dụng `logsumexp` trên log xác suất nhị thức giúp McNemar bảo toàn giá trị chính xác (`log10 p = -424`) thay vì bị làm tròn về 0.0 khi độ lệch mẫu quá lớn.
+  - Vòng 3 (Đánh Giá Ngưỡng Triển Khai Thực Tế): So sánh giữa luật argmax và ngưỡng triển khai 0.70 của hệ thống TrayApp; phát hiện và ghi nhận trung thực hiện tượng INT8 bỏ sót 20/922 luồng PortScan so với 13 của FP32 (McNemar p = 0.268, chưa có ý nghĩa thống kê ở mức 5%).
+  - Vòng 4 (Trực Quan Hóa & Phân Tích Độ Trễ Trong Notebook 05): Đo đạc độ trễ 5 đợt xen kẽ xác nhận INT8 chậm hơn FP32 khoảng 1.7 lần ở trung vị do chi phí lượng tử hóa kích hoạt lúc chạy; Dynamic RSS delta giữ mức ~5.6 - 6.0 MB; ghi nhận các lượt trễ đơn lẻ có thể chạm 2.55 ms do OS scheduler; thừa nhận hạn chế dữ liệu mở rộng lấy từ cùng tệp capture CIC-IDS2017.
+  - Vòng 5 (Kiểm Thử Hồi Quy & Kiểm Định Chống Đột Biến): Xây dựng 23 unit tests trong `tests/test_phase07_evaluation.py` và 1 test trong `tests/test_benchmark_reporter.py`. Thử nghiệm 15 kiểu đột biến giả lập (sai hệ số z, sai mẫu số precision, dòng INT8 trỏ nhầm FP32...) và chứng minh 100% đột biến bị bắt bởi test suite.
+  - Vòng 6 (Phản Biện Đối Kháng & Đồng Bộ Hóa Tiến Độ SSOT): Đặng Chí Thanh phản biện độc lập `--hard`, phát hiện thiếu sót chưa ghi nhật ký tiến độ; tiến hành bổ sung toàn diện entry PR #36 vào `docs/progress-log.md` và mở rộng `PERMISSIBLE_AUDIT_PRS` trong `scripts/verify_progress_log.py`, bảo đảm chuẩn mực SSOT tuyệt đối.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Các tệp bàn giao thuộc phạm vi PR #36:
+  - Script đánh giá & công thức thống kê: `draft/edgeguard-app/scripts/phase07_metrics.py`, `draft/edgeguard-app/scripts/evaluate_extended.py`.
+  - Cập nhật module báo cáo: `draft/edgeguard-app/src/engine/benchmark_reporter.py` (thêm `render_extended_section`, hằng số `EXTENDED_HEADING` và tự động nối Mục 6).
+  - Báo cáo kết quả & JSON RFC 8259: `draft/edgeguard-app/reports/phase07_extended_evaluation.json`, `draft/edgeguard-app/reports/phase07_latency_memory.json`, `draft/edgeguard-app/reports/empirical_benchmark_report.md` (Mục 6).
+  - Jupyter Notebook & Biểu đồ 300 DPI: `draft/edgeguard-app/notebooks/05_latency_memory_benchmark.ipynb`, `draft/edgeguard-app/notebooks/README.md`, `draft/edgeguard-app/reports/figures/phase07_latency_distribution.png`, `draft/edgeguard-app/reports/figures/phase07_extended_accuracy_ci.png`, `.gitignore`.
+  - Bộ kiểm thử tự động mở rộng: `draft/edgeguard-app/tests/test_phase07_evaluation.py` (23 tests), `draft/edgeguard-app/tests/test_benchmark_reporter.py` (1 test mục 6), `draft/edgeguard-app/requirements-dev.txt` (thêm `scipy`).
+  - Đồng bộ kế hoạch học thuật & SSOT: `README.md`, `plans/edgeguard-nids-full-submit/plan.md`, `phase-07-empirical-benchmarking-ablation.md`, `phase-08-automated-testing-and-verification.md`, `docs/progress-log.md`, `scripts/verify_progress_log.py`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Toàn bộ test suite (`python3 -m pytest draft/edgeguard-app/tests` trên Python 3.12): **206 passed, 2 skipped** trên 208 mục kiểm thử trong 32.47s (0 `ResourceWarning`, exit code 0; 2 tests skipped do thiếu CSV thô trong `tmp/`).
+  - Kiểm thử chuyên biệt Phase 07 (`tests/test_phase07_evaluation.py`): **22 passed, 1 skipped** (100% tests độc lập pass).
+  - Bộ kiểm định 7 tầng (`python3 verify_final.py`): **100% PASSED** trên toàn bộ 7 tầng (Layer 1 - Layer 7; kiểm toán 123 liên kết Markdown hợp lệ, đóng gói ZIP an toàn).
+  - Kiểm định nhật ký tiến độ (`python3 scripts/verify_progress_log.py`): **PASSED** (33 PRs verified in reverse chronological order).
+
+---
+
 ### 🟢 Ngày 25/11/2026: PR #33 - Execute Final Software Quality Gate, Full 7-Layer Verification, and Release Candidate Build (Merged)
 * **Mã PR & Issue:** PR #33 (nhánh `feat/final-quality-gate-rc1`) - Đã merge vào `origin/main` (commit `fdb2163`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Chốt chặn Kiểm định Chất lượng & Đóng gói Phát hành (Phân hệ phần mềm & kiểm định 7 tầng của Đặng Chí Thanh)
