@@ -1,7 +1,7 @@
 ---
 phase: "07"
 title: "Đo Đạc Thực Nghiệm Đối Chứng & Ma Trận Benchmark"
-status: passed
+status: in-progress
 priority: P0
 effort: "6h"
 sprint: "Sprint 4 (03/12/2026 - 09/12/2026 | Tuần 7)"
@@ -115,7 +115,7 @@ ce340/assignments/final_exam/
 | **Thông lượng thô (FPS)** | **91,240.9 fps** | **49,091.8 fps** | **> 1,000 fps** | ✅ PASSED |
 | **Thông lượng Pipeline (FPS)** | **42,123.0 fps** | **36,390.1 fps** | **> 1,000 fps** | ✅ PASSED |
 | **Dynamic RAM RSS Delta** | **6.12 MB** | **6.50 MB** | **< 10.0 MB** | ✅ PASSED |
-| **Tải CPU khi ứng dụng chạy (INT8, mô phỏng 78.1 gói/s, khoảng 38 luồng/s, 60 s, Windows 11)** | - | **TB 2.35%** một lõi (lần đo lại 2.29%; trung vị 1.60%, P95 5.22%, max 9.40%); toàn máy 0.20% | **< 1.5%** | ❌ Không đạt theo một lõi, đạt theo toàn máy (`phase07_live_cpu.json`); số 1.25% trước bản sửa phân loại luồng đo khi phần lớn luồng mô phỏng không được phân loại |
+| **Tải CPU khi ứng dụng chạy (INT8, mô phỏng 78.1 gói/s, khoảng 38 luồng/s, 60 s, Windows 11)** | - | **TB 2.35%** một lõi (lần đo lại 2.29%; trung vị 1.60%, P95 5.22%, max 9.40%); toàn máy 0.20% | **< 1.5%** | ❌ FAILED (< 1.5% single-core SLA; đạt theo toàn máy, `phase07_live_cpu.json`); số 1.25% trước bản sửa phân loại luồng đo khi phần lớn luồng mô phỏng không được phân loại |
 | **Tải CPU Chịu Tải (Stress 10k pkts/s)** | **-** | **5.80%** | **<= 25.0%** | ✅ PASSED |
 | **Độ ổn định Hàng đợi Stress** | **-** | **Drop 62.54% (an toàn)** | Không tràn RAM, không crash | ✅ PASSED |
 | **Độ tương đồng phán đoán** | **-** | **99.60%** | **>= 98.0%** | ✅ PASSED |
@@ -125,8 +125,8 @@ ce340/assignments/final_exam/
 
 ## 6. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO (PHASE SPECIFICATION & HANDOFF NOTES)
 
-> ✅ **NGHIỆM THU PHASE 07 (PASSED, 01/12/2026):**
+> ⏳ **TRẠNG THÁI PHASE 07 (IN PROGRESS - LIVE CPU 2.35% FAILED < 1.5% SINGLE-CORE SLA, 01/12/2026):**
 > 1. **Phân hệ Đặng Chí Thanh (50%):** Hoàn tất hạ tầng đo đạc xen kẽ 1,000 runs, phân vị nanosecond, stress profiling dồn dập 10,000 pkts/s, OOD Section 5 trong `BenchmarkReporter`, test suite `test_benchmark_stress.py` (9/9 passed).
-> 2. **Phân hệ Bùi Thị Mỷ Cẩm (50%):** Triển khai đánh giá trên tập 108,611 luồng mở rộng (Wilson CI 95%), đối sánh mô hình đơn giản Decision Tree, hoàn thiện Jupyter Notebook `05_latency_memory_benchmark.ipynb` và đồng ký duyệt báo cáo thực nghiệm. Phase 07 nghiệm thu khi cả hai phân hệ hoàn thành.
-> 3. **Ghi chú tiêu chí CPU (cập nhật sau bản sửa phân loại luồng):** CPU tỉ lệ với số luồng được phân loại mỗi giây (khoảng 0.6 ms mỗi luồng gồm trích đặc trưng, chuẩn hóa và suy luận). Lưu lượng mô phỏng 78 gói/s tạo khoảng 38 luồng/s, cho 2.35% một lõi và 0.20% toàn máy. Nhóm báo cáo trung thực là không đạt theo một lõi.
+> 2. **Phân hệ Bùi Thị Mỷ Cẩm (50%):** Triển khai đánh giá trên tập 108,611 luồng mở rộng (Wilson CI 95%), đối sánh mô hình đơn giản Decision Tree, hoàn thiện Jupyter Notebook `05_latency_memory_benchmark.ipynb` và đồng ký duyệt báo cáo thực nghiệm.
+> 3. **Ghi chú tiêu chí CPU (cập nhật sau bản sửa phân loại luồng):** CPU tỉ lệ với số luồng được phân loại mỗi giây (khoảng 0.6 ms mỗi luồng gồm trích đặc trưng, chuẩn hóa và suy luận). Lưu lượng mô phỏng 78 gói/s tạo khoảng 38 luồng/s, cho 2.35% một lõi (FAILED < 1.5% single-core SLA) và 0.20% toàn máy. Phase 07 giữ trạng thái `in-progress` cho đến khi tối ưu Live CPU < 1.5% một lõi hoặc chốt điều chỉnh SLA.
 > 4. **Ghi chú đo lường:** mỗi mẫu `psutil` trên Windows chỉ nhận bội số 1.5625% (đồng hồ 15.625 ms trên cửa sổ 1 s), nên trung vị 1.60% là một nấc đo; trung bình trên 54 mẫu là ước lượng dùng để so ngưỡng. Lưu lượng là mô phỏng, chưa đo khi bắt gói thật qua Npcap.

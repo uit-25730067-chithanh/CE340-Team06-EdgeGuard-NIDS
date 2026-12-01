@@ -12,6 +12,29 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 01/12/2026: PR #38 - Classify Flows at Connection End and Ignore Outbound Traffic for Alerts
+* **Mã PR & Issue:** PR #38 (nhánh `fix/phase-06-cam-end-of-flow-classification`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 3-4 / Gia cố Phân loại Luồng Kết thúc & Đo lại Live CPU (Phase 06 & Phase 07 - Bùi Thị Mỷ Cẩm 50% phân hệ Edge AI)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Khắc phục lỗi cảnh báo nhầm khi phân loại luồng mạng giữa chừng ở PR trước: chuyển sang phân loại một lần khi luồng đóng kết nối (`FIN` hoặc `RST`) hoặc hết hạn timeout, và chỉ ghi nhận mối đe dọa cho luồng do máy khác khởi tạo (bỏ qua lưu lượng outbound cho cảnh báo).
+  - Cập nhật `src/capture/packet_utils.py` (`local_ip_addresses()`, `SIMULATED_HOST_IP`) và bộ mô phỏng TCP gửi cờ `FIN` kèm cổng nguồn mới thay vì lặp 5-tuple cũ.
+  - Đo lại Live CPU thực tế trên ứng dụng (`scripts/measure_live_cpu.py`) sau khi toàn bộ luồng mô phỏng thực sự được phân loại.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 (Phân loại Luồng & Lọc Outbound): Thêm cờ `closed` vào `FlowRecord` và `FlowExtractor.add_packet()`, cập nhật `TrayApp` đánh giá luồng khi đóng/hết hạn, bổ sung `protected_ips` và gắn nhãn `outbound`.
+  - Vòng 2 (Sửa Phân tích Cờ Chuỗi & Đồng bộ Trạng thái Phase 07): Sửa lỗi `_has_str_flag()` trong `flow_extractor.py` để chuỗi `"URG"` không khớp nhầm `"R"` (FIN/RST), bổ sung regression test cho `"URG"`, `"FIN"`, `"RST"`; đồng bộ trạng thái Phase 07 thành `in-progress` do Live CPU đo lại 2.35% một lõi chưa đạt ngưỡng < 1.5% SLA.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Mã nguồn: `draft/edgeguard-app/src/features/flow_record.py`, `src/features/flow_extractor.py`, `src/ui/tray_app.py`, `src/capture/packet_utils.py`.
+  - Báo cáo & Kiểm thử: `draft/edgeguard-app/reports/flow_classification_e2e.json`, `reports/phase07_live_cpu.json`, `tests/test_flow_classification_e2e.py`.
+  - Tài liệu SSOT: `README.md`, `plans/edgeguard-nids-full-submit/plan.md`, `phase-07-empirical-benchmarking-ablation.md`, `docs/progress-log.md`, `scripts/verify_progress_log.py`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Bộ kiểm thử `pytest`: **243 passed, 2 skipped, 1 xfailed** (giới hạn RTT ở 10 ms), 0 `ResourceWarning`; 0/35 cấu hình lưu lượng bình thường cảnh báo nhầm (`reports/flow_classification_e2e.json`).
+  - Đo Live CPU (`reports/phase07_live_cpu.json`): 2.35% một lõi (FAILED < 1.5% single-core SLA), 0.20% toàn máy, ~38 luồng/s.
+  - Kiểm định 7 tầng (`python3 verify_final.py`) và `python3 scripts/verify_progress_log.py`: PASSED.
+
+---
+
 ### 🟢 Ngày 28/11/2026: PR #36 - Evaluate Models on Extended CIC Set with Wilson Intervals and Simple Baselines
 * **Mã PR & Issue:** PR #36 (nhánh `feat/phase-07-cam-extended-evaluation`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Nghiên cứu Thực nghiệm Mở rộng & Báo cáo Đối soát Khoa học (Phase 07 - Bùi Thị Mỷ Cẩm 50% phân hệ Edge AI)

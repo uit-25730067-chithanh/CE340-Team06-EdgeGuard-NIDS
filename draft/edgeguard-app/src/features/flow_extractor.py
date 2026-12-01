@@ -6,6 +6,7 @@ Phase: Phase 02 (Feature Engineering & On-Device Normalization)
 """
 
 from collections import deque
+import re
 from typing import Deque, Dict, List, Optional, Tuple
 import numpy as np
 
@@ -19,6 +20,17 @@ except ImportError:
     except ImportError:
         from config import EdgeGuardConfig, FEATURE_NAMES_15
         from flow_record import FlowKey, FlowRecord, NEGATIVE_FLOOR
+
+
+_TCP_FLAG_NAMES = {"FIN", "SYN", "RST", "PSH", "ACK", "URG", "ECE", "CWR", "NS"}
+
+
+def _has_str_flag(flags_str: str, short_chars: set, full_names: set) -> bool:
+    """Match compact Scapy flag strings (e.g. 'FA') or full flag names (e.g. 'FIN', 'URG')."""
+    for tok in re.split(r"[\s,|/+]+", flags_str.strip().upper()):
+        if tok and ((tok in full_names) if tok in _TCP_FLAG_NAMES else bool(short_chars & set(tok))):
+            return True
+    return False
 
 
 class FlowExtractor:
@@ -73,9 +85,16 @@ class FlowExtractor:
                 flow.init_bwd_win_byts = int(win)
 
         flags = pkt.get("tcp_flags") or {}
-        syn = bool(flags.get("SYN")) if isinstance(flags, dict) else bool(flags & 0x02) if isinstance(flags, int) else "S" in str(flags)
-        ack = bool(flags.get("ACK")) if isinstance(flags, dict) else bool(flags & 0x10) if isinstance(flags, int) else "A" in str(flags)
-        fin_rst = bool(flags.get("FIN") or flags.get("RST")) if isinstance(flags, dict) else bool(flags & 0x05) if isinstance(flags, int) else bool({"F", "R"} & set(str(flags)))
+        if isinstance(flags, dict):
+            syn, ack = bool(flags.get("SYN")), bool(flags.get("ACK"))
+            fin_rst = bool(flags.get("FIN") or flags.get("RST"))
+        elif isinstance(flags, int):
+            syn, ack, fin_rst = bool(flags & 0x02), bool(flags & 0x10), bool(flags & 0x05)
+        else:
+            fstr = str(flags)
+            syn = _has_str_flag(fstr, {"S"}, {"SYN"})
+            ack = _has_str_flag(fstr, {"A"}, {"ACK"})
+            fin_rst = _has_str_flag(fstr, {"F", "R"}, {"FIN", "RST"})
         if syn:
             flow.syn_flag_cnt += 1
         if ack:

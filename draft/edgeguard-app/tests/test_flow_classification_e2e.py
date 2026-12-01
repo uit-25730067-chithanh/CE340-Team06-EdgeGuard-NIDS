@@ -68,8 +68,8 @@ def _pkt(t, flags, sport=51000):
 
 
 @pytest.mark.parametrize("flags,closed", [({"FIN": True, "ACK": True}, True), ({"RST": True}, True), (0x11, True),
-                                          (0x04, True), ("FA", True), ("R", True), ({"SYN": True}, False),
-                                          (0x12, False), ("PA", False)])
+                                          (0x04, True), ("FA", True), ("R", True), ("FIN", True), ("RST", True),
+                                          ({"SYN": True}, False), (0x12, False), ("PA", False), ("URG", False)])
 def test_fin_or_rst_marks_flow_closed(flags, closed):
     from src.features.flow_extractor import FlowExtractor
     ex = FlowExtractor()
