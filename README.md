@@ -72,7 +72,7 @@ gantt
     Phase 06 - Desktop System Tray App (Merged PR #25-28) :done, p6, 2026-11-18, 2026-11-20
     Network Resilience & BPF Hardening (Phase 05 PR #29)  :done, p5h, 2026-11-21, 2026-11-23
     section Sprint 4: Verification & Report
-    Phase 07 - Empirical Benchmarking & Profiling (PR #30):active, p7, 2026-11-24, 2026-12-01
+    Phase 07 - Empirical Benchmarking & Profiling (PR #30):active, p7, 2026-11-24, 2026-12-08
     Phase 08 - Test Suite & 7-Layer Verification          :done, p8, 2026-11-24, 2026-11-25
     Phase 09 - Academic Report (Word UIT)                 :p9, 2026-12-03, 2026-12-09
     Phase 10 - Presentation Slides & Demo Video           :active, p10, 2026-11-24, 2026-12-14
@@ -83,7 +83,12 @@ gantt
 
 | PR | Tiêu đề & Nội dung trọng tâm | Trạng thái | Đóng góp kỹ thuật chính |
 | :---: | :--- | :---: | :--- |
-| **#38** | Classify Flows at Connection End and Ignore Outbound Traffic for Alerts | `Open` 🔄 | Phân loại luồng khi kết nối đóng (`FIN`/`RST`) hoặc hết hạn timeout, lọc lưu lượng outbound khỏi cảnh báo (`protected_ips`), sửa bộ mô phỏng gửi `FIN`, 0/35 cảnh báo nhầm, đo lại Live CPU (2.35% một lõi), **246 passed, 2 skipped, 1 xfailed**. |
+| **#38** | Classify Flows at Connection End and Ignore Outbound Traffic for Alerts | `Open` 🔄 | Phân loại luồng khi kết nối đóng (`FIN`/`RST`) hoặc hết hạn timeout, lọc lưu lượng outbound khỏi cảnh báo (`protected_ips`), sửa bộ mô phỏng gửi `FIN`, 0/35 cảnh báo nhầm, đo lại Live CPU (2.35% một lõi), tách cờ TCP dạng chuỗi (`URG` không còn khớp nhầm `RST`), bảng Forensic hiển thị luồng outbound là ngoại lệ, **246 passed, 2 skipped, 1 xfailed**. |
+| **#37** | Ground Benchmark Report in Measurements and Close Phases 07 and 08 | `Merged` ✅ | Đối chiếu từng số của `empirical_benchmark_report.md` với JSON (bỏ dòng RSS viết cứng, sửa nhãn độ trễ về < 2.0 ms và dấu chênh lệch RAM), đo CPU trên chính ứng dụng bằng `scripts/measure_live_cpu.py`, kiểm thử luồng phân loại đầu cuối qua `TrayApp` thật, sửa `verify_final.py` đọc UTF-8 trên Windows (**225 passed, 2 skipped, 2 xfailed**). |
+| **#42** | Add Executed Notebooks for Feature Selection and 1D-CNN Training | `Merged` ✅ | Notebook 02 và 03 đã thực thi, kiểm chứng lại kết quả Phase 02 và Phase 03 bằng chính hàm của script, bảng chi phí phần cứng theo số chiều đầu vào, 3 biểu đồ báo cáo tại `reports/figures/` (**206 passed, 2 skipped**). |
+| **#36** | Evaluate Models on Extended CIC Set with Wilson Intervals and Simple Baselines | `Merged` ✅ | Đánh giá 1D-CNN FP32/INT8 và 2 mốc so sánh trên 108,611 luồng CIC mở rộng kèm khoảng tin cậy Wilson 95% và kiểm định McNemar, Notebook 05 đo độ trễ/RSS 5 x 2,000 lượt, biểu đồ 300 DPI, 24 unit tests mới (**206 passed, 2 skipped**). |
+| **#34** | Add Week 5 Progress Report | `Merged` ✅ | Báo cáo tiến độ Tuần 5 (`docs/academic/3.5-bao-cao-tuan-5.md`) và bản `.docx` theo mẫu UIT (`docs/weekly-reports/3.5-bao-cao-tuan-5.docx`). |
+| **#35** | Sync SSOT Markdown Documentation and Fix Windows Test Portability | `Merged` ✅ | Đồng bộ `README.md` và `docs/progress-log.md` sau PR #33, đánh dấu bỏ qua trên Windows 2 test chỉ chạy được trên Unix (`bash`, module `pwd`). |
 | **#33** | Execute Final Software Quality Gate, Full 7-Layer Verification, and Release Candidate Build | `Merged` ✅ | Chốt chặn kiểm định phân hệ phần mềm của Thanh: nâng cấp `verify_final.py` 7 tầng chặt chẽ hơn, cách ly `conftest.py` & `notification.py` không `ResourceWarning`, build & mount test thành công `EdgeGuard-macOS-v1.0.0-rc1.dmg` (52.97 MB), gom báo cáo tuần thật trong `build_submit_package.py`, tái đo 1,000 runs benchmark & bảo đảm toàn vẹn chất lượng phần mềm (**183 passed, 1 skipped**; 150 Thanh / 34 Cẩm). |
 | **#32** | Establish Automated Attack Replay Engine and Cafe Traffic Simulation for 1080p Demo | `Merged` ✅ | Xây dựng bộ điều phối kịch bản diễn tập 4 phân cảnh (`run_demo_recording_scenario.py`), giả lập lưu lượng Wi-Fi Cafe chân thực (`simulate_cafe_traffic.py`), mở rộng UDP 49152, hướng dẫn quay video 1080p 60fps và kịch bản 5 phút, giải quyết toàn bộ góp ý CI review, 170/170 tests pass. |
 | **#30** | Implement High-Load Stress Profiling, Latency Percentiles, and Benchmark Matrix Synthesis | `Merged` ✅ | Nâng cấp đo đạc phân vị xen kẽ (12.39 us), kiểm thử dồn dập 10,000 pkts/s (CPU 2.50%, RAM delta 0.06 MB), mô phỏng Concurrent Producer-Consumer chứng minh drop-oldest, xuất JSON RFC 8259, 155/155 tests pass. |
@@ -104,10 +109,6 @@ gantt
 | **#15** | Reconcile Progress Drift and Synchronize 15-Dim Feature Specs Across Plans and Readme | `Merged` ✅ | Xử lý Code-to-Doc Drift, chuẩn hóa không gian 15 đặc trưng và nâng cấp `verify_final.py` lên 7 tầng kiểm định. |
 | **#14** | Synchronize Detailed Proposal Word Document with Formatted Drive Layout | `Merged` ✅ | Đồng bộ tệp Word Đề cương chi tiết theo layout chuẩn Google Drive CITD. |
 | **#13** | Add Feature Ablation Study and TCP Flag Robustness Check for Phase 02 | `Merged` ✅ | Nghiên cứu thực nghiệm Feature Ablation (Random Forest F1 = 0.9955) và kiểm thử độ bền cờ TCP Stress Test, nghiệm thu Phase 02. |
-| **#11** | Implement Scapy Packet Sniffer and Thread-Safe Ring Buffer for EdgeGuard NIDS | `Merged` ✅ | Module bắt gói tin Scapy Raw Socket Sniffer và Ring Buffer Drop-Oldest 1,000 gói tin, hoàn thành sớm Phase 05. |
-| **#10** | Implement 15-Dim On-Device Flow Extractor and Log1p Normalization Pipeline | `Merged` ✅ | Trích xuất 15 đặc trưng luồng mạng on-device và chuẩn hóa `log1p` (`flow_extractor.py`), 7/7 tests passed. |
-| **#8** | Implement 7-Week Academic Implementation Schedule and Synchronize Official Excel Workbook | `Merged` ✅ | Kế hoạch thực hiện 7 tuần chi tiết đồng bộ bảng tính Excel CITD (`CE340_Ke_hoach_thuc_hien.xlsx`). |
-| **#7** | Implement Detailed Academic Proposal for EdgeGuard NIDS | `Merged` ✅ | Đề cương chi tiết đồ án chuẩn UIT (`CE340_De_cuong_chi_tiet.docx`). |
 
 ---
 
