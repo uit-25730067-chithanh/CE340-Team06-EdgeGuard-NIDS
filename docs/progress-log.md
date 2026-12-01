@@ -12,6 +12,24 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 01/12/2026: PR #40 - Analyze RTT Augmentation Trade-off Without Changing the Deployed Model
+* **Mã PR & Issue:** PR #40 (nhánh `feat/phase-07-cam-rtt-augmentation-experiment`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Thí nghiệm bổ sung đánh đổi tăng cường RTT cho Phase 07 (không thay đổi mô hình đang triển khai)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Thực hiện hướng 2 nhóm đã chọn cho giới hạn RTT: phân tích tăng cường dữ liệu theo RTT như thí nghiệm bổ sung trong báo cáo, giữ nguyên mô hình đang triển khai trong `models/`.
+  - Xây dựng `scripts/rtt_augmentation_experiment.py`: nhân bản các luồng PortScan ngắn (≤ 4 gói) trong tập train với RTT ngẫu nhiên, tính lại tốc độ và khoảng cách gói theo thời lượng mới qua 3 cấu hình (gốc; nhẹ: 1 bản sao tới 15 ms; mạnh: 3 bản sao tới 40 ms) x 5 seed.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Huấn luyện lại FP32 hoàn toàn trong bộ nhớ, xuất `reports/rtt_augmentation_experiment.json`: bản gốc seed 42 khớp số đếm `phase07_extended_evaluation.json` (911 báo nhầm, 909 phát hiện đúng); tăng cường nhẹ đạt báo nhầm trung bình 1.24% (gốc 1.11%), 4/5 seed phát hiện dò cổng đóng tới 30 ms; tăng cường mạnh đẩy báo nhầm lên 1.77%.
+  - Review của Đặng Chí Thanh: PR thiếu mục nhật ký, số test trong `README.md` và `plans/` chưa khớp, nhánh xếp chồng trên PR #37. Sau khi PR #37 và PR #38 hợp nhất, nhánh được dựng lại trên `main`: chỉ giữ 3 tệp của thí nghiệm, đồng bộ nhật ký, `README.md`, kế hoạch Phase 07 và Phase 08 theo số test sau PR #38.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `draft/edgeguard-app/scripts/rtt_augmentation_experiment.py`, `draft/edgeguard-app/reports/rtt_augmentation_experiment.json`, `draft/edgeguard-app/tests/test_rtt_augmentation_experiment.py` (4 tests).
+  - Cập nhật đồng bộ `docs/progress-log.md`, `README.md`, `plans/edgeguard-nids-full-submit/plan.md`, `phase-07-empirical-benchmarking-ablation.md`, `phase-08-automated-testing-and-verification.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Chạy lại `scripts/rtt_augmentation_experiment.py` cho JSON trùng khớp tệp đã lưu.
+  - `pytest`: 250 passed, 2 skipped, 1 xfailed trên 253 mục (4 test mới của `test_rtt_augmentation_experiment.py` đạt); `verify_final.py` 7/7 tầng; `verify_progress_log.py` đạt.
+
 ### 🟢 Ngày 01/12/2026: PR #38 - Classify Flows at Connection End and Ignore Outbound Traffic for Alerts
 * **Mã PR & Issue:** PR #38 (nhánh `fix/phase-06-cam-end-of-flow-classification`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 3-4 / Gia cố Phân loại Luồng Kết thúc & Đo lại Live CPU (Phase 06 & Phase 07 - Bùi Thị Mỷ Cẩm 50% phân hệ Edge AI)
@@ -26,8 +44,8 @@
   - Vòng 2 (Sửa Phân tích Cờ Chuỗi & Đồng bộ Trạng thái Phase 07): Sửa lỗi `_has_str_flag()` trong `flow_extractor.py` để chuỗi `"URG"` không khớp nhầm `"R"` (FIN/RST), bổ sung regression test cho `"URG"`, `"FIN"`, `"RST"`; đồng bộ trạng thái Phase 07 thành `in-progress` do Live CPU đo lại 2.35% một lõi chưa đạt ngưỡng < 1.5% SLA.
   - Vòng 3 (Xử lý Hiển thị Outbound ở Forensic UI - Phương án 1A): Bổ sung `resolve_forensic_verdict()` trong `src/ui/gui/i18n.py` và áp dụng cho `forensic_view.py`, `forensic_window.py` để luồng `outbound` gắn nhãn `PORTSCAN` hiển thị dạng `NGOẠI LỆ (Outbound)` màu trung tính và không lọt vào bộ lọc đe dọa; bổ sung test trong `tests/test_ui_enhancements.py`.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
-  - Mã nguồn: `draft/edgeguard-app/src/features/flow_record.py`, `src/features/flow_extractor.py`, `src/ui/tray_app.py`, `src/capture/packet_utils.py`.
-  - Báo cáo & Kiểm thử: `draft/edgeguard-app/reports/flow_classification_e2e.json`, `reports/phase07_live_cpu.json`, `tests/test_flow_classification_e2e.py`.
+  - Mã nguồn: `draft/edgeguard-app/src/features/flow_record.py`, `src/features/flow_extractor.py`, `src/ui/tray_app.py`, `src/capture/packet_utils.py`, `src/ui/gui/i18n.py`, `src/ui/gui/forensic_view.py`, `src/ui/gui/forensic_window.py`.
+  - Báo cáo & Kiểm thử: `draft/edgeguard-app/reports/flow_classification_e2e.json`, `reports/phase07_live_cpu.json`, `tests/test_flow_classification_e2e.py`, `tests/test_ui_enhancements.py`.
   - Tài liệu SSOT: `README.md`, `plans/edgeguard-nids-full-submit/plan.md`, `phase-07-empirical-benchmarking-ablation.md`, `docs/progress-log.md`, `scripts/verify_progress_log.py`.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
   - Bộ kiểm thử `pytest`: **246 passed, 2 skipped, 1 xfailed** (249 mục; giới hạn RTT ở 10 ms), 0 `ResourceWarning`; 0/35 cấu hình lưu lượng bình thường cảnh báo nhầm (`reports/flow_classification_e2e.json`).
