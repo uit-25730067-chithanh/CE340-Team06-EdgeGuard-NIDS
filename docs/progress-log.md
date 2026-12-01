@@ -12,6 +12,23 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 01/12/2026: PR #40 - Analyze RTT Augmentation Trade-off Without Changing the Deployed Model
+* **Mã PR & Issue:** PR #40 (nhánh `feat/phase-07-cam-rtt-augmentation-experiment`, xếp chồng trên PR #37), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Thí nghiệm bổ sung đánh đổi tăng cường RTT cho Phase 07 (không thay đổi mô hình đang triển khai)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Thực hiện hướng 2 nhóm đã chọn cho giới hạn RTT: phân tích tăng cường dữ liệu theo RTT như thí nghiệm bổ sung trong báo cáo, giữ nguyên mô hình đang triển khai trong `models/`.
+  - Xây dựng `scripts/rtt_augmentation_experiment.py`: nhân bản các luồng PortScan ngắn (≤ 4 gói) trong tập train với RTT ngẫu nhiên, tính lại tốc độ và khoảng cách gói theo thời lượng mới qua 3 cấu hình (gốc; nhẹ: 1 bản sao tới 15 ms; mạnh: 3 bản sao tới 40 ms) x 5 seed.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Huấn luyện lại FP32 hoàn toàn trong bộ nhớ, xuất `reports/rtt_augmentation_experiment.json`: bản gốc seed 42 khớp số đếm `phase07_extended_evaluation.json` (911 báo nhầm, 909 phát hiện đúng); tăng cường nhẹ đạt báo nhầm trung bình 1.24% (gốc 1.11%), 4/5 seed phát hiện dò cổng đóng tới 30 ms; tăng cường mạnh đẩy báo nhầm lên 1.77%.
+  - Đồng bộ hóa SSOT sau review PR #40: bổ sung nhật ký tiến độ `docs/progress-log.md`, cập nhật `scripts/verify_progress_log.py`, `README.md` (mốc 229 passed), và kế hoạch Phase 07 & Phase 08.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `draft/edgeguard-app/scripts/rtt_augmentation_experiment.py`, `draft/edgeguard-app/reports/rtt_augmentation_experiment.json`, `draft/edgeguard-app/tests/test_rtt_augmentation_experiment.py` (4 tests).
+  - Cập nhật đồng bộ `docs/progress-log.md`, `scripts/verify_progress_log.py`, `README.md`, `plans/edgeguard-nids-full-submit/phase-07-empirical-benchmarking-ablation.md`, `phase-08-automated-testing-and-verification.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `pytest`: 229 passed, 2 skipped, 2 xfailed trên 233 mục (4 test mới của `test_rtt_augmentation_experiment.py` đạt; bắt được 2 đột biến giả lập); `verify_final.py` 7/7 tầng; `verify_progress_log.py` đạt.
+
 ### 🟡 Ngày 01/12/2026: PR #39 - Add Week 6 Progress Report
 * **Mã PR & Issue:** PR #39 (nhánh `docs/cam-weekly-report-week-06`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Báo cáo tiến độ học vụ Tuần 6, hạn nộp 05/12/2026
