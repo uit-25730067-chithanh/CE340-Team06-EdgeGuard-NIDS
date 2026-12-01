@@ -4,14 +4,30 @@ Course: CE340 - AI for Embedded Systems, UIT.
 Lead: Dang Chi Thanh (25730067) - Phase 05.
 """
 
+import itertools
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Set
 
 try:
     from scapy.layers.inet import IP, TCP, UDP
     from scapy.layers.inet6 import IPv6
 except ImportError:
     IP = TCP = UDP = IPv6 = None  # type: ignore
+
+SIMULATED_HOST_IP = "192.168.1.100"  # máy được bảo vệ trong lưu lượng mô phỏng
+_benign_port_seq = itertools.count()  # mỗi luồng mô phỏng bình thường một cổng nguồn mới, không dùng lại 5-tuple
+
+
+def local_ip_addresses() -> Set[str]:
+    """Mọi địa chỉ IP của máy này (mọi card mạng), để TrayApp nhận ra luồng do chính máy khởi tạo."""
+    ips = {"127.0.0.1", "::1"}
+    try:
+        import psutil
+        for addrs in psutil.net_if_addrs().values():
+            ips.update(a.address.split("%")[0] for a in addrs if getattr(a.family, "name", "") in ("AF_INET", "AF_INET6"))
+    except Exception:
+        pass
+    return ips
 
 
 def l4_payload_len(ip: Any, l4: Any, l4_header_len: Optional[int] = None) -> int:
@@ -77,12 +93,13 @@ def generate_simulated_packets(count: int = 20, attack_ratio: float = 0.3) -> Li
                             "proto": "TCP", "length": 0, "timestamp": t + 0.0003,
                             "tcp_flags": {"SYN": False, "ACK": True, "FIN": False, "RST": True}, "tcp_window": 0})
         else:
-            sp, dp = 50000 + (i % 100), 443 if (i % 2 == 0) else 53
+            # TCP đóng bằng FIN ở gói trả lời, UDP hết hạn khi rảnh: luồng kết thúc như mạng thật để TrayApp phân loại
+            sp, dp = 50000 + next(_benign_port_seq) % 14000, 443 if (i % 2 == 0) else 53
             proto = "TCP" if (i % 2 == 0) else "UDP"
             packets.append({"src_ip": "192.168.1.100", "dst_ip": "192.168.1.1", "src_port": sp, "dst_port": dp,
                             "proto": proto, "length": 1448 if (i % 2 == 0) else 100, "timestamp": t,
                             "tcp_flags": {"SYN": (i % 4 == 0), "ACK": True, "FIN": False, "RST": False}, "tcp_window": 64240})
             packets.append({"src_ip": "192.168.1.1", "dst_ip": "192.168.1.100", "src_port": dp, "dst_port": sp,
                             "proto": proto, "length": 500 if (i % 2 == 0) else 80, "timestamp": t + 0.001,
-                            "tcp_flags": {"SYN": False, "ACK": True, "FIN": False, "RST": False}, "tcp_window": 64240})
+                            "tcp_flags": {"SYN": False, "ACK": True, "FIN": proto == "TCP", "RST": False}, "tcp_window": 64240})
     return packets

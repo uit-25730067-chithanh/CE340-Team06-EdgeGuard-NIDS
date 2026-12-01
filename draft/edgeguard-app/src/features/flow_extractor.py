@@ -75,10 +75,13 @@ class FlowExtractor:
         flags = pkt.get("tcp_flags") or {}
         syn = bool(flags.get("SYN")) if isinstance(flags, dict) else bool(flags & 0x02) if isinstance(flags, int) else "S" in str(flags)
         ack = bool(flags.get("ACK")) if isinstance(flags, dict) else bool(flags & 0x10) if isinstance(flags, int) else "A" in str(flags)
+        fin_rst = bool(flags.get("FIN") or flags.get("RST")) if isinstance(flags, dict) else bool(flags & 0x05) if isinstance(flags, int) else bool({"F", "R"} & set(str(flags)))
         if syn:
             flow.syn_flag_cnt += 1
         if ack:
             flow.ack_flag_cnt += 1
+        if fin_rst:
+            flow.closed = True
         return (flow.src_ip, flow.src_port, flow.dst_ip, flow.dst_port, flow.proto)
 
     @staticmethod

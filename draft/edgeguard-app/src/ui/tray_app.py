@@ -5,9 +5,10 @@ CE340: Đặng Chí Thanh (25730067) - Phase 06
 import os
 import threading
 import time
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, Iterable, List, Optional
 import psutil
 
+from src.capture.packet_utils import SIMULATED_HOST_IP, local_ip_addresses
 from src.capture.sniffer import PacketSniffer
 from src.engine.inference_engine import InferenceEngine
 from src.features.flow_extractor import FlowExtractor
@@ -25,11 +26,13 @@ class TrayApp:
         on_alert: Optional[Callable[[AlertEvent], None]] = None,
         on_state_change: Optional[Callable[[SecurityState, SecurityState], None]] = None,
         on_flow: Optional[Callable[[Dict[str, Any]], None]] = None,
-        eval_packet_stride: int = 5, enable_os_notification: bool = False,
+        enable_os_notification: bool = False, protected_ips: Optional[Iterable[str]] = None,
     ) -> None:
         self.interface, self.mode, self.simulate = interface, mode, simulate
         self.threshold, self.window_sec = max(2, int(threshold)), float(window_sec)
-        self.eval_packet_stride = max(1, int(eval_packet_stride))
+        # Chỉ luồng do máy khác khởi tạo tới máy này mới là mối đe dọa (reports/flow_classification_e2e.json)
+        self.protected_ips = set(protected_ips) if protected_ips is not None else (
+            local_ip_addresses() | ({SIMULATED_HOST_IP} if simulate else set()))
         self.on_alert, self.on_state_change, self.on_flow = on_alert, on_state_change, on_flow
         self.enable_os_notification, self._is_paused = enable_os_notification, False
         self._last_flow_sample_time, self._flow_sample_interval_sec = 0.0, 0.25
@@ -90,12 +93,10 @@ class TrayApp:
             is_expiring = (now - flow.last_time) >= self.extractor.timeout_sec
             if tot_pkts < 2 and not (is_expiring and flow.syn_flag_cnt > 0):
                 continue
+            # Phân loại khi luồng kết thúc (FIN/RST) hoặc hết hạn, như kế hoạch. Đánh giá giữa chừng gắn nhầm PortScan
+            # cho kết nối mới bắt tay xong (giống nmap -sT): reports/flow_classification_e2e.json.
             last_evaluated = self.tracker._flow_pushed_len.get(key, 0)
-            should_eval = (
-                (last_evaluated == 0)
-                or (tot_pkts - last_evaluated >= self.eval_packet_stride)
-                or (is_expiring and tot_pkts > last_evaluated)
-            )
+            should_eval = (flow.closed and last_evaluated == 0) or (is_expiring and tot_pkts > last_evaluated)
             if not should_eval:
                 continue
 
@@ -108,7 +109,8 @@ class TrayApp:
                 self._stats["inferences"] += 1
                 self._stats["max_latency_ms"] = max(self._stats["max_latency_ms"], latency_ms)
 
-            if label == 1:
+            outbound = flow.src_ip in self.protected_ips
+            if label == 1 and not outbound:
                 self.tracker.record_threat(now, flow.src_ip, flow.dst_port, prob, flow.dst_ip, flow_id=key)
                 res = self.tracker.check_alert_condition(flow.src_ip, self.threshold, self._alert_cooldown_sec, now)
                 if res.triggered:
@@ -134,7 +136,7 @@ class TrayApp:
                     "dst_ip": flow.dst_ip, "dst_port": flow.dst_port, "proto": flow.proto,
                     "verdict": "PORTSCAN" if label == 1 else "BENIGN",
                     "confidence": float(prob if label == 1 else 1.0 - prob),
-                    "flow_byts_s": round(tot_bytes / dur, 1), "syn_count": flow.syn_flag_cnt,
+                    "flow_byts_s": round(tot_bytes / dur, 1), "syn_count": flow.syn_flag_cnt, "outbound": outbound,
                 })
 
         with self._lock: cur_st = self.state
