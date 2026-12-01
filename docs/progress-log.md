@@ -12,6 +12,62 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟡 Ngày 01/12/2026: PR #39 - Add Week 6 Progress Report
+* **Mã PR & Issue:** PR #39 (nhánh `docs/cam-weekly-report-week-06`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Báo cáo tiến độ học vụ Tuần 6, hạn nộp 05/12/2026
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Báo cáo tuần 6 bản Markdown trong `docs/academic/` (mục 3.6) và bản Word `docs/weekly-reports/3.6-bao-cao-tuan-6.docx` sinh từ biểu mẫu của giảng viên.
+  - Nội dung: kiểm thử luồng phân loại và bản sửa thời điểm phân loại, đánh giá mở rộng, notebook 05, rà soát báo cáo benchmark và đo CPU ứng dụng, hạ tầng video demo, kiểm định.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Bỏ các việc thuộc kế hoạch Tuần 7 (slide, khung báo cáo Word, video) khỏi bảng đối chiếu Tuần 6; ghi Phase 07, Phase 08 và hạ tầng demo là việc làm sớm.
+  - Sửa đường dẫn tài liệu demo theo cảnh báo của `scripts/doc_scout.py`; cập nhật bản sửa phân loại luồng và kết quả CPU đo lại (2.35% một lõi, không đạt theo một lõi).
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Báo cáo tuần 6 bản Markdown (mục 3.6 trong `docs/academic/`) và `docs/weekly-reports/3.6-bao-cao-tuan-6.docx`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Script sinh Word báo bản `.docx` đủ mọi dòng của bản `.md`; `verify_final.py` trên nhánh (`PYTHONUTF8=1`): 7/7 tầng, 206 passed, 2 skipped; `scripts/doc_scout.py` đạt.
+  - Trạng thái: đang mở, chờ review; nên merge sau PR #37 và PR #38 vì số liệu lấy từ hai PR đó.
+
+### 🟡 Ngày 01/12/2026: PR #38 - Classify Flows at Connection End and Ignore Outbound Traffic for Alerts
+* **Mã PR & Issue:** PR #38 (nhánh `fix/phase-06-cam-end-of-flow-classification`, xếp chồng trên PR #37), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Sửa engine phân loại luồng của Phase 06 theo kết quả kiểm thử luồng phân loại đầu cuối
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Phân loại giữa chừng gắn nhầm PortScan cho kết nối mới bắt tay xong (giống dò `nmap -sT` cổng mở), kết nối mở sẵn của trình duyệt bị báo động nhầm 10/10 lần.
+  - `TrayApp` chuyển sang phân loại khi luồng kết thúc (FIN/RST) hoặc hết hạn như kế hoạch, và chỉ ghi nhận mối đe dọa từ luồng do máy khác khởi tạo.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Chỉ phân loại khi luồng kết thúc chưa đủ: kết nối mở sẵn chờ quá 3 s vẫn hết hạn ở trạng thái 3 gói và bị báo động nhầm 3/3 lần, nên bổ sung bộ lọc luồng do máy được bảo vệ khởi tạo (`protected_ips`).
+  - Bộ mô phỏng dùng lại 5-tuple và không gửi FIN khiến số luồng được phân loại về 0; sửa để luồng TCP bình thường đóng bằng FIN với cổng nguồn mới (1,110 luồng được phân loại trong 30 s).
+  - Đo lại CPU ứng dụng: 2.35% một lõi (lần đo lại 2.29%), 0.20% toàn máy, không đạt < 1.5% theo một lõi; ghi trung thực ở `README.md` và Phase 07.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `src/ui/tray_app.py`, `src/features/flow_record.py`, `src/features/flow_extractor.py`, `src/capture/packet_utils.py`.
+  - `tests/test_flow_classification_e2e.py` (33 tests), `reports/flow_classification_e2e.json`, `reports/phase07_live_cpu.json`, `reports/empirical_benchmark_report.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `pytest -W error::ResourceWarning`: 243 passed, 2 skipped, 1 xfailed (giới hạn RTT) trên 246 mục; `verify_final.py` 7/7 tầng.
+  - 0/35 cấu hình lưu lượng bình thường có cảnh báo, phát hiện quét cổng không đổi; 4 đột biến đều bị test bắt.
+
+### 🟡 Ngày 01/12/2026: PR #37 - Ground Benchmark Report in Measurements and Close Phases 07 and 08
+* **Mã PR & Issue:** PR #37 (nhánh `fix/phase-07-cam-benchmark-report-closure`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Ký duyệt báo cáo benchmark (Phase 07), ký duyệt test suite (Phase 08), kiểm thử luồng phân loại đầu cuối (kế hoạch Tuần 6)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Đối chiếu từng số của `reports/empirical_benchmark_report.md` với các file JSON trước khi ký duyệt mục cuối của Phase 07.
+  - Kiểm thử luồng phân loại từ đầu đến cuối qua `TrayApp` thật để kiểm chứng điểm khác kế hoạch về thời điểm phân loại luồng.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Bỏ dòng RSS "~95 - 105 MB" viết cứng, sửa nhãn tiêu chí độ trễ về < 2.0 ms, sửa dấu chênh lệch RAM, ghi rõ 50.69% là của tệp ONNX; mẫu CPU "nền" 0.00% chỉ đo tiến trình đang ngủ nên đo lại trên chính ứng dụng bằng `scripts/measure_live_cpu.py`.
+  - Sửa `verify_final.py` đọc output bước con bằng UTF-8 (tầng 5 crash trên Windows).
+  - Kiểm thử luồng phân loại phát hiện hai lỗi (cảnh báo nhầm do phân loại giữa chừng, giới hạn RTT của mô hình), ghi thành `xfail(strict=True)`; lỗi thứ nhất sửa ở PR #38.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `src/engine/benchmark_reporter.py`, `scripts/measure_live_cpu.py`, `reports/phase07_live_cpu.json`, `reports/empirical_benchmark_report.md`, `verify_final.py`.
+  - `scripts/flow_replay_lib.py`, `scripts/evaluate_flow_classification.py`, `reports/flow_classification_e2e.json`, `tests/test_phase07_live_cpu.py`, `tests/test_flow_classification_e2e.py`.
+  - Phase 07 và Phase 08 `passed`, `README.md`, `plans/edgeguard-nids-full-submit/`, mục nhật ký PR #37 - #39.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `pytest -W error::ResourceWarning`: 225 passed, 2 skipped, 2 xfailed trên 229 mục; `verify_final.py` 7/7 tầng với `PYTHONIOENCODING=utf-8`.
+  - Thử đột biến cho báo cáo và chính sách đánh giá luồng: tất cả bị test bắt.
+
 ### 🟢 Ngày 28/11/2026: PR #36 - Evaluate Models on Extended CIC Set with Wilson Intervals and Simple Baselines
 * **Mã PR & Issue:** PR #36 (nhánh `feat/phase-07-cam-extended-evaluation`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Nghiên cứu Thực nghiệm Mở rộng & Báo cáo Đối soát Khoa học (Phase 07 - Bùi Thị Mỷ Cẩm 50% phân hệ Edge AI)
@@ -855,4 +911,4 @@
 | **PR #31** | `Finalize Extended Benchmark, Wilson Confidence Intervals, and Notebook 05` | `feat/phase-07-cam-ablation-benchmark` | Bùi Thị Mỷ Cẩm (`25730013`) | 24/11/2026 | Đóng chưa hợp nhất (Closed unmerged lúc 11:12:50Z) khi đang tách phần nghiên cứu thực nghiệm Phase 07; phân hệ Thanh được tách riêng tại PR #30 (Merged), còn phân hệ Cẩm (Notebook 05, Wilson CI 108,611 luồng, Decision Tree baseline) sẽ mở PR thay thế để hoàn thiện trước khi đóng Phase 07. |
 
 > **Quy chế kiểm toán Phụ lục (Audit Protocol):**
-> Tổng kiểm kê kho GitHub ghi nhận 33 PR đã tạo: 32 PR đã hợp nhất (`MERGED`: PR #1 - #30, PR #32, PR #33) và 1 PR đã đóng chưa hợp nhất (`CLOSED`: PR #31). Tuyệt đối cấm đưa PR đã đóng vào danh mục Merged ở phần thân chính.
+> Tổng kiểm kê kho GitHub ngày 01/12/2026 ghi nhận 39 PR đã tạo: 35 PR đã hợp nhất (`MERGED`: PR #1 - #30, PR #32 - #36), 1 PR đã đóng chưa hợp nhất (`CLOSED`: PR #31) và 3 PR đang mở (`OPEN`: PR #37 - #39). Tuyệt đối cấm đưa PR đã đóng vào danh mục Merged ở phần thân chính.
