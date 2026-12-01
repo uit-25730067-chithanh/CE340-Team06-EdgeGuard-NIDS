@@ -453,7 +453,7 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 282
+        "evaluations": 120
       },
       {
         "rtt_ms": 1,
@@ -461,8 +461,8 @@
         "idle_ms": 0,
         "runs": 10,
         "runs_with_alert": 0,
-        "flagged_evaluations": 6,
-        "evaluations": 306
+        "flagged_evaluations": 0,
+        "evaluations": 120
       },
       {
         "rtt_ms": 3,
@@ -471,7 +471,7 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 318
+        "evaluations": 126
       },
       {
         "rtt_ms": 5,
@@ -479,8 +479,8 @@
         "idle_ms": 0,
         "runs": 10,
         "runs_with_alert": 0,
-        "flagged_evaluations": 6,
-        "evaluations": 312
+        "flagged_evaluations": 0,
+        "evaluations": 126
       },
       {
         "rtt_ms": 10,
@@ -489,7 +489,7 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 348
+        "evaluations": 132
       },
       {
         "rtt_ms": 30,
@@ -498,7 +498,7 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 396
+        "evaluations": 156
       },
       {
         "rtt_ms": 80,
@@ -507,16 +507,16 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 444
+        "evaluations": 180
       },
       {
         "rtt_ms": 0.5,
         "server_delay_ms": 20,
         "idle_ms": 0,
         "runs": 10,
-        "runs_with_alert": 8,
-        "flagged_evaluations": 30,
-        "evaluations": 414
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 120
       },
       {
         "rtt_ms": 1,
@@ -525,7 +525,7 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 414
+        "evaluations": 120
       },
       {
         "rtt_ms": 3,
@@ -534,7 +534,7 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 390
+        "evaluations": 126
       },
       {
         "rtt_ms": 5,
@@ -543,7 +543,7 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 402
+        "evaluations": 126
       },
       {
         "rtt_ms": 10,
@@ -552,7 +552,7 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 396
+        "evaluations": 132
       },
       {
         "rtt_ms": 30,
@@ -561,7 +561,7 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 468
+        "evaluations": 156
       },
       {
         "rtt_ms": 80,
@@ -570,7 +570,7 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 468
+        "evaluations": 180
       },
       {
         "rtt_ms": 0.5,
@@ -579,7 +579,7 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 456
+        "evaluations": 120
       },
       {
         "rtt_ms": 1,
@@ -588,7 +588,7 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 444
+        "evaluations": 120
       },
       {
         "rtt_ms": 3,
@@ -597,7 +597,7 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 432
+        "evaluations": 126
       },
       {
         "rtt_ms": 5,
@@ -606,7 +606,7 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 426
+        "evaluations": 126
       },
       {
         "rtt_ms": 10,
@@ -615,7 +615,7 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 480
+        "evaluations": 132
       },
       {
         "rtt_ms": 30,
@@ -624,7 +624,7 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 480
+        "evaluations": 156
       },
       {
         "rtt_ms": 80,
@@ -633,61 +633,61 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 480
+        "evaluations": 180
       },
       {
         "rtt_ms": 0.5,
         "server_delay_ms": 0,
         "idle_ms": 500,
         "runs": 10,
-        "runs_with_alert": 10,
-        "flagged_evaluations": 60,
-        "evaluations": 342
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 120
       },
       {
         "rtt_ms": 1,
         "server_delay_ms": 0,
         "idle_ms": 500,
         "runs": 10,
-        "runs_with_alert": 10,
-        "flagged_evaluations": 60,
-        "evaluations": 354
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 120
       },
       {
         "rtt_ms": 3,
         "server_delay_ms": 0,
         "idle_ms": 500,
         "runs": 10,
-        "runs_with_alert": 10,
-        "flagged_evaluations": 60,
-        "evaluations": 372
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 126
       },
       {
         "rtt_ms": 5,
         "server_delay_ms": 0,
         "idle_ms": 500,
         "runs": 10,
-        "runs_with_alert": 10,
-        "flagged_evaluations": 60,
-        "evaluations": 366
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 126
       },
       {
         "rtt_ms": 10,
         "server_delay_ms": 0,
         "idle_ms": 500,
         "runs": 10,
-        "runs_with_alert": 10,
-        "flagged_evaluations": 60,
-        "evaluations": 396
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 132
       },
       {
         "rtt_ms": 30,
         "server_delay_ms": 0,
         "idle_ms": 500,
         "runs": 10,
-        "runs_with_alert": 10,
-        "flagged_evaluations": 60,
-        "evaluations": 420
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 156
       },
       {
         "rtt_ms": 80,
@@ -696,7 +696,70 @@
         "runs": 10,
         "runs_with_alert": 0,
         "flagged_evaluations": 0,
-        "evaluations": 444
+        "evaluations": 180
+      },
+      {
+        "rtt_ms": 0.5,
+        "server_delay_ms": 0,
+        "idle_ms": 4000,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 60,
+        "evaluations": 180
+      },
+      {
+        "rtt_ms": 1,
+        "server_delay_ms": 0,
+        "idle_ms": 4000,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 60,
+        "evaluations": 180
+      },
+      {
+        "rtt_ms": 3,
+        "server_delay_ms": 0,
+        "idle_ms": 4000,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 60,
+        "evaluations": 186
+      },
+      {
+        "rtt_ms": 5,
+        "server_delay_ms": 0,
+        "idle_ms": 4000,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 60,
+        "evaluations": 186
+      },
+      {
+        "rtt_ms": 10,
+        "server_delay_ms": 0,
+        "idle_ms": 4000,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 60,
+        "evaluations": 192
+      },
+      {
+        "rtt_ms": 30,
+        "server_delay_ms": 0,
+        "idle_ms": 4000,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 60,
+        "evaluations": 216
+      },
+      {
+        "rtt_ms": 80,
+        "server_delay_ms": 0,
+        "idle_ms": 4000,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 240
       }
     ],
     "scan_20_ports": [

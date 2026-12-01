@@ -158,6 +158,18 @@ def test_forensic_view_filtering_and_csv(tmp_path):
     assert "192.168.1.105" in content
     assert "PORTSCAN" in content
 
+    # Outbound PortScan should not render as threat or appear under Threats Only filter
+    view.txt_filter_ip.clear()
+    view.add_flow_record({
+        "timestamp": 1700000010.0, "src_ip": "192.168.1.100", "dst_ip": "1.1.1.1",
+        "proto": "TCP", "verdict": "PORTSCAN", "outbound": True, "confidence": 0.88,
+        "flow_byts_s": 0.0, "syn_count": 1,
+    })
+    view.combo_filter.setCurrentIndex(1)
+    assert view.table.rowCount() == 1
+    view.combo_filter.setCurrentIndex(0)
+    assert tr("verdict_outbound_portscan") in view.table.item(0, 4).text()
+
     # Test clear
     view.clear_logs()
     assert view.table.rowCount() == 0

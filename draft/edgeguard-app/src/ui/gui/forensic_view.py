@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
     QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout
 )
 from ...config import get_resource_path
-from .i18n import get_language, tr
+from .i18n import get_language, resolve_forensic_verdict, tr
 
 
 class SortableItem(QTableWidgetItem):
@@ -117,17 +117,18 @@ class ForensicView(QFrame):
     def _matches_filter(self, r: Dict[str, Any]) -> bool:
         q, idx = self.txt_filter_ip.text().strip().lower(), self.combo_filter.currentIndex()
         src, dst = f"{r.get('src_ip','')}:{r.get('src_port','')}".lower(), f"{r.get('dst_ip','')}:{r.get('dst_port','')}".lower()
-        proto, raw = str(r.get("proto", "")).lower(), str(r.get("verdict", "BENIGN")).upper()
+        proto = str(r.get("proto", "")).lower()
+        is_threat, _, _ = resolve_forensic_verdict(r)
         if q and (q not in src and q not in dst and q not in proto): return False
-        if idx == 1 and raw != "PORTSCAN": return False
-        if idx == 2 and raw != "BENIGN": return False
+        if idx == 1 and not is_threat: return False
+        if idx == 2 and is_threat: return False
         return True
 
     def _set_row_items(self, row_idx: int, r: Dict[str, Any]) -> None:
-        t_val, is_threat = r.get("timestamp", time.time()), r.get("verdict") == "PORTSCAN"
+        t_val = r.get("timestamp", time.time())
+        is_threat, verdict, verdict_color = resolve_forensic_verdict(r)
         conf, byts = float(r.get("confidence", 0.0)), float(r.get("flow_byts_s") if r.get("flow_byts_s") is not None else r.get("byts_s", 0.0))
         syn = int(r.get("syn_count") if r.get("syn_count") is not None else r.get("syn", 0))
-        verdict = tr("verdict_portscan") if is_threat else tr("verdict_benign")
         defs = [
             (time.strftime("%H:%M:%S", time.localtime(t_val)), t_val, Qt.AlignCenter),
             (f"{r.get('src_ip')}:{r.get('src_port')}", str(r.get("src_ip")), Qt.AlignVCenter | Qt.AlignLeft),
@@ -140,7 +141,7 @@ class ForensicView(QFrame):
         ]
         for col_idx, (text, sort_key, align) in enumerate(defs):
             item = SortableItem(text); item.setData(Qt.ItemDataRole.UserRole, sort_key); item.setTextAlignment(align)
-            color = "#EF4444" if is_threat else ("#10B981" if col_idx == 4 else None)
+            color = "#EF4444" if is_threat else (verdict_color if col_idx == 4 else None)
             if color: item.setForeground(QColor(color)); (col_idx == 4 and item.font().setBold(True))
             self.table.setItem(row_idx, col_idx, item)
 

@@ -49,6 +49,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "col_proto": "Giao Thức", "col_verdict": "Kết Luận", "col_conf": "Độ Tin Cậy",
         "col_byts": "Lưu Lượng", "col_syn": "Cờ SYN",
         "verdict_portscan": "QUÉT CỔNG (PortScan)", "verdict_benign": "AN TOÀN (Benign)",
+        "verdict_outbound_portscan": "NGOẠI LỆ (Outbound)",
         "chk_log_queries": "Ghi nhận nhật ký mạng",
         "stats_flows": "Tổng số luồng ghi nhận: {total} | Đang hiển thị: {shown}",
         "csv_filter": "Tệp CSV (*.csv)", "conn_status_active": "EdgeGuard Đang Hoạt Động (1D-CNN INT8)",
@@ -107,6 +108,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "col_proto": "Protocol", "col_verdict": "Verdict", "col_conf": "Confidence",
         "col_byts": "Throughput", "col_syn": "SYN Flags",
         "verdict_portscan": "PORTSCAN (Attack)", "verdict_benign": "BENIGN (Normal)",
+        "verdict_outbound_portscan": "OUTBOUND (Ignored)",
         "chk_log_queries": "Log network queries",
         "stats_flows": "Total flows recorded: {total} | Displayed: {shown}",
         "csv_filter": "CSV Files (*.csv)", "conn_status_active": "EdgeGuard Active (1D-CNN INT8)",
@@ -168,3 +170,13 @@ def tr(key: str, lang: str = None, **kwargs: Any) -> str:
         except Exception:
             return text
     return text
+
+
+def resolve_forensic_verdict(record: Dict[str, Any]) -> tuple:
+    """Return (is_threat, display_text, color_hex) for a forensic flow record."""
+    is_portscan = str(record.get("verdict", "BENIGN")).upper() == "PORTSCAN"
+    if is_portscan and not bool(record.get("outbound", False)):
+        return True, tr("verdict_portscan"), "#EF4444"
+    if is_portscan:
+        return False, tr("verdict_outbound_portscan"), "#64748B"
+    return False, tr("verdict_benign"), "#10B981"
