@@ -12,6 +12,27 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 01/12/2026: PR #43 - Draft the Final Report in Markdown With Figures From Measured Data
+* **Mã PR & Issue:** PR #43 (nhánh `docs/phase-09-cam-final-report`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Biên soạn Báo cáo Đồ án Cuối kỳ dạng Markdown (Phase 09 - Bùi Thị Mỷ Cẩm)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Hoàn thiện bản nháp đầy đủ báo cáo đồ án CE340 dạng Markdown (`docs/academic/4-bao-cao-do-an.md`, 5 chương, khoảng 9,600 chữ) theo khung của `docs/templates/4_mau_bao_cao_do_an.docx` để nhóm rà soát nội dung trước khi biên dịch sang Word (`.docx`).
+  - Xây dựng hai script sinh hình minh họa tự động từ dữ liệu đo đạc JSON thực tế: `scripts/make_report_diagrams.py` (3 sơ đồ Graphviz: kiến trúc, đường đi gói tin phần cứng, lưu đồ phân loại luồng) và `scripts/make_report_figures.py` (4 biểu đồ 300 DPI: ngân sách tài nguyên nhúng, xác suất PortScan theo RTT, cảnh báo nhầm trước/sau sửa lỗi, kích thước và độ trễ lượng tử hóa).
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 (Soạn thảo cấu trúc 5 chương & Hình minh họa): Sinh 7 hình PNG (`report_*.png`) bằng Graphviz/Matplotlib, chuẩn hóa cú pháp `[[Hình n.k: chú thích | đường dẫn]]` phục vụ script sinh Word và tránh lỗi liên kết Markdown.
+  - Vòng 2 (Đối soát số liệu thực nghiệm & Quy chuẩn nhật ký): Rà soát các claim đối chiếu số liệu trong báo cáo (`88af111`); bổ sung entry PR #43 bất biến vào `docs/progress-log.md`, cập nhật `scripts/verify_progress_log.py` (`PERMISSIBLE_AUDIT_PRS`, `PR_SAME_DAY_RANK`), đồng bộ `README.md` (<= 200 dòng) và chỉnh số lượng test ở Mục 4.3.6 khớp với nhánh hiện tại (208 mục: 206 đạt, 2 bỏ qua).
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Bản nháp báo cáo đồ án: `docs/academic/4-bao-cao-do-an.md` (còn giữ các placeholder thông số MacBook ở Bảng 3.2 và kết quả quét `nmap` thật ở Chương 5 để Đặng Chí Thanh bổ sung sau).
+  - Script & Hình minh họa báo cáo: `draft/edgeguard-app/scripts/make_report_diagrams.py`, `draft/edgeguard-app/scripts/make_report_figures.py`, và 7 tệp PNG trong `draft/edgeguard-app/reports/figures/report_*.png`.
+  - Đồng bộ quản trị dự án: `docs/progress-log.md`, `scripts/verify_progress_log.py`, `README.md`, `.gitignore`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Bộ kiểm định 7 tầng (`python3 verify_final.py`): **100% PASSED** (Layer 1 - Layer 7; `pytest draft/edgeguard-app/tests -rs -W error::ResourceWarning`: **206 passed, 2 skipped**, 0 `ResourceWarning`).
+  - Kiểm định nhật ký tiến độ (`python3 scripts/verify_progress_log.py`): **PASSED** (reverse chronological order, 0 em-dash, 0 raw LaTeX).
+
+---
+
 ### 🟢 Ngày 28/11/2026: PR #36 - Evaluate Models on Extended CIC Set with Wilson Intervals and Simple Baselines
 * **Mã PR & Issue:** PR #36 (nhánh `feat/phase-07-cam-extended-evaluation`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Nghiên cứu Thực nghiệm Mở rộng & Báo cáo Đối soát Khoa học (Phase 07 - Bùi Thị Mỷ Cẩm 50% phân hệ Edge AI)

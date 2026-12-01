@@ -48,7 +48,7 @@ Mọi đặc tả kỹ thuật, kế hoạch và giao kèo thiết kế được
 Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 📋 **Bản đồ lộ trình tổng thể:** [`plans/plan.md`](./plans/plan.md)
 * 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
-* 📅 **Tiến độ hiện tại (Ngày 28/11/2026):** Phase 00 - 06, 08 (Hoàn tất & Nghiệm thu ✅) | Phase 07 (hạ tầng đo đạc và phần đánh giá mở rộng xong, chờ ký duyệt 🔲) | Phase 09, 10, 11 (Kế hoạch triển khai & Báo cáo cuối kỳ 🔲) | PR #1 - #33, #35 (Merged ✅) | PR #34 (đang mở)
+* 📅 **Tiến độ hiện tại (Ngày 01/12/2026):** Phase 00 - 06, 08 (Hoàn tất ✅) | Phase 07 (đánh giá mở rộng PR #36 ✅) | Phase 09 (bản nháp Markdown báo cáo đồ án PR #43 tại [`4-bao-cao-do-an.md`](./docs/academic/4-bao-cao-do-an.md)) | Phase 10, 11 (Kế hoạch triển khai 🔲)
 * ⚡ **Phase 07 Empirical Benchmark & Stress Profiling:** Hạ tầng `BenchmarkHarness` đo đạc 1,000 runs xen kẽ (Interleaved A/B) xác nhận: Raw Latency FP32 mean 10.96 µs vs INT8 mean 20.37 µs; P95 FP32 14.09 µs vs INT8 25.71 µs (< 1,500 µs SLA nhúng); Pipeline Throughput FP32 42,123.0 fps vs INT8 36,390.1 fps; Dynamic RAM delta FP32 6.12 MB vs INT8 6.50 MB (<= 10.0 MB SLA), tích hợp mục OOD Defense trong `BenchmarkReporter`. Động cơ chịu tải dồn dập `StressProfiler` (10,000 pkts/s target, 7,329.0 pkts/s thực đạt): CPU normal 0.00% (< 1.5%), peak stress 5.80% (<= 25.0%), drop-oldest 62.54% không sập, RAM delta 0.08 MB, xuất JSON chuẩn RFC 8259.
 * 🎯 **Phase 07 Đánh giá mở rộng (phân hệ Edge AI):** `scripts/evaluate_extended.py` đánh giá trên 108,611 luồng CIC chưa dùng kèm khoảng tin cậy Wilson 95% (`reports/phase07_extended_evaluation.json`, mục 6 của `empirical_benchmark_report.md`): ở luật argmax như Phase 04, tỷ lệ báo nhầm 1D-CNN FP32 1.03% [0.97, 1.10], cây quyết định sâu 3 3.45% [3.34, 3.56], ngưỡng `fwd_pkt_len_mean <= 5.25` 10.05%; precision của 1D-CNN chỉ 0.45 do lớp lệch khoảng 117:1. Trên holdout 400 mẫu, 1D-CNN 98.50% và cây 97.75% có khoảng tin cậy chồng lấn. Ở ngưỡng triển khai 0.70 của `InferenceEngine`, báo nhầm giảm còn 0.85% nhưng INT8 bỏ sót 20/922 luồng PortScan so với 13 của FP32 (McNemar p = 0.27, chưa có ý nghĩa thống kê). Notebook `05_latency_memory_benchmark.ipynb` đo độ trễ 5 đợt x 2,000 lượt (INT8/FP32 khoảng 1.7 lần ở trung vị) và RSS tăng thêm (FP32 khoảng 5.6 MB, INT8 khoảng 5.9 đến 6.0 MB qua các lần chạy), biểu đồ 300 DPI tại `reports/figures/`.
 * 🧮 **Phase 04 INT8 Quantization & Export:** Mô hình lượng tử hóa động (`dynamic_quint8`) `edgeguard_int8.onnx` (15.61 KB, trọng số 7,868 B, nén 3.86x trọng số và giảm 50.69% dung lượng tệp so với FP32 31.66 KB), holdout accuracy 98.50% (F1 0.9851), trên 108,611 luồng CIC mở rộng đạt đồng thuận nhãn 99.97% với FP32.
@@ -74,7 +74,7 @@ gantt
     section Sprint 4: Verification & Report
     Phase 07 - Empirical Benchmarking & Profiling (PR #30):active, p7, 2026-11-24, 2026-12-02
     Phase 08 - Test Suite & 7-Layer Verification          :done, p8, 2026-11-24, 2026-11-25
-    Phase 09 - Academic Report (Word UIT)                 :p9, 2026-12-03, 2026-12-09
+    Phase 09 - Academic Report (Word UIT)                 :active, p9, 2026-12-01, 2026-12-09
     Phase 10 - Presentation Slides & Demo Video           :active, p10, 2026-11-24, 2026-12-14
     Phase 11 - Final Packaging & Submission Audit         :active, p11, 2026-11-24, 2026-12-16
 ```
@@ -83,7 +83,9 @@ gantt
 
 | PR | Tiêu đề & Nội dung trọng tâm | Trạng thái | Đóng góp kỹ thuật chính |
 | :---: | :--- | :---: | :--- |
-| **#33** | Execute Final Software Quality Gate, Full 7-Layer Verification, and Release Candidate Build | `Merged` ✅ | Chốt chặn kiểm định phân hệ phần mềm của Thanh: nâng cấp `verify_final.py` 7 tầng chặt chẽ hơn, cách ly `conftest.py` & `notification.py` không `ResourceWarning`, build & mount test thành công `EdgeGuard-macOS-v1.0.0-rc1.dmg` (52.97 MB), gom báo cáo tuần thật trong `build_submit_package.py`, tái đo 1,000 runs benchmark & bảo đảm toàn vẹn chất lượng phần mềm (**183 passed, 1 skipped**; 150 Thanh / 34 Cẩm). |
+| **#43** | Draft the Final Report in Markdown With Figures From Measured Data | `Review` 📝 | Bản nháp đầy đủ 5 chương báo cáo đồ án (`docs/academic/4-bao-cao-do-an.md`, ~9,600 chữ), 3 sơ đồ Graphviz và 4 biểu đồ 300 DPI từ số liệu JSON thực nghiệm (`make_report_diagrams.py`, `make_report_figures.py`), đồng bộ nhật ký tiến độ & kiểm định 206 passed, 2 skipped. |
+| **#36** | Evaluate Models on Extended CIC Set with Wilson Intervals and Simple Baselines | `Merged` ✅ | Đánh giá 1D-CNN FP32/INT8 & 2 baseline trên 108,611 luồng CIC mở rộng kèm khoảng tin cậy Wilson 95% và kiểm định McNemar, Notebook 05 đo độ trễ/RSS 5x2,000 lượt, biểu đồ 300 DPI & 24 unit tests mới (**206 passed, 2 skipped**). |
+| **#33** | Execute Final Software Quality Gate, Full 7-Layer Verification, and Release Candidate Build | `Merged` ✅ | Chốt chặn kiểm định phân hệ phần mềm của Thanh: nâng cấp `verify_final.py` 7 tầng, cách ly `conftest.py` & `notification.py` không `ResourceWarning`, build & mount test `EdgeGuard-macOS-v1.0.0-rc1.dmg` (52.97 MB), **183 passed, 1 skipped**. |
 | **#32** | Establish Automated Attack Replay Engine and Cafe Traffic Simulation for 1080p Demo | `Merged` ✅ | Xây dựng bộ điều phối kịch bản diễn tập 4 phân cảnh (`run_demo_recording_scenario.py`), giả lập lưu lượng Wi-Fi Cafe chân thực (`simulate_cafe_traffic.py`), mở rộng UDP 49152, hướng dẫn quay video 1080p 60fps và kịch bản 5 phút, giải quyết toàn bộ góp ý CI review, 170/170 tests pass. |
 | **#30** | Implement High-Load Stress Profiling, Latency Percentiles, and Benchmark Matrix Synthesis | `Merged` ✅ | Nâng cấp đo đạc phân vị xen kẽ (12.39 us), kiểm thử dồn dập 10,000 pkts/s (CPU 2.50%, RAM delta 0.06 MB), mô phỏng Concurrent Producer-Consumer chứng minh drop-oldest, xuất JSON RFC 8259, 155/155 tests pass. |
 | **#29** | Implement Dynamic Interface Watcher, Socket Hardening, and Non-Root BPF Helper | `Merged` ✅ | Thiết kế `DynamicInterfaceWatcher`, gia cố `PacketSniffer` chống carrier loss không deadlock, script cấp quyền BPF macOS, 146/146 tests pass. |
@@ -105,10 +107,6 @@ gantt
 | **#13** | Add Feature Ablation Study and TCP Flag Robustness Check for Phase 02 | `Merged` ✅ | Nghiên cứu thực nghiệm Feature Ablation (Random Forest F1 = 0.9955) và kiểm thử độ bền cờ TCP Stress Test, nghiệm thu Phase 02. |
 | **#11** | Implement Scapy Packet Sniffer and Thread-Safe Ring Buffer for EdgeGuard NIDS | `Merged` ✅ | Module bắt gói tin Scapy Raw Socket Sniffer và Ring Buffer Drop-Oldest 1,000 gói tin, hoàn thành sớm Phase 05. |
 | **#10** | Implement 15-Dim On-Device Flow Extractor and Log1p Normalization Pipeline | `Merged` ✅ | Trích xuất 15 đặc trưng luồng mạng on-device và chuẩn hóa `log1p` (`flow_extractor.py`), 7/7 tests passed. |
-| **#8** | Implement 7-Week Academic Implementation Schedule and Synchronize Official Excel Workbook | `Merged` ✅ | Kế hoạch thực hiện 7 tuần chi tiết đồng bộ bảng tính Excel CITD (`CE340_Ke_hoach_thuc_hien.xlsx`). |
-| **#7** | Implement Detailed Academic Proposal for EdgeGuard NIDS | `Merged` ✅ | Đề cương chi tiết đồ án chuẩn UIT (`CE340_De_cuong_chi_tiet.docx`). |
-| **#2** | Add Balanced CIC-IDS2017 PortScan Dataset and Close Phase 01 | `Merged` ✅ | Thu thập và làm sạch tập dữ liệu chuẩn CIC-IDS2017 2,000 mẫu cân bằng, hoàn tất Phase 01. |
-| **#1** | Restructure 12-Phase Project Lifecycle, Establish SSOT Documentation, and Implement 6-Layer Verifier | `Merged` ✅ | Thiết lập kiến trúc 12 Phase, config môi trường, kiểm định 6 tầng và CI/CD, hoàn tất Phase 00. |
 
 ---
 
