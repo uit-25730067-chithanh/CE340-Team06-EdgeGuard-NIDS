@@ -97,6 +97,7 @@ ce340/assignments/final_exam/
   - tiêu chí độ trễ ghi đúng < 2.0 ms theo đề (trước ghi < 1.5 ms); ô chênh lệch RAM ghi +0.38 MB (INT8 tốn thêm, trước ghi -0.38 MB); ghi rõ 50.69% là mức giảm của tệp ONNX (trọng số giảm 3.86x, Phase 04);
   - mẫu CPU "nền" 0.00% chỉ đo tiến trình benchmark đang ngủ 0.2 s nên đổi nhãn; tiêu chí CPU được đo trên chính ứng dụng bằng `scripts/measure_live_cpu.py` (`reports/phase07_live_cpu.json`); sau bản sửa thời điểm phân loại luồng (Phase 06) đo lại được 2.35% một lõi, không đạt < 1.5% theo một lõi;
   - báo cáo dựng lại được nguyên văn từ JSON, khóa bằng `tests/test_phase07_live_cpu.py` (5 tests).
+- [x] Thí nghiệm bổ sung đánh đổi tăng cường RTT (`scripts/rtt_augmentation_experiment.py` -> `reports/rtt_augmentation_experiment.json`, không thay đổi mô hình đang triển khai): 3 cấu hình (gốc; nhẹ: 1 bản sao tới 15 ms; mạnh: 3 bản sao tới 40 ms) x 5 seed huấn luyện FP32 trong bộ nhớ. Tăng cường nhẹ đạt báo nhầm TB 1.24% (gốc 1.11%), 4/5 seed phát hiện dò cổng đóng tới 30 ms; tăng cường mạnh đẩy báo nhầm lên 1.77%. Giới hạn RTT của mô hình triển khai không đổi (`xfail` trong `test_flow_classification_e2e.py`).
 
 ---
 
