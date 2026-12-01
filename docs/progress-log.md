@@ -12,6 +12,25 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 01/12/2026: PR #39 - Add Week 6 Progress Report
+* **Mã PR & Issue:** PR #39 (nhánh `docs/cam-weekly-report-week-06`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Hệ thống Báo cáo Tiến độ Tuần Định kỳ (Phase 02 `edgeguard-nids-academic-reporting-and-drive-sync` - Tuần 6), hạn nộp 05/12/2026
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Hoàn thiện Báo cáo Tiến độ Tuần 6 (25/11/2026 - 01/12/2026) dưới dạng Markdown SSOT (`docs/academic/3.6-bao-cao-tuan-6.md`) và bản Word nộp Google Drive (`docs/weekly-reports/3.6-bao-cao-tuan-6.docx`) sinh bằng `scripts/generate_weekly_docx.py`.
+  - Tổng hợp kết quả tuần 6: kiểm thử luồng phân loại đầu cuối và sửa thời điểm phân loại luồng, đánh giá mở rộng kèm khoảng tin cậy Wilson 95%, notebook 05, rà soát báo cáo benchmark và đo CPU trên chính ứng dụng, thí nghiệm tăng cường RTT, hạ tầng video demo và bản thử nghiệm `v1.0.0-rc1`, kiểm định 7 tầng trên Windows.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 (Review của Đặng Chí Thanh, chuẩn hóa biểu mẫu): đổi ngày lập báo cáo từ `05/12/2026` (ngày trong tương lai) về `01/12/2026`, thống nhất nhãn `Tên đồ án:` giữa Markdown và Word (`scripts/weekly_docx_lib.py`, `scripts/generate_weekly_docx.py` vẫn nhận nhãn cũ `Tên đề tài:` của các tuần trước), đánh dấu hoàn thành Tuần 6 trong `phase-02-weekly-progress-reports.md`.
+  - Vòng 2 (Số liệu khớp nhánh chính): báo cáo dẫn kết quả của PR #37, #38 và #40 nên PR được cập nhật sau khi ba PR này hợp nhất. Sửa trạng thái Phase 07 về đang thực hiện (tiêu chí CPU một lõi chưa đạt) thay vì đã nghiệm thu, số mục kiểm thử 253 (250 passed, 2 skipped, 1 xfailed), 36 test luồng phân loại, bổ sung mục 3.7 về thí nghiệm tăng cường RTT, phần việc review của Đặng Chí Thanh.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Báo cáo tuần 6: `docs/academic/3.6-bao-cao-tuan-6.md`, `docs/weekly-reports/3.6-bao-cao-tuan-6.docx`.
+  - Hỗ trợ nhãn `Tên đồ án:` trong công cụ sinh báo cáo tuần: `scripts/weekly_docx_lib.py`, `scripts/generate_weekly_docx.py`.
+  - Đồng bộ `docs/progress-log.md`, `plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-02-weekly-progress-reports.md`, `README.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `python3 scripts/generate_weekly_docx.py 6`: `.docx` khớp `.md`; sinh lại báo cáo tuần 5 với nhãn cũ vẫn đạt.
+  - Mọi số liệu trong báo cáo đối chiếu với `reports/*.json` trên nhánh; `verify_final.py` 7/7 tầng (250 passed, 2 skipped, 1 xfailed); `verify_progress_log.py` đạt.
+
 ### 🟢 Ngày 01/12/2026: PR #40 - Analyze RTT Augmentation Trade-off Without Changing the Deployed Model
 * **Mã PR & Issue:** PR #40 (nhánh `feat/phase-07-cam-rtt-augmentation-experiment`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Thí nghiệm bổ sung đánh đổi tăng cường RTT cho Phase 07 (không thay đổi mô hình đang triển khai)
