@@ -58,7 +58,31 @@ def parse_summary(stdout: str) -> dict:
 
 
 def _tree(root: psutil.Process):
-    return [root] + root.children(recursive=True)
+    try:
+        return [root] + root.children(recursive=True)
+    except psutil.NoSuchProcess:
+        return []
+
+
+def _refresh_tree(root_pid: int, tracked: dict) -> list:
+    """Làm mới danh sách tiến trình con đang chạy, giữ state cpu_percent của tiến trình còn sống."""
+    try:
+        current = _tree(psutil.Process(root_pid))
+    except psutil.NoSuchProcess:
+        return []
+    live_pids = set()
+    for p in current:
+        live_pids.add(p.pid)
+        if p.pid not in tracked:
+            try:
+                p.cpu_percent(None)
+                tracked[p.pid] = p
+            except psutil.NoSuchProcess:
+                pass
+    for pid in list(tracked):
+        if pid not in live_pids:
+            tracked.pop(pid, None)
+    return [tracked[pid] for pid in live_pids if pid in tracked]
 
 
 def measure(duration: int, warmup: float, mode: str) -> dict:
@@ -69,19 +93,25 @@ def measure(duration: int, warmup: float, mode: str) -> dict:
     log = tempfile.TemporaryFile()
     child = subprocess.Popen(cmd, cwd=APP_DIR, env=env, stdout=log, stderr=subprocess.STDOUT)
     time.sleep(warmup)
-    procs = _tree(psutil.Process(child.pid))
-    for p in procs:
-        p.cpu_percent(None)
+    tracked = {}
+    _refresh_tree(child.pid, tracked)
     samples, rss = [], []
     while child.poll() is None:
         time.sleep(1.0)
-        try:
-            cpu = sum(p.cpu_percent(None) for p in procs)
-            mem = max(p.memory_info().rss for p in procs) / 1048576
-        except psutil.NoSuchProcess:
+        procs = _refresh_tree(child.pid, tracked)
+        if not procs:
             break
-        samples.append(cpu)
-        rss.append(mem)
+        cpu, mem, sampled = 0.0, 0.0, 0
+        for p in procs:
+            try:
+                cpu += p.cpu_percent(None)
+                mem = max(mem, p.memory_info().rss / 1048576)
+                sampled += 1
+            except psutil.NoSuchProcess:
+                tracked.pop(p.pid, None)
+        if sampled:
+            samples.append(cpu)
+            rss.append(mem)
     child.wait()
     log.seek(0)
     out = log.read().decode("utf-8", "replace")

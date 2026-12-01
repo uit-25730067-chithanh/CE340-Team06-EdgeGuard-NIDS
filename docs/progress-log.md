@@ -35,6 +35,44 @@
 
 ---
 
+### 🟢 Ngày 01/12/2026: PR #42 - Add Executed Notebooks for Feature Selection and 1D-CNN Training
+* **Mã PR & Issue:** PR #42 (nhánh `feat/phase-02-03-executed-notebooks`, commit `9017386`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 2 / Bổ sung cặp Jupyter Notebook thực thi cho Phase 02 và Phase 03
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Hoàn thiện hai notebook 02 và 03 vốn đã được liệt kê trong `notebooks/README.md` từ PR #1 nhưng trước đó chỉ thực thi qua script (`scripts/run_feature_ablation.py`, `scripts/train_baseline_fp32.py`).
+  - Trình bày lại và kiểm chứng kết quả Phase 02, Phase 03 bằng chính hàm của script, xuất biểu đồ báo cáo mà không ghi đè mô hình hay tệp kết quả cũ.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Notebook 02 (`02_feature_selection_ablation_80_vs_15.ipynb`, 8/8 nhận định tự kiểm đạt): tính lại 4 cấu hình 15 chiều từ `data/processed/features_15_dim.csv` khớp bảng Phase 02, bổ sung bảng chi phí phần cứng (`512n + 946` tham số, `1328n + 64` phép nhân cộng) và sửa diễn đạt độ lệch chuẩn của MLP.
+  - Notebook 03 (`03_model_training_1dcnn.ipynb`, 7/7 nhận định tự kiểm đạt): huấn luyện lại trong bộ nhớ (lệch xác suất tối đa `4.8e-07` so với `edgeguard_fp32.onnx`), bổ sung bảng từng lớp (7,602 tham số, 17,328 phép nhân cộng) và ma trận nhầm lẫn holdout tại argmax (98.50%) và ngưỡng 0.70 (98.75%).
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `draft/edgeguard-app/notebooks/02_feature_selection_ablation_80_vs_15.ipynb`, `03_model_training_1dcnn.ipynb`, `notebooks/README.md`, `.gitignore`.
+  - Biểu đồ báo cáo: `reports/figures/phase02_ablation_f1.png`, `phase02_input_dim_cost.png`, `phase03_training_and_confusion.png`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `verify_final.py` (Windows 11, Python 3.12, `PYTHONUTF8=1`): 7/7 tầng, 206 passed, 2 skipped; `scripts/doc_scout.py` đạt.
+  - Cả hai notebook đã chạy lại từ đầu với toàn bộ ô tự kiểm đạt; không có tệp lớn hơn 50MB.
+
+### 🟢 Ngày 01/12/2026: PR #37 - Ground Benchmark Report in Measurements and Close Phases 07 and 08
+* **Mã PR & Issue:** PR #37 (nhánh `fix/phase-07-cam-benchmark-report-closure`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Ký duyệt báo cáo benchmark (Phase 07), ký duyệt test suite (Phase 08), kiểm thử luồng phân loại đầu cuối (kế hoạch Tuần 6)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Đối chiếu từng số của `reports/empirical_benchmark_report.md` với các file JSON trước khi ký duyệt mục cuối của Phase 07.
+  - Kiểm thử luồng phân loại từ đầu đến cuối qua `TrayApp` thật để kiểm chứng điểm khác kế hoạch về thời điểm phân loại luồng.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Bỏ dòng RSS "~95 - 105 MB" viết cứng, sửa nhãn tiêu chí độ trễ về < 2.0 ms, sửa dấu chênh lệch RAM, ghi rõ 50.69% là của tệp ONNX; mẫu CPU "nền" 0.00% chỉ đo tiến trình đang ngủ nên đo lại trên chính ứng dụng bằng `scripts/measure_live_cpu.py`.
+  - Sửa `verify_final.py` đọc output bước con bằng UTF-8 (tầng 5 crash trên Windows).
+  - Kiểm thử luồng phân loại phát hiện hai lỗi (cảnh báo nhầm do phân loại giữa chừng, giới hạn RTT của mô hình), ghi thành `xfail(strict=True)` để theo dõi xử lý ở PR kế tiếp.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `src/engine/benchmark_reporter.py`, `scripts/measure_live_cpu.py`, `reports/phase07_live_cpu.json`, `reports/empirical_benchmark_report.md`, `verify_final.py`.
+  - `scripts/flow_replay_lib.py`, `scripts/evaluate_flow_classification.py`, `reports/flow_classification_e2e.json`, `tests/test_phase07_live_cpu.py`, `tests/test_flow_classification_e2e.py`.
+  - Phase 07 và Phase 08 `passed`, `README.md`, `plans/edgeguard-nids-full-submit/`, mục nhật ký PR #37 và PR #42.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `pytest -W error::ResourceWarning`: 225 passed, 2 skipped, 2 xfailed trên 229 mục; `verify_final.py` 7/7 tầng với `PYTHONIOENCODING=utf-8`.
+  - Thử đột biến cho báo cáo và chính sách đánh giá luồng: tất cả bị test bắt.
+
 ### 🟢 Ngày 28/11/2026: PR #36 - Evaluate Models on Extended CIC Set with Wilson Intervals and Simple Baselines
 * **Mã PR & Issue:** PR #36 (nhánh `feat/phase-07-cam-extended-evaluation`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Nghiên cứu Thực nghiệm Mở rộng & Báo cáo Đối soát Khoa học (Phase 07 - Bùi Thị Mỷ Cẩm 50% phân hệ Edge AI)
@@ -878,4 +916,4 @@
 | **PR #31** | `Finalize Extended Benchmark, Wilson Confidence Intervals, and Notebook 05` | `feat/phase-07-cam-ablation-benchmark` | Bùi Thị Mỷ Cẩm (`25730013`) | 24/11/2026 | Đóng chưa hợp nhất (Closed unmerged lúc 11:12:50Z) khi đang tách phần nghiên cứu thực nghiệm Phase 07; phân hệ Thanh được tách riêng tại PR #30 (Merged), còn phân hệ Cẩm (Notebook 05, Wilson CI 108,611 luồng, Decision Tree baseline) sẽ mở PR thay thế để hoàn thiện trước khi đóng Phase 07. |
 
 > **Quy chế kiểm toán Phụ lục (Audit Protocol):**
-> Tổng kiểm kê kho GitHub ghi nhận 33 PR đã tạo: 32 PR đã hợp nhất (`MERGED`: PR #1 - #30, PR #32, PR #33) và 1 PR đã đóng chưa hợp nhất (`CLOSED`: PR #31). Tuyệt đối cấm đưa PR đã đóng vào danh mục Merged ở phần thân chính.
+> Tổng kiểm kê kho GitHub ngày 01/12/2026 ghi nhận 39 PR đã tạo: 35 PR đã hợp nhất (`MERGED`: PR #1 - #30, PR #32 - #36), 1 PR đã đóng chưa hợp nhất (`CLOSED`: PR #31) và 3 PR đang mở (`OPEN`: PR #37 - #39). Tuyệt đối cấm đưa PR đã đóng vào danh mục Merged ở phần thân chính.
