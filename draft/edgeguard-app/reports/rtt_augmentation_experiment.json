@@ -1,0 +1,483 @@
+{
+  "threshold": 0.7,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "probe_rtts_ms": [
+    1,
+    5,
+    10,
+    20,
+    30,
+    50
+  ],
+  "configs": {
+    "baseline": {
+      "k": 0,
+      "rtt_hi_ms": 0.0,
+      "summary": {
+        "holdout_accuracy": {
+          "mean": 0.9875,
+          "std": 0.0017677669529663704
+        },
+        "extended_fpr": {
+          "mean": 0.01109119780107532,
+          "std": 0.003660207190527629
+        },
+        "extended_recall": {
+          "mean": 0.9872017353579177,
+          "std": 0.0035478150181770195
+        },
+        "max_rtt_ms_closed_detected": {
+          "mean": 0.8,
+          "std": 0.4472135954999579
+        },
+        "p_closed_probe_by_rtt_mean": [
+          0.8005,
+          0.1517,
+          0.0926,
+          0.0382,
+          0.0191,
+          0.0069
+        ],
+        "seeds_detecting_closed_by_rtt": [
+          4,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "extended_fpr_range": [
+          0.00813453556073508,
+          0.016798373092887852
+        ]
+      },
+      "runs": [
+        {
+          "seed": 42,
+          "augmented_rows": 0,
+          "holdout_accuracy": 0.9875,
+          "extended_fp": 911,
+          "extended_benign": 107689,
+          "extended_tp": 909,
+          "extended_portscan": 922,
+          "extended_fpr": 0.008459545543184541,
+          "extended_recall": 0.9859002169197397,
+          "p_closed_probe_by_rtt": [
+            0.9254,
+            0.6862,
+            0.4603,
+            0.1911,
+            0.0957,
+            0.0347
+          ],
+          "p_open_connect_probe_50ms": 0.9778,
+          "p_benign_https_end_max": 0.0,
+          "max_rtt_ms_closed_detected": 1
+        },
+        {
+          "seed": 43,
+          "augmented_rows": 0,
+          "holdout_accuracy": 0.985,
+          "extended_fp": 1809,
+          "extended_benign": 107689,
+          "extended_tp": 916,
+          "extended_portscan": 922,
+          "extended_fpr": 0.016798373092887852,
+          "extended_recall": 0.9934924078091106,
+          "p_closed_probe_by_rtt": [
+            0.9198,
+            0.0196,
+            0.0016,
+            0.0001,
+            0.0,
+            0.0
+          ],
+          "p_open_connect_probe_50ms": 0.9969,
+          "p_benign_https_end_max": 0.0019,
+          "max_rtt_ms_closed_detected": 1
+        },
+        {
+          "seed": 44,
+          "augmented_rows": 0,
+          "holdout_accuracy": 0.99,
+          "extended_fp": 1012,
+          "extended_benign": 107689,
+          "extended_tp": 909,
+          "extended_portscan": 922,
+          "extended_fpr": 0.009397431492538699,
+          "extended_recall": 0.9859002169197397,
+          "p_closed_probe_by_rtt": [
+            0.7726,
+            0.028,
+            0.0005,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p_open_connect_probe_50ms": 0.8501,
+          "p_benign_https_end_max": 0.0,
+          "max_rtt_ms_closed_detected": 1
+        },
+        {
+          "seed": 45,
+          "augmented_rows": 0,
+          "holdout_accuracy": 0.9875,
+          "extended_fp": 1364,
+          "extended_benign": 107689,
+          "extended_tp": 909,
+          "extended_portscan": 922,
+          "extended_fpr": 0.01266610331603042,
+          "extended_recall": 0.9859002169197397,
+          "p_closed_probe_by_rtt": [
+            0.4228,
+            0.0007,
+            0.0001,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p_open_connect_probe_50ms": 0.9427,
+          "p_benign_https_end_max": 0.0047,
+          "max_rtt_ms_closed_detected": 0
+        },
+        {
+          "seed": 46,
+          "augmented_rows": 0,
+          "holdout_accuracy": 0.9875,
+          "extended_fp": 876,
+          "extended_benign": 107689,
+          "extended_tp": 908,
+          "extended_portscan": 922,
+          "extended_fpr": 0.00813453556073508,
+          "extended_recall": 0.9848156182212582,
+          "p_closed_probe_by_rtt": [
+            0.962,
+            0.0241,
+            0.0007,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p_open_connect_probe_50ms": 0.843,
+          "p_benign_https_end_max": 0.0,
+          "max_rtt_ms_closed_detected": 1
+        }
+      ]
+    },
+    "mild_k1_15ms": {
+      "k": 1,
+      "rtt_hi_ms": 15.0,
+      "summary": {
+        "holdout_accuracy": {
+          "mean": 0.9855,
+          "std": 0.00670820393249939
+        },
+        "extended_fpr": {
+          "mean": 0.012389380530973451,
+          "std": 0.003760488148328868
+        },
+        "extended_recall": {
+          "mean": 0.9850325379609546,
+          "std": 0.006747215190887546
+        },
+        "max_rtt_ms_closed_detected": {
+          "mean": 36.0,
+          "std": 21.908902300206645
+        },
+        "p_closed_probe_by_rtt_mean": [
+          0.8126,
+          0.8712,
+          0.8553,
+          0.8093,
+          0.7847,
+          0.7341
+        ],
+        "seeds_detecting_closed_by_rtt": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          3
+        ],
+        "extended_fpr_range": [
+          0.009035277512095014,
+          0.01872057498908895
+        ]
+      },
+      "runs": [
+        {
+          "seed": 42,
+          "augmented_rows": 686,
+          "holdout_accuracy": 0.975,
+          "extended_fp": 1160,
+          "extended_benign": 107689,
+          "extended_tp": 898,
+          "extended_portscan": 922,
+          "extended_fpr": 0.010771759418324992,
+          "extended_recall": 0.9739696312364425,
+          "p_closed_probe_by_rtt": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.9999,
+            0.9996
+          ],
+          "p_open_connect_probe_50ms": 0.9996,
+          "p_benign_https_end_max": 0.0002,
+          "max_rtt_ms_closed_detected": 50
+        },
+        {
+          "seed": 43,
+          "augmented_rows": 686,
+          "holdout_accuracy": 0.99,
+          "extended_fp": 973,
+          "extended_benign": 107689,
+          "extended_tp": 909,
+          "extended_portscan": 922,
+          "extended_fpr": 0.009035277512095014,
+          "extended_recall": 0.9859002169197397,
+          "p_closed_probe_by_rtt": [
+            0.0633,
+            0.3561,
+            0.2773,
+            0.094,
+            0.1209,
+            0.188
+          ],
+          "p_open_connect_probe_50ms": 0.9984,
+          "p_benign_https_end_max": 0.0001,
+          "max_rtt_ms_closed_detected": 0
+        },
+        {
+          "seed": 44,
+          "augmented_rows": 686,
+          "holdout_accuracy": 0.985,
+          "extended_fp": 1162,
+          "extended_benign": 107689,
+          "extended_tp": 909,
+          "extended_portscan": 922,
+          "extended_fpr": 0.010790331417322104,
+          "extended_recall": 0.9859002169197397,
+          "p_closed_probe_by_rtt": [
+            0.9997,
+            0.9998,
+            0.9992,
+            0.9532,
+            0.8058,
+            0.506
+          ],
+          "p_open_connect_probe_50ms": 1.0,
+          "p_benign_https_end_max": 0.0,
+          "max_rtt_ms_closed_detected": 30
+        },
+        {
+          "seed": 45,
+          "augmented_rows": 686,
+          "holdout_accuracy": 0.9925,
+          "extended_fp": 1360,
+          "extended_benign": 107689,
+          "extended_tp": 910,
+          "extended_portscan": 922,
+          "extended_fpr": 0.012628959318036197,
+          "extended_recall": 0.9869848156182213,
+          "p_closed_probe_by_rtt": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.9998
+          ],
+          "p_open_connect_probe_50ms": 0.9915,
+          "p_benign_https_end_max": 0.1507,
+          "max_rtt_ms_closed_detected": 50
+        },
+        {
+          "seed": 46,
+          "augmented_rows": 686,
+          "holdout_accuracy": 0.985,
+          "extended_fp": 2016,
+          "extended_benign": 107689,
+          "extended_tp": 915,
+          "extended_portscan": 922,
+          "extended_fpr": 0.01872057498908895,
+          "extended_recall": 0.9924078091106291,
+          "p_closed_probe_by_rtt": [
+            1.0,
+            1.0,
+            0.9999,
+            0.9992,
+            0.9967,
+            0.9769
+          ],
+          "p_open_connect_probe_50ms": 1.0,
+          "p_benign_https_end_max": 0.0,
+          "max_rtt_ms_closed_detected": 50
+        }
+      ]
+    },
+    "strong_k3_40ms": {
+      "k": 3,
+      "rtt_hi_ms": 40.0,
+      "summary": {
+        "holdout_accuracy": {
+          "mean": 0.9844999999999999,
+          "std": 0.004107919181288746
+        },
+        "extended_fpr": {
+          "mean": 0.017699115044247787,
+          "std": 0.0031692682322248724
+        },
+        "extended_recall": {
+          "mean": 0.9893709327548807,
+          "std": 0.005052414186052988
+        },
+        "max_rtt_ms_closed_detected": {
+          "mean": 40.0,
+          "std": 22.360679774997898
+        },
+        "p_closed_probe_by_rtt_mean": [
+          0.8021,
+          0.8,
+          0.8001,
+          0.8,
+          0.7998,
+          0.7997
+        ],
+        "seeds_detecting_closed_by_rtt": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "extended_fpr_range": [
+          0.012127515345114172,
+          0.01970489093593589
+        ]
+      },
+      "runs": [
+        {
+          "seed": 42,
+          "augmented_rows": 2058,
+          "holdout_accuracy": 0.98,
+          "extended_fp": 1975,
+          "extended_benign": 107689,
+          "extended_tp": 905,
+          "extended_portscan": 922,
+          "extended_fpr": 0.018339849009648152,
+          "extended_recall": 0.9815618221258134,
+          "p_closed_probe_by_rtt": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "p_open_connect_probe_50ms": 1.0,
+          "p_benign_https_end_max": 0.0,
+          "max_rtt_ms_closed_detected": 50
+        },
+        {
+          "seed": 43,
+          "augmented_rows": 2058,
+          "holdout_accuracy": 0.9825,
+          "extended_fp": 2113,
+          "extended_benign": 107689,
+          "extended_tp": 915,
+          "extended_portscan": 922,
+          "extended_fpr": 0.019621316940448885,
+          "extended_recall": 0.9924078091106291,
+          "p_closed_probe_by_rtt": [
+            0.0132,
+            0.0016,
+            0.0014,
+            0.0011,
+            0.0004,
+            0.0002
+          ],
+          "p_open_connect_probe_50ms": 1.0,
+          "p_benign_https_end_max": 0.0004,
+          "max_rtt_ms_closed_detected": 0
+        },
+        {
+          "seed": 44,
+          "augmented_rows": 2058,
+          "holdout_accuracy": 0.9825,
+          "extended_fp": 1306,
+          "extended_benign": 107689,
+          "extended_tp": 910,
+          "extended_portscan": 922,
+          "extended_fpr": 0.012127515345114172,
+          "extended_recall": 0.9869848156182213,
+          "p_closed_probe_by_rtt": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "p_open_connect_probe_50ms": 1.0,
+          "p_benign_https_end_max": 0.0,
+          "max_rtt_ms_closed_detected": 50
+        },
+        {
+          "seed": 45,
+          "augmented_rows": 2058,
+          "holdout_accuracy": 0.99,
+          "extended_fp": 2122,
+          "extended_benign": 107689,
+          "extended_tp": 916,
+          "extended_portscan": 922,
+          "extended_fpr": 0.01970489093593589,
+          "extended_recall": 0.9934924078091106,
+          "p_closed_probe_by_rtt": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "p_open_connect_probe_50ms": 1.0,
+          "p_benign_https_end_max": 0.001,
+          "max_rtt_ms_closed_detected": 50
+        },
+        {
+          "seed": 46,
+          "augmented_rows": 2058,
+          "holdout_accuracy": 0.9875,
+          "extended_fp": 2014,
+          "extended_benign": 107689,
+          "extended_tp": 915,
+          "extended_portscan": 922,
+          "extended_fpr": 0.018702002990091837,
+          "extended_recall": 0.9924078091106291,
+          "p_closed_probe_by_rtt": [
+            0.9973,
+            0.9984,
+            0.9989,
+            0.9989,
+            0.9988,
+            0.9984
+          ],
+          "p_open_connect_probe_50ms": 1.0,
+          "p_benign_https_end_max": 0.0,
+          "max_rtt_ms_closed_detected": 50
+        }
+      ]
+    }
+  },
+  "note": "FP32 retrained in memory only; deployed models/ are unchanged. Probes are synthetic scapy flows."
+}
