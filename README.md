@@ -83,6 +83,7 @@ gantt
 
 | PR | Tiêu đề & Nội dung trọng tâm | Trạng thái | Đóng góp kỹ thuật chính |
 | :---: | :--- | :---: | :--- |
+| **#39** | Add Week 6 Progress Report | `Open` 🔄 | Báo cáo tiến độ Tuần 6 (`3.6-bao-cao-tuan-6.md` & `.docx`), tổng kết kiểm thử E2E luồng phân loại, đánh giá mở rộng Wilson CI, notebook 05, rà soát benchmark, đo CPU trực tiếp, hạ tầng video demo và kiểm định 7 tầng. |
 | **#33** | Execute Final Software Quality Gate, Full 7-Layer Verification, and Release Candidate Build | `Merged` ✅ | Chốt chặn kiểm định phân hệ phần mềm của Thanh: nâng cấp `verify_final.py` 7 tầng chặt chẽ hơn, cách ly `conftest.py` & `notification.py` không `ResourceWarning`, build & mount test thành công `EdgeGuard-macOS-v1.0.0-rc1.dmg` (52.97 MB), gom báo cáo tuần thật trong `build_submit_package.py`, tái đo 1,000 runs benchmark & bảo đảm toàn vẹn chất lượng phần mềm (**183 passed, 1 skipped**; 150 Thanh / 34 Cẩm). |
 | **#32** | Establish Automated Attack Replay Engine and Cafe Traffic Simulation for 1080p Demo | `Merged` ✅ | Xây dựng bộ điều phối kịch bản diễn tập 4 phân cảnh (`run_demo_recording_scenario.py`), giả lập lưu lượng Wi-Fi Cafe chân thực (`simulate_cafe_traffic.py`), mở rộng UDP 49152, hướng dẫn quay video 1080p 60fps và kịch bản 5 phút, giải quyết toàn bộ góp ý CI review, 170/170 tests pass. |
 | **#30** | Implement High-Load Stress Profiling, Latency Percentiles, and Benchmark Matrix Synthesis | `Merged` ✅ | Nâng cấp đo đạc phân vị xen kẽ (12.39 us), kiểm thử dồn dập 10,000 pkts/s (CPU 2.50%, RAM delta 0.06 MB), mô phỏng Concurrent Producer-Consumer chứng minh drop-oldest, xuất JSON RFC 8259, 155/155 tests pass. |
@@ -140,7 +141,6 @@ CE340-Team06-EdgeGuard-NIDS/
 ```
 
 ---
-
 ## ⚡ Hướng Dẫn Vận Hành Nhanh (Quickstart)
 
 ### 1. Cài Đặt Môi Trường
@@ -196,6 +196,5 @@ Gói nghiệm thu chính thức của nhóm được đóng gói tự động th
 * 📋 **`SUBMIT.md`:** Hồ sơ tổng quan nghiệm thu đề tài.
 
 **Quy tắc Git Clean:** Thư mục `submit/` trên Git **CHỈ ĐƯỢC CHỨA DUY NHẤT** [`submit/README.md`](./submit/README.md). Tệp nén `.zip` được sinh on-demand qua `build_submit_package.py`, script chỉ copy tệp thật khi tồn tại, tuyệt đối không sinh file dummy/stub rác.
-
 * 📋 **Quy cách & Kế hoạch:** [`submit/README.md`](./submit/README.md) | [Phase 11: Final Packaging & Submission Audit](./plans/edgeguard-nids-full-submit/phase-11-submit-packaging-and-audit.md) (`python3 build_submit_package.py`)
 

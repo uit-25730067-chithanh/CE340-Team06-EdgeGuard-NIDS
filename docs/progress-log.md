@@ -12,6 +12,28 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 01/12/2026: PR #39 - Add Week 6 Progress Report
+* **Mã PR & Issue:** PR #39 (nhánh `docs/cam-weekly-report-week-06`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Hệ thống Báo cáo Tiến độ Tuần Định kỳ (Phase 02 `edgeguard-nids-academic-reporting-and-drive-sync` - Tuần 6)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Hoàn thiện Báo cáo Tiến độ Tuần 6 (giai đoạn 25/11/2026 - 01/12/2026) dưới dạng Markdown SSOT (`docs/academic/3.6-bao-cao-tuan-6.md`) và biên dịch bản Word nộp Google Drive (`docs/weekly-reports/3.6-bao-cao-tuan-6.docx`) bằng `scripts/generate_weekly_docx.py`.
+  - Tổng hợp kết quả thực nghiệm tuần 6: kiểm thử E2E luồng phân loại và sửa thời điểm phân loại luồng khi kết thúc, đánh giá mở rộng trên 108,611 luồng kèm khoảng tin cậy Wilson 95% và hai mốc so sánh, notebook 05 đo độ trễ/bộ nhớ, rà soát báo cáo benchmark và đo tải CPU thực tế của ứng dụng (`scripts/measure_live_cpu.py`), hạ tầng quay video demo và bản thử nghiệm `v1.0.0-rc1`, cùng kết quả kiểm định 7 tầng trên Windows.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 (Khởi tạo & Biên dịch): Soạn thảo báo cáo tuần 6 theo đúng biểu mẫu 4 mục, sinh bản `.docx` khớp 100% nội dung Markdown và kiểm tra không có lỗi chính tả, em-dash hay ký pháp LaTeX thô.
+  - Vòng 2 (Chuẩn hóa Review & Đồng bộ SSOT): Cập nhật ngày ký duyệt từ `05/12/2026` về `01/12/2026`, đồng bộ nhãn `Tên đồ án:` giữa Markdown SSOT và biểu mẫu Word (`scripts/weekly_docx_lib.py`, `scripts/generate_weekly_docx.py`), bổ sung entry PR #39 vào `docs/progress-log.md`, cập nhật `scripts/verify_progress_log.py`, đánh dấu hoàn thành Tuần 6 trong `phase-02-weekly-progress-reports.md` và đồng bộ `README.md`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Báo cáo tuần 6 SSOT & Word: `docs/academic/3.6-bao-cao-tuan-6.md`, `docs/weekly-reports/3.6-bao-cao-tuan-6.docx`.
+  - Hỗ trợ nhãn `Tên đồ án:` trong công cụ sinh báo cáo tuần: `scripts/weekly_docx_lib.py`, `scripts/generate_weekly_docx.py`.
+  - Đồng bộ nhật ký, kế hoạch & cổng thông tin: `docs/progress-log.md`, `scripts/verify_progress_log.py`, `plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-02-weekly-progress-reports.md`, `README.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Sinh và đối soát file Word (`python3 scripts/generate_weekly_docx.py 6`): `[OK] 3.6-bao-cao-tuan-6.docx (21.4 KB) khớp 3.6-bao-cao-tuan-6.md`.
+  - Kiểm định nhật ký tiến độ (`python3 scripts/verify_progress_log.py`): **PASSED**.
+  - Kiểm định 7 tầng (`python3 verify_final.py`): **100% PASSED** (7/7 layers, 206 passed, 2 skipped).
+
+---
+
 ### 🟢 Ngày 28/11/2026: PR #36 - Evaluate Models on Extended CIC Set with Wilson Intervals and Simple Baselines
 * **Mã PR & Issue:** PR #36 (nhánh `feat/phase-07-cam-extended-evaluation`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Nghiên cứu Thực nghiệm Mở rộng & Báo cáo Đối soát Khoa học (Phase 07 - Bùi Thị Mỷ Cẩm 50% phân hệ Edge AI)

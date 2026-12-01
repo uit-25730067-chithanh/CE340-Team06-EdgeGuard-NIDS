@@ -15,7 +15,8 @@ except ImportError:
 
 BASE_PT = 13.0
 TOKEN = re.compile(r"(\*\*.+?\*\*|`[^`]+`|\*[^*\n]+\*)")
-REQUIRED_META = {"Học phần", "Giảng viên hướng dẫn", "Tên đề tài"}
+REQUIRED_META = {"Học phần", "Giảng viên hướng dẫn"}
+PROJECT_NAME_KEYS = ("Tên đồ án", "Tên đề tài")
 
 
 def _rpr(size, bold, italic, code):
@@ -65,7 +66,7 @@ def parse_markdown(lines):
             if (m := re.match(r"\*\*(.+?):\*\*\s*(.*?)\s*$", ln)) and not ln.startswith("- ")}
     members = [m.groups() for ln in lines
                if (m := re.match(r"\|\s*(\d)\s*\|\s*(.+?)\s*\|\s*(\d{8})\s*\|\s*(\S+@\S+)\s*\|", ln))]
-    if len(members) != 2 or not REQUIRED_META <= set(meta):
+    if len(members) != 2 or not REQUIRED_META <= set(meta) or not any(k in meta for k in PROJECT_NAME_KEYS):
         sys.exit(f"[ERROR] Markdown thiếu thông tin đầu trang: {meta} / {members}")
     start = next(i for i, ln in enumerate(lines) if ln.startswith("## 1."))
     end = next(i for i, ln in enumerate(lines) if ln.startswith("*TP."))

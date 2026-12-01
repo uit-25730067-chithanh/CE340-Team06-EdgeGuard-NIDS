@@ -74,7 +74,8 @@ def build(template, md_path, out_path):
     par("title", lines[1].lstrip("# ").strip(), bold=True)
     par("plain", f"Học phần: {meta['Học phần']}")
     par("plain", f"Giảng viên hướng dẫn: {meta['Giảng viên hướng dẫn']}")
-    par("plain", f"Tên đồ án: {meta['Tên đề tài']}")
+    project_name = meta.get("Tên đồ án") or meta["Tên đề tài"]
+    par("plain", f"Tên đồ án: {project_name}")
     keep(par("plain", "Thành viên thực hiện:"))
     sect.addprevious(mtable._tbl)
     for ci, text in enumerate(("STT", "HỌ VÀ TÊN", "MSSV", "ĐIỆN THOẠI", "EMAIL")):
