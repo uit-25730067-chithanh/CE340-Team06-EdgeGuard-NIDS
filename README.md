@@ -48,7 +48,7 @@ Mọi đặc tả kỹ thuật, kế hoạch và giao kèo thiết kế được
 Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 📋 **Bản đồ lộ trình tổng thể:** [`plans/plan.md`](./plans/plan.md)
 * 📝 **Kế hoạch chi tiết 12 phase:** [`plans/edgeguard-nids-full-submit/plan.md`](./plans/edgeguard-nids-full-submit/plan.md)
-* 📅 **Tiến độ hiện tại (Ngày 28/11/2026):** Phase 00 - 06, 08 (Hoàn tất & Nghiệm thu ✅) | Phase 07 (hạ tầng đo đạc và phần đánh giá mở rộng xong, chờ ký duyệt 🔲) | Phase 09, 10, 11 (Kế hoạch triển khai & Báo cáo cuối kỳ 🔲) | PR #1 - #33, #35 (Merged ✅) | PR #34 (đang mở)
+* 📅 **Tiến độ hiện tại (Ngày 01/12/2026):** Phase 00 - 06, 08 (Hoàn tất & Nghiệm thu ✅) | Phase 07 (đánh giá mở rộng xong, chờ ký duyệt 🔲) | Phase 09, 10 ([Kế hoạch báo cáo & slide](./plans/20261201-cam-report-and-slides/plan.md) 🔲) | Phase 11 (Đóng gói cuối kỳ 🔲) | PR #1 - #36 (Merged ✅)
 * ⚡ **Phase 07 Empirical Benchmark & Stress Profiling:** Hạ tầng `BenchmarkHarness` đo đạc 1,000 runs xen kẽ (Interleaved A/B) xác nhận: Raw Latency FP32 mean 10.96 µs vs INT8 mean 20.37 µs; P95 FP32 14.09 µs vs INT8 25.71 µs (< 1,500 µs SLA nhúng); Pipeline Throughput FP32 42,123.0 fps vs INT8 36,390.1 fps; Dynamic RAM delta FP32 6.12 MB vs INT8 6.50 MB (<= 10.0 MB SLA), tích hợp mục OOD Defense trong `BenchmarkReporter`. Động cơ chịu tải dồn dập `StressProfiler` (10,000 pkts/s target, 7,329.0 pkts/s thực đạt): CPU normal 0.00% (< 1.5%), peak stress 5.80% (<= 25.0%), drop-oldest 62.54% không sập, RAM delta 0.08 MB, xuất JSON chuẩn RFC 8259.
 * 🎯 **Phase 07 Đánh giá mở rộng (phân hệ Edge AI):** `scripts/evaluate_extended.py` đánh giá trên 108,611 luồng CIC chưa dùng kèm khoảng tin cậy Wilson 95% (`reports/phase07_extended_evaluation.json`, mục 6 của `empirical_benchmark_report.md`): ở luật argmax như Phase 04, tỷ lệ báo nhầm 1D-CNN FP32 1.03% [0.97, 1.10], cây quyết định sâu 3 3.45% [3.34, 3.56], ngưỡng `fwd_pkt_len_mean <= 5.25` 10.05%; precision của 1D-CNN chỉ 0.45 do lớp lệch khoảng 117:1. Trên holdout 400 mẫu, 1D-CNN 98.50% và cây 97.75% có khoảng tin cậy chồng lấn. Ở ngưỡng triển khai 0.70 của `InferenceEngine`, báo nhầm giảm còn 0.85% nhưng INT8 bỏ sót 20/922 luồng PortScan so với 13 của FP32 (McNemar p = 0.27, chưa có ý nghĩa thống kê). Notebook `05_latency_memory_benchmark.ipynb` đo độ trễ 5 đợt x 2,000 lượt (INT8/FP32 khoảng 1.7 lần ở trung vị) và RSS tăng thêm (FP32 khoảng 5.6 MB, INT8 khoảng 5.9 đến 6.0 MB qua các lần chạy), biểu đồ 300 DPI tại `reports/figures/`.
 * 🧮 **Phase 04 INT8 Quantization & Export:** Mô hình lượng tử hóa động (`dynamic_quint8`) `edgeguard_int8.onnx` (15.61 KB, trọng số 7,868 B, nén 3.86x trọng số và giảm 50.69% dung lượng tệp so với FP32 31.66 KB), holdout accuracy 98.50% (F1 0.9851), trên 108,611 luồng CIC mở rộng đạt đồng thuận nhãn 99.97% với FP32.
@@ -83,6 +83,7 @@ gantt
 
 | PR | Tiêu đề & Nội dung trọng tâm | Trạng thái | Đóng góp kỹ thuật chính |
 | :---: | :--- | :---: | :--- |
+| **#41** | Plan the Final Report and Slides Around Embedded Constraints | `Plan` 📋 | Lập kế hoạch chi tiết báo cáo Word 30 - 70 trang (`docs/CE340_Bao_cao_do_an.docx`) và ~20 slide 16:9 (`docs/CE340_Slide_bao_cao.pptx`) xoay quanh luận điểm laptop là thiết bị biên (7.602 tham số, 30,4 KB FP32 thô / 31,66 KB ONNX, 7,9 KB INT8, đồ thị 33 nút), lịch 02/12 - 08/12. |
 | **#33** | Execute Final Software Quality Gate, Full 7-Layer Verification, and Release Candidate Build | `Merged` ✅ | Chốt chặn kiểm định phân hệ phần mềm của Thanh: nâng cấp `verify_final.py` 7 tầng chặt chẽ hơn, cách ly `conftest.py` & `notification.py` không `ResourceWarning`, build & mount test thành công `EdgeGuard-macOS-v1.0.0-rc1.dmg` (52.97 MB), gom báo cáo tuần thật trong `build_submit_package.py`, tái đo 1,000 runs benchmark & bảo đảm toàn vẹn chất lượng phần mềm (**183 passed, 1 skipped**; 150 Thanh / 34 Cẩm). |
 | **#32** | Establish Automated Attack Replay Engine and Cafe Traffic Simulation for 1080p Demo | `Merged` ✅ | Xây dựng bộ điều phối kịch bản diễn tập 4 phân cảnh (`run_demo_recording_scenario.py`), giả lập lưu lượng Wi-Fi Cafe chân thực (`simulate_cafe_traffic.py`), mở rộng UDP 49152, hướng dẫn quay video 1080p 60fps và kịch bản 5 phút, giải quyết toàn bộ góp ý CI review, 170/170 tests pass. |
 | **#30** | Implement High-Load Stress Profiling, Latency Percentiles, and Benchmark Matrix Synthesis | `Merged` ✅ | Nâng cấp đo đạc phân vị xen kẽ (12.39 us), kiểm thử dồn dập 10,000 pkts/s (CPU 2.50%, RAM delta 0.06 MB), mô phỏng Concurrent Producer-Consumer chứng minh drop-oldest, xuất JSON RFC 8259, 155/155 tests pass. |
@@ -110,8 +111,6 @@ gantt
 | **#2** | Add Balanced CIC-IDS2017 PortScan Dataset and Close Phase 01 | `Merged` ✅ | Thu thập và làm sạch tập dữ liệu chuẩn CIC-IDS2017 2,000 mẫu cân bằng, hoàn tất Phase 01. |
 | **#1** | Restructure 12-Phase Project Lifecycle, Establish SSOT Documentation, and Implement 6-Layer Verifier | `Merged` ✅ | Thiết lập kiến trúc 12 Phase, config môi trường, kiểm định 6 tầng và CI/CD, hoàn tất Phase 00. |
 
----
-
 ## 📂 Cấu Trúc Dự Án (Repository Layout)
 
 ```
@@ -138,8 +137,6 @@ CE340-Team06-EdgeGuard-NIDS/
 ├── LICENSE                             # Giấy phép MIT
 └── README.md                           # Cổng thông tin tổng quan đồ án (File này)
 ```
-
----
 
 ## ⚡ Hướng Dẫn Vận Hành Nhanh (Quickstart)
 

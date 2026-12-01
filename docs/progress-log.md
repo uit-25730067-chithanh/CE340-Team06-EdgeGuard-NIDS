@@ -12,6 +12,27 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 01/12/2026: PR #41 - Plan the Final Report and Slides Around Embedded Constraints
+* **Mã PR & Issue:** PR #41 (nhánh `docs/cam-report-slides-plan`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Lập kế hoạch Báo cáo Đồ án & Slide Bảo vệ (Phase 09 & Phase 10 - Bùi Thị Mỷ Cẩm 50% phân hệ Edge AI)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Thiết lập kế hoạch chi tiết viết báo cáo đồ án Word (`docs/CE340_Bao_cao_do_an.docx`, 30 - 70 trang, mục tiêu 40 - 45 trang) và bộ slide thuyết trình 15 phút (`docs/CE340_Slide_bao_cao.pptx`, ~20 slide 16:9) bám sát biểu mẫu giảng viên (`docs/templates/4_mau_bao_cao_do_an.docx`, `docs/templates/5_mau_slide_bao_cao.pptx`).
+  - Xác lập luận điểm kỹ thuật xuyên suốt: laptop cá nhân chính là thiết bị biên thực thụ (card Wi-Fi là cảm biến, CPU là bộ xử lý suy luận, khay hệ thống và tường lửa là cơ cấu chấp hành) với ràng buộc chung sống tài nguyên người dùng.
+  - Chuẩn hóa các số liệu thực nghiệm nhúng trung thực từ JSON (`draft/edgeguard-app/reports/`), bao gồm mô hình 13 đặc trưng, 7.602 tham số, 17,3 nghìn phép nhân cộng, trọng số 30,4 KB FP32 (`7.602 × 4` byte trọng số thô; tệp ONNX là 31,66 KB) và 7,9 KB INT8, cùng phân tích đồ thị ONNX động 33 nút so với 11 nút.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 (Khởi tạo & Sửa số liệu đồ thị INT8): Bổ sung kế hoạch tại `plans/20261201-cam-report-and-slides/plan.md` và hiệu chỉnh số nút đồ thị ONNX INT8 động thành 33 nút (so với 11 nút FP32) để giải thích chính xác độ trễ suy luận.
+  - Vòng 2 (Chuẩn hóa đường dẫn & SSOT): Cập nhật chính xác đường dẫn `draft/edgeguard-app/reports/rtt_augmentation_experiment.json`, `draft/edgeguard-app/requirements-dev.txt`, bổ sung đường dẫn đầu ra `docs/CE340_Bao_cao_do_an.docx` khớp `build_submit_package.py`, làm rõ 30,4 KB FP32 trọng số thô so với 31,66 KB tệp ONNX, và đồng bộ `docs/progress-log.md`, `scripts/verify_progress_log.py`, `README.md`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Kế hoạch triển khai báo cáo và slide: `plans/20261201-cam-report-and-slides/plan.md`.
+  - Đồng bộ nhật ký tiến độ & kiểm định: `docs/progress-log.md`, `scripts/verify_progress_log.py`, `README.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Kiểm định nhật ký tiến độ (`python3 scripts/verify_progress_log.py`): **PASSED** (xác minh thứ tự đảo ngược thời gian, 8 trường bắt buộc, 0 em-dash, 0 LaTeX `$`).
+  - Bộ kiểm định 7 tầng (`python3 verify_final.py`): **100% PASSED** trên toàn bộ 7 tầng.
+
+---
+
 ### 🟢 Ngày 28/11/2026: PR #36 - Evaluate Models on Extended CIC Set with Wilson Intervals and Simple Baselines
 * **Mã PR & Issue:** PR #36 (nhánh `feat/phase-07-cam-extended-evaluation`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Nghiên cứu Thực nghiệm Mở rộng & Báo cáo Đối soát Khoa học (Phase 07 - Bùi Thị Mỷ Cẩm 50% phân hệ Edge AI)

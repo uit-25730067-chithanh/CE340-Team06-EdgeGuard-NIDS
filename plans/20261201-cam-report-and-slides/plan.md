@@ -14,7 +14,7 @@
 
 1. **Phần cứng mục tiêu có thật và có thông số:** CPU, bộ nhớ đệm, RAM, card mạng của hai máy thực nghiệm. Card Wi-Fi đóng vai trò cảm biến (Zero-Sensor), CPU là bộ xử lý suy luận, khay hệ thống và tường lửa là cơ cấu chấp hành.
 2. **Ràng buộc kiểu nhúng là ràng buộc chung sống:** ứng dụng chạy nền cùng trình duyệt và công việc của người dùng, nên ngân sách không phải "chạy được" mà là "chiếm bao nhiêu": độ trễ < 2,0 ms, RAM tăng thêm ≤ 10 MB, CPU < 1,5%, suy giảm độ chính xác < 1%.
-3. **Mô hình thiết kế cho phần cứng hạn chế:** 13 đặc trưng, 7.602 tham số, khoảng 17,3 nghìn phép nhân cộng mỗi lần suy luận, trọng số 30,4 KB FP32 và 7,9 KB INT8 (vừa bộ nhớ đệm L1 dữ liệu 32 - 48 KB của một nhân CPU trên máy 1; về kích thước cũng vừa flash của vi điều khiển trong tài liệu [4], nhưng nhóm chưa triển khai trên vi điều khiển).
+3. **Mô hình thiết kế cho phần cứng hạn chế:** 13 đặc trưng, 7.602 tham số, khoảng 17,3 nghìn phép nhân cộng mỗi lần suy luận, trọng số 30,4 KB FP32 (`7.602 × 4` byte trọng số thô; tệp ONNX là 31,66 KB) và 7,9 KB INT8 (vừa bộ nhớ đệm L1 dữ liệu 32 - 48 KB của một nhân CPU trên máy 1; về kích thước cũng vừa flash của vi điều khiển trong tài liệu [4], nhưng nhóm chưa triển khai trên vi điều khiển).
 4. **Tối ưu và đo trên thiết bị thật, kể cả kết quả không như kỳ vọng:** INT8 giảm trọng số 3,86 lần nhưng chậm hơn FP32 khoảng 1,7 - 1,9 lần vì đồ thị INT8 động có 33 nút so với 11 nút (thêm `DynamicQuantizeLinear`, `ConvInteger`, `MatMulInteger`, `Cast`, `Mul`); với mô hình nhỏ, chi phí lượng tử hóa lúc chạy lấn át phần tính toán tiết kiệm được. Lượng tử hóa tĩnh QDQ nhanh hơn bản động (Phase 04). Đây là bài học nhúng đáng trình bày.
 5. **Hệ thống thời gian thực trọn vòng:** bắt gói, hàng đợi vòng giới hạn bộ nhớ (bỏ gói cũ nhất khi quá tải), trích đặc trưng, suy luận đơn luồng tất định, gom cảnh báo; cảnh báo trong 0,065 s; chịu tải 10.000 gói/s không tràn bộ nhớ.
 
@@ -59,7 +59,7 @@ Mục tiêu khoảng 40 - 45 trang (giới hạn 30 - 70). Phần trước Chư�
   - độ chính xác: holdout, tập mở rộng 108.611 luồng kèm khoảng tin cậy Wilson, so với cây quyết định và ngưỡng một đặc trưng, FP32 so với INT8, ngưỡng 0,70;
   - hiệu năng trên thiết bị thật: độ trễ P50, P95, P99, thông lượng, RAM tăng thêm, RSS tiến trình, CPU theo một lõi và toàn máy, chịu tải;
   - kiểm thử luồng phân loại đầu cuối: phát hiện quét, cảnh báo nhầm trước và sau khi sửa;
-  - giới hạn RTT và thí nghiệm bổ sung tăng cường RTT (`reports/rtt_augmentation_experiment.json`, 3 cấu hình x 5 seed), không thay mô hình triển khai. Kết quả cần nêu: bản gốc seed 42 trùng mô hình đang triển khai (911 báo nhầm, 909 phát hiện đúng); chỉ đổi seed huấn luyện, tỷ lệ báo nhầm trên tập mở rộng đã dao động 0,81% - 1,68%; tăng cường giúp phát hiện dò cổng đóng ở RTT lớn ở đa số seed nhưng không ổn định và tăng báo nhầm; nguyên nhân khả dĩ là gói dò tổng hợp có cờ SYN = 1 trong khi PortScan của CIC-IDS2017 ghi SYN = 0 (lệch đã nêu ở Phase 03);
+  - giới hạn RTT và thí nghiệm bổ sung tăng cường RTT (`draft/edgeguard-app/reports/rtt_augmentation_experiment.json`, 3 cấu hình x 5 seed), không thay mô hình triển khai. Kết quả cần nêu: bản gốc seed 42 trùng mô hình đang triển khai (911 báo nhầm, 909 phát hiện đúng); chỉ đổi seed huấn luyện, tỷ lệ báo nhầm trên tập mở rộng đã dao động 0,81% - 1,68%; tăng cường giúp phát hiện dò cổng đóng ở RTT lớn ở đa số seed nhưng không ổn định và tăng báo nhầm; nguyên nhân khả dĩ là gói dò tổng hợp có cờ SYN = 1 trong khi PortScan của CIC-IDS2017 ghi SYN = 0 (lệch đã nêu ở Phase 03);
   - năng lượng: biểu mẫu yêu cầu; dùng thời gian CPU cho mỗi luồng làm đại lượng thay thế và ghi rõ chưa đo công suất trực tiếp (trừ khi nhóm chọn đo pin, xem mục 7);
   - kiểm thử tự động (246 mục) và bộ kiểm định 7 tầng; so sánh với nghiên cứu liên quan.
 
@@ -100,9 +100,9 @@ Khoảng 20 slide, mỗi slide khoảng 45 giây, nhiều hình ít chữ; slide
 
 ## 6. Công cụ và tệp
 
-- Bản nguồn Markdown `docs/academic/4-bao-cao-do-an.md`; script `scripts/generate_report_docx.py` điền vào biểu mẫu Word của giảng viên (giữ kiểu Heading, Caption, mục lục tự động), kiểm tra mọi dòng Markdown có trong file Word như script báo cáo tuần.
+- Bản nguồn Markdown `docs/academic/4-bao-cao-do-an.md`; script `scripts/generate_report_docx.py` điền vào biểu mẫu Word của giảng viên (giữ kiểu Heading, Caption, mục lục tự động), xuất `docs/CE340_Bao_cao_do_an.docx` (khớp `build_submit_package.py`), kiểm tra mọi dòng Markdown có trong file Word như script báo cáo tuần.
 - Hình: `draft/edgeguard-app/scripts/make_report_figures.py` sinh từ JSON vào `reports/figures/`.
-- Slide: điền vào biểu mẫu `.pptx` của giảng viên bằng `python-pptx` (thêm vào `requirements-dev.txt`), xuất `docs/CE340_Slide_bao_cao.pptx`.
+- Slide: điền vào biểu mẫu `.pptx` của giảng viên bằng `python-pptx` (thêm vào `draft/edgeguard-app/requirements-dev.txt`), xuất `docs/CE340_Slide_bao_cao.pptx`.
 - Xuất PDF và tải lên Google Drive Nhóm 6: Cẩm thực hiện trên Microsoft Word, không chạy công cụ chuyển PDF tự động.
 
 ## 7. Lịch thực hiện
