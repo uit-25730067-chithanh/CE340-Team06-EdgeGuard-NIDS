@@ -1,17 +1,158 @@
 <!--
 Bản nguồn báo cáo đồ án CE340 (Phase 09). Sinh Word từ biểu mẫu docs/templates/4_mau_bao_cao_do_an.docx.
-Quy ước: "# Chương n." là Heading 1, "## n.m." Heading 2, "### n.m.k." Heading 3; dòng "[[Hình n.k: chú thích | đường dẫn]]"
+Quy ước: "# Chương n." là Heading 1, "# TIÊU ĐỀ" không có chữ Chương là tiêu đề không đánh số (Title), "## n.m." Heading 2, "### n.m.k." Heading 3; dòng "[[Hình n.k: chú thích | đường dẫn]]"
 là hình; dòng "Bảng n.k: chú thích" ngay trước một bảng Markdown là chú thích bảng. Mọi số liệu lấy từ file JSON trong
-draft/edgeguard-app/reports/ (ghi nguồn ở chú thích). Trạng thái: nháp Chương 3 và Chương 4, các chương khác đang soạn.
+draft/edgeguard-app/reports/ (ghi nguồn ở chú thích). Trạng thái: bản nháp đầy đủ 5 chương, chờ bổ sung thông số máy 2 và kết quả quét nmap thật.
 -->
+
+# LỜI CẢM ƠN
+
+Nhóm xin chân thành cảm ơn ThS. Phan Đình Duy đã hướng dẫn nhóm trong suốt học phần Trí tuệ nhân tạo cho hệ thống nhúng, từ định hướng xem máy tính cá nhân như một thiết bị biên, cách tận dụng card mạng làm nguồn dữ liệu, tới các kỹ thuật tối ưu mô hình cho phần cứng hạn chế. Nhóm cũng cảm ơn Khoa Kỹ thuật Máy tính, Trường Đại học Công nghệ Thông tin đã tạo điều kiện để nhóm thực hiện đồ án này.
+
+# DANH MỤC TỪ VIẾT TẮT
+
+| Từ viết tắt | Tiếng Anh | Nghĩa tiếng Việt |
+|:---|:---|:---|
+| 1D-CNN | One-Dimensional Convolutional Neural Network | Mạng nơ-ron tích chập một chiều |
+| AI | Artificial Intelligence | Trí tuệ nhân tạo |
+| BPF | Berkeley Packet Filter | Bộ lọc gói tin Berkeley |
+| CPU | Central Processing Unit | Bộ xử lý trung tâm |
+| FP32 | 32-bit Floating Point | Số thực dấu phẩy động 32 bit |
+| FPR | False Positive Rate | Tỷ lệ báo nhầm |
+| GPU | Graphics Processing Unit | Bộ xử lý đồ họa |
+| IDS, NIDS | (Network) Intrusion Detection System | Hệ thống phát hiện xâm nhập (mạng) |
+| INT8 | 8-bit Integer | Số nguyên 8 bit |
+| IoT | Internet of Things | Internet vạn vật |
+| MAC | Multiply-Accumulate | Phép nhân cộng |
+| NIC | Network Interface Card | Card giao tiếp mạng |
+| NPU | Neural Processing Unit | Bộ xử lý thần kinh |
+| ONNX | Open Neural Network Exchange | Định dạng trao đổi mạng nơ-ron mở |
+| PTQ | Post-Training Quantization | Lượng tử hóa sau huấn luyện |
+| QDQ | Quantize-Dequantize | Dạng biểu diễn lượng tử hóa và giải lượng tử hóa |
+| RSS | Resident Set Size | Bộ nhớ thường trú của tiến trình |
+| RTT | Round-Trip Time | Thời gian khứ hồi |
+| TCP, UDP | Transmission Control Protocol, User Datagram Protocol | Giao thức điều khiển truyền vận, giao thức gói dữ liệu người dùng |
+
+# TÓM TẮT ĐỒ ÁN
+
+Người làm việc bằng laptop ở quán cà phê, thư viện hay sân bay thường dùng chung mạng Wi-Fi công cộng với người lạ, nơi bất kỳ ai cũng có thể quét cổng máy của họ bằng công cụ như `nmap`. Các hệ thống phát hiện xâm nhập truyền thống quá nặng để chạy trên máy cá nhân, còn giải pháp đám mây gây trễ và phải gửi dữ liệu mạng ra ngoài. Đồ án xây dựng EdgeGuard NIDS, ứng dụng chạy dưới khay hệ thống, xem chính laptop là thiết bị biên: card mạng có sẵn làm cảm biến, CPU của máy chạy mô hình AI, khay hệ thống và tường lửa làm cơ cấu chấp hành, không dùng phần cứng ngoài và không gửi dữ liệu ra khỏi máy.
+
+Gói tin được gom thành luồng hai chiều, trích 15 đặc trưng thống kê và chuẩn hóa ngay trên máy. Mô hình 1D-CNN 13 đặc trưng, 7.602 tham số, khoảng 17,3 nghìn phép nhân cộng mỗi lần suy luận, được huấn luyện trên CIC-IDS2017 và lượng tử hóa động sang INT8, chạy trên ONNX Runtime CPU đơn luồng. Kết quả: accuracy 98,50% trên holdout; trên 108.611 luồng chưa dùng, recall quét cổng 98,70% và tỷ lệ báo nhầm 1,03%; lượng tử hóa giảm trọng số 3,86 lần (còn 7.868 byte) với suy giảm F1 0,02 điểm phần trăm; độ trễ suy luận 20 - 52 µs mỗi luồng; bộ nhớ tăng thêm 6,5 MB; cảnh báo xuất hiện trong 0,065 s khi bị quét ở RTT thấp. Kiểm thử từ đầu đến cuối giúp phát hiện và sửa một lỗi gây cảnh báo nhầm. Báo cáo cũng nêu rõ các điểm chưa đạt: tải CPU 2,35% của một luồng xử lý vượt ngưỡng 1,5%, toàn bộ tiến trình Python chiếm 86 MB, và mô hình bỏ sót dò cổng đóng khi RTT từ khoảng 6 ms, kèm thí nghiệm phân tích đánh đổi khi huấn luyện lại.
+
+# MỞ ĐẦU
+
+Trí tuệ nhân tạo cho hệ thống nhúng đặt câu hỏi: làm sao chạy mô hình học máy ngay tại nơi dữ liệu sinh ra, với tài nguyên hữu hạn, thay vì gửi dữ liệu lên máy chủ. Đồ án trả lời câu hỏi đó cho một bài toán cụ thể và gần gũi: phát hiện quét cổng trên máy tính xách tay khi dùng Wi-Fi công cộng. Thay vì mua bo mạch hay cảm biến, nhóm xem chính laptop là thiết bị nhúng, với ràng buộc riêng là phải chạy chung với công việc của người dùng.
+
+Báo cáo gồm 5 chương. Chương 1 trình bày bài toán, mục tiêu và phạm vi. Chương 2 tóm tắt các nghiên cứu liên quan, giao thức mạng và cơ sở lý thuyết về AI tại biên, 1D-CNN và lượng tử hóa. Chương 3 trình bày thiết kế phần cứng và phần mềm của hệ thống. Chương 4 trình bày kết quả đo trên thiết bị thật. Chương 5 đối chiếu kết quả với mục tiêu và nêu hướng phát triển.
 
 # Chương 1. TỔNG QUAN VỀ ĐỀ TÀI
 
-(Đang soạn.)
+## 1.1. Đặt vấn đề và tính cấp thiết
+
+Làm việc và học tập từ xa khiến việc mang laptop ra quán cà phê, thư viện, sân bay trở nên phổ biến. Ở những nơi này, người dùng thường kết nối Wi-Fi công cộng không mật khẩu hoặc dùng chung một mật khẩu đơn giản. Nhiều mạng như vậy không cách ly các máy khách với nhau, nên mọi thiết bị trong cùng mạng con có thể gửi gói tin trực tiếp cho nhau. Một người ngồi cùng quán có thể dùng `nmap` quét cổng (`nmap -sS`, `nmap -sT`) để tìm dịch vụ đang mở trên máy người khác, như SSH, máy chủ web đang phát triển hay dịch vụ chia sẻ tệp, rồi dựa vào đó để tấn công sâu hơn.
+
+Người dùng cá nhân hầu như không có công cụ phát hiện việc này:
+
+- Các hệ thống phát hiện xâm nhập mạng như Snort, Suricata, Zeek được thiết kế cho máy chủ cổng ngõ của doanh nghiệp, cấu hình phức tạp và tốn tài nguyên, không phù hợp để chạy thường trực trên laptop.
+- Giải pháp đám mây phải gửi lưu lượng hoặc thông tin luồng ra ngoài, vừa thêm độ trễ đường truyền, vừa làm lộ dữ liệu mạng cá nhân.
+- Các ứng dụng lọc chạy tại chỗ như AdGuard cho thấy người dùng chấp nhận một công cụ nhẹ, chạy ngầm, không gửi dữ liệu đi; nhưng chúng dựa trên danh sách luật chứ không nhận diện hành vi.
+
+Từ nội dung học phần, trong đó một laptop không có GPU rời được xem là một thiết bị biên có tài nguyên hạn chế và card mạng có sẵn có thể dùng làm cảm biến, nhóm đề xuất EdgeGuard NIDS: một ứng dụng AI chạy ngay trên laptop, lắng nghe card Wi-Fi, phân loại luồng mạng bằng mô hình học sâu lượng tử hóa INT8 và cảnh báo khi máy bị quét cổng, hoàn toàn không cần đám mây hay phần cứng bổ sung.
+
+## 1.2. Mục tiêu nghiên cứu
+
+**Mục tiêu tổng quát:** xây dựng ứng dụng chạy dưới khay hệ thống của máy tính cá nhân, tự động phát hiện và cảnh báo sớm các đợt quét cổng từ mạng cục bộ, suy luận hoàn toàn trên CPU của máy và tiêu tốn ít tài nguyên nhất có thể.
+
+**Mục tiêu định lượng** (theo đề cương và tiêu chí nghiệm thu của học phần):
+
+1. Trích xuất 15 đặc trưng luồng hai chiều từ gói tin thời gian thực, chuẩn hóa `log1p` trên thiết bị.
+2. Mô hình 1D-CNN FP32 đạt accuracy và F1 ≥ 98% trên tập kiểm thử cân bằng độc lập.
+3. Lượng tử hóa động sang INT8 trên ONNX Runtime CPU, giảm dung lượng mô hình khoảng 3 - 4 lần, suy giảm độ chính xác < 1%.
+4. Độ trễ suy luận trung bình < 2,0 ms mỗi luồng (đề cương đặt mục tiêu < 1,5 ms), thông lượng > 800 luồng/s.
+5. Khi chạy nền: RAM ≤ 10 MB, CPU < 1,5%.
+6. Giao diện khay hệ thống có trạng thái an toàn và cảnh báo, popup trong < 3 s khi phát hiện quét cổng.
+
+## 1.3. Đối tượng và phạm vi nghiên cứu
+
+- **Phần cứng:** máy tính xách tay cá nhân (x86_64 hoặc ARM64) chạy Windows hoặc macOS, dùng đúng tài nguyên có sẵn: card mạng Wi-Fi hoặc Ethernet làm nguồn dữ liệu, CPU để suy luận. Không dùng GPU, NPU hay thiết bị ngoài; không gửi dữ liệu ra khỏi máy. Nhóm thực nghiệm trên hai laptop cá nhân (mục 3.2).
+- **Thuật toán AI:** mạng 1D-CNN nhỏ trên đặc trưng luồng, lượng tử hóa sau huấn luyện sang INT8, suy luận bằng ONNX Runtime CPU.
+- **Loại tấn công:** quét cổng TCP, trọng tâm là `nmap -sS` (quét SYN) và `nmap -sT` (quét kết nối), phân biệt với lưu lượng làm việc bình thường. Không xét tấn công tầng ứng dụng, mã độc hay lừa đảo.
+- **Dữ liệu:** tập CIC-IDS2017, tệp lưu lượng chiều thứ Sáu có tấn công quét cổng, kết hợp gói tin tổng hợp để kiểm thử cả chuỗi xử lý.
+
+## 1.4. Cấu trúc báo cáo
+
+Ngoài phần mở đầu, báo cáo gồm Chương 1 (tổng quan), Chương 2 (cơ sở lý thuyết: nghiên cứu liên quan, giao thức TCP/IP và quét cổng, AI tại biên, 1D-CNN, lượng tử hóa, ONNX Runtime), Chương 3 (thiết kế kiến trúc, phần cứng và phần mềm), Chương 4 (kết quả thực nghiệm trên thiết bị thật) và Chương 5 (kết luận, hướng phát triển), cuối cùng là tài liệu tham khảo.
 
 # Chương 2. CƠ SỞ LÝ THUYẾT
 
-(Đang soạn.)
+Chương này trình bày các nghiên cứu liên quan, giao thức mạng và cơ chế quét cổng mà hệ thống phải nhận diện, cùng các khái niệm về AI tại biên, mạng 1D-CNN và lượng tử hóa mô hình được dùng trong thiết kế.
+
+## 2.1. Tổng quan các nghiên cứu liên quan
+
+### 2.1.1. Tổng quan ngoài nước
+
+- **Bộ dữ liệu CIC-IDS2017 [1]:** Viện An ninh mạng Canada ghi lưu lượng mạng thật trong 5 ngày, gồm lưu lượng bình thường và nhiều loại tấn công hiện đại, trong đó có quét cổng, rồi dùng công cụ CICFlowMeter tính khoảng 80 đặc trưng cho mỗi luồng. Đây là bộ dữ liệu chuẩn phổ biến cho phát hiện xâm nhập dựa trên luồng; đồ án dùng làm dữ liệu huấn luyện và kiểm định.
+- **Học sâu cho an ninh mạng IoT [2]:** Roopak và cộng sự đánh giá các mô hình học sâu phát hiện tấn công từ chối dịch vụ trên CIC-IDS2017, đạt độ chính xác cao nhất 97,16%, và chỉ ra thách thức khi đưa học sâu lên thiết bị IoT có tài nguyên hạn chế.
+- **1D-CNN cho phát hiện xâm nhập [3]:** Qazi và cộng sự xây dựng 1D-CNN phát hiện 4 loại tấn công trên CIC-IDS2017, trong đó có quét cổng, đạt độ chính xác 98,96%. Đây là căn cứ để đồ án chọn 1D-CNN; khác với bài báo, đồ án rút gọn đầu vào và lượng tử hóa để chạy trên CPU máy cá nhân.
+- **CNN nhỏ trên vi điều khiển [4]:** Im và Lee triển khai CNN phát hiện thông điệp độc hại trên mạng CAN của ô tô lên vi điều khiển nRF52840 bằng TensorFlow Lite for Microcontrollers, chiếm 20,44 kB bộ nhớ flash và 26,44 kB RAM khi chưa lượng tử hóa. Kết quả cho thấy mô hình phát hiện xâm nhập có thể thu gọn cho phần cứng rất hạn chế.
+
+### 2.1.2. Tổng quan trong nước
+
+- **Realguard [5]:** Nguyen và cộng sự đề xuất hệ thống phát hiện xâm nhập nhẹ chạy trực tiếp trên gateway IoT, dùng mạng nơ-ron sâu với bước trích đặc trưng gọn, phát hiện 10 loại tấn công với độ chính xác trung bình 99,57% và xử lý khoảng 10.600 gói tin mỗi giây trên Raspberry Pi. Đây là tiền lệ gần nhất với đồ án: phát hiện ngay tại thiết bị biên. Đồ án chuyển vị trí triển khai từ gateway sang chính máy cần bảo vệ.
+- **Chọn lọc đặc trưng cho IDS [6]:** Nguyen và cộng sự chỉ ra số lượng đặc trưng ảnh hưởng đáng kể tới độ chính xác và thời gian huấn luyện, đề xuất chọn đặc trưng kết hợp Random Forest và AdaBoost trên NSL-KDD, UNSW-NB15 và CIC-IDS2017. Đồ án áp dụng hướng này để kiểm chứng tập 15 đặc trưng bằng độ quan trọng của Random Forest.
+
+Bảng 2.1: So sánh các nghiên cứu liên quan theo nền tảng triển khai
+
+| Nghiên cứu | Nền tảng | Dữ liệu | Định hướng |
+|:---|:---|:---|:---|
+| [2] Roopak và cộng sự | Không nêu thiết bị biên | CIC-IDS2017 | Học sâu cho mạng IoT |
+| [3] Qazi và cộng sự | Không nêu thiết bị biên | CIC-IDS2017 | 1D-CNN, 4 loại tấn công |
+| [4] Im và Lee | Vi điều khiển nRF52840 | Mạng CAN ô tô | CNN nhỏ trên phần cứng rất hạn chế |
+| [5] Realguard | Raspberry Pi làm gateway | Lưu lượng IoT, 10 loại tấn công | Phát hiện tại gateway |
+| Đồ án này | Laptop cá nhân, CPU | CIC-IDS2017 và gói tổng hợp | Phát hiện ngay trên máy cần bảo vệ |
+
+## 2.2. Các giao thức truyền thông
+
+### 2.2.1. TCP/IP và bắt tay ba bước
+
+Gói tin IPv4 mang địa chỉ IP nguồn và đích; tầng giao vận TCP hoặc UDP thêm cổng nguồn, cổng đích. TCP là giao thức hướng kết nối: trước khi truyền dữ liệu, hai bên bắt tay ba bước (máy khách gửi SYN, máy chủ trả SYN-ACK, máy khách gửi ACK) [7]. Tiêu đề TCP có các cờ điều khiển: SYN mở kết nối, ACK xác nhận, FIN đóng kết nối bình thường, RST hủy kết nối ngay; và trường cửa sổ cho biết lượng dữ liệu bên nhận sẵn sàng nhận. UDP không có kết nối và không có cờ.
+
+### 2.2.2. Luồng mạng hai chiều
+
+Luồng là tập các gói cùng khóa 5-tuple (IP nguồn, cổng nguồn, IP đích, cổng đích, giao thức), gồm cả hai chiều của một cuộc trao đổi. Gói đầu tiên xác định chiều đi. Luồng kết thúc khi có FIN hoặc RST, hoặc khi không có gói mới trong một khoảng thời gian. CICFlowMeter [1] tính các đặc trưng thống kê cho mỗi luồng như thời lượng, số gói và số byte mỗi chiều, khoảng cách giữa các gói, số cờ; đồ án tính lại một tập con của các đặc trưng này ngay trên máy.
+
+### 2.2.3. Quét cổng bằng nmap
+
+Nmap [8] là công cụ quét mạng phổ biến. Hai kiểu quét TCP chính:
+
+- **Quét SYN (`-sS`):** gửi SYN tới từng cổng. Cổng mở trả SYN-ACK và máy quét gửi RST hủy ngay, không hoàn tất bắt tay; cổng đóng trả RST-ACK; cổng bị tường lửa chặn không trả lời.
+- **Quét kết nối (`-sT`):** dùng lời gọi kết nối của hệ điều hành, hoàn tất bắt tay ba bước với cổng mở rồi đóng ngay bằng RST.
+
+Đặc điểm chung là mỗi lần dò tạo một luồng rất ngắn (2 - 4 gói, thời lượng xấp xỉ một RTT, không có dữ liệu) tới nhiều cổng khác nhau trong thời gian ngắn. Đây là dấu hiệu mà mô hình và bộ gom cảnh báo của hệ thống khai thác.
+
+## 2.3. Trí tuệ nhân tạo trong hệ thống nhúng (Edge AI)
+
+### 2.3.1. Thiết bị biên và ràng buộc tài nguyên
+
+AI tại biên là chạy mô hình ngay trên thiết bị sinh ra dữ liệu thay vì gửi dữ liệu lên máy chủ. Lợi ích chính là độ trễ thấp (không có đường truyền), bảo vệ dữ liệu riêng tư (dữ liệu không rời thiết bị) và không phụ thuộc kết nối mạng. Đổi lại, mô hình phải vừa với tài nguyên của thiết bị: bộ nhớ, sức tính toán, năng lượng và thời hạn xử lý. Với đồ án, thiết bị biên là laptop của người dùng: mạnh hơn vi điều khiển nhiều lần, nhưng tài nguyên phải chia với ứng dụng khác, nên thước đo không chỉ là chạy được mà là chiếm bao nhiêu.
+
+### 2.3.2. Mạng nơ-ron tích chập một chiều
+
+Học sâu học biểu diễn trực tiếp từ dữ liệu qua nhiều lớp biến đổi. Mạng tích chập một chiều trượt các bộ lọc nhỏ dọc theo một chuỗi; mỗi bộ lọc kích thước k tại vị trí i tính tổng có trọng số của k phần tử lân cận cộng độ lệch, rồi qua hàm kích hoạt ReLU (y = max(0, x)). Chia sẻ trọng số giữa các vị trí giúp số tham số nhỏ và độc lập với độ dài chuỗi, rất hợp với thiết bị hạn chế. Đồ án coi vector đặc trưng của một luồng là chuỗi một kênh; lớp kết nối đầy đủ cuối cùng và hàm softmax cho xác suất hai lớp lành tính và quét cổng.
+
+Chi phí tính toán thường đo bằng số phép nhân cộng: một lớp tích chập có đầu ra độ dài L, C_in kênh vào, C_out kênh ra, nhân kích thước k tốn L x C_out x C_in x k phép nhân cộng; một lớp kết nối đầy đủ từ N_in tới N_out tốn N_in x N_out phép nhân cộng.
+
+### 2.3.3. Lượng tử hóa mô hình
+
+Lượng tử hóa biểu diễn trọng số và giá trị trung gian bằng số nguyên ít bit thay cho số thực 32 bit. Với lượng tử hóa tuyến tính [9], một giá trị thực x được ánh xạ thành số nguyên q = round(x / s) + z, trong đó s là hệ số tỉ lệ và z là điểm không; khi cần, giá trị được khôi phục gần đúng bằng x ≈ s x (q - z). Dùng INT8 giảm dung lượng trọng số khoảng 4 lần và cho phép tính bằng phép toán số nguyên.
+
+- **Lượng tử hóa sau huấn luyện** áp dụng trên mô hình đã huấn luyện, không cần huấn luyện lại.
+- **Lượng tử hóa động** lượng tử hóa trọng số trước, còn giá trị trung gian được lượng tử hóa ngay khi chạy dựa trên khoảng giá trị thực tế của từng đầu vào; không cần dữ liệu hiệu chỉnh nhưng tốn thêm phép tính lúc chạy.
+- **Lượng tử hóa tĩnh** dùng một tập dữ liệu hiệu chỉnh để cố định trước tham số lượng tử hóa của cả giá trị trung gian, ít phép tính hơn khi chạy. Dạng QOperator dùng toán tử số nguyên riêng, dạng QDQ chèn cặp nút lượng tử hóa và giải lượng tử hóa quanh toán tử thường.
+
+### 2.3.4. ONNX và ONNX Runtime
+
+ONNX là định dạng mở mô tả mô hình dưới dạng đồ thị các toán tử, cho phép huấn luyện bằng một framework (đồ án dùng PyTorch [10]) và chạy bằng một công cụ khác. ONNX Runtime [11] là công cụ suy luận cho ONNX, có bộ thực thi CPU, công cụ lượng tử hóa và cho phép giới hạn số luồng tính toán. Đồ án dùng ONNX Runtime CPU với một luồng, thực thi tuần tự, để mô hình không tranh tài nguyên với ứng dụng khác của người dùng. Gói tin được bắt bằng thư viện Scapy [12].
 
 # Chương 3. PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG
 
@@ -266,4 +407,64 @@ Các con số không so sánh trực tiếp được vì khác bộ dữ liệu,
 
 # Chương 5. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
 
-(Đang soạn.)
+## 5.1. Kết luận
+
+Đồ án đã xây dựng EdgeGuard NIDS, một hệ thống AI biên chạy trọn vẹn trên laptop của người dùng: card mạng có sẵn làm cảm biến, CPU làm bộ xử lý suy luận, khay hệ thống và tường lửa làm cơ cấu chấp hành, không dùng phần cứng ngoài và không gửi dữ liệu ra khỏi máy. Bảng 5.1 đối chiếu kết quả với mục tiêu trong đề cương.
+
+Bảng 5.1: Đối chiếu kết quả với mục tiêu
+
+| Mục tiêu | Kết quả | Đánh giá |
+|:---|:---|:---:|
+| 15 đặc trưng luồng, chuẩn hóa `log1p` trên thiết bị | Trích đủ 15 đặc trưng từ gói tin thật; mô hình dùng 13 | Đạt |
+| FP32: accuracy và F1 ≥ 98% trên tập cân bằng | 98,50% và 0,9851 trên 400 mẫu holdout | Đạt |
+| INT8: nén khoảng 3 - 4 lần, suy giảm độ chính xác < 1% | Trọng số giảm 3,86 lần (7.868 byte); tệp ONNX giảm 2,03 lần (15,61 KB); F1 giảm 0,02 điểm phần trăm | Đạt phần trọng số và độ chính xác; tệp ONNX lớn hơn dự kiến |
+| Độ trễ < 2,0 ms (đề cương < 1,5 ms), thông lượng > 800 luồng/s | 20 - 52 µs mỗi luồng; lượt chậm nhất 0,63 ms; 49.092 luồng/s | Đạt |
+| RAM ≤ 10 MB khi chạy nền | Phần mô hình tăng thêm 6,5 MB; cả tiến trình Python 86 MB | Đạt cho phần mô hình; không đạt nếu tính cả tiến trình |
+| CPU < 1,5% khi giám sát nền | 2,35% một luồng xử lý, 0,20% toàn máy (mô phỏng 38 luồng/s) | Không đạt theo một luồng xử lý |
+| Khay hệ thống và popup cảnh báo < 3 s | Ba trạng thái an toàn, giám sát, cảnh báo; cảnh báo sau 0,065 s ở RTT ≤ 5 ms (kiểm thử phát lại) | Đạt |
+| Kiểm thử quét `nmap` thật từ máy khác cùng mạng Wi-Fi | Chưa thực hiện tại thời điểm viết; đã kiểm thử bằng gói tin tổng hợp qua toàn bộ chuỗi xử lý | Đang thực hiện |
+
+Ngoài các chỉ số, đồ án rút ra ba bài học cho AI trên thiết bị nhúng:
+
+- **Lượng tử hóa không tự động làm nhanh hơn.** Với mô hình nhỏ khoảng 17 nghìn phép nhân cộng, lượng tử hóa động thêm 22 nút vào đồ thị và chậm hơn FP32; lợi ích chắc chắn là dung lượng.
+- **Phải kiểm thử cả chuỗi, không chỉ mô hình.** Mô hình đạt độ chính xác cao trên tập dữ liệu, nhưng thời điểm gọi mô hình trong ứng dụng từng gây báo động nhầm ở 60/70 lần chạy với kết nối mở sẵn của trình duyệt; lỗi này chỉ lộ ra khi phát lại gói tin qua đúng chuỗi xử lý của ứng dụng.
+- **Dữ liệu huấn luyện phải khớp điều kiện triển khai.** Luồng quét trong CIC-IDS2017 có thời lượng dưới 1 ms và không mang cờ SYN; khi chạy trên Wi-Fi với RTT vài mili giây, mô hình bỏ sót dò cổng đóng.
+
+**Điểm khác đề cương:**
+
+- Ngưỡng cảnh báo là 3 luồng khác nhau trong 3 s theo IP nguồn thay vì 10 luồng như đề cương, vì cảnh báo cần bật kịp trong đợt quét ngắn; gom theo IP giữ cho luồng nhận nhầm đơn lẻ không bật báo động.
+- Đề cương không dự kiến chặn gói; ứng dụng có thêm chức năng chặn IP kẻ tấn công, mặc định chỉ mô phỏng, chỉ chặn thật khi người dùng bật tùy chọn `--live-firewall` và có quyền quản trị.
+- Đề cương xếp cả quét TCP Null và FIN vào phạm vi; nhóm mới kiểm thử quét SYN và quét kết nối.
+
+## 5.2. Hướng phát triển
+
+- **Giảm chi phí ngoài mô hình:** trình thông dịch Python và thư viện chiếm phần lớn bộ nhớ và CPU. Có thể viết lại vòng xử lý bằng C/C++ hoặc dùng bản ONNX Runtime tối giản, gom nhiều luồng vào một lần gọi mô hình, giảm nhịp kiểm tra khi mạng rảnh.
+- **Lượng tử hóa phù hợp phần cứng:** dùng lượng tử hóa tĩnh, hoặc chạy trên phần cứng có lệnh tính số nguyên và NPU đang có trên nhiều laptop mới để INT8 vừa nhỏ vừa nhanh.
+- **Dữ liệu khớp điều kiện Wi-Fi:** thu lưu lượng thật trên Wi-Fi, bổ sung luồng quét có cờ SYN và RTT thực tế; thí nghiệm tăng cường RTT ở mục 4.3.4 là bước đầu, cần đánh giá nhiều seed và chọn mô hình trên tập lớn hơn holdout 400 mẫu.
+- **Mở rộng phạm vi phát hiện:** quét Null, FIN, UDP và quét chậm kéo dài; thử chuyển mô hình lên vi điều khiển để đối chiếu với các nghiên cứu TinyML.
+
+# TÀI LIỆU THAM KHẢO
+
+[1] I. Sharafaldin, A. H. Lashkari, and A. A. Ghorbani, "Toward generating a new intrusion detection dataset and intrusion traffic characterization," in *Proc. 4th Int. Conf. Information Systems Security and Privacy (ICISSP)*, 2018, pp. 108-116, doi: 10.5220/0006639801080116.
+
+[2] M. Roopak, G. Y. Tian, and J. Chambers, "Deep learning models for cyber security in IoT networks," in *Proc. 2019 IEEE 9th Annu. Computing and Communication Workshop and Conf. (CCWC)*, Las Vegas, NV, USA, 2019, pp. 0452-0457, doi: 10.1109/CCWC.2019.8666588.
+
+[3] E. U. H. Qazi, A. Almorjan, and T. Zia, "A one-dimensional convolutional neural network (1D-CNN) based deep learning system for network intrusion detection," *Applied Sciences*, vol. 12, no. 16, Art. no. 7986, 2022, doi: 10.3390/app12167986.
+
+[4] H. Im and S. Lee, "TinyML-based intrusion detection system for in-vehicle network using convolutional neural network on embedded devices," *IEEE Embedded Systems Letters*, vol. 17, no. 2, pp. 67-70, Apr. 2025, doi: 10.1109/LES.2024.3475470.
+
+[5] X.-H. Nguyen, X.-D. Nguyen, H.-H. Huynh, and K.-H. Le, "Realguard: A lightweight network intrusion detection system for IoT gateways," *Sensors*, vol. 22, no. 2, Art. no. 432, 2022, doi: 10.3390/s22020432.
+
+[6] P.-C. Nguyen, Q.-T. Nguyen, and K.-H. Le, "An ensemble feature selection algorithm for machine learning based intrusion detection system," in *Proc. 2021 8th NAFOSTED Conf. Information and Computer Science (NICS)*, Hanoi, Vietnam, 2021, pp. 50-54, doi: 10.1109/NICS54270.2021.9701577.
+
+[7] W. Eddy, Ed., "Transmission Control Protocol (TCP)," RFC 9293, Internet Engineering Task Force, Aug. 2022.
+
+[8] G. F. Lyon, *Nmap Network Scanning: The Official Nmap Project Guide to Network Discovery and Security Scanning*. Sunnyvale, CA, USA: Insecure.Com LLC, 2009.
+
+[9] B. Jacob et al., "Quantization and training of neural networks for efficient integer-arithmetic-only inference," in *Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)*, 2018, pp. 2704-2713.
+
+[10] A. Paszke et al., "PyTorch: An imperative style, high-performance deep learning library," in *Advances in Neural Information Processing Systems 32 (NeurIPS)*, 2019, pp. 8024-8035.
+
+[11] ONNX Runtime developers, "ONNX Runtime," 2021. [Online]. Available: https://onnxruntime.ai (truy cập ngày 01/12/2026).
+
+[12] P. Biondi and the Scapy community, "Scapy: Packet crafting for Python." [Online]. Available: https://scapy.net (truy cập ngày 01/12/2026).
