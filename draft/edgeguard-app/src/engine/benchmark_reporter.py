@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import Any, Optional, Union
 
 DEFAULT_EXTENDED_JSON = Path(__file__).resolve().parents[2] / "reports" / "phase07_extended_evaluation.json"
+DEFAULT_LIVE_CPU_JSON = DEFAULT_EXTENDED_JSON.with_name("phase07_live_cpu.json")
+LATENCY_SLA_MS, CPU_SLA_PCT = 2.0, 1.5  # CE340 acceptance criteria (AGENTS.md)
 EXTENDED_HEADING = "## 6. Extended Accuracy Evaluation with Wilson 95% CI"
 MODEL_LABELS = {
     "fp32_1dcnn": "1D-CNN FP32", "int8_1dcnn": "1D-CNN INT8 (dynamic QUInt8)",
@@ -70,6 +72,18 @@ def render_extended_section(data: dict) -> str:
     ])
 
 
+def render_live_cpu_line(path: Optional[Path]) -> str:
+    """CPU criterion line from reports/phase07_live_cpu.json (scripts/measure_live_cpu.py); says so when not measured."""
+    if path is None or not Path(path).is_file():
+        return f"- Live CPU criterion (< {CPU_SLA_PCT}%): not measured (run scripts/measure_live_cpu.py)."
+    d = json.loads(Path(path).read_text(encoding="utf-8"))
+    c, ok = d["cpu_one_core_pct"], d["cpu_one_core_pct"]["mean"] < CPU_SLA_PCT
+    return (f"- Live CPU criterion (< {CPU_SLA_PCT}%, mean, % of one core): {'Verified' if ok else 'FAILED'} "
+            f"({d['command']}, {d['duration_sec']} s, {d['packets_per_sec']} pkts/s, {d['logical_cpus']} logical CPUs on "
+            f"{d['platform']}): mean {c['mean']:.2f}%, median {c['median']:.2f}%, P95 {c['p95']:.2f}%, max {c['max']:.2f}%; "
+            f"whole machine mean {d['cpu_machine_pct']['mean']:.3f}%; process RSS {d['rss_mb_max']:.1f} MB.")
+
+
 class BenchmarkReporter:
     """Formatter and exporter for empirical benchmark results adhering to RFC 8259."""
 
@@ -82,7 +96,8 @@ class BenchmarkReporter:
             json.dump(comp.to_dict(), f, indent=2, allow_nan=False)
 
     @staticmethod
-    def export_markdown(comp: Any, path: Union[str, Path], extended_json: Optional[Path] = DEFAULT_EXTENDED_JSON) -> None:
+    def export_markdown(comp: Any, path: Union[str, Path], extended_json: Optional[Path] = DEFAULT_EXTENDED_JSON,
+                        live_cpu_json: Optional[Path] = DEFAULT_LIVE_CPU_JSON) -> None:
         """Export publication-grade benchmark report; appends Section 6 when the Phase 07 evaluation JSON exists."""
         target, b, o = Path(path), comp.baseline, comp.optimized
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -93,7 +108,8 @@ class BenchmarkReporter:
             p_row = f"| Pipeline Throughput | {b.pipeline_latency.throughput_fps:,.1f} fps | {o.pipeline_latency.throughput_fps:,.1f} fps | {p_diff:+,.1f} fps |\n"
         b_ram = f"{b.rss_delta_mb:.2f} MB" if (b.rss_delta_mb is not None and math.isfinite(b.rss_delta_mb)) else "N/A"
         o_ram = f"{o.rss_delta_mb:.2f} MB" if (o.rss_delta_mb is not None and math.isfinite(o.rss_delta_mb)) else "N/A"
-        d_ram = f"Delta: {comp.ram_reduction_mb:.2f} MB" if (comp.ram_reduction_mb is not None and math.isfinite(comp.ram_reduction_mb)) else "Delta: N/A"
+        # ram_reduction_mb = FP32 - INT8; show INT8 - FP32 like the other delta cells
+        d_ram = f"{-comp.ram_reduction_mb:+.2f} MB" if (comp.ram_reduction_mb is not None and math.isfinite(comp.ram_reduction_mb)) else "Delta: N/A"
         ram_ok = (o.rss_delta_mb is not None and math.isfinite(o.rss_delta_mb) and o.rss_delta_mb <= 10.0)
 
         stress_sec = ""
@@ -106,7 +122,7 @@ class BenchmarkReporter:
 ## 4. High-Load Stress Profiling (5,000 - 10,000 pkts/s)
 - Target Ingestion Rate: {st.packet_rate_target:,} pkts/s | Achieved: {st.packet_rate_achieved:,.1f} pkts/s
 - Queue Stability: {st.processed_packets:,} processed, {st.dropped_packets:,} dropped ({st.drop_rate_pct:.2f}% drop rate)
-- Normal Background CPU: {st.cpu_percent_normal:.2f}% ({c_norm_ok} < 1.5% SLA)
+- Idle CPU Sample (benchmark process sleeping 0.2 s, not the capture loop): {st.cpu_percent_normal:.2f}% ({c_norm_ok} < 1.5%)
 - Peak Stress CPU: {st.cpu_percent_stress:.2f}% ({c_stress_ok} <= 25.0% SLA)
 - Dynamic RAM Delta Under Stress: {st.ram_rss_delta_mb:.2f} MB ({r_stress_ok} <= 10.0 MB SLA)
 """
@@ -115,7 +131,7 @@ class BenchmarkReporter:
 
 ## 1. Executive Summary
 - Baseline Model: {b.model_name} ({b.mode.upper()}) | Optimized Model: {o.model_name} ({o.mode.upper()})
-- Model Size Reduction: {comp.size_reduction_pct:.2f}% | Latency Impact: {s_txt}
+- ONNX File Size Reduction: {comp.size_reduction_pct:.2f}% | Latency Impact: {s_txt}
 - Prediction Agreement: {comp.agreement_rate_pct:.2f}% | Iterations: {b.iterations} runs (Interleaved: {comp.is_interleaved})
 
 ## 2. Quantitative Performance Comparison
@@ -129,12 +145,12 @@ class BenchmarkReporter:
 | P99 Latency | {b.latency.p99_us:.2f} us | {o.latency.p99_us:.2f} us | - |
 | Raw Inference Peak Throughput | {b.latency.throughput_fps:,.1f} fps | {o.latency.throughput_fps:,.1f} fps | {o.latency.throughput_fps - b.latency.throughput_fps:+,.1f} fps |
 {p_row}| Dynamic RAM Delta | {b_ram} | {o_ram} | {d_ram} |
-| Host Python Static RSS | ~95 - 105 MB | ~95 - 105 MB | Baseline Interpreter |
 
 ## 3. CE340 Architectural Verification
-- Sub-millisecond latency requirement (< 1.5 ms): {"Verified" if (o.latency.mean_us / 1000.0 < 1.5) else "FAILED"} (INT8 mean {o.latency.mean_us / 1000.0:.3f} ms).
-- Compact Dynamic RAM SLA (Delta <= 10.0 MB): {"Verified" if ram_ok else "FAILED"} (INT8 Dynamic RSS {o_ram}, Host Python RSS ~95 MB).
+- Mean latency criterion (< {LATENCY_SLA_MS} ms): {"Verified" if (o.latency.mean_us / 1000.0 < LATENCY_SLA_MS) else "FAILED"} (INT8 mean {o.latency.mean_us / 1000.0:.3f} ms).
+- Compact Dynamic RAM SLA (Delta <= 10.0 MB): {"Verified" if ram_ok else "FAILED"} (INT8 Dynamic RSS {o_ram}, measured in an isolated subprocess).
 - High model fidelity (Agreement >= 98.0%): {"Verified" if (comp.agreement_rate_pct >= 98.0) else "FAILED"} ({comp.agreement_rate_pct:.2f}% match).
+{render_live_cpu_line(live_cpu_json)}
 {stress_sec}
 ## 5. Input Robustness & Out-of-Distribution (OOD) Defense
 - Negative Value Floor: FlowExtractor.normalize_vector enforces NEGATIVE_FLOOR = -1.0 via np.maximum(arr, NEGATIVE_FLOOR, out=arr) after log1p(x >= 0) without a secondary output array allocation.

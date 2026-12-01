@@ -1,0 +1,930 @@
+{
+  "threshold": 0.7,
+  "deployed_mode": "int8",
+  "probe_rtt_sweep": {
+    "rtt_ms": [
+      0.1,
+      0.3,
+      0.5,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      10,
+      20,
+      30,
+      80
+    ],
+    "probes": {
+      "nmap -sS closed": {
+        "fp32": [
+          0.7216,
+          0.8818,
+          0.9142,
+          0.9254,
+          0.8613,
+          0.8099,
+          0.7411,
+          0.6862,
+          0.6555,
+          0.5981,
+          0.5488,
+          0.4603,
+          0.1911,
+          0.0957,
+          0.0139
+        ],
+        "int8": [
+          0.7379,
+          0.8885,
+          0.9199,
+          0.9172,
+          0.8608,
+          0.8075,
+          0.746,
+          0.7126,
+          0.6405,
+          0.6134,
+          0.5713,
+          0.4547,
+          0.2085,
+          0.1036,
+          0.0159
+        ],
+        "detected_int8": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "nmap -sS open": {
+        "fp32": [
+          0.0041,
+          0.9995,
+          0.9999,
+          1.0,
+          1.0,
+          0.9999,
+          0.9998,
+          0.9997,
+          0.9995,
+          0.9992,
+          0.9988,
+          0.9978,
+          0.9805,
+          0.9254,
+          0.2083
+        ],
+        "int8": [
+          0.0048,
+          0.9995,
+          0.9999,
+          1.0,
+          1.0,
+          0.9999,
+          0.9998,
+          0.9997,
+          0.9994,
+          0.9991,
+          0.9989,
+          0.998,
+          0.9807,
+          0.9162,
+          0.2332
+        ],
+        "detected_int8": [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false
+        ]
+      },
+      "nmap -sT closed": {
+        "fp32": [
+          0.7216,
+          0.8818,
+          0.9142,
+          0.9254,
+          0.8613,
+          0.8099,
+          0.7411,
+          0.6862,
+          0.6555,
+          0.5981,
+          0.5488,
+          0.4603,
+          0.1911,
+          0.0957,
+          0.0139
+        ],
+        "int8": [
+          0.7379,
+          0.8885,
+          0.9199,
+          0.9172,
+          0.8608,
+          0.8075,
+          0.746,
+          0.7126,
+          0.6405,
+          0.6134,
+          0.5713,
+          0.4547,
+          0.2085,
+          0.1036,
+          0.0159
+        ],
+        "detected_int8": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "nmap -sT open": {
+        "fp32": [
+          0.0117,
+          0.9998,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.9999,
+          0.9999,
+          0.9999,
+          0.999,
+          0.9963,
+          0.8773
+        ],
+        "int8": [
+          0.0123,
+          0.9998,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.9999,
+          0.9999,
+          0.9999,
+          0.9991,
+          0.9964,
+          0.8863
+        ],
+        "detected_int8": [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    }
+  },
+  "benign_prefix_worst_case": [
+    {
+      "rtt_ms": 0.5,
+      "server_delay_ms": 0,
+      "packets": 33,
+      "p_at_2": 0.0005,
+      "p_max_prefix": 0.9998,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": [
+        3,
+        5
+      ]
+    },
+    {
+      "rtt_ms": 1,
+      "server_delay_ms": 0,
+      "packets": 33,
+      "p_at_2": 0.0002,
+      "p_max_prefix": 1.0,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": [
+        3,
+        5,
+        7,
+        8
+      ]
+    },
+    {
+      "rtt_ms": 3,
+      "server_delay_ms": 0,
+      "packets": 33,
+      "p_at_2": 0.0,
+      "p_max_prefix": 0.9999,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": [
+        3,
+        5,
+        7,
+        8
+      ]
+    },
+    {
+      "rtt_ms": 10,
+      "server_delay_ms": 0,
+      "packets": 33,
+      "p_at_2": 0.0,
+      "p_max_prefix": 0.9977,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": [
+        3
+      ]
+    },
+    {
+      "rtt_ms": 30,
+      "server_delay_ms": 0,
+      "packets": 33,
+      "p_at_2": 0.0,
+      "p_max_prefix": 0.9162,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": [
+        3
+      ]
+    },
+    {
+      "rtt_ms": 80,
+      "server_delay_ms": 0,
+      "packets": 33,
+      "p_at_2": 0.0,
+      "p_max_prefix": 0.2332,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": []
+    },
+    {
+      "rtt_ms": 0.5,
+      "server_delay_ms": 20,
+      "packets": 33,
+      "p_at_2": 0.0005,
+      "p_max_prefix": 0.9998,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": [
+        3,
+        5,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "rtt_ms": 1,
+      "server_delay_ms": 20,
+      "packets": 33,
+      "p_at_2": 0.0002,
+      "p_max_prefix": 1.0,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": [
+        3,
+        7,
+        8
+      ]
+    },
+    {
+      "rtt_ms": 3,
+      "server_delay_ms": 20,
+      "packets": 33,
+      "p_at_2": 0.0,
+      "p_max_prefix": 0.9999,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": [
+        3,
+        8
+      ]
+    },
+    {
+      "rtt_ms": 10,
+      "server_delay_ms": 20,
+      "packets": 33,
+      "p_at_2": 0.0,
+      "p_max_prefix": 0.9977,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": [
+        3
+      ]
+    },
+    {
+      "rtt_ms": 30,
+      "server_delay_ms": 20,
+      "packets": 33,
+      "p_at_2": 0.0,
+      "p_max_prefix": 0.9162,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": [
+        3
+      ]
+    },
+    {
+      "rtt_ms": 80,
+      "server_delay_ms": 20,
+      "packets": 33,
+      "p_at_2": 0.0,
+      "p_max_prefix": 0.2332,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": []
+    },
+    {
+      "rtt_ms": 0.5,
+      "server_delay_ms": 60,
+      "packets": 33,
+      "p_at_2": 0.0005,
+      "p_max_prefix": 0.9998,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": [
+        3
+      ]
+    },
+    {
+      "rtt_ms": 1,
+      "server_delay_ms": 60,
+      "packets": 33,
+      "p_at_2": 0.0002,
+      "p_max_prefix": 1.0,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": [
+        3
+      ]
+    },
+    {
+      "rtt_ms": 3,
+      "server_delay_ms": 60,
+      "packets": 33,
+      "p_at_2": 0.0,
+      "p_max_prefix": 0.9999,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": [
+        3
+      ]
+    },
+    {
+      "rtt_ms": 10,
+      "server_delay_ms": 60,
+      "packets": 33,
+      "p_at_2": 0.0,
+      "p_max_prefix": 0.9977,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": [
+        3
+      ]
+    },
+    {
+      "rtt_ms": 30,
+      "server_delay_ms": 60,
+      "packets": 33,
+      "p_at_2": 0.0,
+      "p_max_prefix": 0.9162,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": [
+        3
+      ]
+    },
+    {
+      "rtt_ms": 80,
+      "server_delay_ms": 60,
+      "packets": 33,
+      "p_at_2": 0.0,
+      "p_max_prefix": 0.2332,
+      "p_at_end": 0.0,
+      "prefixes_over_threshold": []
+    }
+  ],
+  "tick_replay": {
+    "tick_sec": 0.05,
+    "phases": 10,
+    "browser_burst": [
+      {
+        "rtt_ms": 0.5,
+        "server_delay_ms": 0,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 282
+      },
+      {
+        "rtt_ms": 1,
+        "server_delay_ms": 0,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 6,
+        "evaluations": 306
+      },
+      {
+        "rtt_ms": 3,
+        "server_delay_ms": 0,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 318
+      },
+      {
+        "rtt_ms": 5,
+        "server_delay_ms": 0,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 6,
+        "evaluations": 312
+      },
+      {
+        "rtt_ms": 10,
+        "server_delay_ms": 0,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 348
+      },
+      {
+        "rtt_ms": 30,
+        "server_delay_ms": 0,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 396
+      },
+      {
+        "rtt_ms": 80,
+        "server_delay_ms": 0,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 444
+      },
+      {
+        "rtt_ms": 0.5,
+        "server_delay_ms": 20,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 8,
+        "flagged_evaluations": 30,
+        "evaluations": 414
+      },
+      {
+        "rtt_ms": 1,
+        "server_delay_ms": 20,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 414
+      },
+      {
+        "rtt_ms": 3,
+        "server_delay_ms": 20,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 390
+      },
+      {
+        "rtt_ms": 5,
+        "server_delay_ms": 20,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 402
+      },
+      {
+        "rtt_ms": 10,
+        "server_delay_ms": 20,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 396
+      },
+      {
+        "rtt_ms": 30,
+        "server_delay_ms": 20,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 468
+      },
+      {
+        "rtt_ms": 80,
+        "server_delay_ms": 20,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 468
+      },
+      {
+        "rtt_ms": 0.5,
+        "server_delay_ms": 60,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 456
+      },
+      {
+        "rtt_ms": 1,
+        "server_delay_ms": 60,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 444
+      },
+      {
+        "rtt_ms": 3,
+        "server_delay_ms": 60,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 432
+      },
+      {
+        "rtt_ms": 5,
+        "server_delay_ms": 60,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 426
+      },
+      {
+        "rtt_ms": 10,
+        "server_delay_ms": 60,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 480
+      },
+      {
+        "rtt_ms": 30,
+        "server_delay_ms": 60,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 480
+      },
+      {
+        "rtt_ms": 80,
+        "server_delay_ms": 60,
+        "idle_ms": 0,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 480
+      },
+      {
+        "rtt_ms": 0.5,
+        "server_delay_ms": 0,
+        "idle_ms": 500,
+        "runs": 10,
+        "runs_with_alert": 10,
+        "flagged_evaluations": 60,
+        "evaluations": 342
+      },
+      {
+        "rtt_ms": 1,
+        "server_delay_ms": 0,
+        "idle_ms": 500,
+        "runs": 10,
+        "runs_with_alert": 10,
+        "flagged_evaluations": 60,
+        "evaluations": 354
+      },
+      {
+        "rtt_ms": 3,
+        "server_delay_ms": 0,
+        "idle_ms": 500,
+        "runs": 10,
+        "runs_with_alert": 10,
+        "flagged_evaluations": 60,
+        "evaluations": 372
+      },
+      {
+        "rtt_ms": 5,
+        "server_delay_ms": 0,
+        "idle_ms": 500,
+        "runs": 10,
+        "runs_with_alert": 10,
+        "flagged_evaluations": 60,
+        "evaluations": 366
+      },
+      {
+        "rtt_ms": 10,
+        "server_delay_ms": 0,
+        "idle_ms": 500,
+        "runs": 10,
+        "runs_with_alert": 10,
+        "flagged_evaluations": 60,
+        "evaluations": 396
+      },
+      {
+        "rtt_ms": 30,
+        "server_delay_ms": 0,
+        "idle_ms": 500,
+        "runs": 10,
+        "runs_with_alert": 10,
+        "flagged_evaluations": 60,
+        "evaluations": 420
+      },
+      {
+        "rtt_ms": 80,
+        "server_delay_ms": 0,
+        "idle_ms": 500,
+        "runs": 10,
+        "runs_with_alert": 0,
+        "flagged_evaluations": 0,
+        "evaluations": 444
+      }
+    ],
+    "scan_20_ports": [
+      {
+        "probe": "nmap -sS closed",
+        "rtt_ms": 0.5,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.06,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sS closed",
+        "rtt_ms": 1,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.06,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sS closed",
+        "rtt_ms": 3,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.06,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sS closed",
+        "rtt_ms": 5,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.06,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sS closed",
+        "rtt_ms": 10,
+        "runs": 10,
+        "runs_detected": 0,
+        "max_time_to_alert_s": null,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sS closed",
+        "rtt_ms": 30,
+        "runs": 10,
+        "runs_detected": 0,
+        "max_time_to_alert_s": null,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sS closed",
+        "rtt_ms": 80,
+        "runs": 10,
+        "runs_detected": 0,
+        "max_time_to_alert_s": null,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sS open",
+        "rtt_ms": 0.5,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.06,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sS open",
+        "rtt_ms": 1,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.06,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sS open",
+        "rtt_ms": 3,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.06,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sS open",
+        "rtt_ms": 5,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.065,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sS open",
+        "rtt_ms": 10,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.07,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sS open",
+        "rtt_ms": 30,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.09,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sS open",
+        "rtt_ms": 80,
+        "runs": 10,
+        "runs_detected": 0,
+        "max_time_to_alert_s": null,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sT closed",
+        "rtt_ms": 0.5,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.06,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sT closed",
+        "rtt_ms": 1,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.06,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sT closed",
+        "rtt_ms": 3,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.06,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sT closed",
+        "rtt_ms": 5,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.06,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sT closed",
+        "rtt_ms": 10,
+        "runs": 10,
+        "runs_detected": 0,
+        "max_time_to_alert_s": null,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sT closed",
+        "rtt_ms": 30,
+        "runs": 10,
+        "runs_detected": 0,
+        "max_time_to_alert_s": null,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sT closed",
+        "rtt_ms": 80,
+        "runs": 10,
+        "runs_detected": 0,
+        "max_time_to_alert_s": null,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sT open",
+        "rtt_ms": 0.5,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.06,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sT open",
+        "rtt_ms": 1,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.06,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sT open",
+        "rtt_ms": 3,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.06,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sT open",
+        "rtt_ms": 5,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.065,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sT open",
+        "rtt_ms": 10,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.07,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sT open",
+        "rtt_ms": 30,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.09,
+        "alert_ports_ok": true
+      },
+      {
+        "probe": "nmap -sT open",
+        "rtt_ms": 80,
+        "runs": 10,
+        "runs_detected": 10,
+        "max_time_to_alert_s": 0.14,
+        "alert_ports_ok": true
+      }
+    ]
+  },
+  "note": "synthetic scapy packets through the real sniffer parser, FlowExtractor, ONNX model and TrayApp"
+}
