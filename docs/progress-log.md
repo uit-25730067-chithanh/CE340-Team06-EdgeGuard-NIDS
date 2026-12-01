@@ -12,19 +12,43 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 01/12/2026: PR #38 - Classify Flows at Connection End and Ignore Outbound Traffic for Alerts
+* **Mã PR & Issue:** PR #38 (nhánh `fix/phase-06-cam-end-of-flow-classification`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 3-4 / Gia cố Phân loại Luồng Kết thúc & Đo lại Live CPU (Phase 06 & Phase 07 - Bùi Thị Mỷ Cẩm 50% phân hệ Edge AI)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Khắc phục lỗi cảnh báo nhầm khi phân loại luồng mạng giữa chừng ở PR trước: chuyển sang phân loại một lần khi luồng đóng kết nối (`FIN` hoặc `RST`) hoặc hết hạn timeout, và chỉ ghi nhận mối đe dọa cho luồng do máy khác khởi tạo (bỏ qua lưu lượng outbound cho cảnh báo).
+  - Cập nhật `src/capture/packet_utils.py` (`local_ip_addresses()`, `SIMULATED_HOST_IP`) và bộ mô phỏng TCP gửi cờ `FIN` kèm cổng nguồn mới thay vì lặp 5-tuple cũ.
+  - Đo lại Live CPU thực tế trên ứng dụng (`scripts/measure_live_cpu.py`) sau khi toàn bộ luồng mô phỏng thực sự được phân loại.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 (Phân loại Luồng & Lọc Outbound): Thêm cờ `closed` vào `FlowRecord` và `FlowExtractor.add_packet()`, cập nhật `TrayApp` đánh giá luồng khi đóng/hết hạn, bổ sung `protected_ips` và gắn nhãn `outbound`.
+  - Vòng 2 (Sửa Phân tích Cờ Chuỗi & Đồng bộ Trạng thái Phase 07): Sửa lỗi `_has_str_flag()` trong `flow_extractor.py` để chuỗi `"URG"` không khớp nhầm `"R"` (FIN/RST), bổ sung regression test cho `"URG"`, `"FIN"`, `"RST"`; đồng bộ trạng thái Phase 07 thành `in-progress` do Live CPU đo lại 2.35% một lõi chưa đạt ngưỡng < 1.5% SLA.
+  - Vòng 3 (Xử lý Hiển thị Outbound ở Forensic UI - Phương án 1A): Bổ sung `resolve_forensic_verdict()` trong `src/ui/gui/i18n.py` và áp dụng cho `forensic_view.py`, `forensic_window.py` để luồng `outbound` gắn nhãn `PORTSCAN` hiển thị dạng `NGOẠI LỆ (Outbound)` màu trung tính và không lọt vào bộ lọc đe dọa; bổ sung test trong `tests/test_ui_enhancements.py`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Mã nguồn: `draft/edgeguard-app/src/features/flow_record.py`, `src/features/flow_extractor.py`, `src/ui/tray_app.py`, `src/capture/packet_utils.py`.
+  - Báo cáo & Kiểm thử: `draft/edgeguard-app/reports/flow_classification_e2e.json`, `reports/phase07_live_cpu.json`, `tests/test_flow_classification_e2e.py`.
+  - Tài liệu SSOT: `README.md`, `plans/edgeguard-nids-full-submit/plan.md`, `phase-07-empirical-benchmarking-ablation.md`, `docs/progress-log.md`, `scripts/verify_progress_log.py`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Bộ kiểm thử `pytest`: **246 passed, 2 skipped, 1 xfailed** (249 mục; giới hạn RTT ở 10 ms), 0 `ResourceWarning`; 0/35 cấu hình lưu lượng bình thường cảnh báo nhầm (`reports/flow_classification_e2e.json`).
+  - Đo Live CPU (`reports/phase07_live_cpu.json`): 2.35% một lõi (FAILED < 1.5% single-core SLA), 0.20% toàn máy, ~38 luồng/s.
+  - Kiểm định 7 tầng (`python3 verify_final.py`) và `python3 scripts/verify_progress_log.py`: PASSED.
+
+---
+
 ### 🟢 Ngày 01/12/2026: PR #42 - Add Executed Notebooks for Feature Selection and 1D-CNN Training
 * **Mã PR & Issue:** PR #42 (nhánh `feat/phase-02-03-executed-notebooks`, commit `9017386`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 2 / Bổ sung cặp Jupyter Notebook thực thi cho Phase 02 và Phase 03
 * **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
 * **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067)
 * **Khởi đầu & Động lực (Initial Scope):**
-  - Hoàn thiện hai notebook 02 và 03 vốn đã được liệt kê trong `notebooks/README.md` từ PR #1 nhưng trước đó chỉ thực thi qua script (`scripts/run_feature_ablation.py`, `scripts/train_baseline_fp32.py`).
+  - Hoàn thiện hai notebook 02 và 03 vốn đã được liệt kê trong `draft/edgeguard-app/notebooks/README.md` từ PR #1 nhưng trước đó chỉ thực thi qua script (`scripts/run_feature_ablation.py`, `scripts/train_baseline_fp32.py`).
   - Trình bày lại và kiểm chứng kết quả Phase 02, Phase 03 bằng chính hàm của script, xuất biểu đồ báo cáo mà không ghi đè mô hình hay tệp kết quả cũ.
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
   - Notebook 02 (`02_feature_selection_ablation_80_vs_15.ipynb`, 8/8 nhận định tự kiểm đạt): tính lại 4 cấu hình 15 chiều từ `data/processed/features_15_dim.csv` khớp bảng Phase 02, bổ sung bảng chi phí phần cứng (`512n + 946` tham số, `1328n + 64` phép nhân cộng) và sửa diễn đạt độ lệch chuẩn của MLP.
   - Notebook 03 (`03_model_training_1dcnn.ipynb`, 7/7 nhận định tự kiểm đạt): huấn luyện lại trong bộ nhớ (lệch xác suất tối đa `4.8e-07` so với `edgeguard_fp32.onnx`), bổ sung bảng từng lớp (7,602 tham số, 17,328 phép nhân cộng) và ma trận nhầm lẫn holdout tại argmax (98.50%) và ngưỡng 0.70 (98.75%).
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
-  - `draft/edgeguard-app/notebooks/02_feature_selection_ablation_80_vs_15.ipynb`, `03_model_training_1dcnn.ipynb`, `notebooks/README.md`, `.gitignore`.
+  - `draft/edgeguard-app/notebooks/02_feature_selection_ablation_80_vs_15.ipynb`, `03_model_training_1dcnn.ipynb`, `draft/edgeguard-app/notebooks/README.md`, `.gitignore`.
   - Biểu đồ báo cáo: `reports/figures/phase02_ablation_f1.png`, `phase02_input_dim_cost.png`, `phase03_training_and_confusion.png`.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
   - `verify_final.py` (Windows 11, Python 3.12, `PYTHONUTF8=1`): 7/7 tầng, 206 passed, 2 skipped; `scripts/doc_scout.py` đạt.

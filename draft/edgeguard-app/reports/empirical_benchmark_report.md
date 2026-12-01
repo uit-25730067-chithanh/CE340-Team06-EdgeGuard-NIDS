@@ -22,7 +22,7 @@
 - Mean latency criterion (< 2.0 ms): Verified (INT8 mean 0.020 ms).
 - Compact Dynamic RAM SLA (Delta <= 10.0 MB): Verified (INT8 Dynamic RSS 6.50 MB, measured in an isolated subprocess).
 - High model fidelity (Agreement >= 98.0%): Verified (99.60% match).
-- Live CPU criterion (< 1.5%, mean, % of one core): Verified (main.py --cli --simulate --mode int8, 60 s, 78.1 pkts/s, 12 logical CPUs on Windows 11): mean 1.25%, median 1.60%, P95 3.10%, max 4.70%; whole machine mean 0.104%; process RSS 86.7 MB.
+- Live CPU criterion (< 1.5%, mean, % of one core): FAILED (main.py --cli --simulate --mode int8, 60 s, 78.1 pkts/s, 12 logical CPUs on Windows 11): mean 2.35%, median 1.60%, P95 5.22%, max 9.40%; whole machine mean 0.196%; process RSS 86.3 MB.
 
 ## 4. High-Load Stress Profiling (5,000 - 10,000 pkts/s)
 - Target Ingestion Rate: 10,000 pkts/s | Achieved: 7,329.0 pkts/s

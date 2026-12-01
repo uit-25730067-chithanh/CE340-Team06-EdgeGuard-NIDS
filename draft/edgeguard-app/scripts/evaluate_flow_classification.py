@@ -1,7 +1,7 @@
 """
-Kiểm thử luồng phân loại từ đầu đến cuối (kế hoạch Tuần 6), kiểm chứng điểm khác kế hoạch về thời điểm phân loại:
-kế hoạch ghi phân loại luồng >= 2 gói khi luồng kết thúc; `TrayApp` phân loại ngay khi luồng đủ 2 gói, đánh giá lại sau
-mỗi 5 gói mới và khi luồng hết hạn.
+Kiểm thử luồng phân loại từ đầu đến cuối (kế hoạch Tuần 6) và thời điểm phân loại luồng. Bản cũ của `TrayApp` phân loại
+ngay khi luồng đủ 2 gói và đánh giá lại sau mỗi 5 gói; phần 2 dưới đây cho thấy cách đó gắn nhầm PortScan cho kết nối mới
+bắt tay xong. `TrayApp` hiện phân loại khi luồng kết thúc (FIN/RST) hoặc hết hạn, như kế hoạch.
 
 Chạy từ draft/edgeguard-app:
     python scripts/evaluate_flow_classification.py
@@ -11,7 +11,7 @@ Ba phần, ghi vào `reports/flow_classification_e2e.json`:
   2. benign_prefix_worst_case: phiên HTTPS bình thường được đánh giá ở MỌI độ dài từ 2 gói tới hết (cận trên rủi ro
      của việc phân loại giữa chừng) so với chỉ đánh giá khi luồng kết thúc.
   3. tick_replay: phát lại qua TrayApp thật theo nhịp 50 ms, 10 độ lệch pha; cảnh báo nhầm khi một máy mở 6 kết nối
-     HTTPS song song tới cổng 443 kèm truy vấn DNS (có biến thể mở kết nối sẵn rồi chờ 500 ms), và khả năng phát hiện
+     HTTPS song song tới cổng 443 kèm truy vấn DNS (có biến thể mở kết nối sẵn rồi chờ 500 ms và 4 s), và khả năng phát hiện
      khi quét 20 cổng.
 Gói tin là gói tổng hợp (scapy) chứ không phải gói bắt từ mạng thật; RTT là tham số của kịch bản.
 """
@@ -27,7 +27,7 @@ for _p in (APP_DIR, APP_DIR / "scripts"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from flow_replay_lib import dns_query, https_session, nmap_probe, replay  # noqa: E402
+from flow_replay_lib import PROTECTED_HOST, dns_query, https_session, nmap_probe, replay  # noqa: E402
 from src.engine.inference_engine import InferenceEngine  # noqa: E402
 from src.features.flow_extractor import FlowExtractor  # noqa: E402
 
@@ -35,10 +35,11 @@ PROBE_RTTS_MS = [0.1, 0.3, 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 10, 20, 30, 80]
 PROBES = [("syn", False), ("syn", True), ("connect", False), ("connect", True)]
 BENIGN_RTTS_MS = [0.5, 1, 3, 10, 30, 80]
 SERVER_DELAYS_MS = [0, 20, 60]
-BENIGN_VARIANTS = [(0, 0), (20, 0), (60, 0), (0, 500)]  # (server_delay_ms, idle_ms); idle 500 = preconnect
+BENIGN_VARIANTS = [(0, 0), (20, 0), (60, 0), (0, 500), (0, 4000)]  # (server_delay_ms, idle_ms); idle = preconnect
 REPLAY_RTTS_MS = [0.5, 1, 3, 5, 10, 30, 80]
 PHASES = [k * 0.005 for k in range(10)]
-VICTIM, ATTACKER = "192.168.1.100", "192.168.1.66"
+ATTACKER = "192.168.1.66"
+VICTIM = PROTECTED_HOST
 
 
 def probe_name(kind, open_port):

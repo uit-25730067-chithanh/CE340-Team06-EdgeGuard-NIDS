@@ -21,7 +21,7 @@ class FlowRecord:
         "src_ip", "src_port", "dst_ip", "dst_port", "proto",
         "start_time", "last_time", "tot_fwd_pkts", "tot_bwd_pkts",
         "totlen_fwd_pkts", "totlen_bwd_pkts", "packet_times",
-        "syn_flag_cnt", "ack_flag_cnt", "init_bwd_win_byts",
+        "syn_flag_cnt", "ack_flag_cnt", "init_bwd_win_byts", "closed",
     )
 
     def __init__(
@@ -48,3 +48,4 @@ class FlowRecord:
         self.syn_flag_cnt = 0
         self.ack_flag_cnt = 0
         self.init_bwd_win_byts = -1
+        self.closed = False  # đã thấy FIN hoặc RST: luồng kết thúc, TrayApp phân loại ngay (không phải đặc trưng mô hình)

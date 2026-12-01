@@ -8,18 +8,18 @@
   "platform": "Windows 11",
   "python": "3.12.10",
   "cpu_one_core_pct": {
-    "mean": 1.25,
+    "mean": 2.35,
     "median": 1.6,
-    "p95": 3.1,
-    "max": 4.7
+    "p95": 5.225,
+    "max": 9.4
   },
   "cpu_machine_pct": {
-    "mean": 0.1042,
-    "max": 0.3917
+    "mean": 0.1958,
+    "max": 0.7833
   },
-  "rss_mb_max": 86.66,
+  "rss_mb_max": 86.32,
   "packets": 4688,
-  "flows_classified": 784,
+  "flows_classified": 2284,
   "packets_per_sec": 78.1,
   "cpu_unit": "psutil cpu_percent summed over the app process tree; 100 = one logical core"
 }
