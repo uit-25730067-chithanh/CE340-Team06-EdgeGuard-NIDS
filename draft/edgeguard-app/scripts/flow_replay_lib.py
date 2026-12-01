@@ -67,10 +67,14 @@ def nmap_probe(kind: str, attacker: Endpoint, target: Endpoint, t0: float, rtt: 
     return [syn, sa, wire(a, v, t0 + rtt + 1e-4, "A", 502), wire(a, v, t0 + rtt + 2e-4, "RA", 502)]
 
 
+PROTECTED_HOST = "192.168.1.100"  # máy được bảo vệ trong mọi kịch bản
+
+
 def replay(packets: List[Dict], phase: float = 0.0, mode: str = "int8", tail_sec: float = 4.0) -> Dict:
-    """Phát lại qua TrayApp theo nhịp 50 ms; trả về cảnh báo, trạng thái đã qua và vết đánh giá từng luồng."""
+    """Phát lại qua TrayApp theo nhịp 50 ms; trả về cảnh báo, trạng thái đã qua và vết đánh giá từng luồng.
+    `protected_ips` cố định để kết quả không phụ thuộc IP thật của máy chạy kiểm thử."""
     packets = sorted(packets, key=lambda d: d["timestamp"])
-    app = TrayApp(interface="replay", mode=mode, simulate=False)
+    app = TrayApp(interface="replay", mode=mode, simulate=False, protected_ips={PROTECTED_HOST})
     trace: List[Dict] = []
     predict = app.engine.predict_flow
 
