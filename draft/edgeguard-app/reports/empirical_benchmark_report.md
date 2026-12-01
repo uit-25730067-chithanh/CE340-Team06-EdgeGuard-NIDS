@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 - Baseline Model: edgeguard_fp32.onnx (FP32) | Optimized Model: edgeguard_int8.onnx (INT8)
-- Model Size Reduction: 50.69% | Latency Impact: 1.86x slower
+- ONNX File Size Reduction: 50.69% | Latency Impact: 1.86x slower
 - Prediction Agreement: 99.60% | Iterations: 1000 runs (Interleaved: True)
 
 ## 2. Quantitative Performance Comparison
@@ -16,18 +16,18 @@
 | P99 Latency | 15.17 us | 29.42 us | - |
 | Raw Inference Peak Throughput | 91,240.9 fps | 49,091.8 fps | -42,149.1 fps |
 | Pipeline Throughput | 42,123.0 fps | 36,390.1 fps | -5,732.9 fps |
-| Dynamic RAM Delta | 6.12 MB | 6.50 MB | Delta: -0.38 MB |
-| Host Python Static RSS | ~95 - 105 MB | ~95 - 105 MB | Baseline Interpreter |
+| Dynamic RAM Delta | 6.12 MB | 6.50 MB | +0.38 MB |
 
 ## 3. CE340 Architectural Verification
-- Sub-millisecond latency requirement (< 1.5 ms): Verified (INT8 mean 0.020 ms).
-- Compact Dynamic RAM SLA (Delta <= 10.0 MB): Verified (INT8 Dynamic RSS 6.50 MB, Host Python RSS ~95 MB).
+- Mean latency criterion (< 2.0 ms): Verified (INT8 mean 0.020 ms).
+- Compact Dynamic RAM SLA (Delta <= 10.0 MB): Verified (INT8 Dynamic RSS 6.50 MB, measured in an isolated subprocess).
 - High model fidelity (Agreement >= 98.0%): Verified (99.60% match).
+- Live CPU criterion (< 1.5%, mean, % of one core): Verified (main.py --cli --simulate --mode int8, 60 s, 78.1 pkts/s, 12 logical CPUs on Windows 11): mean 1.25%, median 1.60%, P95 3.10%, max 4.70%; whole machine mean 0.104%; process RSS 86.7 MB.
 
 ## 4. High-Load Stress Profiling (5,000 - 10,000 pkts/s)
 - Target Ingestion Rate: 10,000 pkts/s | Achieved: 7,329.0 pkts/s
 - Queue Stability: 1,873 processed, 3,127 dropped (62.54% drop rate)
-- Normal Background CPU: 0.00% (Verified < 1.5% SLA)
+- Idle CPU Sample (benchmark process sleeping 0.2 s, not the capture loop): 0.00% (Verified < 1.5%)
 - Peak Stress CPU: 5.80% (Verified <= 25.0% SLA)
 - Dynamic RAM Delta Under Stress: 0.08 MB (Verified <= 10.0 MB SLA)
 
