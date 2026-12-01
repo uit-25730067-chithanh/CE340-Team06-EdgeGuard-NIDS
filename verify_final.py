@@ -24,6 +24,12 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 
 
+def run_utf8(cmd):
+    """Run a child Python step and decode its output as UTF-8 (Windows defaults to cp1252, which left stdout None)."""
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    return subprocess.run(cmd, cwd=BASE_DIR, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+
+
 def print_header(title: str):
     print("\n" + "=" * 65)
     print(f"  {title}")
@@ -145,7 +151,7 @@ def check_layer_3_student_ids():
             all_ok = False
 
     # Audit Dedicated Progress Log Schema & PR Lifecycle
-    res = subprocess.run([sys.executable, "scripts/verify_progress_log.py"], cwd=BASE_DIR, capture_output=True, text=True)
+    res = run_utf8([sys.executable, "scripts/verify_progress_log.py"])
     if res.returncode == 0:
         print("  [PASSED] Progress Log Schema & Reverse Chrono Audit (scripts/verify_progress_log.py)")
     else:
@@ -201,7 +207,7 @@ def check_layer_4_markdown_links():
 def check_layer_5_pytest():
     print_header("LAYER 5: Test Suite & Code Execution")
     cmd = [sys.executable, "-m", "pytest", "draft/edgeguard-app/tests", "-rs", "-W", "error::ResourceWarning"]
-    res = subprocess.run(cmd, cwd=BASE_DIR, capture_output=True, text=True)
+    res = run_utf8(cmd)
     if res.returncode == 0:
         print("  [PASSED] pytest draft/edgeguard-app/tests (-rs -W error::ResourceWarning) succeeded!")
         lines = [line for line in res.stdout.splitlines() if "passed" in line and " in " in line]
@@ -218,7 +224,7 @@ def check_layer_5_pytest():
 def check_layer_6_packaging():
     print_header("LAYER 6: Packaging & Zip Archive Validation")
     cmd = [sys.executable, "build_submit_package.py"]
-    res = subprocess.run(cmd, cwd=BASE_DIR, capture_output=True, text=True)
+    res = run_utf8(cmd)
     if res.returncode != 0:
         print(f"  [FAILED] build_submit_package.py returned code {res.returncode}")
         print(res.stdout)
