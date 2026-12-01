@@ -24,6 +24,7 @@
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
   - Vòng 1 (Phân loại Luồng & Lọc Outbound): Thêm cờ `closed` vào `FlowRecord` và `FlowExtractor.add_packet()`, cập nhật `TrayApp` đánh giá luồng khi đóng/hết hạn, bổ sung `protected_ips` và gắn nhãn `outbound`.
   - Vòng 2 (Sửa Phân tích Cờ Chuỗi & Đồng bộ Trạng thái Phase 07): Sửa lỗi `_has_str_flag()` trong `flow_extractor.py` để chuỗi `"URG"` không khớp nhầm `"R"` (FIN/RST), bổ sung regression test cho `"URG"`, `"FIN"`, `"RST"`; đồng bộ trạng thái Phase 07 thành `in-progress` do Live CPU đo lại 2.35% một lõi chưa đạt ngưỡng < 1.5% SLA.
+  - Vòng 3 (Xử lý Hiển thị Outbound ở Forensic UI - Phương án 1A): Bổ sung `resolve_forensic_verdict()` trong `src/ui/gui/i18n.py` và áp dụng cho `forensic_view.py`, `forensic_window.py` để luồng `outbound` gắn nhãn `PORTSCAN` hiển thị dạng `NGOẠI LỆ (Outbound)` màu trung tính và không lọt vào bộ lọc đe dọa; bổ sung test trong `tests/test_ui_enhancements.py`.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
   - Mã nguồn: `draft/edgeguard-app/src/features/flow_record.py`, `src/features/flow_extractor.py`, `src/ui/tray_app.py`, `src/capture/packet_utils.py`.
   - Báo cáo & Kiểm thử: `draft/edgeguard-app/reports/flow_classification_e2e.json`, `reports/phase07_live_cpu.json`, `tests/test_flow_classification_e2e.py`.
