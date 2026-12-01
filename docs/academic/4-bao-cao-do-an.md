@@ -390,7 +390,7 @@ Biểu mẫu yêu cầu đánh giá mức tiêu thụ năng lượng. Nhóm chư
 
 ### 4.3.6. Kiểm thử tự động
 
-Bộ kiểm thử có 246 mục: 243 đạt, 2 bỏ qua trên Windows (2 test chỉ chạy được trên Unix), 1 test đánh dấu "dự kiến thất bại" để ghi lại giới hạn RTT ở mục 4.3.4. Bộ kiểm định `verify_final.py` đạt cả 7 tầng: cấu trúc thư mục, tệp bắt buộc, thông tin nhóm, liên kết tài liệu, chạy test, đóng gói hồ sơ nộp và đối chiếu tiến độ với tệp thực tế. Các test đối chiếu số liệu trong báo cáo với tệp JSON, nên số trong báo cáo không thể lệch khỏi số đo mà không bị phát hiện.
+Bộ kiểm thử có 246 mục: 243 đạt, 2 bỏ qua trên Windows (2 test chỉ chạy được trên Unix), 1 test đánh dấu "dự kiến thất bại" để ghi lại giới hạn RTT ở mục 4.3.4. Bộ kiểm định `verify_final.py` đạt cả 7 tầng: cấu trúc thư mục, tệp bắt buộc, thông tin nhóm, liên kết tài liệu, chạy test, đóng gói hồ sơ nộp và đối chiếu tiến độ với tệp thực tế. Các test đối chiếu `empirical_benchmark_report.md` với các tệp JSON; số liệu trong báo cáo đồ án này được chép từ các tệp JSON và notebook, chưa có test tự động đối chiếu.
 
 ### 4.3.7. So sánh với nghiên cứu liên quan
 
