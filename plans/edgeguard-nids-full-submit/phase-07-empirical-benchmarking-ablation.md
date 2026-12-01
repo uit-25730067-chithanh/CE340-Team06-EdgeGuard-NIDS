@@ -1,7 +1,7 @@
 ---
 phase: "07"
 title: "Đo Đạc Thực Nghiệm Đối Chứng & Ma Trận Benchmark"
-status: planned
+status: passed
 priority: P0
 effort: "6h"
 sprint: "Sprint 4 (03/12/2026 - 09/12/2026 | Tuần 7)"
@@ -92,7 +92,11 @@ ce340/assignments/final_exam/
 - [x] Đánh giá FP32 và INT8 trên tập kiểm thử mở rộng (107,689 BENIGN, 922 PortScan = 108,611 luồng), kèm khoảng tin cậy 95% (Wilson CI): `scripts/evaluate_extended.py` -> `reports/phase07_extended_evaluation.json`.
 - [x] Báo cáo mốc so sánh đơn giản trên cùng holdout và tập mở rộng, hai mốc chỉ học trên 1,600 mẫu train: cây quyết định sâu 3 (holdout 97.75%, mở rộng 96.56%, báo nhầm 3.45%) và ngưỡng `fwd_pkt_len_mean ≤ 5.25` (holdout 91.00%, mở rộng 89.99%, báo nhầm 10.05%). Hai số 96.15% và 91.6% trước đây tính trên toàn bộ 2,000 mẫu (kiểm định chéo 5 fold và accuracy toàn tập), không cùng tập với 98.50% của 1D-CNN.
 - [x] Xây dựng Jupyter Notebook `draft/edgeguard-app/notebooks/05_latency_memory_benchmark.ipynb` kèm biểu đồ 300 DPI (`reports/figures/phase07_latency_distribution.png`, `phase07_extended_accuracy_ci.png`), đã thực thi có output.
-- [ ] Hoàn thiện & đồng ký duyệt báo cáo đối soát khoa học toàn diện `draft/edgeguard-app/reports/empirical_benchmark_report.md` (đã bổ sung mục 6 sinh tự động từ `phase07_extended_evaluation.json`; chờ ký duyệt).
+- [x] Rà soát và ký duyệt báo cáo `draft/edgeguard-app/reports/empirical_benchmark_report.md` (01/12/2026). Đối chiếu từng số của mục 1 đến 6 với ba file JSON, sửa các điểm sau trong `benchmark_reporter.py`:
+  - bỏ dòng "Host Python Static RSS ~95 - 105 MB" viết cứng, không phải số đo (RSS đo được của tiến trình benchmark là 166.28 MB, của ứng dụng là 86.66 MB);
+  - tiêu chí độ trễ ghi đúng < 2.0 ms theo đề (trước ghi < 1.5 ms); ô chênh lệch RAM ghi +0.38 MB (INT8 tốn thêm, trước ghi -0.38 MB); ghi rõ 50.69% là mức giảm của tệp ONNX (trọng số giảm 3.86x, Phase 04);
+  - mẫu CPU "nền" 0.00% chỉ đo tiến trình benchmark đang ngủ 0.2 s nên đổi nhãn; tiêu chí CPU được đo trên chính ứng dụng bằng `scripts/measure_live_cpu.py` (`reports/phase07_live_cpu.json`);
+  - báo cáo dựng lại được nguyên văn từ JSON, khóa bằng `tests/test_phase07_live_cpu.py` (5 tests).
 
 ---
 
@@ -111,7 +115,7 @@ ce340/assignments/final_exam/
 | **Thông lượng thô (FPS)** | **91,240.9 fps** | **49,091.8 fps** | **> 1,000 fps** | ✅ PASSED |
 | **Thông lượng Pipeline (FPS)** | **42,123.0 fps** | **36,390.1 fps** | **> 1,000 fps** | ✅ PASSED |
 | **Dynamic RAM RSS Delta** | **6.12 MB** | **6.50 MB** | **< 10.0 MB** | ✅ PASSED |
-| **Tải CPU Nền (Normal)** | **0.00%** | **0.00%** | **< 1.5%** | ✅ PASSED |
+| **Tải CPU khi ứng dụng chạy (INT8, mô phỏng 78.1 gói/s, 60 s, Windows 11)** | - | **TB 1.25%** một lõi (trung vị 1.60%, P95 3.10%, max 4.70%); toàn máy 0.10% | **< 1.5%** | ✅ Đạt theo trung bình, sát ngưỡng (`phase07_live_cpu.json`) |
 | **Tải CPU Chịu Tải (Stress 10k pkts/s)** | **-** | **5.80%** | **<= 25.0%** | ✅ PASSED |
 | **Độ ổn định Hàng đợi Stress** | **-** | **Drop 62.54% (an toàn)** | Không tràn RAM, không crash | ✅ PASSED |
 | **Độ tương đồng phán đoán** | **-** | **99.60%** | **>= 98.0%** | ✅ PASSED |
@@ -121,6 +125,7 @@ ce340/assignments/final_exam/
 
 ## 6. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO (PHASE SPECIFICATION & HANDOFF NOTES)
 
-> 🔲 **ĐẶC TẢ KẾ HOẠCH PHASE 07:**
+> ✅ **NGHIỆM THU PHASE 07 (PASSED, 01/12/2026):**
 > 1. **Phân hệ Đặng Chí Thanh (50%):** Hoàn tất hạ tầng đo đạc xen kẽ 1,000 runs, phân vị nanosecond, stress profiling dồn dập 10,000 pkts/s, OOD Section 5 trong `BenchmarkReporter`, test suite `test_benchmark_stress.py` (9/9 passed).
 > 2. **Phân hệ Bùi Thị Mỷ Cẩm (50%):** Triển khai đánh giá trên tập 108,611 luồng mở rộng (Wilson CI 95%), đối sánh mô hình đơn giản Decision Tree, hoàn thiện Jupyter Notebook `05_latency_memory_benchmark.ipynb` và đồng ký duyệt báo cáo thực nghiệm. Phase 07 nghiệm thu khi cả hai phân hệ hoàn thành.
+> 3. **Ghi chú tiêu chí CPU:** mỗi mẫu `psutil` trên Windows chỉ nhận bội số 1.5625% (đồng hồ 15.625 ms trên cửa sổ 1 s), nên trung vị 1.60% là một nấc đo; trung bình trên 54 mẫu là ước lượng dùng để so ngưỡng. Lưu lượng là mô phỏng, chưa đo khi bắt gói thật qua Npcap.
