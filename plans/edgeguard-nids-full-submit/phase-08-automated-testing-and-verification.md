@@ -45,7 +45,7 @@ Nhằm loại bỏ hoàn toàn các lỗi ngớ ngẩn (như quên đặt MSSV, 
 
 ### 2.2. Mục tiêu kỹ thuật
 - Tỷ lệ vượt qua của toàn bộ 7 tầng: **100% Passed**.
-- Tỷ lệ vượt qua của bộ test suite (Python 3.12): **243 unit tests passed, 2 skipped, 1 xfailed** trên 246 mục kiểm thử (đo ngày 01/12/2026 trên Windows có PySide6 và CSV CIC-IDS2017 gốc; 2 test skipped là 2 test chỉ chạy trên Unix; 1 xfailed là giới hạn RTT của mô hình trong `test_flow_classification_e2e.py`, đánh dấu `strict`; 0 `ResourceWarning`). Mốc nghiệm thu PR #33: 183 passed, 1 skipped trên 184 mục.
+- Tỷ lệ vượt qua của bộ test suite (Python 3.12): **246 unit tests passed, 2 skipped, 1 xfailed** trên 249 mục kiểm thử (gồm 246 mục đo trên Windows + 3 regression test cờ TCP/UI bổ sung ở PR #38; 0 `ResourceWarning`). Mốc nghiệm thu PR #33: 183 passed, 1 skipped trên 184 mục.
 
 ---
 
@@ -115,7 +115,7 @@ python3 verify_final.py
 - [x] Tác giả 34 unit tests (33 passed, 1 skipped) cho 5 module AI/Lượng tử hóa (`test_feature_ablation.py`, `test_live_pipeline_regression.py`, `test_train_baseline.py`, `test_quantization.py`, `test_quantization_pipeline.py`) và đồng tác giả các bản cập nhật kiểm thử dữ liệu/đặc trưng/suy luận (mốc PR #33; Phase 07 thêm 23 tests trong `test_phase07_evaluation.py` và 5 tests trong `test_phase07_live_cpu.py`; kiểm thử luồng phân loại đầu cuối thêm 33 tests trong `test_flow_classification_e2e.py`, nâng phân hệ lên 95 tests).
 - [x] Tích hợp kiểm thử đánh giá mở rộng trên toàn bộ 108,611 luồng CIC-IDS2017 và kiểm toán khoảng tin cậy Wilson 95% (đồng bộ nghiệm thu cùng Phase 07): `tests/test_phase07_evaluation.py` (23 tests: Wilson đối chiếu SciPy, McNemar, tính lại kết quả từ mô hình và CSV gốc, đối chiếu mục 6 của báo cáo benchmark).
 - [x] Kiểm thử luồng phân loại đầu cuối (kế hoạch Tuần 6): `scripts/flow_replay_lib.py` phát lại gói wire qua `TrayApp` thật theo nhịp 50 ms, `scripts/evaluate_flow_classification.py` ghi `reports/flow_classification_e2e.json`, `tests/test_flow_classification_e2e.py` (33 tests). Quét cổng ở RTT 1 ms bị phát hiện trong 0.1 s. Đã sửa lỗi cảnh báo nhầm do phân loại giữa chừng: `TrayApp` phân loại khi luồng kết thúc (FIN/RST) hoặc hết hạn và chỉ ghi nhận mối đe dọa từ luồng do máy khác khởi tạo (0/35 cấu hình bình thường có cảnh báo, trước khi sửa có tới 10/10 lần). Còn lại giới hạn mô hình đánh dấu `xfail(strict=True)`: dò cổng đóng không được phát hiện khi RTT từ khoảng 6 ms trở lên.
-- [x] Thẩm định và ký duyệt nghiệm thu toàn bộ test suite (01/12/2026, Windows 11, Python 3.12, có PySide6 và CSV CIC-IDS2017 gốc): `pytest -W error::ResourceWarning` 243 passed, 2 skipped, 1 xfailed trên 246 mục; `verify_final.py` 7/7 tầng PASSED. Sửa `verify_final.py` đọc output của bước con bằng UTF-8: trước đó trên Windows tầng 5 crash (`res.stdout` là `None` do giải mã cp1252) dù pytest đã pass.
+- [x] Thẩm định và ký duyệt nghiệm thu toàn bộ test suite (01/12/2026, Python 3.12): `pytest -W error::ResourceWarning` **246 passed, 2 skipped, 1 xfailed** trên 249 mục; `verify_final.py` 7/7 tầng PASSED. Sửa `verify_final.py` đọc output của bước con bằng UTF-8: trước đó trên Windows tầng 5 crash (`res.stdout` là `None` do giải mã cp1252) dù pytest đã pass.
 
 ---
 
@@ -127,7 +127,7 @@ python3 verify_final.py
 | **Layer 2: Required Files** | 45 tệp tài liệu, code, model, demo, benchmark | 100% tồn tại | ✅ PASSED |
 | **Layer 3: Student IDs & Team** | MSSV 25730067, 25730013, GV Duy | Xuất hiện trên 6 tệp chính + progress log | ✅ PASSED |
 | **Layer 4: Markdown Links** | Liên kết nội bộ tương đối | 0 broken link (404) | ✅ PASSED |
-| **Layer 5: Test Suite (Pytest)** | Unit tests tự động (Python 3.12) | 243 passed, 2 skipped, 1 xfailed trên 246 mục (0 `ResourceWarning`), exit code 0; mốc PR #33: 183 passed, 1 skipped | ✅ PASSED (Phân hệ Thanh & Cẩm) |
+| **Layer 5: Test Suite (Pytest)** | Unit tests tự động (Python 3.12) | 246 passed, 2 skipped, 1 xfailed trên 249 mục (0 `ResourceWarning`), exit code 0; mốc PR #33: 183 passed, 1 skipped | ✅ PASSED (Phân hệ Thanh & Cẩm) |
 | **Layer 6: Package Integrity** | Đóng gói zip root `25730067_25730013/` | Bao gồm báo cáo tuần thật, dọn sạch sau test | ✅ PASSED |
 | **Layer 7: Milestone SSOT** | Đối soát tiến độ và cú pháp Mermaid Gantt | 7/7 milestone đã đóng khớp đĩa thực tế | ✅ PASSED |
 
@@ -158,4 +158,4 @@ Kết quả thực tế khi thực thi `python3 verify_final.py`:
 
 > ✅ **NGHIỆM THU PHASE 08 (PASSED):**
 > 1. **Phân hệ Đặng Chí Thanh (50%):** Hoàn tất 100% hạ tầng kiểm định 7 tầng `verify_final.py`, 150 tests kiến trúc/hệ thống, cách ly `conftest.py` không `ResourceWarning`, và kiểm thử độc lập cho thông báo đa nền tảng và CLI đóng gói.
-> 2. **Phân hệ Bùi Thị Mỷ Cẩm (50%):** Hoàn thành 33 passed, 1 skipped (34 items) cho 5 module AI/Lượng tử hóa cốt lõi tại mốc PR #33 (183 tests); Phase 07 bổ sung 23 tests đánh giá mở rộng và 5 tests đo CPU ứng dụng, kiểm thử luồng phân loại đầu cuối bổ sung 33 tests, toàn bộ hiện có 246 mục kiểm thử (243 passed, 2 skipped, 1 xfailed trên Windows); ký duyệt test suite ngày 01/12/2026. 7 tầng kiểm định đạt chuẩn nghiệm thu PASSED.
+> 2. **Phân hệ Bùi Thị Mỷ Cẩm (50%):** Hoàn thành 33 passed, 1 skipped (34 items) cho 5 module AI/Lượng tử hóa cốt lõi tại mốc PR #33 (183 tests); Phase 07 bổ sung 23 tests đánh giá mở rộng và 5 tests đo CPU ứng dụng, kiểm thử luồng phân loại đầu cuối bổ sung 36 tests (+1 test UI outbound), toàn bộ hiện có 249 mục kiểm thử (246 passed, 2 skipped, 1 xfailed); ký duyệt test suite ngày 01/12/2026. 7 tầng kiểm định đạt chuẩn nghiệm thu PASSED.

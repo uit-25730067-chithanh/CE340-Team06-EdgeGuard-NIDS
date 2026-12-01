@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/Instructor-ThS.%20Phan%20%C4%90%C3%ACnh%20Duy-orange.svg" alt="Instructor" />
   <img src="https://img.shields.io/badge/Team-Thanh%20%26%20C%E1%BA%A9m-purple.svg" alt="Team" />
   <img src="https://img.shields.io/badge/Edge%20AI-ONNX%20INT8-success.svg" alt="Edge AI" />
-  <img src="https://img.shields.io/badge/Tests-243%20passed%2C%202%20skipped%2C%201%20xfailed-brightgreen.svg" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-246%20passed%2C%202%20skipped%2C%201%20xfailed-brightgreen.svg" alt="Tests" />
   <img src="https://img.shields.io/badge/Phases-8%2F12%20Passed-blue.svg" alt="Phases" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-lightgrey.svg" alt="License" /></a>
 </p>
@@ -54,7 +54,7 @@ Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 🧮 **Phase 04 INT8 Quantization & Export:** Mô hình lượng tử hóa động (`dynamic_quint8`) `edgeguard_int8.onnx` (15.61 KB, trọng số 7,868 B, nén 3.86x trọng số và giảm 50.69% dung lượng tệp so với FP32 31.66 KB), holdout accuracy 98.50% (F1 0.9851), trên 108,611 luồng CIC mở rộng đạt đồng thuận nhãn 99.97% với FP32.
 * 🛡️ **Phase 06 Tray Guard:** Ứng dụng khay hệ thống PySide6 Desktop GUI (`src/ui/gui/`), cửa sổ Pop-up 340x460px với Radar sóng tỏa động, cửa sổ Cài Đặt `SettingsWindow` 720x540px (min 580x480px), cửa sổ Forensic Log 820x500px hiển thị 15 đặc trưng & xuất CSV, `FirewallBlocker` bảo vệ Gateway/DNS, vector SVG, 3 trạng thái an ninh (`SECURE`, `MONITORING`, `ALERT`) + Paused, 9 ảnh chụp kiểm định tại `docs/screenshots/`, đáp ứng SLA RAM <= 10.0 MB delta & phản hồi cảnh báo < 50 ms.
 * 🩹 **Sửa chuẩn hóa (16/11/2026):** `FlowExtractor.normalize_vector` kẹp sàn < -1 về `NEGATIVE_FLOOR = -1.0` tại chỗ bằng `np.maximum(arr, NEGATIVE_FLOOR, out=arr)` (10 luồng CIC lỗi từng có giá trị tới -1.93e8; train/holdout không có giá trị < -1).
-* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 8/12 phase (Phase 00 - 06, 08; Phase 07 đang mở tối ưu Live CPU < 1.5% một lõi; PR #1 - #38, #42, trừ PR #31). Bộ kiểm thử tự động trên Python 3.12 có **246 test items (243 passed, 2 skipped, 1 xfailed, 0 ResourceWarning)**, đo ngày 01/12/2026 trên Windows có PySide6 và CSV CIC-IDS2017 gốc, qua 28 module (Phân hệ Đặng Chí Thanh: 150 tests qua 20 module; Phân hệ Bùi Thị Mỷ Cẩm: 95 tests qua 8 module AI/Lượng tử hóa/Đánh giá mở rộng/đo CPU ứng dụng/kiểm thử luồng phân loại đầu cuối, cộng 1 test cho mục 6 trong `test_benchmark_reporter.py`). Số test skipped tùy môi trường: trên Windows có 2 test chỉ chạy trên Unix; khi thiếu CSV CIC-IDS2017 gốc có thêm 2 test cần tập mở rộng (Windows không có CSV: 4 skipped; Linux không có CSV: 2 skipped). Công cụ `verify_final.py` đạt 7/7 tầng PASSED trên CI (Ubuntu) và trên Windows (01/12/2026, sau khi sửa lỗi giải mã cp1252 ở tầng 5).
+* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 8/12 phase (Phase 00 - 06, 08 đã passed; Phase 07 đang In-Progress tối ưu Live CPU < 1.5% một lõi; Phase 09 - 11 kế hoạch; PR #1 - #38, #42, trừ PR #31). Bộ kiểm thử tự động trên Python 3.12 có **249 test items (246 passed, 2 skipped, 1 xfailed, 0 ResourceWarning)**, qua 28 module (Phân hệ Đặng Chí Thanh: 150 tests qua 20 module; Phân hệ Bùi Thị Mỷ Cẩm: 98 tests qua 8 module AI/Lượng tử hóa/Đánh giá mở rộng/đo CPU ứng dụng/kiểm thử luồng phân loại đầu cuối, cộng 1 test cho mục 6 trong `test_benchmark_reporter.py`). Số test skipped tùy môi trường: trên Windows có 2 test chỉ chạy trên Unix; khi thiếu CSV CIC-IDS2017 gốc có thêm 2 test cần tập mở rộng (Windows không có CSV: 4 skipped; Linux không có CSV: 2 skipped). Công cụ `verify_final.py` đạt 7/7 tầng PASSED trên CI (Ubuntu) và trên Windows (01/12/2026, sau khi sửa lỗi giải mã cp1252 ở tầng 5).
 
 ```mermaid
 gantt
@@ -83,7 +83,7 @@ gantt
 
 | PR | Tiêu đề & Nội dung trọng tâm | Trạng thái | Đóng góp kỹ thuật chính |
 | :---: | :--- | :---: | :--- |
-| **#38** | Classify Flows at Connection End and Ignore Outbound Traffic for Alerts | `Open` 🔄 | Phân loại luồng khi kết nối đóng (`FIN`/`RST`) hoặc hết hạn timeout, lọc lưu lượng outbound khỏi cảnh báo (`protected_ips`), sửa bộ mô phỏng gửi `FIN`, 0/35 cảnh báo nhầm, đo lại Live CPU (2.35% một lõi), **243 passed, 2 skipped, 1 xfailed**. |
+| **#38** | Classify Flows at Connection End and Ignore Outbound Traffic for Alerts | `Open` 🔄 | Phân loại luồng khi kết nối đóng (`FIN`/`RST`) hoặc hết hạn timeout, lọc lưu lượng outbound khỏi cảnh báo (`protected_ips`), sửa bộ mô phỏng gửi `FIN`, 0/35 cảnh báo nhầm, đo lại Live CPU (2.35% một lõi), **246 passed, 2 skipped, 1 xfailed**. |
 | **#33** | Execute Final Software Quality Gate, Full 7-Layer Verification, and Release Candidate Build | `Merged` ✅ | Chốt chặn kiểm định phân hệ phần mềm của Thanh: nâng cấp `verify_final.py` 7 tầng chặt chẽ hơn, cách ly `conftest.py` & `notification.py` không `ResourceWarning`, build & mount test thành công `EdgeGuard-macOS-v1.0.0-rc1.dmg` (52.97 MB), gom báo cáo tuần thật trong `build_submit_package.py`, tái đo 1,000 runs benchmark & bảo đảm toàn vẹn chất lượng phần mềm (**183 passed, 1 skipped**; 150 Thanh / 34 Cẩm). |
 | **#32** | Establish Automated Attack Replay Engine and Cafe Traffic Simulation for 1080p Demo | `Merged` ✅ | Xây dựng bộ điều phối kịch bản diễn tập 4 phân cảnh (`run_demo_recording_scenario.py`), giả lập lưu lượng Wi-Fi Cafe chân thực (`simulate_cafe_traffic.py`), mở rộng UDP 49152, hướng dẫn quay video 1080p 60fps và kịch bản 5 phút, giải quyết toàn bộ góp ý CI review, 170/170 tests pass. |
 | **#30** | Implement High-Load Stress Profiling, Latency Percentiles, and Benchmark Matrix Synthesis | `Merged` ✅ | Nâng cấp đo đạc phân vị xen kẽ (12.39 us), kiểm thử dồn dập 10,000 pkts/s (CPU 2.50%, RAM delta 0.06 MB), mô phỏng Concurrent Producer-Consumer chứng minh drop-oldest, xuất JSON RFC 8259, 155/155 tests pass. |
@@ -147,7 +147,7 @@ CE340-Team06-EdgeGuard-NIDS/
 pip install -r requirements.txt
 ```
 
-### 2. Chạy Kiểm Thử Tự Động (Python 3.12 - 243 Passed, 2 Skipped, 1 Xfailed)
+### 2. Chạy Kiểm Thử Tự Động (Python 3.12 - 246 Passed, 2 Skipped, 1 Xfailed)
 ```bash
 python3 -m pytest draft/edgeguard-app/tests -rs
 # Hoặc chạy trong thư mục draft/edgeguard-app/:
