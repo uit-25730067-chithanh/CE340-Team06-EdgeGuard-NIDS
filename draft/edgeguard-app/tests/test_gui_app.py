@@ -284,3 +284,15 @@ def test_gui_exits_cleanly_on_sigint():
         if proc.poll() is None:
             proc.kill()
             proc.wait(timeout=2.0)
+
+
+def test_background_monitoring_does_not_steal_focus_or_pop_up():
+    """Background MONITORING state must update silently without popping up or pinning PopupWindow."""
+    from src.ui.gui.app_controller import AppController
+    ctrl = AppController(dry_run=True, simulate=True)
+    ctrl.popup.hide()
+    ctrl.popup._pinned_for_alert = False
+    ctrl._on_state_changed(SecurityState.MONITORING, None)
+    assert ctrl.popup._security_state == SecurityState.MONITORING
+    assert not ctrl.popup.isVisible()
+    assert not ctrl.popup._pinned_for_alert

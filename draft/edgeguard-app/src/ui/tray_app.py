@@ -103,6 +103,10 @@ class TrayApp:
             t_detect = time.perf_counter()
             raw_vec = self.extractor.extract_raw_features(key)
             label, prob, latency_ms = self.engine.predict_flow(raw_vec)
+            # Mid-stream TCP teardowns/RSTs/keepalives (no SYN observed) after idle timeout or app startup
+            # look identical to 0-byte PortScan flows in the 13-D feature space; never treat them as PortScan.
+            if label == 1 and flow.proto == "TCP" and flow.syn_flag_cnt == 0:
+                label = 0
             self.tracker._flow_pushed_len[key] = tot_pkts
 
             with self._lock:
@@ -110,7 +114,8 @@ class TrayApp:
                 self._stats["max_latency_ms"] = max(self._stats["max_latency_ms"], latency_ms)
 
             outbound = flow.src_ip in self.protected_ips
-            if label == 1 and not outbound:
+            is_inbound_threat = (label == 1 and not outbound)
+            if is_inbound_threat:
                 self.tracker.record_threat(now, flow.src_ip, flow.dst_port, prob, flow.dst_ip, flow_id=key)
                 res = self.tracker.check_alert_condition(flow.src_ip, self.threshold, self._alert_cooldown_sec, now)
                 if res.triggered:
@@ -127,8 +132,9 @@ class TrayApp:
                         if self.state == SecurityState.SECURE:
                             self.set_state(SecurityState.MONITORING)
 
-            if self.on_flow and (label == 1 or (now - self._last_flow_sample_time >= self._flow_sample_interval_sec)):
-                if label == 0: self._last_flow_sample_time = now
+            if self.on_flow and (is_inbound_threat or (now - self._last_flow_sample_time >= self._flow_sample_interval_sec)):
+                if not is_inbound_threat:
+                    self._last_flow_sample_time = now
                 dur = max(0.0001, flow.last_time - flow.start_time)
                 tot_bytes = flow.totlen_fwd_pkts + flow.totlen_bwd_pkts
                 self.on_flow({

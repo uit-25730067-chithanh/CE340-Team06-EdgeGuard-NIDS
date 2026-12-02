@@ -176,17 +176,13 @@ class AppController(QObject):
         """Handle state change across popup and tray icon."""
         self.popup.update_security_state(state, event)
         self.tray.set_security_state(state, threat_count=self.tray_app.tracker.total_threats)
-        if state == SecurityState.MONITORING:
-            self.popup._pinned_for_alert = True
-            self._safe_notify(tr("notify_warn_title"), tr("notify_warn_body", ip="network"), sound="")
-            self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
-        elif state == SecurityState.ALERT and event:
+        if state == SecurityState.ALERT and event:
             self.popup._pinned_for_alert = True
             if self.auto_block and not self.firewall.is_blocked(event.src_ip):
                 try: self.firewall.block_ip(event.src_ip)
                 except ValueError: pass
             self._safe_notify(tr("notify_alert_title"), tr("notify_alert_body", ip=event.src_ip, count=int(event.flow_count)), sound="Ping")
-            self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
+            self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_()
 
     def _emit_telemetry(self) -> None:
         """Emit periodic system resource metrics to UI based on real process telemetry."""
