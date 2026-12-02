@@ -164,6 +164,8 @@ class AppController(QObject):
         else: self.popup.update_language()
 
     def _on_tray_alert(self, ev: AlertEvent) -> None:
+        if self.firewall.is_blocked(ev.src_ip):
+            return
         self.sig_state_changed.emit(SecurityState.ALERT, ev)
         self.sig_flow_logged.emit({"timestamp": ev.timestamp, "src_ip": ev.src_ip, "src_port": 0, "dst_ip": ev.dst_ip,
                                    "dst_port": ev.ports[0] if ev.ports else 0, "proto": "TCP",

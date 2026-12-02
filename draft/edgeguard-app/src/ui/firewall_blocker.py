@@ -75,6 +75,27 @@ class FirewallBlocker:
         self.protected_ips: Set[str] = set(DEFAULT_PROTECTED_IPS) | _detect_system_protected_ips()
         if protected_ips:
             self.protected_ips.update(protected_ips)
+        if not self.dry_run:
+            self._sync_os_blocked_ips()
+
+    def _sync_os_blocked_ips(self) -> None:
+        """Restore already-active OS blackhole routes into _blocked_ips on startup."""
+        if self.os_type != "darwin":
+            return
+        try:
+            out = subprocess.run(["netstat", "-rn", "-f", "inet"], capture_output=True, text=True, timeout=1.5).stdout
+            for line in out.splitlines():
+                parts = line.split()
+                if len(parts) >= 3 and parts[1] == "127.0.0.1" and "B" in parts[2]:
+                    try:
+                        clean = self.validate_ip(parts[0], protected=self.protected_ips)
+                    except ValueError:
+                        continue
+                    if clean not in self._blocked_ips:
+                        self._blocked_ips.add(clean)
+                        self.history.record_block(clean, reason="PortScan (Existing Rule)", mode="live")
+        except Exception:
+            pass
 
     def _check_privileges(self) -> bool:
         """Check if current process has root/admin rights."""
@@ -135,7 +156,11 @@ class FirewallBlocker:
             return False
         try:
             res = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=2.0)
-            return res.returncode == 0
+            if res.returncode == 0:
+                return True
+            if is_add and self.os_type == "darwin" and "file exists" in (res.stderr or "").lower():
+                return True
+            return False
         except Exception as exc:
             logger.error("Failed to execute firewall command for %s: %s", clean_ip, exc)
             return False

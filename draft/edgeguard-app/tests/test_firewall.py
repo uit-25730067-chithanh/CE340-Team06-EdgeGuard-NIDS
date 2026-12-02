@@ -159,3 +159,20 @@ def test_windows_gateway_detection(mock_platform, mock_run):
     assert "192.168.1.254" in ips
 
 
+@patch("subprocess.run")
+@patch("platform.system", return_value="Darwin")
+def test_darwin_syncs_existing_blackhole_routes_and_handles_file_exists(mock_platform, mock_run):
+    """Verify macOS FirewallBlocker restores active blackhole routes on startup and treats File exists as blocked."""
+    netstat_out = "127.0.0.1 127.0.0.1 UH lo0\n192.168.1.132 127.0.0.1 UGHSB lo0\n"
+    mock_run.side_effect = [
+        MagicMock(returncode=0, stdout="", stderr=""),  # route -n get default
+        MagicMock(returncode=0, stdout=netstat_out, stderr=""),  # netstat -rn -f inet
+        MagicMock(returncode=1, stdout="", stderr="route: writing to routing socket: File exists\n"),  # route add
+    ]
+    blocker = FirewallBlocker(dry_run=False)
+    blocker._is_privileged = True
+    assert blocker.is_blocked("192.168.1.132")
+    assert blocker.block_ip("10.0.0.77") is True
+    assert blocker.is_blocked("10.0.0.77")
+
+

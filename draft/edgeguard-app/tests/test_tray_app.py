@@ -215,12 +215,15 @@ def test_tray_app_ignores_midstream_tcp_teardown_without_syn():
 
 
 def test_tray_app_ignores_already_blocked_ip():
-    """Already-blocked IPs must not trigger alerts, MONITORING state, or threat counts."""
+    """Already-blocked IPs must be dropped before extraction, alerts, or forensic logging."""
     blocked = {"10.0.0.99"}
-    app = TrayApp(interface="lo0", mode="int8", threshold=3, window_sec=3.0, is_ip_blocked=blocked.__contains__)
+    seen = []
+    app = TrayApp(interface="lo0", mode="int8", threshold=3, window_sec=3.0, on_flow=seen.append, is_ip_blocked=blocked.__contains__)
     app.sniffer.inject_attack_burst("10.0.0.99", [22, 80, 443, 8080])
-    app.process_pending_packets()
+    processed = app.process_pending_packets()
     alerts = app.evaluate_flows(current_time=time.time() + 0.1)
+    assert processed == 0
     assert len(alerts) == 0
+    assert len(seen) == 0
     assert app.state == SecurityState.SECURE
     assert app.tracker.total_threats == 0

@@ -78,6 +78,11 @@ class TrayApp:
             pkt = self.sniffer.buffer.pop(block=False)
             if pkt is None:
                 break
+            if self.is_ip_blocked and (
+                self.is_ip_blocked(str(pkt.get("src_ip") or pkt.get("src") or ""))
+                or self.is_ip_blocked(str(pkt.get("dst_ip") or pkt.get("dst") or ""))
+            ):
+                continue
             count += 1
             with self._lock:
                 self._stats["packets"] += 1
@@ -117,7 +122,9 @@ class TrayApp:
 
             outbound = flow.src_ip in self.protected_ips
             is_blocked_src = bool(self.is_ip_blocked and self.is_ip_blocked(flow.src_ip))
-            is_inbound_threat = (label == 1 and not outbound and not is_blocked_src)
+            if is_blocked_src:
+                continue
+            is_inbound_threat = (label == 1 and not outbound)
             if is_inbound_threat:
                 self.tracker.record_threat(now, flow.src_ip, flow.dst_port, prob, flow.dst_ip, flow_id=key)
                 res = self.tracker.check_alert_condition(flow.src_ip, self.threshold, self._alert_cooldown_sec, now)
