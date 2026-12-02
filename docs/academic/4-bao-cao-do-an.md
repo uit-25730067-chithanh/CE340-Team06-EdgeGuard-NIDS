@@ -2,7 +2,7 @@
 Bản nguồn báo cáo đồ án CE340 (Phase 09). Sinh Word từ biểu mẫu docs/templates/4_mau_bao_cao_do_an.docx.
 Quy ước: "# Chương n." là Heading 1, "# TIÊU ĐỀ" không có chữ Chương là tiêu đề không đánh số (Title), "## n.m." Heading 2, "### n.m.k." Heading 3; dòng "[[Hình n.k: chú thích | đường dẫn]]"
 là hình; dòng "Bảng n.k: chú thích" ngay trước một bảng Markdown là chú thích bảng. Mọi số liệu lấy từ file JSON trong
-draft/edgeguard-app/reports/ (ghi nguồn ở chú thích). Trạng thái: bản nháp đầy đủ 5 chương (đã điền thông số máy 2 và gia cố lập luận Chương 1, 3, 4, 5), chờ bổ sung kết quả quét nmap thật qua Wi-Fi.
+draft/edgeguard-app/reports/ (ghi nguồn ở chú thích). Trạng thái: bản nháp đầy đủ 5 chương (đã điền thông số máy 2, gia cố lập luận Chương 1, 3, 4, 5 và bổ sung kết quả quét nmap thật qua Wi-Fi).
 -->
 
 # LỜI CẢM ƠN
@@ -393,6 +393,12 @@ Bảng 4.3: Thí nghiệm tăng cường RTT (ngưỡng 0,70, trung bình 5 seed
 | Tăng cường mạnh (3 bản sao, tới 40 ms) | 1,77% | 1,21 - 1,97% | 98,94% | 4 / 4 / 4 / 4 / 4 |
 
 - Bản gốc với seed 42 trùng mô hình đang triển khai (911 luồng báo nhầm, 909 luồng quét phát hiện đúng trên tập mở rộng).
+
+Để kiểm chứng lập luận này ngoài thực địa, nhóm thực hiện thử nghiệm quét `nmap` thật qua kết nối Wi-Fi 6 (`en0`) giữa hai máy vật lý trong cùng mạng nội bộ (`draft/edgeguard-app/reports/real_nmap_test_macos.json`): máy tấn công Windows 11 (`192.168.1.132`) quét 24 cổng mục tiêu (`22, 80, 443, 8000 - 8020`) sang Máy 2 MacBook Pro Apple M1 Pro (`192.168.1.164`) đang chạy EdgeGuard NIDS ở chế độ lượng tử hóa `int8` và mở 3 dịch vụ HTTP cục bộ tại các cổng `8000`, `8001`, `8002`. Kết quả ghi nhận `1.404` luồng mạng thực tế, trong đó mô hình gắn nhãn chính xác `147` luồng `PortScan` xuất phát từ `192.168.1.132`, kích hoạt `10` sự kiện cảnh báo (`ALERT`) với độ tin cậy từ `0,785` đến `0,902` và nhận diện đầy đủ `24/24` cổng bị rà quét (Hình 4.9 và Hình 4.10). Thực nghiệm này xác nhận trực tiếp rằng ngay cả trên mạng không dây có RTT biến thiên, hệ thống vẫn bắt trọn đợt trinh sát thực tế và kích hoạt cảnh báo kịp thời.
+
+[[Hình 4.9: Cửa sổ cảnh báo EdgeGuard NIDS khi nhận diện đợt quét nmap thật từ Windows 11 qua Wi-Fi trên macOS | docs/screenshots/08_real_nmap_alert_macos.png]]
+
+[[Hình 4.10: Cửa sổ Forensic Log ghi nhận các luồng PortScan thật từ 192.168.1.132 cùng 15 đặc trưng trên macOS | docs/screenshots/09_real_nmap_forensic_macos.png]]
 - Chỉ đổi seed huấn luyện, tỷ lệ báo nhầm trên tập mở rộng đã dao động từ 0,81% tới 1,68%: holdout 400 mẫu không đủ để chọn mô hình ổn định.
 - Tăng cường giúp phát hiện dò cổng đóng ở RTT lớn ở 4/5 seed nhưng tăng tỷ lệ báo nhầm, mạnh nhất ở cấu hình 3 bản sao. Một seed không phát hiện được gói dò tổng hợp ở mọi cấu hình; nguyên nhân khả dĩ là gói dò tổng hợp có cờ SYN, khác dữ liệu huấn luyện. Vì đánh đổi chưa ổn định, nhóm giữ mô hình triển khai và ghi giới hạn này; khi demo, nhóm đo RTT trước và chạy `nmap` qua đường có RTT thấp.
 
@@ -434,7 +440,7 @@ Bảng 5.1: Đối chiếu kết quả với mục tiêu
 | RAM ≤ 10 MB khi chạy nền | Phần lõi mô hình + ONNX Runtime tăng thêm 6,5 MB; cả tiến trình Python/PySide6 chiếm 86,3 MB RSS | Đạt cho phần lõi AI (≤ 10 MB); 86,3 MB là chi phí lớp vỏ nguyên mẫu |
 | CPU < 1,5% khi giám sát nền | 2,35% một luồng xử lý, 0,20% toàn máy (mô phỏng 38 luồng/s) | Không đạt theo một luồng xử lý |
 | Khay hệ thống và popup cảnh báo < 3 s | Ba trạng thái an toàn, giám sát, cảnh báo; cảnh báo sau 0,065 s ở RTT ≤ 5 ms (kiểm thử phát lại) | Đạt |
-| Kiểm thử quét `nmap` thật từ máy khác cùng mạng Wi-Fi | Chưa thực hiện tại thời điểm viết; đã kiểm thử bằng gói tin tổng hợp qua toàn bộ chuỗi xử lý | Đang thực hiện |
+| Kiểm thử quét `nmap` thật từ máy khác cùng mạng Wi-Fi | Quét từ Windows 11 (`192.168.1.132`) sang MacBook Pro (`192.168.1.164`, `en0`, chế độ `int8`, mở cổng `8000 - 8002`): bắt được `147` luồng `PortScan` trong `1.404` luồng, kích hoạt `10` cảnh báo `ALERT`, phát hiện `24/24` cổng (`22, 80, 443, 8000 - 8020`), độ tin cậy `0,785 - 0,902` (`real_nmap_test_macos.json`) | Đạt |
 
 Ngoài các chỉ số, đồ án rút ra ba bài học cho AI trên thiết bị nhúng:
 
