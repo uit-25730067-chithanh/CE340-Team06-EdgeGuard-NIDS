@@ -60,7 +60,7 @@ class BlockedIpsView(QFrame):
         h = self.table.horizontalHeader()
         h.setSectionResizeMode(QHeaderView.Interactive)
         h.setStretchLastSection(True)
-        self.table.verticalHeader().setDefaultSectionSize(34)
+        self.table.verticalHeader().setDefaultSectionSize(38)
         self.table.verticalHeader().setVisible(False)
         self.table.setShowGrid(False)
         self.table.setAlternatingRowColors(True)
@@ -104,6 +104,9 @@ class BlockedIpsView(QFrame):
 
             if is_active:
                 btn = QPushButton(tr("btn_unblock"), self.table)
+                btn.setFixedHeight(26)
+                btn.setStyleSheet("padding: 2px 10px;")
+                btn.setMinimumWidth(max(92, btn.sizeHint().width() + 12))
                 btn.clicked.connect(lambda _chk=False, target=ip: self._unblock_ip_clicked(target))
                 self.table.setCellWidget(row, 5, btn)
             else:
@@ -111,6 +114,7 @@ class BlockedIpsView(QFrame):
                 self.table.setItem(row, 5, QTableWidgetItem("-"))
 
         self.table.resizeColumnsToContents()
+        self.table.setColumnWidth(5, max(self.table.columnWidth(5), 110))
 
     def _unblock_ip_clicked(self, ip: str) -> None:
         if not self.firewall:

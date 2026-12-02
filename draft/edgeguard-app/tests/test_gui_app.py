@@ -257,6 +257,7 @@ def test_blocked_ips_view_history_and_unblock():
 
     btn_unblock = tbl.cellWidget(0, 5)
     assert btn_unblock is not None
+    assert tbl.columnWidth(5) >= btn_unblock.sizeHint().width()
     btn_unblock.click()
 
     assert not fw.is_blocked("192.168.1.132")
