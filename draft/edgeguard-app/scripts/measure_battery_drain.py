@@ -30,6 +30,16 @@ OUT_JSON = APP_DIR / "reports" / "phase07_battery_drain.json"
 PS_LOOP = ("while ($true) {{ $b = Get-CimInstance -Namespace root/wmi -ClassName BatteryStatus | Select-Object -First 1; "
            "'{{0}},{{1}},{{2}},{{3}}' -f [DateTimeOffset]::Now.ToUnixTimeMilliseconds(), $b.RemainingCapacity, "
            "$b.DischargeRate, [int]$b.PowerOnline; Start-Sleep -Seconds {interval} }}")
+MIN_START_PERCENT = 25  # dưới mức này Windows có thể bật tiết kiệm pin (mặc định 20%), làm sai số đo
+
+
+def keep_awake(on: bool) -> None:
+    """Giữ máy và màn hình không ngủ trong lúc đo (Windows), không đổi cài đặt nguồn của người dùng."""
+    if os.name != "nt":
+        return
+    import ctypes
+    es_continuous, es_system, es_display = 0x80000000, 0x00000001, 0x00000002
+    ctypes.windll.kernel32.SetThreadExecutionState(es_continuous | (es_system | es_display if on else 0))
 
 
 def parse_line(line: str):
@@ -78,6 +88,11 @@ def compare(runs: dict):
 
 
 def record(duration: int, interval: int, with_app: bool, allow_ac: bool):
+    import psutil
+    bat = psutil.sensors_battery()
+    if bat is not None and bat.percent < MIN_START_PERCENT and not allow_ac:
+        raise RuntimeError(f"pin còn {bat.percent}%, dưới {MIN_START_PERCENT}%: sạc thêm rồi đo lại")
+    keep_awake(True)
     reader = subprocess.Popen(["powershell", "-NoProfile", "-Command", PS_LOOP.format(interval=interval)],
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
     app, log = None, None
@@ -102,6 +117,7 @@ def record(duration: int, interval: int, with_app: bool, allow_ac: bool):
             if app is not None and app.poll() is not None:
                 raise RuntimeError(f"main.py dừng sớm với mã {app.returncode}")
     finally:
+        keep_awake(False)
         reader.kill()
         if app is not None and app.poll() is None:
             app.terminate()
