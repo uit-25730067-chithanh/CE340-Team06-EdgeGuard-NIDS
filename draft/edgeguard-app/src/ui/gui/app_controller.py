@@ -53,6 +53,7 @@ class AppController(QObject):
 
         # Wire Signals
         for sig, slot in ((self.sig_telemetry, self.popup.update_telemetry), (self.sig_state_changed, self._on_state_changed), (self.sig_flow_logged, self._on_flow_logged)): sig.connect(slot)
+        self.popup.sig_block_finished.connect(lambda _ip, _ok: self.settings_win.blocked_view.refresh() if self.settings_win else None)
         for act, slot in ((self.tray.action_forensics, self.open_forensics), (self.tray.action_settings, self.open_settings), (self.tray.action_quit, self.stop)): act.triggered.connect(slot)
         self.tray.action_toggle_guard.triggered.connect(lambda: self.toggle_guard(self.tray_app.is_paused)); self.tray.messageClicked.connect(self.toggle_popup)
         self.timer = QTimer(self); self.timer.timeout.connect(self._emit_telemetry)
@@ -91,7 +92,7 @@ class AppController(QObject):
         """Open settings configuration window."""
         if not self.settings_win:
             self.settings_win = SettingsWindow(is_dark=self.popup.is_dark, initial_settings=self.settings,
-                                               on_quit=self.stop, on_open_forensics=self.open_forensics)
+                                               on_quit=self.stop, on_open_forensics=self.open_forensics, firewall=self.firewall)
             for rec in self.flow_history: self.settings_win.add_flow_record(rec)
             self.settings_win.settings_saved.connect(self._on_settings_saved); self.settings_win.language_changed.connect(self._on_language_changed)
             self.settings_win.quit_requested.connect(self.stop); self.settings_win.sig_test_warn.connect(lambda: self.trigger_warning_scenario())

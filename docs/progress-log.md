@@ -24,11 +24,13 @@
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
   - Sửa `--interface` sang `default=None` và kiểm tra `args.interface is not None` trong `main.py`.
   - Bổ sung cửa sổ giữ hiển thị cảnh báo `30.0` giây (`_last_alert_ts`) trong `PopupWindow.update_security_state` để giữ `threat_card` và nút `Block IP Now` khả dụng trong 30 giây sau khi phát hiện `ALERT`.
-  - Bổ sung unit test `test_popup_keeps_block_button_visible_within_hold_window` trong `tests/test_gui_app.py` và cập nhật `test_cli_argument_parsing` trong `tests/test_tray_app.py`.
+  - Sửa `PopupWindow._on_block_clicked` dùng Qt `Signal(str, bool)` (`sig_block_finished`) thay cho `QTimer.singleShot` trong `threading.Thread` nền, khắc phục dứt điểm lỗi nút `Blocking...` bị treo vô hạn khi chạy `--live-firewall`.
+  - Bổ sung `FirewallHistory` (`src/ui/firewall_history.py`) và tab **IP Đã Chặn (`BlockedIpsView`)** trong `SettingsWindow` hiển thị danh sách IP, thiết bị/hostname, thời điểm chặn, lý do/cổng, trạng thái và nút `Gỡ Chặn` / `Gỡ Chặn Tất Cả`.
+  - Bổ sung 3 unit tests mới (`test_popup_keeps_block_button_visible_within_hold_window`, `test_popup_live_block_thread_updates_ui_without_hanging`, `test_blocked_ips_view_history_and_unblock`) trong `tests/test_gui_app.py` và cập nhật `test_cli_argument_parsing` trong `tests/test_tray_app.py`.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
-  - `draft/edgeguard-app/main.py`, `draft/edgeguard-app/src/ui/gui/popup_window.py`, `draft/edgeguard-app/tests/test_gui_app.py`, `draft/edgeguard-app/tests/test_tray_app.py`, `docs/progress-log.md`, `README.md`.
+  - `draft/edgeguard-app/main.py`, `draft/edgeguard-app/src/ui/firewall_history.py`, `draft/edgeguard-app/src/ui/firewall_blocker.py`, `draft/edgeguard-app/src/ui/gui/popup_window.py`, `draft/edgeguard-app/src/ui/gui/blocked_ips_view.py`, `draft/edgeguard-app/src/ui/gui/settings_window.py`, `draft/edgeguard-app/src/ui/gui/app_controller.py`, `draft/edgeguard-app/src/ui/gui/i18n.py`, `draft/edgeguard-app/tests/test_gui_app.py`, `draft/edgeguard-app/tests/test_tray_app.py`, `docs/progress-log.md`, `README.md`.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
-  - `pytest` (251 passed, 2 skipped, 1 xfailed; 22/22 tests trong `test_gui_app.py` & `test_tray_app.py` pass); `verify_final.py` 7/7 tầng PASSED.
+  - `pytest` (253 passed, 2 skipped, 1 xfailed; 19/19 tests trong `test_firewall.py` & `test_gui_app.py` pass); `verify_final.py` 7/7 tầng PASSED.
 
 ### 🟢 Ngày 01/12/2026: PR #41 - Plan the Final Report and Slides Around Embedded Constraints
 * **Mã PR & Issue:** PR #41 (nhánh `docs/cam-report-slides-plan`), không có Issue liên kết

@@ -21,7 +21,7 @@ except (ImportError, OSError) as e:
 from src.ui.firewall_blocker import FirewallBlocker
 from src.ui.gui.app_controller import AppController
 from src.ui.gui.forensic_window import ForensicWindow
-from src.ui.gui.i18n import set_language
+from src.ui.gui.i18n import set_language, tr
 from src.ui.gui.popup_window import PopupWindow
 from src.ui.gui.settings_window import SettingsWindow
 from src.ui.gui.theme import DARK_THEME, LIGHT_THEME, get_colors
@@ -216,3 +216,50 @@ def test_popup_keeps_block_button_visible_within_hold_window():
     win.update_security_state(SecurityState.SECURE)
     assert not win.btn_block.isVisible() and win.current_threat_ip is None
     win.hide()
+
+
+def test_popup_live_block_thread_updates_ui_without_hanging(monkeypatch):
+    """Verify non-dry-run threaded block marshals back via Signal without hanging on Blocking..."""
+    fw = FirewallBlocker(dry_run=False)
+    fw._is_privileged = True
+    monkeypatch.setattr(fw, "_exec_firewall", lambda ip, is_add: True)
+
+    win = PopupWindow(firewall=fw)
+    win.show()
+    ev = AlertEvent(time.time(), "192.168.1.132", "192.168.1.164", [22, 80, 443], 3, 0.91)
+    win.update_security_state(SecurityState.ALERT, ev)
+    win._on_block_clicked()
+
+    deadline = time.time() + 2.0
+    while win.btn_block.text() == tr("blocking") and time.time() < deadline:
+        QApplication.processEvents()
+        time.sleep(0.02)
+
+    assert win.btn_block.text() == tr("blocked")
+    assert not win.btn_block.isEnabled()
+    assert fw.is_blocked("192.168.1.132")
+    win.hide()
+
+
+def test_blocked_ips_view_history_and_unblock():
+    """Verify BlockedIpsView displays block history, device, timestamp, and unblocks IP."""
+    fw = FirewallBlocker(dry_run=True)
+    assert fw.block_ip("192.168.1.132", reason="PortScan (24 ports)", device="WIN11-LAPTOP")
+
+    settings = SettingsWindow(firewall=fw)
+    settings.blocked_view.refresh()
+    tbl = settings.blocked_view.table
+    assert tbl.rowCount() == 1
+    assert tbl.item(0, 0).text() == "192.168.1.132"
+    assert tbl.item(0, 1).text() == "WIN11-LAPTOP"
+    assert "PortScan" in tbl.item(0, 3).text()
+    assert tbl.item(0, 4).text() == tr("blocked_status_active")
+
+    btn_unblock = tbl.cellWidget(0, 5)
+    assert btn_unblock is not None
+    btn_unblock.click()
+
+    assert not fw.is_blocked("192.168.1.132")
+    assert tr("blocked_status_active") != tbl.item(0, 4).text()
+    assert tbl.cellWidget(0, 5) is None
+    settings.hide()

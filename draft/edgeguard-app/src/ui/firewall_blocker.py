@@ -13,7 +13,8 @@ import platform
 import re
 import socket
 import subprocess
-from typing import List, Optional, Set
+from typing import Dict, List, Optional, Set
+from .firewall_history import FirewallHistory
 
 logger = logging.getLogger("EdgeGuard.Firewall")
 
@@ -69,6 +70,7 @@ class FirewallBlocker:
         self.dry_run = dry_run
         self.os_type = platform.system().lower()
         self._blocked_ips: Set[str] = set()
+        self.history = FirewallHistory()
         self._is_privileged = self._check_privileges()
         self.protected_ips: Set[str] = set(DEFAULT_PROTECTED_IPS) | _detect_system_protected_ips()
         if protected_ips:
@@ -138,7 +140,7 @@ class FirewallBlocker:
             logger.error("Failed to execute firewall command for %s: %s", clean_ip, exc)
             return False
 
-    def block_ip(self, ip: str) -> bool:
+    def block_ip(self, ip: str, reason: str = "PortScan", device: Optional[str] = None) -> bool:
         """Block incoming/outgoing traffic from given IP address."""
         clean_ip = self.validate_ip(ip, protected=self.protected_ips)
         if clean_ip in self._blocked_ips:
@@ -148,11 +150,11 @@ class FirewallBlocker:
             return False
         if self.dry_run:
             logger.info("Firewall block simulated for %s (dry_run=True)", clean_ip)
-            self._blocked_ips.add(clean_ip)
+            self._blocked_ips.add(clean_ip); self.history.record_block(clean_ip, reason=reason, device=device, mode="dry_run")
             return True
 
         if self._exec_firewall(clean_ip, is_add=True):
-            self._blocked_ips.add(clean_ip)
+            self._blocked_ips.add(clean_ip); self.history.record_block(clean_ip, reason=reason, device=device, mode="live")
             logger.info("Successfully blocked IP: %s", clean_ip)
             return True
         logger.warning("Firewall rule execution failed for %s", clean_ip)
@@ -167,11 +169,11 @@ class FirewallBlocker:
             logger.error("Firewall unblock failed for %s: root/admin privileges required", clean_ip)
             return False
         if self.dry_run:
-            self._blocked_ips.discard(clean_ip)
+            self._blocked_ips.discard(clean_ip); self.history.record_unblock(clean_ip)
             return True
 
         if self._exec_firewall(clean_ip, is_add=False):
-            self._blocked_ips.discard(clean_ip)
+            self._blocked_ips.discard(clean_ip); self.history.record_unblock(clean_ip)
             return True
         return False
 
@@ -186,6 +188,10 @@ class FirewallBlocker:
     def get_blocked_ips(self) -> List[str]:
         """Return list of all currently blocked IP addresses."""
         return sorted(list(self._blocked_ips))
+
+    def get_block_history(self) -> List[Dict[str, object]]:
+        """Return full block/unblock history records."""
+        return self.history.get_records()
 
     def clear_all(self) -> int:
         """Remove all active blocks."""
