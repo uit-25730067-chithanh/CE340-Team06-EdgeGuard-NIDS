@@ -196,3 +196,23 @@ def test_app_controller_lifecycle_and_signals():
 
     controller.stop()
     assert controller._running is False and controller.tray_app.is_running is False
+
+
+def test_popup_keeps_block_button_visible_within_hold_window():
+    """Verify Block IP button stays visible for 30s when state returns to MONITORING/SECURE."""
+    win = PopupWindow(firewall=FirewallBlocker(dry_run=True))
+    win.show()
+    ev = AlertEvent(time.time(), "192.168.1.132", "192.168.1.164", [8000, 8001, 8002], 3, 0.90)
+    win.update_security_state(SecurityState.ALERT, ev)
+    assert win.btn_block.isVisible() and win.btn_block.isEnabled()
+
+    win.update_security_state(SecurityState.MONITORING)
+    assert win.btn_block.isVisible() and win.current_threat_ip == "192.168.1.132"
+    win.update_security_state(SecurityState.SECURE)
+    assert win.btn_block.isVisible()
+
+    # Expired hold window hides the threat card
+    win._last_alert_ts -= 31.0
+    win.update_security_state(SecurityState.SECURE)
+    assert not win.btn_block.isVisible() and win.current_threat_ip is None
+    win.hide()

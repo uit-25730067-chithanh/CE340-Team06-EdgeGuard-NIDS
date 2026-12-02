@@ -12,6 +12,24 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 02/12/2026: PR #44 - Preserve Explicit Network Interface Flag and Extend Block Button Hold Window
+* **Mã PR & Issue:** PR #44 (nhánh `fix/cli-interface-and-block-button`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Sửa lỗi thực địa macOS (`--interface` & nút `Block IP Now` trên Popup GUI)
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Trong quá trình kiểm thử quét `nmap` thực tế qua Wi-Fi (`en0`) từ Windows 11 sang MacBook Pro Apple M1 Pro, phát hiện 2 lỗi cản trở vận hành:
+    1. `draft/edgeguard-app/main.py` gán `default="en0"` cho `--interface` và kiểm tra `if args.interface != "en0"`, khiến người dùng truyền tường minh `--interface en0` bị bỏ qua và rơi về `en7` trong `settings.json`.
+    2. `draft/edgeguard-app/src/ui/gui/popup_window.py` ẩn `threat_card` và nút `Block IP Now` ngay lập tức khi `TrayApp` chuyển từ `ALERT` về `MONITORING`/`SECURE` sau 3.0 giây, khiến người dùng không kịp bấm nút chặn IP kẻ tấn công.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Sửa `--interface` sang `default=None` và kiểm tra `args.interface is not None` trong `main.py`.
+  - Bổ sung cửa sổ giữ hiển thị cảnh báo `30.0` giây (`_last_alert_ts`) trong `PopupWindow.update_security_state` để giữ `threat_card` và nút `Block IP Now` khả dụng trong 30 giây sau khi phát hiện `ALERT`.
+  - Bổ sung unit test `test_popup_keeps_block_button_visible_within_hold_window` trong `tests/test_gui_app.py` và cập nhật `test_cli_argument_parsing` trong `tests/test_tray_app.py`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `draft/edgeguard-app/main.py`, `draft/edgeguard-app/src/ui/gui/popup_window.py`, `draft/edgeguard-app/tests/test_gui_app.py`, `draft/edgeguard-app/tests/test_tray_app.py`, `docs/progress-log.md`, `README.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `pytest` (251 passed, 2 skipped, 1 xfailed; 22/22 tests trong `test_gui_app.py` & `test_tray_app.py` pass); `verify_final.py` 7/7 tầng PASSED.
+
 ### 🟢 Ngày 01/12/2026: PR #41 - Plan the Final Report and Slides Around Embedded Constraints
 * **Mã PR & Issue:** PR #41 (nhánh `docs/cam-report-slides-plan`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Lập kế hoạch Báo cáo Đồ án & Slide Bảo vệ (Phase 09 & Phase 10 - Bùi Thị Mỷ Cẩm 50% phân hệ Edge AI)

@@ -29,7 +29,7 @@ class PopupWindow(QWidget):
         self._theme_locked = is_dark is not None
         self._is_dark = is_system_dark_mode() if is_dark is None else is_dark
         self._security_state, self._guard_active = SecurityState.SECURE, True
-        self.current_threat_ip, self._last_alert_event, self.start_time = None, None, time.time()
+        self.current_threat_ip, self._last_alert_event, self._last_alert_ts, self.start_time = None, None, 0.0, time.time()
         self.assets_dir, self._anim_group = get_resource_path("assets"), None
         self._scale, self._is_blossoming, self._snapshot_pixmap = 1.0, False, None
         self.arrow_x, self._last_hide_time, self._pinned_for_alert = 170, 0.0, False
@@ -152,15 +152,21 @@ class PopupWindow(QWidget):
         self._security_state, colors = state, get_colors(self.is_dark)
         if not self._guard_active: return
         self.radar.set_security_state(state)
+        hold_recent_alert = self._last_alert_event is not None and (time.time() - self._last_alert_ts) < 30.0
         if state == SecurityState.SECURE:
             self.lbl_status.setText(tr("state_secure")); self.lbl_status.setStyleSheet(f"font-size: 19px; font-weight: 800; color: {colors.secure};")
-            self.lbl_tagline.setText(tr("tagline_secure")); self.threat_card.lbl_info.setText(tr("no_threat"))
-            self.threat_card.setVisible(False); self.threat_card.btn_block.setVisible(False); self.current_threat_ip, self._last_alert_event = None, None
+            self.lbl_tagline.setText(tr("tagline_secure"))
+            if not hold_recent_alert:
+                self.threat_card.lbl_info.setText(tr("no_threat"))
+                self.threat_card.setVisible(False); self.threat_card.btn_block.setVisible(False); self.current_threat_ip, self._last_alert_event = None, None
         elif state == SecurityState.MONITORING:
             self.lbl_status.setText(tr("state_monitoring")); self.lbl_status.setStyleSheet(f"font-size: 19px; font-weight: 800; color: {colors.monitoring};")
-            self.lbl_tagline.setText(tr("tagline_monitoring")); self.threat_card.setVisible(False); self.threat_card.btn_block.setVisible(False)
+            self.lbl_tagline.setText(tr("tagline_monitoring"))
+            if not hold_recent_alert:
+                self.threat_card.setVisible(False); self.threat_card.btn_block.setVisible(False)
         elif state == SecurityState.ALERT:
-            if event: self._last_alert_event = event
+            if event:
+                self._last_alert_event, self._last_alert_ts = event, time.time()
             ev = event or self._last_alert_event
             self.lbl_status.setText(tr("state_alert")); self.lbl_status.setStyleSheet(f"font-size: 19px; font-weight: 800; color: {colors.alert};")
             self.lbl_tagline.setText(tr("tagline_alert")); self.threat_card.setVisible(True); self.threat_card.btn_block.setVisible(True)

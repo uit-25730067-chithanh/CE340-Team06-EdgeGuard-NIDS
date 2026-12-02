@@ -103,6 +103,8 @@ def test_cli_argument_parsing(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["main.py", "--mode", "fp32", "--simulate", "--interface", "wlan0", "--threshold", "4"])
     args = parse_args()
     assert args.mode == "fp32" and args.simulate and args.interface == "wlan0" and args.threshold == 4
+    monkeypatch.setattr(sys, "argv", ["main.py"])
+    assert parse_args().interface is None
 
 
 def test_tray_app_ram_and_response_sla():
