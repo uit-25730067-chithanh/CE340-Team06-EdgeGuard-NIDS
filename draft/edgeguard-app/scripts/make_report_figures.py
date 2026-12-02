@@ -6,9 +6,9 @@ Chạy từ draft/edgeguard-app:
     python scripts/make_report_figures.py --data-dir <thư mục chứa các file JSON>
 
 Cần: phase04_int8_quantization.json, phase07_extended_evaluation.json, phase07_latency_memory.json,
-empirical_benchmark_metrics.json, phase07_live_cpu.json, flow_classification_e2e.json, rtt_augmentation_experiment.json;
-tùy chọn flow_classification_e2e_before_fix.json (bản JSON trước khi sửa thời điểm phân loại, lấy từ lịch sử Git) cho
-biểu đồ trước và sau. Xuất PNG 300 DPI `reports/figures/report_*.png`.
+empirical_benchmark_metrics.json, phase07_live_cpu.json, flow_classification_e2e.json, rtt_augmentation_experiment.json,
+flow_classification_e2e_before_fix.json (số đo trước khi sửa thời điểm phân loại, bản của PR #37) cho biểu đồ trước và
+sau. Xuất PNG 300 DPI `reports/figures/report_*.png`.
 """
 
 import argparse
@@ -154,7 +154,7 @@ def main(argv=None) -> int:
     d, out = Path(a.data_dir), Path(a.out_dir)
     need = ["phase04_int8_quantization.json", "phase07_extended_evaluation.json", "phase07_latency_memory.json",
             "empirical_benchmark_metrics.json", "phase07_live_cpu.json", "flow_classification_e2e.json",
-            "rtt_augmentation_experiment.json"]
+            "rtt_augmentation_experiment.json", "flow_classification_e2e_before_fix.json"]
     missing = [n for n in need if not (d / n).is_file()]
     if missing:
         print(f"[ERROR] Thiếu file số liệu: {', '.join(missing)}", file=sys.stderr)
