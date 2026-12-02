@@ -12,6 +12,22 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 02/12/2026: PR #45 - Fill Progress Log Gaps for PR 34 and PR 35 and Remove Unsourced CPU Figure
+* **Mã PR & Issue:** PR #45 (nhánh `docs/cam-progress-log-gaps`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Đồng bộ tài liệu (nhật ký tiến độ, Phase 07, báo cáo tuần 6)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Rà chéo tài liệu ngày 02/12/2026 cho thấy PR #34 và PR #35 chưa có mục trong nhật ký, và số CPU "đo lại 2,29%" ở báo cáo tuần 6 và kế hoạch Phase 07 không có tệp nguồn.
+  - Ghi kết quả test RSS trên Linux CI vào tiêu chí RAM của Phase 07 và sửa mốc sprint của Phase 07, Phase 08 theo Tuần 7 trong kế hoạch thực hiện đã nộp.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Thêm mục nhật ký PR #34, PR #35 từ mô tả PR, commit và comment trên GitHub; mục PR #35 ghi PR được hợp nhất sau khoảng 22 phút chưa có review và commit `b8e8845` đổi cách đo RSS mà mô tả PR chưa nhắc.
+  - Bỏ "đo lại 2,29%" (mọi bản `phase07_live_cpu.json` chỉ ghi 1,25% hoặc 2,35%), sinh lại `.docx` tuần 6; ghi test `test_int8_native_rss_delta_under_budget` vượt 10 MB ở 2/59 lần chạy CI Linux, giữ ngưỡng 10 MB; sprint Phase 07, 08 sửa thành 02/12 - 08/12.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `docs/progress-log.md`, `docs/academic/3.6-bao-cao-tuan-6.md`, `docs/weekly-reports/3.6-bao-cao-tuan-6.docx`, `plans/edgeguard-nids-full-submit/phase-07-empirical-benchmarking-ablation.md`, `phase-08-automated-testing-and-verification.md`, `README.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `verify_final.py` 7/7 tầng (250 passed, 2 skipped, 1 xfailed); `verify_progress_log.py` đạt; Doc Scout tầng tĩnh không cảnh báo; gộp với nhánh PR #43 không xung đột.
+
 ### 🟢 Ngày 01/12/2026: PR #41 - Plan the Final Report and Slides Around Embedded Constraints
 * **Mã PR & Issue:** PR #41 (nhánh `docs/cam-report-slides-plan`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Lập kế hoạch Báo cáo Đồ án & Slide Bảo vệ (Phase 09 & Phase 10 - Bùi Thị Mỷ Cẩm 50% phân hệ Edge AI)
