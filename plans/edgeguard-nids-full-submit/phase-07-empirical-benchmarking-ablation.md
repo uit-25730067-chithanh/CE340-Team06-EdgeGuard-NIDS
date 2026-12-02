@@ -98,6 +98,7 @@ ce340/assignments/final_exam/
   - mẫu CPU "nền" 0.00% chỉ đo tiến trình benchmark đang ngủ 0.2 s nên đổi nhãn; tiêu chí CPU được đo trên chính ứng dụng bằng `scripts/measure_live_cpu.py` (`reports/phase07_live_cpu.json`); sau bản sửa thời điểm phân loại luồng (Phase 06) đo lại được 2.35% một lõi, không đạt < 1.5% theo một lõi;
   - báo cáo dựng lại được nguyên văn từ JSON, khóa bằng `tests/test_phase07_live_cpu.py` (5 tests).
 - [x] Thí nghiệm bổ sung đánh đổi tăng cường RTT (`scripts/rtt_augmentation_experiment.py` -> `reports/rtt_augmentation_experiment.json`, không thay đổi mô hình đang triển khai): 3 cấu hình (gốc; nhẹ: 1 bản sao tới 15 ms; mạnh: 3 bản sao tới 40 ms) x 5 seed huấn luyện FP32 trong bộ nhớ. Tăng cường nhẹ đạt báo nhầm TB 1.24% (gốc 1.11%), 4/5 seed phát hiện dò cổng đóng tới 30 ms; tăng cường mạnh đẩy báo nhầm lên 1.77%. Giới hạn RTT của mô hình triển khai không đổi (`xfail` trong `test_flow_classification_e2e.py`).
+- [x] Đo mức xả pin (năng lượng) trên máy 1, thay đại lượng thay thế là thời gian CPU: `scripts/measure_battery_drain.py` -> `reports/phase07_battery_drain.json`, đọc `root/wmi:BatteryStatus` (mWh, mW) mỗi 10 s, 4 lượt 44 phút xen kẽ không chạy và có chạy `main.py --cli --simulate --mode int8` (78 gói/s), rút sạc, máy rảnh. EdgeGuard tốn thêm 94 mW (1.2%, trung vị), 207 mW (2.4%, theo dung lượng pin tụt) hoặc 388 mW (4.7%, trung bình công suất xả, bị kéo bởi các đỉnh do tác vụ nền) trên nền khoảng 8.3 W; lượt có EdgeGuard xả nhiều hơn ở 2/2 cặp lượt theo cả 3 cách. `tests/test_battery_drain.py` (6 tests).
 
 ---
 

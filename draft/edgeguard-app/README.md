@@ -71,7 +71,7 @@ draft/edgeguard-app/
 │   ├── engine/           # ONNX Runtime CPU inference engine
 │   └── ui/               # System tray status, popup dashboard & forensic log
 ├── scripts/              # Packaging (build_desktop_app.py) & ablation scripts
-├── tests/                # Automated pytest unit verification suite (184 test items, 25 modules)
+├── tests/                # Automated pytest unit verification suite (259 test items, 30 modules)
 ├── main.py               # Main dual-mode application entry point (GUI/CLI)
 ├── run_gui.sh            # One-click desktop GUI launcher script
 ├── requirements.txt      # Python dependencies specification
