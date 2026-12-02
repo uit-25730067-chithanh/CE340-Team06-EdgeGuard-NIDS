@@ -4,7 +4,7 @@
 - **Nhóm:** Đặng Chí Thanh (25730067), Bùi Thị Mỷ Cẩm (25730013)
 - **Hạn:** hoàn tất mọi sản phẩm trước 08/12/2026; báo cáo trước lớp đợt 1 ngày 09/12/2026
 - **Lập ngày:** 01/12/2026, cập nhật 02/12/2026. **Trạng thái:** đang thực hiện; bản nháp Markdown của báo cáo nằm ở PR #43, các điểm ở mục 8 chỉ chốt khi nhóm quyết định.
-- **Thay thế:** phân công, dung lượng, phân chương và tệp đầu ra của `plans/edgeguard-nids-full-submit/phase-09-academic-report-documentation.md` (ghi ≥ 20 trang) và `plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-03-final-thesis-report-uit.md` (khung chương khác biểu mẫu). Kế hoạch này theo đúng biểu mẫu của giảng viên, mức 30 - 70 trang và phân công Tuần 7 trong kế hoạch thực hiện đã nộp (`docs/academic/2-ke-hoach-thuc-hien.md`: Cẩm báo cáo Word và slide, Thanh benchmark và đóng gói); hai tệp trên và `plans/edgeguard-nids-full-submit/phase-10-presentation-slides-and-demo.md` đã được sửa theo.
+- **Thay thế:** phân công, dung lượng, phân chương và tệp đầu ra của `plans/edgeguard-nids-full-submit/phase-09-academic-report-documentation.md` và `plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-03-final-thesis-report-uit.md` (khung chương khác biểu mẫu). Kế hoạch này theo đúng biểu mẫu của giảng viên, mức 30 - 70 trang và phân công Tuần 7 trong kế hoạch thực hiện đã nộp (`docs/academic/2-ke-hoach-thuc-hien.md`: Cẩm báo cáo Word và slide, Thanh benchmark và đóng gói); hai tệp trên và `plans/edgeguard-nids-full-submit/phase-10-presentation-slides-and-demo.md` đã được sửa theo.
 
 ---
 
@@ -23,7 +23,7 @@ Nguyên tắc trung thực: mọi số lấy từ file JSON trong `draft/edgegua
 ## 2. Phần cứng thực nghiệm (đưa vào mục 3.2 và 4.1)
 
 - **Máy 1 (Cẩm):** Lenovo 83LK, Intel Core i5-12450HX (8 nhân, 12 luồng, L2 7 MB, L3 12 MB), RAM 15,7 GB, Intel Wi-Fi 6 AX203, Windows 11, Npcap (bắt gói thật được).
-- **Máy 2 (Thanh):** MacBook, cần anh Thanh bổ sung chip, RAM, card mạng, phiên bản macOS; benchmark 1.000 lần lặp và bản `v1.0.0-rc1` đo trên máy này.
+- **Máy 2 (Thanh):** MacBook Pro (`MacBookPro18,3`), Apple M1 Pro 8 nhân (6 nhân hiệu năng, 2 nhân tiết kiệm điện), RAM 16 GB, Wi-Fi 6, macOS 26.4.1 (Bảng 3.2 của bản nháp); benchmark 1.000 lần lặp, bản `v1.0.0-rc1` và lần quét `nmap` thật đo trên máy này.
 - Không GPU rời, không NPU được sử dụng, không phần cứng ngoài; tổng chi phí phần cứng phát sinh 0 đồng.
 
 ## 3. Báo cáo Word: dàn ý theo biểu mẫu `docs/templates/4_mau_bao_cao_do_an.docx`
@@ -60,7 +60,7 @@ Mục tiêu khoảng 40 - 45 trang (giới hạn 30 - 70). Phần trước Chư�
   - hiệu năng trên thiết bị thật: độ trễ P50, P95, P99, thông lượng, RAM tăng thêm, RSS tiến trình, CPU theo một lõi và toàn máy, chịu tải;
   - kiểm thử luồng phân loại đầu cuối: phát hiện quét, cảnh báo nhầm trước và sau khi sửa;
   - giới hạn RTT và thí nghiệm bổ sung tăng cường RTT (`draft/edgeguard-app/reports/rtt_augmentation_experiment.json`, 3 cấu hình x 5 seed), không thay mô hình triển khai. Kết quả cần nêu: bản gốc seed 42 trùng mô hình đang triển khai (911 báo nhầm, 909 phát hiện đúng); chỉ đổi seed huấn luyện, tỷ lệ báo nhầm trên tập mở rộng đã dao động 0,81% - 1,68%; tăng cường giúp phát hiện dò cổng đóng ở RTT lớn ở đa số seed nhưng không ổn định và tăng báo nhầm; nguyên nhân chưa xác định, không phải do cờ SYN vì mô hình 13 đặc trưng đã bỏ hai đặc trưng đếm cờ (Phase 03); gói dò tổng hợp 1 gói mỗi chiều nằm ở vùng ít mẫu của dữ liệu quét cổng;
-  - năng lượng: biểu mẫu yêu cầu; dùng thời gian CPU cho mỗi luồng làm đại lượng thay thế và ghi rõ chưa đo công suất trực tiếp (trừ khi nhóm chọn đo pin, xem mục 7);
+  - năng lượng: biểu mẫu yêu cầu; dùng thời gian CPU cho mỗi luồng làm đại lượng thay thế và ghi rõ chưa đo công suất trực tiếp; khi có kết quả đo mức xả pin (mục 8) thì bổ sung vào mục 4.3.5;
   - kiểm thử tự động (253 mục: 250 đạt, 2 bỏ qua, 1 xfail) và bộ kiểm định 7 tầng; so sánh với nghiên cứu liên quan.
 
 **Chương 5. Kết luận và hướng phát triển (3 trang)**
@@ -74,29 +74,24 @@ Mục tiêu khoảng 40 - 45 trang (giới hạn 30 - 70). Phần trước Chư�
 - Đã có: `reports/figures/feature_importance_top15.png`, `phase07_latency_distribution.png`, `phase07_extended_accuracy_ci.png`; ảnh trong `docs/screenshots/`.
 - Cần làm (script sinh từ JSON, không vẽ tay số liệu): sơ đồ kiến trúc 5 tầng; sơ đồ phần cứng và đường đi gói tin; lưu đồ phân loại luồng; sơ đồ lớp 1D-CNN kèm tham số và phép nhân cộng; biểu đồ kích thước FP32 và INT8; biểu đồ P(PortScan) theo RTT (mô hình gốc và tăng cường, có đường ngưỡng 0,70); biểu đồ cảnh báo nhầm trước và sau khi sửa; bảng đối chiếu mục tiêu.
 
-## 5. Slide: 15 phút trình bày và 5 phút hỏi đáp, biểu mẫu `docs/templates/5_mau_slide_bao_cao.pptx` (16:9)
+## 5. Slide: 10 phút báo cáo và 5 - 10 phút hỏi đáp, biểu mẫu `docs/templates/5_mau_slide_bao_cao.pptx` (16:9)
 
-Khoảng 20 slide, mỗi slide khoảng 45 giây, nhiều hình ít chữ; slide số liệu ghi nguồn file JSON ở chân trang.
+Thời lượng theo quy chuẩn giảng viên nêu ở buổi 3 (`plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-04-presentation-slides-and-demo-video.md`) và đề cương đã nộp. Khoảng 13 slide nội dung, mỗi slide khoảng 40 - 45 giây, nhiều hình ít chữ; slide số liệu ghi nguồn file JSON ở chân trang. Cấu trúc theo biểu mẫu của giảng viên.
 
 1. Bìa. 2. Mục lục.
-3. Bối cảnh: Wi-Fi quán cà phê và `nmap` (Thanh).
-4. Mục tiêu: 4 chỉ số ràng buộc nhúng (Cẩm).
-5. Laptop là thiết bị biên: bảng phần cứng, card Wi-Fi là cảm biến (Thanh).
-6. Cơ sở lý thuyết: Edge AI so với đám mây, 1D-CNN, INT8, ONNX (Cẩm).
-7. Nghiên cứu liên quan: bảng định vị theo nền tảng phần cứng (Cẩm).
-8. Kiến trúc 5 tầng: cảm biến, xử lý, chấp hành (Thanh).
-9. Thiết kế phần cứng: đường đi gói tin, Npcap/BPF, ngân sách tài nguyên (Thanh).
-10. Pipeline thời gian thực: hàng đợi vòng, thời điểm phân loại (Thanh).
-11. Mô hình cho phần cứng hạn chế: 7.602 tham số, 17,3 nghìn phép nhân cộng (Cẩm).
-12. Lượng tử hóa INT8: 3,86 lần nhỏ hơn, vì sao không nhanh hơn (Cẩm).
-13. Môi trường thực nghiệm (Thanh).
-14. Độ chính xác: Wilson CI, so với mốc đơn giản (Cẩm).
-15. Hiệu năng trên thiết bị thật: độ trễ, RAM, CPU, chịu tải (Cẩm).
-16. Kiểm thử luồng phân loại và bản sửa cảnh báo nhầm (Cẩm).
-17. Giới hạn RTT và thí nghiệm tăng cường (Cẩm).
-18. Demo: video 1 - 2 phút (Thanh).
-19. Kết luận: bảng đạt và không đạt (Cẩm). 20. Hướng phát triển (Thanh).
-21. Tài liệu tham khảo. 22. Hỏi và đáp. Phụ lục: số liệu chi tiết cho câu hỏi.
+3. Tổng quan: Wi-Fi công cộng và `nmap`, mục tiêu 4 chỉ số ràng buộc nhúng (Thanh).
+4. Cơ sở lý thuyết: Edge AI, 1D-CNN, INT8, ONNX; định vị so với nghiên cứu liên quan (Cẩm).
+5. Kiến trúc tổng thể: cảm biến, xử lý, chấp hành (Thanh).
+6. Thiết kế phần cứng: laptop là thiết bị biên, đường đi gói tin, ngân sách tài nguyên (Thanh).
+7. Thiết kế phần mềm: pipeline thời gian thực, thời điểm phân loại (Thanh).
+8. Mô hình cho phần cứng hạn chế và lượng tử hóa INT8: 7.602 tham số, 3,86 lần nhỏ hơn, vì sao không nhanh hơn (Cẩm).
+9. Môi trường và kết quả triển khai (Thanh).
+10. Độ chính xác: Wilson CI, so với mốc đơn giản (Cẩm).
+11. Hiệu năng trên thiết bị thật: độ trễ, RAM, CPU (Cẩm).
+12. Kiểm thử chuỗi xử lý, giới hạn RTT và thí nghiệm tăng cường (Cẩm).
+13. Demo: phát video khoảng 1 phút; chạy chế độ mô phỏng nếu được hỏi (Thanh).
+14. Kết luận: bảng đạt và không đạt, hướng phát triển (Cẩm).
+15. Tài liệu tham khảo. 16. Hỏi và đáp. Phụ lục: số liệu chi tiết cho câu hỏi.
 
 ## 6. Công cụ và tệp
 
@@ -109,22 +104,21 @@ Khoảng 20 slide, mỗi slide khoảng 45 giây, nhiều hình ít chữ; slide
 
 - 01/12 (đã làm): thí nghiệm tăng cường RTT (PR #40); script hình và sơ đồ, bản nháp đủ 5 chương (PR #43).
 - 02/12 - 03/12: chốt số liệu của bản nháp sau khi PR #38 và PR #40 hợp nhất (sinh lại hình từ JSON trên nhánh chính); viết `scripts/generate_report_docx.py`, sinh Word bản 1.
-- 04/12: anh Thanh review phần sniffer, giao diện, đóng gói và bổ sung thông số máy Mac; slide bản 1.
+- 04/12: anh Thanh review phần sniffer, giao diện, đóng gói (thông số máy Mac đã bổ sung ngày 02/12); slide bản 1.
 - 05/12: nộp báo cáo tuần 6; thử `nmap -sS` thật từ máy khác (đo RTT trước) và đo CPU khi bắt gói thật qua Npcap; bổ sung Chương 4; quay video demo.
 - 06/12: Word và slide bản cuối, tập thuyết trình theo phân vai.
 - 07/12: Cẩm xuất PDF, kiểm tra; anh Thanh đóng gói hồ sơ nộp bài (Phase 11).
 - 08/12: nộp.
 
-## 8. Cần nhóm quyết định
+## 8. Quyết định của nhóm
 
-Đã thống nhất theo văn bản đã nộp:
+Đã thống nhất:
 
 - Phân công Phase 09: theo kế hoạch thực hiện Tuần 7, Cẩm soạn toàn văn báo cáo Word và slide. Đề xuất anh Thanh viết hoặc duyệt mục 3.2 (đường đi gói tin), phần sniffer và giao diện của 3.3, mục 4.2; anh Thanh xác nhận khi review PR này.
-- Thời lượng thuyết trình (chốt ngày 02/12/2026): 15 phút trình bày và 5 phút hỏi đáp như mục 5; đề cương đã nộp (`docs/academic/1-de-cuong-chi-tiet.md`) ghi 10 phút bảo vệ.
+- Thời lượng thuyết trình (chốt lại ngày 02/12/2026): 10 phút báo cáo và 5 - 10 phút hỏi đáp như mục 5, theo quy chuẩn giảng viên ở buổi 3 (`plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-04-presentation-slides-and-demo-video.md`) và đề cương đã nộp (`docs/academic/1-de-cuong-chi-tiet.md`). Mức 15 phút ghi trước đó không có nguồn.
+- Thông số máy Mac của anh Thanh: đã điền ở Bảng 3.2 của bản nháp (PR #43).
+- Năng lượng (chốt ngày 02/12/2026): đo thêm mức xả pin của máy 1 khi chạy và không chạy ứng dụng, đo xen kẽ nhiều lượt khi máy rảnh, đưa kết quả vào mục 4.3.5; cho tới khi có số đo, báo cáo giữ đại lượng thay thế là thời gian CPU.
+- Demo trên lớp (chốt ngày 02/12/2026): phát video demo là chính; nếu được hỏi thì chạy trực tiếp chế độ mô phỏng (`--simulate`), không phụ thuộc mạng lớp học. Lý do: Wi-Fi lớp học không kiểm soát được RTT, và ở RTT từ 10 ms máy chỉ mở 1 đến 2 cổng có thể không bật cảnh báo (mục 4.3.4 của bản nháp).
+- Bìa biểu mẫu (chốt ngày 02/12/2026): dòng ngành ghi "CỬ NHÂN NGÀNH KỸ THUẬT MÁY TÍNH"; dòng "TRUNG TÂM PHÁT TRIỂN CÔNG NGHỆ THÔNG TIN" là phần in sẵn của biểu mẫu giảng viên nên giữ nguyên.
 
-Còn mở (bản nháp ở PR #43 để trống hoặc ghi rõ "chưa thực hiện" ở đúng các chỗ này, không điền số giả định):
-
-1. Thông số và ảnh chụp màn hình máy Mac của anh Thanh (Bảng 3.2 của bản nháp).
-2. Năng lượng: chỉ dùng thời gian CPU làm đại lượng thay thế, hay đo thêm mức xả pin khi chạy và không chạy ứng dụng (khoảng 1 giờ mỗi lần đo).
-3. Demo trên lớp: phát video hay chạy trực tiếp; nếu chạy `nmap` thật cần kiểm tra RTT dưới 5 ms.
-4. Bìa biểu mẫu: dòng "CỬ NHÂN NGÀNH <TÊN NGÀNH>" và "TRUNG TÂM PHÁT TRIỂN CÔNG NGHỆ THÔNG TIN" cần điền theo thông tin chính thức của lớp.
+Còn chờ anh Thanh: cách chụp hai ảnh macOS (`docs/screenshots/08_real_nmap_alert_macos.png`, `09_real_nmap_forensic_macos.png`) và lệnh `nmap`, RTT của lần quét thật; hai ảnh tạm chưa đưa vào bản nháp.
