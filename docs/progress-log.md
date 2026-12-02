@@ -130,7 +130,6 @@
   - `pytest -W error::ResourceWarning`: 225 passed, 2 skipped, 2 xfailed trên 229 mục; `verify_final.py` 7/7 tầng với `PYTHONIOENCODING=utf-8`.
   - Thử đột biến cho báo cáo và chính sách đánh giá luồng: tất cả bị test bắt.
 
->>>>>>> origin/main
 ### 🟢 Ngày 28/11/2026: PR #36 - Evaluate Models on Extended CIC Set with Wilson Intervals and Simple Baselines
 * **Mã PR & Issue:** PR #36 (nhánh `feat/phase-07-cam-extended-evaluation`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Nghiên cứu Thực nghiệm Mở rộng & Báo cáo Đối soát Khoa học (Phase 07 - Bùi Thị Mỷ Cẩm 50% phân hệ Edge AI)
