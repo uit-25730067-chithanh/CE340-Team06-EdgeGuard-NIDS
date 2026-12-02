@@ -4,7 +4,7 @@ title: "Đóng Gói Hồ Sơ Nghiệm Thu & Kiểm Toán Nộp Bài"
 status: planned
 priority: P0
 effort: "4h"
-sprint: "Sprint 4 (14/12/2026 - 16/12/2026 | Nghiệm thu)"
+sprint: "Sprint 4 (02/12/2026 - 08/12/2026 | nộp 08/12, báo cáo trên lớp 09/12 hoặc 16/12)"
 owner: "Đặng Chí Thanh (lead) & Bùi Thị Mỷ Cẩm"
 dependencies: ["10"]
 ---
@@ -99,8 +99,8 @@ python3 verify_final.py
 ### B. Phân hệ Hồ sơ Học vụ & Thẩm định Nghiệm thu Cuối kỳ (Bùi Thị Mỷ Cẩm - 50% - Đang thực hiện 🟡)
 - [ ] Rà soát danh mục loại trừ: Chặn triệt để `.venv`, `__pycache__`, `.pytest_cache`, thư mục `.git`, các tệp tạm thời `tmp/` và checkpoint mô hình nặng >50MB.
 - [ ] Cập nhật hồ sơ nghiệm thu đề tài `SUBMIT.md` và tệp hướng dẫn nộp bài học vụ tại `submit/README.md`.
-- [ ] Kiểm tra tính toàn vẹn của gói ZIP cuối cùng khi có đủ Báo cáo Word 20 trang (Phase 09) và Slide PPTX (Phase 10).
-- [ ] Thẩm định và ký nhận gói nộp bài Moodle chính thức trước ngày 16/12/2026.
+- [ ] Kiểm tra tính toàn vẹn của gói ZIP cuối cùng khi có đủ Báo cáo Word 30 - 70 trang (Phase 09) và Slide PPTX (Phase 10).
+- [ ] Thẩm định và ký nhận gói nộp bài Moodle chính thức trước ngày 08/12/2026 (hạn nộp trong kế hoạch thực hiện đã gửi giảng viên).
 
 ---
 
@@ -132,6 +132,6 @@ TIÊU CHUẨN ĐÓNG GÓI HỒ SƠ NGHIỆM THU CUỐI KỲ:
 
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
-> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 4 - 14/12/2026 - 16/12/2026):**
+> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 4 - 02/12/2026 - 08/12/2026):**
 > 1. **Mục tiêu phase:** Hoàn thành đóng gói hồ sơ nghiệm thu cuối kỳ đồ án CE340 thông qua script `build_submit_package.py`, xuất tệp zip chuẩn `25730067_25730013.zip` và dọn sạch workspace.
 > 2. **Chỉ dẫn cho Agent tiếp theo:** Kích hoạt Phase 11 sau khi Slide và Báo cáo học thuật đã hoàn tất; chạy kiểm định Layer 6 trong `verify_final.py` trước khi hoàn tất nộp bài.

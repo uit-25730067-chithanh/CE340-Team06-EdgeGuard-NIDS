@@ -1,10 +1,10 @@
 ---
 phase: "04"
 title: "Slide Thuyết Trình 10 Phút & Video Demo Thực Nghiệm 2 - 5 Phút"
-status: planned
+status: in-progress
 priority: P1
 effort: "8h"
-sprint: "Sprint 4 (08/12/2026 - 15/12/2026)"
+sprint: "Sprint 4 (01/12/2026 - 08/12/2026 | báo cáo trên lớp 09/12 hoặc 16/12)"
 owner: "Bùi Thị Mỷ Cẩm (lead) & Đặng Chí Thanh"
 dependencies: ["03"]
 ---

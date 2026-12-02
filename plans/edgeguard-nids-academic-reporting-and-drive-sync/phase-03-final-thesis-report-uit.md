@@ -1,7 +1,7 @@
 ---
 phase: "03"
 title: "Biên Soạn & Nghiệm Thu Báo Cáo Đồ Án Chính Thức (30 - 70 Trang)"
-status: not-started
+status: in-progress
 priority: P0
 effort: "12h"
 sprint: "Sprint 4 (01/12/2026 - 08/12/2026)"

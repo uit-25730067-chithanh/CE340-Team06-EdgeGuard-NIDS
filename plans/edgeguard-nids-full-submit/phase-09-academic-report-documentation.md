@@ -1,7 +1,7 @@
 ---
 phase: "09"
 title: "Biên Soạn Báo Cáo Học Thuật Chuẩn Word UIT"
-status: not-started
+status: in-progress
 priority: P1
 effort: "10h"
 sprint: "Sprint 4 (01/12/2026 - 08/12/2026 | Tuần 7)"
