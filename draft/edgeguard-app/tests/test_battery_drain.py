@@ -38,8 +38,9 @@ def test_summarize_needs_two_usable_samples():
         mbd.summarize([_s(0, 1, 1), _s(10, 1, 1, ac=True)], warmup_sec=0)
 
 
-def _run(mean_mw):
-    return {"discharge_mw": {"mean": mean_mw}}
+def _run(mean_mw, median_mw=None, cap_mw=None):
+    return {"discharge_mw": {"mean": mean_mw, "median": median_mw if median_mw is not None else mean_mw},
+            "average_power_mw_from_capacity": cap_mw if cap_mw is not None else mean_mw}
 
 
 def test_compare_needs_both_labels():
@@ -51,6 +52,19 @@ def test_compare_averages_repeated_runs_and_reports_spread():
     runs = {"baseline": [_run(10000.0), _run(10400.0)], "edgeguard": [_run(10250.0), _run(10550.0)]}
     c = mbd.compare(runs)
     assert c["runs"] == {"baseline": 2, "edgeguard": 2}
-    assert c["mean_mw"] == {"baseline": 10200.0, "edgeguard": 10400.0}
-    assert c["range_mw"] == {"baseline": [10000.0, 10400.0], "edgeguard": [10250.0, 10550.0]}
-    assert c["extra_power_mw"] == 200.0 and c["extra_power_pct"] == pytest.approx(1.96, abs=0.01)
+    m = c["by_estimator"]["mean_discharge"]
+    assert (m["baseline_mw"], m["edgeguard_mw"]) == (10200.0, 10400.0)
+    assert m["range_mw"] == {"baseline": [10000.0, 10400.0], "edgeguard": [10250.0, 10550.0]}
+    assert m["extra_power_mw"] == 200.0 and m["extra_power_pct"] == pytest.approx(1.96, abs=0.01)
+    assert m["pairs_edgeguard_higher"] == "2/2"
+
+
+def test_compare_keeps_estimators_separate_and_counts_pairs_in_run_order():
+    # trung bình bị kéo bởi đỉnh nền, trung vị và theo dung lượng thì không: ba cách tính phải ra ba chênh lệch riêng
+    runs = {"baseline": [_run(8000.0, 7800.0, 8500.0), _run(8100.0, 7700.0, 8600.0)],
+            "edgeguard": [_run(8400.0, 7700.0, 8700.0), _run(8500.0, 7800.0, 8550.0)]}
+    est = mbd.compare(runs)["by_estimator"]
+    assert set(est) == {"mean_discharge", "median_discharge", "capacity"}
+    assert est["mean_discharge"]["extra_power_mw"] == 400.0 and est["mean_discharge"]["pairs_edgeguard_higher"] == "2/2"
+    assert est["median_discharge"]["extra_power_mw"] == 0.0 and est["median_discharge"]["pairs_edgeguard_higher"] == "1/2"
+    assert est["capacity"]["extra_power_mw"] == 75.0 and est["capacity"]["pairs_edgeguard_higher"] == "1/2"

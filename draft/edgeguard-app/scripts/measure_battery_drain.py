@@ -75,16 +75,29 @@ def summarize(samples, warmup_sec: float) -> dict:
     }
 
 
+ESTIMATORS = {  # ba cách tính công suất của một lượt; trung bình bị kéo bởi các đỉnh do tác vụ nền của Windows
+    "mean_discharge": lambda r: r["discharge_mw"]["mean"],
+    "median_discharge": lambda r: r["discharge_mw"]["median"],
+    "capacity": lambda r: r["average_power_mw_from_capacity"],
+}
+
+
 def compare(runs: dict):
-    """Chênh lệch công suất xả trung bình (trung bình các lượt) giữa edgeguard và baseline, kèm dải giữa các lượt."""
+    """So edgeguard với baseline theo từng cách tính: trung bình các lượt, dải, chênh lệch và số cặp lượt liền kề
+    (theo thứ tự đo) mà lượt edgeguard xả nhiều hơn."""
     if not runs.get("baseline") or not runs.get("edgeguard"):
         return None
-    per = {k: [r["discharge_mw"]["mean"] for r in runs[k]] for k in ("baseline", "edgeguard")}
-    b, e = statistics.fmean(per["baseline"]), statistics.fmean(per["edgeguard"])
-    return {"runs": {k: len(v) for k, v in per.items()},
-            "mean_mw": {"baseline": round(b, 1), "edgeguard": round(e, 1)},
-            "range_mw": {k: [min(v), max(v)] for k, v in per.items()},
-            "extra_power_mw": round(e - b, 1), "extra_power_pct": round(100.0 * (e - b) / b, 2) if b else None}
+    out = {"runs": {k: len(runs[k]) for k in ("baseline", "edgeguard")}, "by_estimator": {}}
+    for name, get in ESTIMATORS.items():
+        b_vals, e_vals = [get(r) for r in runs["baseline"]], [get(r) for r in runs["edgeguard"]]
+        b, e = statistics.fmean(b_vals), statistics.fmean(e_vals)
+        pairs = list(zip(b_vals, e_vals))
+        out["by_estimator"][name] = {
+            "baseline_mw": round(b, 1), "edgeguard_mw": round(e, 1),
+            "range_mw": {"baseline": [min(b_vals), max(b_vals)], "edgeguard": [min(e_vals), max(e_vals)]},
+            "extra_power_mw": round(e - b, 1), "extra_power_pct": round(100.0 * (e - b) / b, 2) if b else None,
+            "pairs_edgeguard_higher": f"{sum(y > x for x, y in pairs)}/{len(pairs)}"}
+    return out
 
 
 def record(duration: int, interval: int, with_app: bool, allow_ac: bool):
@@ -129,7 +142,8 @@ def record(duration: int, interval: int, with_app: bool, allow_ac: bool):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Phase 07: đo mức xả pin khi chạy và không chạy EdgeGuard")
-    ap.add_argument("--label", required=True, choices=("baseline", "edgeguard"))
+    ap.add_argument("--label", choices=("baseline", "edgeguard"))
+    ap.add_argument("--recompute", action="store_true", help="chỉ tính lại phần so sánh từ các lượt đã lưu, không đo")
     ap.add_argument("--with-app", action="store_true", help="chạy main.py --cli --simulate --mode int8 trong lúc đo")
     ap.add_argument("--duration", type=int, default=3600, help="thời gian đo (giây)")
     ap.add_argument("--interval", type=int, default=10, help="khoảng lấy mẫu pin (giây)")
@@ -138,29 +152,32 @@ def main(argv=None) -> int:
     ap.add_argument("--reset", action="store_true", help="xóa các lượt đã lưu trước khi ghi lượt này")
     ap.add_argument("--out-json", default=str(OUT_JSON))
     a = ap.parse_args(argv)
-    if (a.label == "edgeguard") != a.with_app:
-        ap.error("nhãn edgeguard phải đi với --with-app, nhãn baseline thì không")
-
-    samples = record(a.duration, a.interval, a.with_app, a.allow_ac)
-    run = {"command": "main.py --cli --simulate --mode int8 --quiet" if a.with_app else None,
-           "duration_sec": a.duration, "interval_sec": a.interval, "warmup_sec": a.warmup,
-           "platform": f"{platform.system()} {platform.release()}", "python": platform.python_version(),
-           "started": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(samples[0]["t"])),
-           **summarize(samples, a.warmup)}
     out = Path(a.out_json)
-    data = json.loads(out.read_text(encoding="utf-8")) if out.is_file() and not a.reset else {"runs": {}}
-    data["runs"].setdefault(a.label, []).append(run)
+    if a.recompute:
+        data = json.loads(out.read_text(encoding="utf-8"))
+    else:
+        if a.label is None or (a.label == "edgeguard") != a.with_app:
+            ap.error("cần --label; nhãn edgeguard phải đi với --with-app, nhãn baseline thì không")
+        samples = record(a.duration, a.interval, a.with_app, a.allow_ac)
+        run = {"command": "main.py --cli --simulate --mode int8 --quiet" if a.with_app else None,
+               "duration_sec": a.duration, "interval_sec": a.interval, "warmup_sec": a.warmup,
+               "platform": f"{platform.system()} {platform.release()}", "python": platform.python_version(),
+               "started": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(samples[0]["t"])),
+               **summarize(samples, a.warmup)}
+        data = json.loads(out.read_text(encoding="utf-8")) if out.is_file() and not a.reset else {"runs": {}}
+        data["runs"].setdefault(a.label, []).append(run)
+        d = run["discharge_mw"]
+        print(f"[OK] {a.label}: xả TB {d['mean']} mW (trung vị {d['median']}), dùng {run['capacity_used_mwh']} mWh "
+              f"trong {run['measured_sec']} s")
     data["comparison"] = compare(data["runs"])
     data["note"] = ("Windows root/wmi:BatteryStatus; same reader process in both runs; on battery, constant brightness, "
                     "no other user activity")
     out.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    d = run["discharge_mw"]
-    print(f"[OK] {a.label}: xả TB {d['mean']} mW (trung vị {d['median']}), dùng {run['capacity_used_mwh']} mWh "
-          f"trong {run['measured_sec']} s -> {out.name}")
     c = data["comparison"]
     if c:
-        print(f"[OK] {c['runs']['baseline']} lượt baseline, {c['runs']['edgeguard']} lượt edgeguard: EdgeGuard tiêu thụ "
-              f"thêm {c['extra_power_mw']} mW ({c['extra_power_pct']}%); dải các lượt {c['range_mw']}")
+        for name, v in c["by_estimator"].items():
+            print(f"[OK] {name}: EdgeGuard thêm {v['extra_power_mw']} mW ({v['extra_power_pct']}%), "
+                  f"cao hơn ở {v['pairs_edgeguard_higher']} cặp lượt -> {out.name}")
     return 0
 
 
