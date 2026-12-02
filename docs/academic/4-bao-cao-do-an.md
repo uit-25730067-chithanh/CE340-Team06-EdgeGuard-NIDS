@@ -2,7 +2,7 @@
 Bản nguồn báo cáo đồ án CE340 (Phase 09). Sinh Word từ biểu mẫu docs/templates/4_mau_bao_cao_do_an.docx.
 Quy ước: "# Chương n." là Heading 1, "# TIÊU ĐỀ" không có chữ Chương là tiêu đề không đánh số (Title), "## n.m." Heading 2, "### n.m.k." Heading 3; dòng "[[Hình n.k: chú thích | đường dẫn]]"
 là hình; dòng "Bảng n.k: chú thích" ngay trước một bảng Markdown là chú thích bảng. Mọi số liệu lấy từ file JSON trong
-draft/edgeguard-app/reports/ (ghi nguồn ở chú thích). Trạng thái: bản nháp đầy đủ 5 chương (đã điền thông số máy 2, gia cố lập luận Chương 1, 3, 4, 5 và bổ sung kết quả quét nmap thật qua Wi-Fi).
+draft/edgeguard-app/reports/ (ghi nguồn ở chú thích). Trạng thái: bản nháp đầy đủ 5 chương (đã điền thông số máy 2 và kết quả quét nmap thật qua Wi-Fi; hai ảnh chụp macOS 08, 09 tạm chưa đưa vào, chờ xác nhận cách chụp).
 -->
 
 # LỜI CẢM ƠN
@@ -208,7 +208,7 @@ Bảng 3.2: Phần cứng thực nghiệm
 |:---|:---|:---|
 | Máy | Lenovo 83LK | MacBook Pro (`MacBookPro18,3`) |
 | CPU | Intel Core i5-12450HX, 8 nhân, 12 luồng | Apple M1 Pro, 8 nhân (6 nhân hiệu năng + 2 nhân tiết kiệm điện) |
-| Bộ nhớ đệm | L1 dữ liệu 48 KB (nhân P) và 32 KB (nhân E) mỗi nhân; L2 tổng 7 MB; L3 12 MB | L1 dữ liệu 64 KB và L1 lệnh 128 KB mỗi nhân; L2 dùng chung 4 MB |
+| Bộ nhớ đệm | L1 dữ liệu 48 KB (nhân P) và 32 KB (nhân E) mỗi nhân; L2 tổng 7 MB; L3 12 MB | Nhân hiệu năng: L1 lệnh 192 KB, L1 dữ liệu 128 KB, L2 dùng chung 24 MB; nhân tiết kiệm điện: L1 lệnh 128 KB, L1 dữ liệu 64 KB, L2 dùng chung 4 MB (thông số dòng M1 Pro [13]) |
 | RAM | 15,7 GB | 16 GB |
 | Card mạng (cảm biến) | Intel Wi-Fi 6 AX203 | Wi-Fi 6 (802.11 a/b/g/n/ac/ax) |
 | Hệ điều hành, bắt gói | Windows 11, Npcap | macOS 26.4.1, BPF |
@@ -227,7 +227,7 @@ Ba quyết định giúp ứng dụng chung sống với công việc của ngư
 
 - **Suy luận đơn luồng:** phiên ONNX Runtime đặt `intra_op_num_threads = 1`, `inter_op_num_threads = 1`, chế độ tuần tự. Mô hình chiếm tối đa một luồng CPU, không tranh nhân với ứng dụng khác, và cho thời gian chạy ổn định hơn so với chia việc ra nhiều luồng cho một phép tính nhỏ.
 - **Bộ nhớ có giới hạn ở mọi tầng:** hàng đợi chứa tối đa 1.000 gói, mỗi luồng giữ tối đa 64 mốc thời gian, luồng rảnh quá 3 s bị xóa khỏi bảng.
-- **Mô hình vừa bộ nhớ đệm:** trọng số INT8 chỉ 7.868 byte, nhỏ hơn bộ nhớ đệm L1 dữ liệu của một nhân trên cả hai máy (32 - 48 KB trên máy 1 và 64 KB trên máy 2), nên khi chạy, toàn bộ trọng số có thể nằm trong bộ nhớ đệm gần nhân nhất.
+- **Mô hình vừa bộ nhớ đệm:** trọng số INT8 chỉ 7.868 byte, nhỏ hơn bộ nhớ đệm L1 dữ liệu của một nhân trên cả hai máy (32 - 48 KB trên máy 1, 64 - 128 KB trên máy 2), nên khi chạy, toàn bộ trọng số có thể nằm trong bộ nhớ đệm gần nhân nhất.
 
 ### 3.2.4. Lý do không dùng phần cứng ngoài
 
@@ -256,7 +256,7 @@ Lưu đồ ở Hình 3.3 mô tả cách một luồng đi tới quyết định 
 - **Phân loại khi luồng kết thúc:** luồng được phân loại khi thấy gói FIN hoặc RST, hoặc khi rảnh quá 3 s. Các lần dò cổng của `nmap` kết thúc ngay bằng RST nên vẫn được phân loại trong nhịp xử lý kế tiếp. Phiên bản trước phân loại cả luồng dở dang (khi vừa đủ 2 gói và sau mỗi 5 gói); kiểm thử ở mục 4.3.3 cho thấy cách đó gắn nhầm nhãn quét cổng cho kết nối mới bắt tay xong, nên nhóm đưa về đúng thiết kế ban đầu.
 - **Chỉ luồng từ máy khác mới là mối đe dọa:** card Wi-Fi chỉ thấy lưu lượng của chính máy và mục tiêu là bảo vệ máy này, nên luồng do chính máy khởi tạo vẫn được phân loại và ghi nhật ký nhưng không được tính vào cảnh báo.
 - **Ngưỡng và gom cảnh báo:** luồng có P(PortScan) ≥ 0,70 được ghi vào cửa sổ 3 s của IP nguồn. Cảnh báo bật khi trong cửa sổ có ít nhất 3 luồng khác nhau (tới ít nhất 2 cổng hoặc 2 máy, hoặc dồn vào cùng một cổng), sau đó tạm dừng cảnh báo cho IP đó 3 s. Gom theo IP giúp một luồng bị nhận nhầm đơn lẻ chỉ đưa hệ thống sang trạng thái giám sát, không bật báo động.
-- **Cơ chế xác nhận của người dùng (Human-in-the-Loop) khi chặn IP:** chức năng chặn IP thật trên tường lửa (`--live-firewall`) chỉ thực thi khi người dùng nhấn nút xác nhận trên popup cảnh báo thay vì tự động chặn mù. Trên mạng Wi-Fi công cộng, tự động chặn IP không qua kiểm duyệt có nguy cơ tự cô lập mạng (self-DoS) nếu mô hình hoặc bộ lọc nhận nhầm địa chỉ IP của bộ định tuyến cổng (Gateway/Router) hoặc trang xác thực Captive Portal.
+- **Chặn IP và chống tự cô lập mạng:** popup cảnh báo có nút chặn IP nguồn; nếu bật tùy chọn tự động chặn trong cài đặt (`auto_block`), IP bị chặn ngay khi cảnh báo mà không cần người dùng bấm. Tường lửa chỉ thực thi thật khi chạy với `--live-firewall` và có quyền quản trị, mặc định chỉ mô phỏng. Để một lần nhận nhầm không làm máy tự cắt mạng, `FirewallBlocker` từ chối chặn địa chỉ loopback, multicast, mọi địa chỉ của chính máy, gateway mặc định (tự dò khi khởi động) và các máy chủ DNS công cộng thường dùng. Danh sách này không bao gồm máy chủ trang đăng nhập (captive portal) của Wi-Fi công cộng.
 
 ### 3.3.4. Dữ liệu và huấn luyện mô hình
 
@@ -357,7 +357,7 @@ Bảng 4.2: Độ trễ suy luận một luồng (batch 1, ONNX Runtime CPU đơ
 
 - Độ trễ trung bình của INT8 bằng khoảng 1 - 3% ngân sách 2,0 ms; ngay cả lượt chậm nhất (626 µs trên máy 1) vẫn dưới ngưỡng. Thông lượng suy luận thô trên máy 2 là 91.241 luồng/s (FP32) và 49.092 luồng/s (INT8); tính cả bước trích đặc trưng là 42.123 và 36.390 luồng/s.
 - INT8 chậm hơn FP32 khoảng 1,7 - 1,9 lần trên cả hai máy, nhất quán với phân tích đồ thị ở mục 3.3.5.
-- **Bộ nhớ (tách bạch lõi AI và lớp vỏ ứng dụng):** phần lõi mô hình và ONNX Runtime chỉ tiêu tốn thêm 6,12 MB (FP32) và 6,50 MB (INT8) trên máy 2, hoặc 5,55 - 6,09 MB qua 5 lần đo trên máy 1, đạt chuẩn ≤ 10 MB của đề cương. Mức 86,3 MB RSS của cả tiến trình ứng dụng là chi phí nền cố định của trình thông dịch Python và giao diện đa nền tảng PySide6 - một sự đánh đổi hợp lý cho giai đoạn nguyên mẫu để kiểm chứng nhanh trên hai hệ điều hành và có thể triệt tiêu bằng C++ hoặc Rust ở giai đoạn sản phẩm.
+- **Bộ nhớ (tách bạch lõi AI và lớp vỏ ứng dụng):** phần lõi mô hình và ONNX Runtime chỉ tiêu tốn thêm 6,12 MB (FP32) và 6,50 MB (INT8) trên máy 2, hoặc 5,55 - 6,09 MB qua 5 lần đo trên máy 1, đạt chuẩn ≤ 10 MB của đề cương. Mức 86,3 MB RSS của cả tiến trình đo ở chế độ dòng lệnh, không nạp giao diện PySide6; phần lớn là trình thông dịch Python và các thư viện được nạp (NumPy, ONNX Runtime, Scapy, psutil). Đây là đánh đổi của giai đoạn nguyên mẫu viết bằng Python; viết lại vòng xử lý bằng C++ hoặc Rust có thể giảm phần này (mục 5.2).
 - **Chịu tải:** bơm 10.000 gói/s, hàng đợi 500 gói nhận được 7.329 gói/s, bỏ 3.127/5.000 gói (62,54%) theo chính sách bỏ gói cũ nhất; chương trình không dừng, RAM tăng thêm 0,08 MB, CPU đỉnh 5,8%.
 - **CPU khi chạy thật:** chạy ứng dụng ở chế độ dòng lệnh với mô hình INT8 và lưu lượng mô phỏng 78,1 gói/s (khoảng 38 luồng được phân loại mỗi giây) trong 60 s trên máy 1: CPU trung bình 2,35% của một luồng xử lý (lần đo lại 2,29%), tương ứng 0,20% toàn máy 12 luồng. Tiêu chí < 1,5% **không đạt** nếu tính theo một luồng xử lý, đạt nếu tính trên toàn máy. CPU tăng theo số luồng được phân loại, khoảng 0,6 ms cho mỗi luồng gồm trích đặc trưng, chuẩn hóa và suy luận.
 
@@ -378,7 +378,7 @@ Hình 4.5 đặt các số đo cạnh giới hạn của học phần để th�
 
 ### 4.3.4. Giới hạn theo RTT và thí nghiệm bổ sung
 
-Với một lần dò cổng đóng, thời lượng của luồng chính là RTT. Trong dữ liệu huấn luyện, luồng quét cổng có thời lượng trung vị khoảng 0,7 ms, nên xác suất quét cổng của mô hình giảm dần khi RTT tăng: 0,71 ở 5 ms, 0,64 ở 6 ms, 0,45 ở 10 ms (Hình 4.8). Tuy nhiên về mặt thực tiễn, suy giảm phát hiện ở RTT ≥ 6 ms chỉ xảy ra với *cổng đóng* (vốn ít gây rủi ro khai thác trực tiếp), trong khi hành vi dò *cổng mở* (`-sS`, `-sT`) - mục tiêu nguy hiểm nhất vì để lộ dịch vụ đang chạy - vẫn được hệ thống phát hiện ổn định tới mức RTT 30 ms (`-sS`) và 80 ms (`-sT`). Vì phần lớn cổng của một máy là cổng đóng, khi RTT từ khoảng 6 ms trở lên trên Wi-Fi, một đợt quét toàn dải chủ yếu gặp cổng đóng có thể bị bỏ sót. Đây là dạng lệch miền dữ liệu điển hình khi đưa mô hình từ dữ liệu thu ở mạng có dây sang thiết bị thật trên mạng không dây.
+Với một lần dò cổng đóng, thời lượng của luồng chính là RTT. Trong tập dữ liệu 2.000 mẫu, luồng quét cổng có thời lượng trung vị khoảng 0,7 ms, nên xác suất quét cổng của mô hình giảm dần khi RTT tăng: 0,71 ở 5 ms, 0,64 ở 6 ms, 0,45 ở 10 ms (Hình 4.8). Từng lần dò *cổng mở*, tức cổng để lộ dịch vụ đang chạy, vẫn được mô hình nhận ra tới RTT 30 ms (`-sS`) và 80 ms (`-sT`). Tuy vậy cảnh báo chỉ bật khi có ít nhất 3 luồng bị gắn nhãn quét cổng trong 3 s (mục 3.3.3), nên ở RTT lớn một đợt quét chỉ bị phát hiện nếu máy có đủ cổng mở. Phát lại đợt quét `nmap -sS` 100 cổng qua toàn bộ chuỗi xử lý (`scripts/scan_open_ports_rtt.py`, `reports/scan_open_ports_rtt.json`): ở RTT 1 ms cả 4 mức số cổng mở (1, 2, 3, 5) đều cảnh báo 10/10 lần; ở RTT 10 và 20 ms, máy có 1 hoặc 2 cổng mở không cảnh báo lần nào (0/10), máy có từ 3 cổng mở cảnh báo 10/10 lần. Một máy cá nhân thường chỉ mở vài cổng, nên khi RTT từ khoảng 6 ms trở lên, đợt quét có thể không bị phát hiện. Đây là dạng lệch miền dữ liệu điển hình khi đưa mô hình từ dữ liệu thu ở mạng có dây sang thiết bị thật trên mạng không dây.
 
 [[Hình 4.8: Xác suất quét cổng của một lần dò theo RTT | draft/edgeguard-app/reports/figures/report_rtt_sweep.png]]
 
@@ -393,14 +393,10 @@ Bảng 4.3: Thí nghiệm tăng cường RTT (ngưỡng 0,70, trung bình 5 seed
 | Tăng cường mạnh (3 bản sao, tới 40 ms) | 1,77% | 1,21 - 1,97% | 98,94% | 4 / 4 / 4 / 4 / 4 |
 
 - Bản gốc với seed 42 trùng mô hình đang triển khai (911 luồng báo nhầm, 909 luồng quét phát hiện đúng trên tập mở rộng).
-
-Để kiểm chứng lập luận này ngoài thực địa, nhóm thực hiện thử nghiệm quét `nmap` thật qua kết nối Wi-Fi 6 (`en0`) giữa hai máy vật lý trong cùng mạng nội bộ (`draft/edgeguard-app/reports/real_nmap_test_macos.json`): máy tấn công Windows 11 (`192.168.1.132`) quét 24 cổng mục tiêu (`22, 80, 443, 8000 - 8020`) sang Máy 2 MacBook Pro Apple M1 Pro (`192.168.1.164`) đang chạy EdgeGuard NIDS ở chế độ lượng tử hóa `int8` và mở 3 dịch vụ HTTP cục bộ tại các cổng `8000`, `8001`, `8002`. Kết quả ghi nhận `1.404` luồng mạng thực tế, trong đó mô hình gắn nhãn chính xác `147` luồng `PortScan` xuất phát từ `192.168.1.132`, kích hoạt `10` sự kiện cảnh báo (`ALERT`) với độ tin cậy từ `0,785` đến `0,902` và nhận diện đầy đủ `24/24` cổng bị rà quét (Hình 4.9 và Hình 4.10). Thực nghiệm này xác nhận trực tiếp rằng ngay cả trên mạng không dây có RTT biến thiên, hệ thống vẫn bắt trọn đợt trinh sát thực tế và kích hoạt cảnh báo kịp thời.
-
-[[Hình 4.9: Cửa sổ cảnh báo EdgeGuard NIDS khi nhận diện đợt quét nmap thật từ Windows 11 qua Wi-Fi trên macOS | docs/screenshots/08_real_nmap_alert_macos.png]]
-
-[[Hình 4.10: Cửa sổ Forensic Log ghi nhận các luồng PortScan thật từ 192.168.1.132 cùng 15 đặc trưng trên macOS | docs/screenshots/09_real_nmap_forensic_macos.png]]
 - Chỉ đổi seed huấn luyện, tỷ lệ báo nhầm trên tập mở rộng đã dao động từ 0,81% tới 1,68%: holdout 400 mẫu không đủ để chọn mô hình ổn định.
-- Tăng cường giúp phát hiện dò cổng đóng ở RTT lớn ở 4/5 seed nhưng tăng tỷ lệ báo nhầm, mạnh nhất ở cấu hình 3 bản sao. Một seed không phát hiện được gói dò tổng hợp ở mọi cấu hình; nguyên nhân khả dĩ là gói dò tổng hợp có cờ SYN, khác dữ liệu huấn luyện. Vì đánh đổi chưa ổn định, nhóm giữ mô hình triển khai và ghi giới hạn này; khi demo, nhóm đo RTT trước và chạy `nmap` qua đường có RTT thấp.
+- Tăng cường giúp phát hiện dò cổng đóng ở RTT lớn ở 4/5 seed nhưng tăng tỷ lệ báo nhầm, mạnh nhất ở cấu hình 3 bản sao. Ở mỗi cấu hình có một seed không phát hiện được gói dò cổng đóng kể cả ở RTT 1 ms (seed 45 ở bản gốc, seed 43 ở hai bản tăng cường). Nguyên nhân chưa xác định. Mô hình không dùng hai đặc trưng đếm cờ TCP (mục 3.3.4) nên đây không phải do cờ SYN; gói dò tổng hợp (1 gói mỗi chiều, không có dữ liệu) nằm ở vùng ít mẫu của dữ liệu quét cổng, chỉ 22,8% luồng quét trong tập 2.000 mẫu có đúng 1 gói chiều đi, nên mỗi seed học ranh giới khác nhau ở vùng này. Vì đánh đổi chưa ổn định, nhóm giữ mô hình triển khai và ghi giới hạn này; khi demo, nhóm đo RTT trước và chạy `nmap` qua đường có RTT thấp.
+
+**Thử nghiệm quét `nmap` thật qua Wi-Fi.** Máy tấn công Windows 11 (`192.168.1.132`) quét 24 cổng (`22, 80, 443, 8000 - 8020`) của máy 2 (MacBook Pro M1 Pro, `192.168.1.164`, card Wi-Fi `en0`) trong cùng mạng nội bộ; máy 2 chạy EdgeGuard NIDS với mô hình INT8 và mở 3 dịch vụ HTTP ở cổng `8000`, `8001`, `8002` (`reports/real_nmap_test_macos.json`). Tệp ghi 3 đợt quét, mỗi đợt kéo dài khoảng 10 s: 137 luồng từ máy tấn công bị gắn nhãn quét cổng (44 đến 47 luồng mỗi đợt, đủ 24/24 cổng ở cả 3 đợt, xác suất 0,72 - 0,91) và 10 cảnh báo (3 đến 4 cảnh báo mỗi đợt), tất cả đều đúng IP máy tấn công. Tệp không lưu lệnh `nmap` đã chạy và RTT giữa hai máy, nên thử nghiệm này xác nhận hệ thống hoạt động với lưu lượng quét thật, nhưng chưa cho biết RTT lúc đo; máy mục tiêu có 3 cổng mở, thuộc trường hợp vẫn cảnh báo được ở trên.
 
 ### 4.3.5. Năng lượng
 
@@ -437,28 +433,28 @@ Bảng 5.1: Đối chiếu kết quả với mục tiêu
 | FP32: accuracy và F1 ≥ 98% trên tập cân bằng | 98,50% và 0,9851 trên 400 mẫu holdout | Đạt |
 | INT8: nén khoảng 3 - 4 lần, suy giảm độ chính xác < 1% | Trọng số giảm 3,86 lần (7.868 byte); tệp ONNX giảm 2,03 lần (15,61 KB); F1 giảm 0,02 điểm phần trăm | Đạt phần trọng số và độ chính xác; tệp ONNX lớn hơn dự kiến |
 | Độ trễ < 2,0 ms (đề cương < 1,5 ms), thông lượng > 800 luồng/s | 20 - 52 µs mỗi luồng; lượt chậm nhất 0,63 ms; 49.092 luồng/s | Đạt |
-| RAM ≤ 10 MB khi chạy nền | Phần lõi mô hình + ONNX Runtime tăng thêm 6,5 MB; cả tiến trình Python/PySide6 chiếm 86,3 MB RSS | Đạt cho phần lõi AI (≤ 10 MB); 86,3 MB là chi phí lớp vỏ nguyên mẫu |
+| RAM ≤ 10 MB khi chạy nền | Phần lõi mô hình + ONNX Runtime tăng thêm 6,5 MB; cả tiến trình Python ở chế độ dòng lệnh chiếm 86,3 MB RSS | Đạt cho phần lõi AI (≤ 10 MB); không đạt nếu tính cả tiến trình |
 | CPU < 1,5% khi giám sát nền | 2,35% một luồng xử lý, 0,20% toàn máy (mô phỏng 38 luồng/s) | Không đạt theo một luồng xử lý |
 | Khay hệ thống và popup cảnh báo < 3 s | Ba trạng thái an toàn, giám sát, cảnh báo; cảnh báo sau 0,065 s ở RTT ≤ 5 ms (kiểm thử phát lại) | Đạt |
-| Kiểm thử quét `nmap` thật từ máy khác cùng mạng Wi-Fi | Quét từ Windows 11 (`192.168.1.132`) sang MacBook Pro (`192.168.1.164`, `en0`, chế độ `int8`, mở cổng `8000 - 8002`): bắt được `147` luồng `PortScan` trong `1.404` luồng, kích hoạt `10` cảnh báo `ALERT`, phát hiện `24/24` cổng (`22, 80, 443, 8000 - 8020`), độ tin cậy `0,785 - 0,902` (`real_nmap_test_macos.json`) | Đạt |
+| Kiểm thử quét `nmap` thật từ máy khác cùng mạng Wi-Fi | Quét từ Windows 11 sang MacBook Pro qua Wi-Fi (`en0`, INT8, 3 cổng mở): 3 đợt quét, 137 luồng bị gắn nhãn quét cổng, đủ 24/24 cổng, 10 cảnh báo đúng IP máy tấn công (`real_nmap_test_macos.json`); chưa lưu lệnh `nmap` và RTT | Đạt với RTT chưa đo |
 
 Ngoài các chỉ số, đồ án rút ra ba bài học cho AI trên thiết bị nhúng:
 
 - **Lượng tử hóa không tự động làm nhanh hơn.** Với mô hình nhỏ khoảng 17 nghìn phép nhân cộng, lượng tử hóa động thêm 22 nút vào đồ thị và chậm hơn FP32; lợi ích chắc chắn là dung lượng.
 - **Phải kiểm thử cả chuỗi, không chỉ mô hình.** Mô hình đạt độ chính xác cao trên tập dữ liệu, nhưng thời điểm gọi mô hình trong ứng dụng từng gây báo động nhầm ở 60/70 lần chạy với kết nối mở sẵn của trình duyệt; lỗi này chỉ lộ ra khi phát lại gói tin qua đúng chuỗi xử lý của ứng dụng.
-- **Dữ liệu huấn luyện phải khớp điều kiện triển khai.** Luồng quét trong CIC-IDS2017 có thời lượng dưới 1 ms và không mang cờ SYN; khi chạy trên Wi-Fi với RTT vài mili giây, mô hình bỏ sót dò cổng đóng.
+- **Dữ liệu huấn luyện phải khớp điều kiện triển khai.** Hai phần ba luồng quét trong tập dữ liệu có thời lượng dưới 1 ms (trung vị 0,69 ms); khi chạy trên Wi-Fi với RTT vài mili giây, mô hình bỏ sót dò cổng đóng.
 
 **Điểm khác đề cương:**
 
 - Ngưỡng cảnh báo là 3 luồng khác nhau trong 3 s theo IP nguồn thay vì 10 luồng như đề cương, vì cảnh báo cần bật kịp trong đợt quét ngắn; gom theo IP giữ cho luồng nhận nhầm đơn lẻ không bật báo động.
-- Đề cương không dự kiến chặn gói; ứng dụng có thêm chức năng chặn IP kẻ tấn công, mặc định chỉ mô phỏng, chỉ chặn thật khi người dùng bật `--live-firewall`, có quyền quản trị và xác nhận trực tiếp trên popup (Human-in-the-Loop) để tránh tự cô lập mạng (self-DoS) nếu nhận nhầm Gateway/Router hoặc Captive Portal.
+- Đề cương không dự kiến chặn gói; ứng dụng có thêm chức năng chặn IP kẻ tấn công, mặc định chỉ mô phỏng, chỉ chặn thật khi chạy với `--live-firewall` và có quyền quản trị; gateway, DNS và địa chỉ của chính máy không bao giờ bị chặn để tránh tự cô lập mạng (mục 3.3.3).
 - Đề cương xếp cả quét TCP Null và FIN vào phạm vi; nhóm mới kiểm thử quét SYN và quét kết nối.
 
 ## 5.2. Hướng phát triển
 
 - **Giảm chi phí ngoài mô hình:** trình thông dịch Python và thư viện chiếm phần lớn bộ nhớ và CPU. Có thể viết lại vòng xử lý bằng C/C++ hoặc dùng bản ONNX Runtime tối giản, gom nhiều luồng vào một lần gọi mô hình, giảm nhịp kiểm tra khi mạng rảnh.
 - **Lượng tử hóa phù hợp phần cứng:** dùng lượng tử hóa tĩnh, hoặc chạy trên phần cứng có lệnh tính số nguyên và NPU đang có trên nhiều laptop mới để INT8 vừa nhỏ vừa nhanh.
-- **Dữ liệu khớp điều kiện Wi-Fi:** thu lưu lượng thật trên Wi-Fi, bổ sung luồng quét có cờ SYN và RTT thực tế; thí nghiệm tăng cường RTT ở mục 4.3.4 là bước đầu, cần đánh giá nhiều seed và chọn mô hình trên tập lớn hơn holdout 400 mẫu.
+- **Dữ liệu khớp điều kiện Wi-Fi:** thu lưu lượng thật trên Wi-Fi, bổ sung luồng quét có RTT thực tế và cột cờ TCP đúng giao thức (CIC-IDS2017 ghi SYN = 0 cho mọi luồng quét nên mô hình hiện bỏ hai đặc trưng đếm cờ); thí nghiệm tăng cường RTT ở mục 4.3.4 là bước đầu, cần đánh giá nhiều seed và chọn mô hình trên tập lớn hơn holdout 400 mẫu.
 - **Mở rộng phạm vi phát hiện:** quét Null, FIN, UDP và quét chậm kéo dài; thử chuyển mô hình lên vi điều khiển để đối chiếu với các nghiên cứu TinyML.
 
 # TÀI LIỆU THAM KHẢO
@@ -486,3 +482,5 @@ Ngoài các chỉ số, đồ án rút ra ba bài học cho AI trên thiết b�
 [11] ONNX Runtime developers, "ONNX Runtime," 2021. [Online]. Available: https://onnxruntime.ai (truy cập ngày 01/12/2026).
 
 [12] P. Biondi and the Scapy community, "Scapy: Packet crafting for Python." [Online]. Available: https://scapy.net (truy cập ngày 01/12/2026).
+
+[13] K. Hinum, "Apple M1 Pro processor - Benchmarks and specs," Notebookcheck, Nov. 2021. [Online]. Available: https://www.notebookcheck.net/Apple-M1-Pro-Processor-Benchmarks-and-Specs.579915.0.html (truy cập ngày 02/12/2026).
