@@ -67,7 +67,7 @@ class AppController(QObject):
     def stop(self) -> None:
         """Gracefully terminate background workers and exit application."""
         self._running = False
-        self.timer.stop(); self.trigger_listener.stop(); self.tray_app.stop(); self.firewall.clear_all()
+        self.timer.stop(); self.trigger_listener.stop(); self.tray_app.stop()
         app = QApplication.instance()
         if app: app.quit()
 

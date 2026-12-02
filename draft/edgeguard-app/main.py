@@ -53,9 +53,11 @@ def run_gui_app(args: argparse.Namespace) -> int:
     settings = load_user_settings()
     iface = args.interface if args.interface is not None else settings.get("interface", "en0")
 
+    is_frozen = getattr(sys, "frozen", False)
+    dry_run = not (getattr(args, "live_firewall", False) or (is_frozen and not args.simulate))
     controller = AppController(
         mode=args.mode, simulate=args.simulate, interface=iface,
-        dry_run=not getattr(args, "live_firewall", False)
+        dry_run=dry_run
     )
     stop_requested = False
 

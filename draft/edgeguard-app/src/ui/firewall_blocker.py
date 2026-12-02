@@ -9,11 +9,15 @@ Lead: Dang Chi Thanh (25730067).
 import ipaddress
 import logging
 import os
+from pathlib import Path
 import platform
 import re
+import shlex
 import socket
 import subprocess
+import sys
 from typing import Dict, List, Optional, Set
+from ..settings_manager import get_settings_path
 from .firewall_history import FirewallHistory
 
 logger = logging.getLogger("EdgeGuard.Firewall")
@@ -66,17 +70,34 @@ class FirewallBlocker:
 
     _detect_system_protected_ips = staticmethod(_detect_system_protected_ips)
 
-    def __init__(self, dry_run: bool = False, protected_ips: Optional[Set[str]] = None):
+    def __init__(self, dry_run: bool = False, protected_ips: Optional[Set[str]] = None, history_path: Optional[Path] = None):
         self.dry_run = dry_run
         self.os_type = platform.system().lower()
         self._blocked_ips: Set[str] = set()
-        self.history = FirewallHistory()
+        if history_path is None and not dry_run and not os.environ.get("PYTEST_CURRENT_TEST"):
+            history_path = get_settings_path().parent / "blocked_ips.json"
+        self.history = FirewallHistory(storage_path=history_path)
         self._is_privileged = self._check_privileges()
         self.protected_ips: Set[str] = set(DEFAULT_PROTECTED_IPS) | _detect_system_protected_ips()
         if protected_ips:
             self.protected_ips.update(protected_ips)
         if not self.dry_run:
             self._sync_os_blocked_ips()
+        self._restore_persisted_blocks()
+
+    def _restore_persisted_blocks(self) -> None:
+        """Restore active blocked IPs from persisted history and ensure OS rules are enforced."""
+        for rec in self.history.get_records():
+            if rec.get("status") != "active":
+                continue
+            try:
+                clean = self.validate_ip(str(rec.get("ip", "")), protected=self.protected_ips)
+            except ValueError:
+                continue
+            if clean not in self._blocked_ips:
+                self._blocked_ips.add(clean)
+                if not self.dry_run and self._is_privileged:
+                    self._exec_firewall(clean, is_add=True)
 
     def _sync_os_blocked_ips(self) -> None:
         """Restore already-active OS blackhole routes into _blocked_ips on startup."""
@@ -101,7 +122,11 @@ class FirewallBlocker:
         """Check if current process has root/admin rights."""
         if self.dry_run:
             return True
-        if self.os_type in ("darwin", "linux"):
+        if self.os_type == "darwin":
+            if hasattr(os, "geteuid") and os.geteuid() == 0:
+                return True
+            return bool(getattr(sys, "frozen", False))
+        if self.os_type == "linux":
             return hasattr(os, "geteuid") and os.geteuid() == 0
         if self.os_type == "windows":
             try:
@@ -155,7 +180,11 @@ class FirewallBlocker:
             logger.warning("Unsupported OS for firewall: %s", self.os_type)
             return False
         try:
-            res = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=2.0)
+            if self.os_type == "darwin" and hasattr(os, "geteuid") and os.geteuid() != 0 and getattr(sys, "frozen", False):
+                script = f'do shell script "{shlex.join(cmd)}" with administrator privileges'
+                res = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, check=False, timeout=30.0)
+            else:
+                res = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=2.0)
             if res.returncode == 0:
                 return True
             if is_add and self.os_type == "darwin" and "file exists" in (res.stderr or "").lower():
