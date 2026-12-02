@@ -53,7 +53,7 @@ class AppController(QObject):
 
         # Wire Signals
         for sig, slot in ((self.sig_telemetry, self.popup.update_telemetry), (self.sig_state_changed, self._on_state_changed), (self.sig_flow_logged, self._on_flow_logged)): sig.connect(slot)
-        self.popup.sig_block_finished.connect(lambda _ip, _ok: self.settings_win.blocked_view.refresh() if self.settings_win else None)
+        self.popup.sig_block_finished.connect(self._on_manual_block_finished)
         for act, slot in ((self.tray.action_forensics, self.open_forensics), (self.tray.action_settings, self.open_settings), (self.tray.action_quit, self.stop)): act.triggered.connect(slot)
         self.tray.action_toggle_guard.triggered.connect(lambda: self.toggle_guard(self.tray_app.is_paused)); self.tray.messageClicked.connect(self.toggle_popup)
         self.timer = QTimer(self); self.timer.timeout.connect(self._emit_telemetry)
@@ -130,6 +130,13 @@ class AppController(QObject):
     def trigger_test_attack(self, src_ip: str = "192.168.1.189", auto_revert_sec: float = 8.0) -> None:
         """Inject simulated PortScan attack scenario (Alert / Red state)."""
         self.tray_app.sniffer.inject_attack_burst(src_ip, [22, 80, 443, 8080, 3389])
+        prev_auto = self.auto_block
+        self.auto_block = False
+        try:
+            self.tray_app.process_pending_packets()
+            self.tray_app.evaluate_flows()
+        finally:
+            self.auto_block = prev_auto
         ev = AlertEvent(time.time(), src_ip, "192.168.1.100", [22, 80, 443, 8080, 3389], 5, 0.994)
         self.popup._pinned_for_alert = True; self.popup.update_security_state(SecurityState.ALERT, ev)
         self.tray.set_security_state(SecurityState.ALERT, threat_count=5)
@@ -174,16 +181,25 @@ class AppController(QObject):
     def _on_tray_flow(self, record: Dict[str, Any]) -> None: self.sig_flow_logged.emit(record)
     def _on_tray_state_change(self, prev: SecurityState, new_state: SecurityState) -> None: self.sig_state_changed.emit(new_state, None)
 
+    def _on_manual_block_finished(self, ip: str, ok: bool) -> None:
+        if ok:
+            self.tray_app.tracker.reset_ip(ip)
+        if self.settings_win:
+            self.settings_win.blocked_view.refresh()
+
     def _on_state_changed(self, state: SecurityState, event: Optional[AlertEvent]) -> None:
         """Handle state change across popup and tray icon."""
         if state == SecurityState.ALERT and event and self.firewall.is_blocked(event.src_ip):
+            self.tray_app.tracker.reset_ip(event.src_ip)
             return
         self.popup.update_security_state(state, event)
         self.tray.set_security_state(state, threat_count=self.tray_app.tracker.total_threats)
         if state == SecurityState.ALERT and event:
             self.popup._pinned_for_alert = True
             if self.auto_block and not self.firewall.is_blocked(event.src_ip):
-                try: self.firewall.block_ip(event.src_ip)
+                try:
+                    if self.firewall.block_ip(event.src_ip):
+                        self.tray_app.tracker.reset_ip(event.src_ip)
                 except ValueError: pass
             self._safe_notify(tr("notify_alert_title"), tr("notify_alert_body", ip=event.src_ip, count=int(event.flow_count)), sound="Ping")
             self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_()

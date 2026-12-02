@@ -123,6 +123,7 @@ class TrayApp:
             outbound = flow.src_ip in self.protected_ips
             is_blocked_src = bool(self.is_ip_blocked and self.is_ip_blocked(flow.src_ip))
             if is_blocked_src:
+                self.tracker.reset_ip(flow.src_ip)
                 continue
             is_inbound_threat = (label == 1 and not outbound)
             if is_inbound_threat:
