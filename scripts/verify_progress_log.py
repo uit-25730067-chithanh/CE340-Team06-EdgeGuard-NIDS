@@ -16,12 +16,15 @@ LOG_FILE = BASE_DIR / "docs" / "progress-log.md"
 # Mandatory base PRs that MUST be present and verified as merged (PR #1 through PR #30)
 MANDATORY_MERGED_PRS = set(range(1, 31))
 
-# Permissible active / open / under-audit PRs that may appear during branch development
-PERMISSIBLE_AUDIT_PRS = {32, 33, 34, 35, 36, 41}
+# Any PR from #31 onward may appear (open, under review or merged): GitHub numbers PRs sequentially,
+# so a new PR does not have to register itself here.
+FIRST_OPEN_PR = 31
 
+# Same-day order for PRs already logged (higher rank = newer event, placed higher). A PR missing from
+# this table is only checked for reverse-chronological dates, so parallel PRs do not all edit this line.
 PR_SAME_DAY_RANK = {
-    41: 410,
-    36: 360, 35: 350, 34: 340, 33: 330, 32: 320, 30: 300, 29: 290, 28: 280, 27: 270, 26: 260, 25: 250, 24: 240, 23: 230, 22: 220, 21: 210, 20: 200,
+    41: 450,
+    39: 440, 40: 435, 38: 430, 42: 420, 37: 370, 36: 360, 35: 350, 34: 340, 33: 330, 32: 320, 30: 300, 29: 290, 28: 280, 27: 270, 26: 260, 25: 250, 24: 240, 23: 230, 22: 220, 21: 210, 20: 200,
     16: 160, 19: 159, 17: 158, 18: 157, 15: 150, 14: 149, 13: 148,
     12: 147, 11: 146, 10: 145, 8: 80, 7: 79, 9: 78, 6: 77, 4: 41,
     5: 40, 3: 30, 2: 20, 1: 10,
@@ -93,13 +96,13 @@ def parse_and_validate_entries(main_body: str) -> tuple[bool, set[int]]:
 
         pr_m = re.search(r"\bPR #?(\d+)\b", title) or re.search(r"\* \*\*Mã PR & Issue:\*\*.*?PR #?(\d+)", entry_text)
         pr_num = int(pr_m.group(1)) if pr_m else None
-        curr_rank = PR_SAME_DAY_RANK.get(pr_num, 0) if pr_num else 0
+        curr_rank = PR_SAME_DAY_RANK.get(pr_num) if pr_num else 0
 
         if prev_date is not None:
             if curr_date > prev_date:
                 print(f"  [FAILED] Reverse Chrono: {date_str} appears after earlier date {prev_date.strftime('%d/%m/%Y')}")
                 ok = False
-            elif curr_date == prev_date and pr_num and curr_rank > prev_rank:
+            elif curr_date == prev_date and pr_num and None not in (curr_rank, prev_rank) and curr_rank > prev_rank:
                 print(f"  [FAILED] Same-day order: PR #{pr_num} (rank {curr_rank}) placed below lower rank {prev_rank}")
                 ok = False
 
@@ -161,7 +164,7 @@ def verify_progress_log() -> bool:
         print(f"  [FAILED] Coverage: Missing mandatory merged PRs {sorted(missing_mandatory)}")
         return False
 
-    unexpected_prs = found_prs - (MANDATORY_MERGED_PRS | PERMISSIBLE_AUDIT_PRS)
+    unexpected_prs = {n for n in found_prs if n not in MANDATORY_MERGED_PRS and n < FIRST_OPEN_PR}
     if unexpected_prs:
         print(f"  [FAILED] Coverage: Unexpected PRs found {sorted(unexpected_prs)}")
         return False

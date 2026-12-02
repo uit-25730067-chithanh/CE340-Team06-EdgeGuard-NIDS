@@ -29,10 +29,108 @@
   - Đồng bộ nhật ký tiến độ & kiểm định: `docs/progress-log.md`, `scripts/verify_progress_log.py`, `README.md`.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
   - Kiểm định nhật ký tiến độ (`python3 scripts/verify_progress_log.py`): **PASSED** (xác minh thứ tự đảo ngược thời gian, 8 trường bắt buộc, 0 em-dash, 0 LaTeX `$`).
-  - Bộ kiểm định 7 tầng (`python3 verify_final.py`): **100% PASSED** trên toàn bộ 7 tầng.
+  - Bộ kiểm định 7 tầng (`python3 verify_final.py`): **100% PASSED** trên toàn bộ 7 tầng (**250 passed, 2 skipped, 1 xfailed** trên 253 mục).
+
+### 🟢 Ngày 01/12/2026: PR #39 - Add Week 6 Progress Report
+* **Mã PR & Issue:** PR #39 (nhánh `docs/cam-weekly-report-week-06`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Hệ thống Báo cáo Tiến độ Tuần Định kỳ (Phase 02 `edgeguard-nids-academic-reporting-and-drive-sync` - Tuần 6), hạn nộp 05/12/2026
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Hoàn thiện Báo cáo Tiến độ Tuần 6 (25/11/2026 - 01/12/2026) dưới dạng Markdown SSOT (`docs/academic/3.6-bao-cao-tuan-6.md`) và bản Word nộp Google Drive (`docs/weekly-reports/3.6-bao-cao-tuan-6.docx`) sinh bằng `scripts/generate_weekly_docx.py`.
+  - Tổng hợp kết quả tuần 6: kiểm thử luồng phân loại đầu cuối và sửa thời điểm phân loại luồng, đánh giá mở rộng kèm khoảng tin cậy Wilson 95%, notebook 05, rà soát báo cáo benchmark và đo CPU trên chính ứng dụng, thí nghiệm tăng cường RTT, hạ tầng video demo và bản thử nghiệm `v1.0.0-rc1`, kiểm định 7 tầng trên Windows.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 (Review của Đặng Chí Thanh, chuẩn hóa biểu mẫu): đổi ngày lập báo cáo từ `05/12/2026` (ngày trong tương lai) về `01/12/2026`, thống nhất nhãn `Tên đồ án:` giữa Markdown và Word (`scripts/weekly_docx_lib.py`, `scripts/generate_weekly_docx.py` vẫn nhận nhãn cũ `Tên đề tài:` của các tuần trước), đánh dấu hoàn thành Tuần 6 trong `phase-02-weekly-progress-reports.md`.
+  - Vòng 2 (Số liệu khớp nhánh chính): báo cáo dẫn kết quả của PR #37, #38 và #40 nên PR được cập nhật sau khi ba PR này hợp nhất. Sửa trạng thái Phase 07 về đang thực hiện (tiêu chí CPU một lõi chưa đạt) thay vì đã nghiệm thu, số mục kiểm thử 253 (250 passed, 2 skipped, 1 xfailed), 36 test luồng phân loại, bổ sung mục 3.7 về thí nghiệm tăng cường RTT, phần việc review của Đặng Chí Thanh.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Báo cáo tuần 6: `docs/academic/3.6-bao-cao-tuan-6.md`, `docs/weekly-reports/3.6-bao-cao-tuan-6.docx`.
+  - Hỗ trợ nhãn `Tên đồ án:` trong công cụ sinh báo cáo tuần: `scripts/weekly_docx_lib.py`, `scripts/generate_weekly_docx.py`.
+  - Đồng bộ `docs/progress-log.md`, `plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-02-weekly-progress-reports.md`, `README.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `python3 scripts/generate_weekly_docx.py 6`: `.docx` khớp `.md`; sinh lại báo cáo tuần 5 với nhãn cũ vẫn đạt.
+  - Mọi số liệu trong báo cáo đối chiếu với `reports/*.json` trên nhánh; `verify_final.py` 7/7 tầng (250 passed, 2 skipped, 1 xfailed); `verify_progress_log.py` đạt.
+
+### 🟢 Ngày 01/12/2026: PR #40 - Analyze RTT Augmentation Trade-off Without Changing the Deployed Model
+* **Mã PR & Issue:** PR #40 (nhánh `feat/phase-07-cam-rtt-augmentation-experiment`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Thí nghiệm bổ sung đánh đổi tăng cường RTT cho Phase 07 (không thay đổi mô hình đang triển khai)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Thực hiện hướng 2 nhóm đã chọn cho giới hạn RTT: phân tích tăng cường dữ liệu theo RTT như thí nghiệm bổ sung trong báo cáo, giữ nguyên mô hình đang triển khai trong `models/`.
+  - Xây dựng `scripts/rtt_augmentation_experiment.py`: nhân bản các luồng PortScan ngắn (≤ 4 gói) trong tập train với RTT ngẫu nhiên, tính lại tốc độ và khoảng cách gói theo thời lượng mới qua 3 cấu hình (gốc; nhẹ: 1 bản sao tới 15 ms; mạnh: 3 bản sao tới 40 ms) x 5 seed.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Huấn luyện lại FP32 hoàn toàn trong bộ nhớ, xuất `reports/rtt_augmentation_experiment.json`: bản gốc seed 42 khớp số đếm `phase07_extended_evaluation.json` (911 báo nhầm, 909 phát hiện đúng); tăng cường nhẹ đạt báo nhầm trung bình 1.24% (gốc 1.11%), 4/5 seed phát hiện dò cổng đóng tới 30 ms; tăng cường mạnh đẩy báo nhầm lên 1.77%.
+  - Review của Đặng Chí Thanh: PR thiếu mục nhật ký, số test trong `README.md` và `plans/` chưa khớp, nhánh xếp chồng trên PR #37. Sau khi PR #37 và PR #38 hợp nhất, nhánh được dựng lại trên `main`: chỉ giữ 3 tệp của thí nghiệm, đồng bộ nhật ký, `README.md`, kế hoạch Phase 07 và Phase 08 theo số test sau PR #38.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `draft/edgeguard-app/scripts/rtt_augmentation_experiment.py`, `draft/edgeguard-app/reports/rtt_augmentation_experiment.json`, `draft/edgeguard-app/tests/test_rtt_augmentation_experiment.py` (4 tests).
+  - Cập nhật đồng bộ `docs/progress-log.md`, `README.md`, `plans/edgeguard-nids-full-submit/plan.md`, `phase-07-empirical-benchmarking-ablation.md`, `phase-08-automated-testing-and-verification.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Chạy lại `scripts/rtt_augmentation_experiment.py` cho JSON trùng khớp tệp đã lưu.
+  - `pytest`: 250 passed, 2 skipped, 1 xfailed trên 253 mục (4 test mới của `test_rtt_augmentation_experiment.py` đạt); `verify_final.py` 7/7 tầng; `verify_progress_log.py` đạt.
+
+### 🟢 Ngày 01/12/2026: PR #38 - Classify Flows at Connection End and Ignore Outbound Traffic for Alerts
+* **Mã PR & Issue:** PR #38 (nhánh `fix/phase-06-cam-end-of-flow-classification`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 3-4 / Gia cố Phân loại Luồng Kết thúc & Đo lại Live CPU (Phase 06 & Phase 07 - Bùi Thị Mỷ Cẩm 50% phân hệ Edge AI)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Khắc phục lỗi cảnh báo nhầm khi phân loại luồng mạng giữa chừng ở PR trước: chuyển sang phân loại một lần khi luồng đóng kết nối (`FIN` hoặc `RST`) hoặc hết hạn timeout, và chỉ ghi nhận mối đe dọa cho luồng do máy khác khởi tạo (bỏ qua lưu lượng outbound cho cảnh báo).
+  - Cập nhật `src/capture/packet_utils.py` (`local_ip_addresses()`, `SIMULATED_HOST_IP`) và bộ mô phỏng TCP gửi cờ `FIN` kèm cổng nguồn mới thay vì lặp 5-tuple cũ.
+  - Đo lại Live CPU thực tế trên ứng dụng (`scripts/measure_live_cpu.py`) sau khi toàn bộ luồng mô phỏng thực sự được phân loại.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 (Phân loại Luồng & Lọc Outbound): Thêm cờ `closed` vào `FlowRecord` và `FlowExtractor.add_packet()`, cập nhật `TrayApp` đánh giá luồng khi đóng/hết hạn, bổ sung `protected_ips` và gắn nhãn `outbound`.
+  - Vòng 2 (Sửa Phân tích Cờ Chuỗi & Đồng bộ Trạng thái Phase 07): Sửa lỗi `_has_str_flag()` trong `flow_extractor.py` để chuỗi `"URG"` không khớp nhầm `"R"` (FIN/RST), bổ sung regression test cho `"URG"`, `"FIN"`, `"RST"`; đồng bộ trạng thái Phase 07 thành `in-progress` do Live CPU đo lại 2.35% một lõi chưa đạt ngưỡng < 1.5% SLA.
+  - Vòng 3 (Xử lý Hiển thị Outbound ở Forensic UI - Phương án 1A): Bổ sung `resolve_forensic_verdict()` trong `src/ui/gui/i18n.py` và áp dụng cho `forensic_view.py`, `forensic_window.py` để luồng `outbound` gắn nhãn `PORTSCAN` hiển thị dạng `NGOẠI LỆ (Outbound)` màu trung tính và không lọt vào bộ lọc đe dọa; bổ sung test trong `tests/test_ui_enhancements.py`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Mã nguồn: `draft/edgeguard-app/src/features/flow_record.py`, `src/features/flow_extractor.py`, `src/ui/tray_app.py`, `src/capture/packet_utils.py`, `src/ui/gui/i18n.py`, `src/ui/gui/forensic_view.py`, `src/ui/gui/forensic_window.py`.
+  - Báo cáo & Kiểm thử: `draft/edgeguard-app/reports/flow_classification_e2e.json`, `reports/phase07_live_cpu.json`, `tests/test_flow_classification_e2e.py`, `tests/test_ui_enhancements.py`.
+  - Tài liệu SSOT: `README.md`, `plans/edgeguard-nids-full-submit/plan.md`, `phase-07-empirical-benchmarking-ablation.md`, `docs/progress-log.md`, `scripts/verify_progress_log.py`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Bộ kiểm thử `pytest`: **246 passed, 2 skipped, 1 xfailed** (249 mục; giới hạn RTT ở 10 ms), 0 `ResourceWarning`; 0/35 cấu hình lưu lượng bình thường cảnh báo nhầm (`reports/flow_classification_e2e.json`).
+  - Đo Live CPU (`reports/phase07_live_cpu.json`): 2.35% một lõi (FAILED < 1.5% single-core SLA), 0.20% toàn máy, ~38 luồng/s.
+  - Kiểm định 7 tầng (`python3 verify_final.py`) và `python3 scripts/verify_progress_log.py`: PASSED.
 
 ---
 
+### 🟢 Ngày 01/12/2026: PR #42 - Add Executed Notebooks for Feature Selection and 1D-CNN Training
+* **Mã PR & Issue:** PR #42 (nhánh `feat/phase-02-03-executed-notebooks`, commit `9017386`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 2 / Bổ sung cặp Jupyter Notebook thực thi cho Phase 02 và Phase 03
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Hoàn thiện hai notebook 02 và 03 vốn đã được liệt kê trong `draft/edgeguard-app/notebooks/README.md` từ PR #1 nhưng trước đó chỉ thực thi qua script (`scripts/run_feature_ablation.py`, `scripts/train_baseline_fp32.py`).
+  - Trình bày lại và kiểm chứng kết quả Phase 02, Phase 03 bằng chính hàm của script, xuất biểu đồ báo cáo mà không ghi đè mô hình hay tệp kết quả cũ.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Notebook 02 (`02_feature_selection_ablation_80_vs_15.ipynb`, 8/8 nhận định tự kiểm đạt): tính lại 4 cấu hình 15 chiều từ `data/processed/features_15_dim.csv` khớp bảng Phase 02, bổ sung bảng chi phí phần cứng (`512n + 946` tham số, `1328n + 64` phép nhân cộng) và sửa diễn đạt độ lệch chuẩn của MLP.
+  - Notebook 03 (`03_model_training_1dcnn.ipynb`, 7/7 nhận định tự kiểm đạt): huấn luyện lại trong bộ nhớ (lệch xác suất tối đa `4.8e-07` so với `edgeguard_fp32.onnx`), bổ sung bảng từng lớp (7,602 tham số, 17,328 phép nhân cộng) và ma trận nhầm lẫn holdout tại argmax (98.50%) và ngưỡng 0.70 (98.75%).
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `draft/edgeguard-app/notebooks/02_feature_selection_ablation_80_vs_15.ipynb`, `03_model_training_1dcnn.ipynb`, `draft/edgeguard-app/notebooks/README.md`, `.gitignore`.
+  - Biểu đồ báo cáo: `reports/figures/phase02_ablation_f1.png`, `phase02_input_dim_cost.png`, `phase03_training_and_confusion.png`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `verify_final.py` (Windows 11, Python 3.12, `PYTHONUTF8=1`): 7/7 tầng, 206 passed, 2 skipped; `scripts/doc_scout.py` đạt.
+  - Cả hai notebook đã chạy lại từ đầu với toàn bộ ô tự kiểm đạt; không có tệp lớn hơn 50MB.
+
+### 🟢 Ngày 01/12/2026: PR #37 - Ground Benchmark Report in Measurements and Close Phases 07 and 08
+* **Mã PR & Issue:** PR #37 (nhánh `fix/phase-07-cam-benchmark-report-closure`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Ký duyệt báo cáo benchmark (Phase 07), ký duyệt test suite (Phase 08), kiểm thử luồng phân loại đầu cuối (kế hoạch Tuần 6)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Đối chiếu từng số của `reports/empirical_benchmark_report.md` với các file JSON trước khi ký duyệt mục cuối của Phase 07.
+  - Kiểm thử luồng phân loại từ đầu đến cuối qua `TrayApp` thật để kiểm chứng điểm khác kế hoạch về thời điểm phân loại luồng.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Bỏ dòng RSS "~95 - 105 MB" viết cứng, sửa nhãn tiêu chí độ trễ về < 2.0 ms, sửa dấu chênh lệch RAM, ghi rõ 50.69% là của tệp ONNX; mẫu CPU "nền" 0.00% chỉ đo tiến trình đang ngủ nên đo lại trên chính ứng dụng bằng `scripts/measure_live_cpu.py`.
+  - Sửa `verify_final.py` đọc output bước con bằng UTF-8 (tầng 5 crash trên Windows).
+  - Kiểm thử luồng phân loại phát hiện hai lỗi (cảnh báo nhầm do phân loại giữa chừng, giới hạn RTT của mô hình), ghi thành `xfail(strict=True)` để theo dõi xử lý ở PR kế tiếp.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `src/engine/benchmark_reporter.py`, `scripts/measure_live_cpu.py`, `reports/phase07_live_cpu.json`, `reports/empirical_benchmark_report.md`, `verify_final.py`.
+  - `scripts/flow_replay_lib.py`, `scripts/evaluate_flow_classification.py`, `reports/flow_classification_e2e.json`, `tests/test_phase07_live_cpu.py`, `tests/test_flow_classification_e2e.py`.
+  - Phase 07 và Phase 08 `passed`, `README.md`, `plans/edgeguard-nids-full-submit/`, mục nhật ký PR #37 và PR #42.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `pytest -W error::ResourceWarning`: 225 passed, 2 skipped, 2 xfailed trên 229 mục; `verify_final.py` 7/7 tầng với `PYTHONIOENCODING=utf-8`.
+  - Thử đột biến cho báo cáo và chính sách đánh giá luồng: tất cả bị test bắt.
+
+>>>>>>> origin/main
 ### 🟢 Ngày 28/11/2026: PR #36 - Evaluate Models on Extended CIC Set with Wilson Intervals and Simple Baselines
 * **Mã PR & Issue:** PR #36 (nhánh `feat/phase-07-cam-extended-evaluation`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Nghiên cứu Thực nghiệm Mở rộng & Báo cáo Đối soát Khoa học (Phase 07 - Bùi Thị Mỷ Cẩm 50% phân hệ Edge AI)
@@ -103,7 +201,7 @@
 
 ---
 
-### 🟢 Ngày 24/11/2026: PR #32 - Establish Automated Attack Replay Engine and Cafe Traffic Simulation for 1080p Demo (Merged)
+### 🟢 Ngày 24/11/2026: PR #32 - Establish Automated Attack Replay Engine and Cafe Traffic Simulation for 1080p Demo
 * **Mã PR & Issue:** PR #32 (nhánh `feat/interactive-demo-script-and-replay-engine`) - Đã merge vào `origin/main` (commit `6b9df97`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Slide Thuyết trình & Video Demo Nghiệm thu (Phase 10 - Đặng Chí Thanh 50% hạ tầng demo)
 * **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
@@ -121,7 +219,7 @@
   - Vòng 4 (Phản Hồi & Giải Quyết Góp Ý CI Review): Tiếp thu và giải quyết toàn diện 4 điểm góp ý chuyên sâu từ Gemini PR Code Review: (1) Cấu hình linh hoạt card mạng qua biến môi trường `EDGEGUARD_INTERFACE` và cờ `--interface` trong `simulate_cafe_traffic.py` tránh binding nhầm `lo0`; (2) Cách ly an toàn âm thanh native và desktop notification qua `_safe_notify` bắt ngoại lệ `OSError`/`ImportError` trên môi trường headless/Linux; (3) Quản lý vòng đời tiến trình nền qua `atexit.register()` và OS signal handlers (`SIGINT`/`SIGTERM`) dọn dẹp sạch sẽ socket/thread không để lại zombie process; (4) Bổ sung hướng dẫn kiểm tra nhanh dung lượng tệp video và xác thực `.gitignore` compliance trong `draft/edgeguard-app/reports/video/README.md`; xây dựng `test_demo_recording_resilience.py` nâng tổng test suite lên 170 passed, 1 skipped (100%).
   - Vòng 5 (Chuẩn Hóa Kịch Bản Quay Video Single Take Theo Chuẩn CS315): Tiếp thu phản hồi rà soát kịch bản video demo: (1) Tinh chỉnh văn phong lời thoại từ trang trọng/văn viết sang tự nhiên, súc tích, đàm thoại kỹ thuật tương đồng chuẩn kịch bản video của học phần CS315; (2) Hợp nhất quy trình ghi hình thành kịch bản 01 người quay toàn trình từ đầu đến cuối trong một lượt liên tục (Single Take), loại bỏ việc chia ca hay đổi phiên không cần thiết, giúp quá trình ghi hình OBS/Recordly mượt mà và thực tế 100%.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
-  - Hiện trạng: **Đang mở (OPEN - Pending Review & Merge)**; bộ sinh luồng Wi-Fi Cafe: `draft/edgeguard-app/scripts/simulate_cafe_traffic.py`.
+  - Bộ sinh luồng Wi-Fi Cafe: `draft/edgeguard-app/scripts/simulate_cafe_traffic.py`.
   - Bộ điều phối diễn tập demo: `draft/edgeguard-app/scripts/run_demo_recording_scenario.py`.
   - Bộ kiểm thử replay engine: `draft/edgeguard-app/tests/test_demo_recording_engine.py` (10/10 tests passed).
   - Bộ kiểm thử phòng vệ và cách ly đa nền tảng: `draft/edgeguard-app/tests/test_demo_recording_resilience.py` (5/5 tests passed).
@@ -876,4 +974,4 @@
 | **PR #31** | `Finalize Extended Benchmark, Wilson Confidence Intervals, and Notebook 05` | `feat/phase-07-cam-ablation-benchmark` | Bùi Thị Mỷ Cẩm (`25730013`) | 24/11/2026 | Đóng chưa hợp nhất (Closed unmerged lúc 11:12:50Z) khi đang tách phần nghiên cứu thực nghiệm Phase 07; phân hệ Thanh được tách riêng tại PR #30 (Merged), còn phân hệ Cẩm (Notebook 05, Wilson CI 108,611 luồng, Decision Tree baseline) sẽ mở PR thay thế để hoàn thiện trước khi đóng Phase 07. |
 
 > **Quy chế kiểm toán Phụ lục (Audit Protocol):**
-> Tổng kiểm kê kho GitHub ghi nhận 33 PR đã tạo: 32 PR đã hợp nhất (`MERGED`: PR #1 - #30, PR #32, PR #33) và 1 PR đã đóng chưa hợp nhất (`CLOSED`: PR #31). Tuyệt đối cấm đưa PR đã đóng vào danh mục Merged ở phần thân chính.
+> Tuyệt đối cấm đưa PR đã đóng chưa hợp nhất (như `PR #31`) vào danh mục sự kiện hợp lệ ở phần thân chính của nhật ký tiến độ.

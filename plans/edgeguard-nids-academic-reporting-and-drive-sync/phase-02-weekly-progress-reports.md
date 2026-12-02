@@ -1,7 +1,7 @@
 ---
 phase: "02"
 title: "Hệ Thống Báo Cáo Tiến Độ Tuần Định Kỳ (Tuần 4 - Tuần 7)"
-status: not-started
+status: in-progress
 priority: P1
 effort: "8h"
 sprint: "Sprint 2 & Sprint 3 (11/11/2026 - 08/12/2026)"
@@ -64,7 +64,7 @@ Quy trình chuẩn hóa gồm 4 bước:
 ## 4. DANH MỤC KIỂM TRA (CHECKLIST)
 
 - [x] Hiện thực script `scripts/generate_weekly_docx.py` (chạy `python scripts/generate_weekly_docx.py <tuần>`, xuất `docs/weekly-reports/3.<tuần>-bao-cao-tuan-<tuần>.docx`).
-- [ ] Soạn thảo và nộp Báo cáo Tuần 4 + Cập nhật Excel.
-- [ ] Soạn thảo và nộp Báo cáo Tuần 5 + Cập nhật Excel.
-- [ ] Soạn thảo và nộp Báo cáo Tuần 6 + Cập nhật Excel.
+- [x] Soạn thảo và nộp Báo cáo Tuần 4 (`docs/academic/3.4-bao-cao-tuan-4.md` & `docs/weekly-reports/3.4-bao-cao-tuan-4.docx`) + Cập nhật Excel.
+- [x] Soạn thảo và nộp Báo cáo Tuần 5 (`docs/academic/3.5-bao-cao-tuan-5.md` & `docs/weekly-reports/3.5-bao-cao-tuan-5.docx`) + Cập nhật Excel.
+- [x] Soạn thảo và nộp Báo cáo Tuần 6 (`docs/academic/3.6-bao-cao-tuan-6.md` & `docs/weekly-reports/3.6-bao-cao-tuan-6.docx`).
 - [ ] Soạn thảo và nộp Báo cáo Tuần 7 + Cập nhật Excel.
