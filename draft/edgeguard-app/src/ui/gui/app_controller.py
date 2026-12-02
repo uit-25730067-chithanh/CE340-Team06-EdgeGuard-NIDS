@@ -28,7 +28,7 @@ class AppController(QObject):
         self.settings = load_user_settings()
         self.mode, self.simulate = mode, simulate
         self.interface = interface if interface is not None else self.settings.get("interface", "en0")
-        self.auto_block = bool(self.settings.get("auto_block", True))
+        self.auto_block = bool(self.settings.get("auto_block", False))
         self.desktop_notify = bool(self.settings.get("desktop_notify", True))
         set_language(self.settings.get("language", "vi"))
         self._running, self._last_pkt_count, self._last_byte_count = False, 0, 0
@@ -192,15 +192,17 @@ class AppController(QObject):
         if state == SecurityState.ALERT and event and self.firewall.is_blocked(event.src_ip):
             self.tray_app.tracker.reset_ip(event.src_ip)
             return
+        if state == SecurityState.ALERT and event and self.auto_block and not self.firewall.is_blocked(event.src_ip):
+            try:
+                if self.firewall.block_ip(event.src_ip):
+                    self.tray_app.tracker.reset_ip(event.src_ip)
+                    if self.settings_win:
+                        self.settings_win.blocked_view.refresh()
+            except ValueError: pass
         self.popup.update_security_state(state, event)
         self.tray.set_security_state(state, threat_count=self.tray_app.tracker.total_threats)
         if state == SecurityState.ALERT and event:
             self.popup._pinned_for_alert = True
-            if self.auto_block and not self.firewall.is_blocked(event.src_ip):
-                try:
-                    if self.firewall.block_ip(event.src_ip):
-                        self.tray_app.tracker.reset_ip(event.src_ip)
-                except ValueError: pass
             self._safe_notify(tr("notify_alert_title"), tr("notify_alert_body", ip=event.src_ip, count=int(event.flow_count)), sound="Ping")
             self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_()
 

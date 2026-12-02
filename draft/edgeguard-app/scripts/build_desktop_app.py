@@ -174,6 +174,7 @@ def build_app(dry_run: bool = False, onefile: bool = False, dmg: bool = False, t
             )
             with plist_path.open("wb") as fh:
                 plistlib.dump(plist_data, fh)
+            subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(dist_dir / "EdgeGuard.app")], check=False)
     if dmg and os_type == "darwin":
         dmg_ret = create_macos_dmg(dist_dir, tag=tag)
         if dmg_ret != 0:

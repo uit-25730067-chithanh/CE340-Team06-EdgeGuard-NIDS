@@ -14,18 +14,14 @@ from typing import Any, Dict, List, Optional
 
 
 def resolve_device_label(ip: str) -> str:
-    """Resolve LAN hostname for an IP without blocking or spawning subprocesses."""
+    """Resolve LAN hostname for an IP without mutating global socket timeout."""
     clean_ip = ip.strip()
-    old_timeout = socket.getdefaulttimeout()
     try:
-        socket.setdefaulttimeout(0.4)
         host = socket.gethostbyaddr(clean_ip)[0]
         if host and host != clean_ip:
             return host
     except Exception:
         pass
-    finally:
-        socket.setdefaulttimeout(old_timeout)
     return "LAN Host"
 
 
@@ -77,6 +73,9 @@ class FirewallHistory:
             "mode": mode,
         }
         with self._lock:
+            for rec in self._records:
+                if rec.get("ip") == ip and rec.get("status") == "active":
+                    return dict(rec)
             self._records.append(entry)
             self._save_locked()
         return dict(entry)

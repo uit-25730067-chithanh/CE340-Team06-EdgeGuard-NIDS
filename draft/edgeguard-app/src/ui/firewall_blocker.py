@@ -84,18 +84,20 @@ class FirewallBlocker:
         self._restore_persisted_blocks()
 
     def _restore_persisted_blocks(self) -> None:
-        """Restore active blocked IPs from persisted history and ensure OS rules are enforced."""
+        """Restore active blocked IPs matching the current mode and enforce OS rules."""
+        expected_mode = "dry_run" if self.dry_run else "live"
         for rec in self.history.get_records():
-            if rec.get("status") != "active":
+            if rec.get("status") != "active" or rec.get("mode") != expected_mode:
                 continue
             try:
                 clean = self.validate_ip(str(rec.get("ip", "")), protected=self.protected_ips)
             except ValueError:
                 continue
             if clean not in self._blocked_ips:
-                self._blocked_ips.add(clean)
-                if not self.dry_run and self._is_privileged:
-                    self._exec_firewall(clean, is_add=True)
+                if self.dry_run:
+                    self._blocked_ips.add(clean)
+                elif self._is_privileged and self._exec_firewall(clean, is_add=True):
+                    self._blocked_ips.add(clean)
 
     def _sync_os_blocked_ips(self) -> None:
         """Restore already-active OS blackhole routes into _blocked_ips on startup."""
@@ -177,7 +179,8 @@ class FirewallBlocker:
             res = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=2.0)
             if res.returncode == 0:
                 return True
-            if is_add and self.os_type == "darwin" and "file exists" in (res.stderr or "").lower():
+            err = (res.stderr or "").lower()
+            if self.os_type == "darwin" and ((is_add and "file exists" in err) or (not is_add and "not in table" in err)):
                 return True
             return False
         except Exception as exc:

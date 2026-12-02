@@ -26,7 +26,7 @@ def test_default_settings_schema():
     assert DEFAULT_SETTINGS["interface"] == "en0"
     assert DEFAULT_SETTINGS["threshold"] == 3
     assert DEFAULT_SETTINGS["language"] == "vi"
-    assert DEFAULT_SETTINGS["auto_block"] is True
+    assert DEFAULT_SETTINGS["auto_block"] is False
     assert DEFAULT_SETTINGS["desktop_notify"] is True
 
 

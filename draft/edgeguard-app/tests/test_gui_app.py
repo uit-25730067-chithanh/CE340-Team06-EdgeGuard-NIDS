@@ -153,7 +153,7 @@ def test_settings_window():
 
     # 2. Options and default state
     assert win.combo_interface.count() >= 1 and win.combo_threshold.count() == 3
-    assert "Tiêu chuẩn" in win.combo_threshold.itemText(0) and win.chk_auto_block.isChecked() and win.chk_desktop_notify.isChecked()
+    assert "Tiêu chuẩn" in win.combo_threshold.itemText(0) and not win.chk_auto_block.isChecked() and win.chk_desktop_notify.isChecked()
 
     # 3. Theme toggling
     win.is_dark = True; assert win.is_dark is True

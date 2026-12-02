@@ -176,11 +176,14 @@ class PopupWindow(QWidget):
             if event: self._last_alert_event, self._last_alert_ts = event, time.time()
             ev = event or self._last_alert_event
             self.lbl_status.setText(tr("state_alert")); self.lbl_status.setStyleSheet(f"font-size: 19px; font-weight: 800; color: {colors.alert};")
-            self.lbl_tagline.setText(tr("tagline_alert")); self.threat_card.setVisible(True); self.threat_card.btn_block.setVisible(True)
+            self.lbl_tagline.setText(tr("tagline_alert"))
             if ev:
+                self.threat_card.setVisible(True); self.threat_card.btn_block.setVisible(True)
                 self.current_threat_ip = ev.src_ip; self.threat_card.lbl_info.setText(tr("threat_detected", ip=ev.src_ip))
                 b = self.firewall.is_blocked(ev.src_ip); self.threat_card.btn_block.setText(tr("blocked") if b else tr("block_now")); self.threat_card.btn_block.setEnabled(not b)
                 self._alert_expire_timer.start(5000 if b else 30000)
+            else:
+                self.threat_card.setVisible(False); self.threat_card.btn_block.setVisible(False)
 
     def _on_block_clicked(self) -> None:
         if not self.current_threat_ip: return
@@ -195,6 +198,8 @@ class PopupWindow(QWidget):
         except Exception: ok = False
         self.sig_block_finished.emit(ip, ok)
     def _on_block_finished(self, ip: str, ok: bool) -> None:
+        if self.current_threat_ip and ip != self.current_threat_ip:
+            return
         self.threat_card.btn_block.setText(tr("blocked") if ok else tr("block_failed")); self.threat_card.btn_block.setEnabled(not ok)
         if ok:
             self._alert_expire_timer.start(5000)

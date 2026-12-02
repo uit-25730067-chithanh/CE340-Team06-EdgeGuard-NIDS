@@ -106,7 +106,7 @@ class SettingsGeneralView(QFrame):
         self.lbl_notify_desc.setStyleSheet("margin-left: 24px; font-size: 11px;")
         sub_box.addWidget(self.chk_desktop_notify); sub_box.addWidget(self.lbl_notify_desc)
 
-        self.chk_auto_block = QCheckBox(self); self.chk_auto_block.setChecked(True)
+        self.chk_auto_block = QCheckBox(self); self.chk_auto_block.setChecked(False)
         self.chk_auto_block.toggled.connect(self._on_field_changed)
         sub_box.addWidget(self.chk_auto_block)
         main_layout.addLayout(sub_box)

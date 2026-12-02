@@ -98,7 +98,7 @@ def test_about_view_and_settings_general():
     gen.show()
     assert gen.combo_interface.count() >= 1
     assert gen.combo_threshold.count() == 3
-    assert gen.chk_auto_block.isChecked()
+    assert not gen.chk_auto_block.isChecked()
 
     # Dynamic language switch
     set_language("en")
