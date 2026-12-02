@@ -1,0 +1,124 @@
+# Kế hoạch báo cáo đồ án Word và slide thuyết trình (Phase 09, Phase 10)
+
+- **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340.G12.LT.TTNT), GVHD ThS. Phan Đình Duy
+- **Nhóm:** Đặng Chí Thanh (25730067), Bùi Thị Mỷ Cẩm (25730013)
+- **Hạn:** hoàn tất mọi sản phẩm trước 08/12/2026; báo cáo trước lớp đợt 1 ngày 09/12/2026
+- **Lập ngày:** 01/12/2026, trạng thái: chờ nhóm duyệt
+- **Thay thế:** phần dung lượng và phân chương của `plans/edgeguard-nids-full-submit/phase-09-academic-report-documentation.md` (ghi ≥ 20 trang) và `plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-03-final-thesis-report-uit.md` (khung chương khác biểu mẫu). Kế hoạch này theo đúng biểu mẫu của giảng viên và mức 30 - 70 trang.
+
+---
+
+## 1. Thông điệp chính: laptop chính là thiết bị nhúng
+
+Đề tài không dùng phần cứng ngoài. Thiết bị biên là chính máy tính xách tay của người dùng, và đây là điểm phải trình bày thành luận điểm kỹ thuật, không phải hạn chế. Mọi chương và slide xoay quanh 5 ý:
+
+1. **Phần cứng mục tiêu có thật và có thông số:** CPU, bộ nhớ đệm, RAM, card mạng của hai máy thực nghiệm. Card Wi-Fi đóng vai trò cảm biến (Zero-Sensor), CPU là bộ xử lý suy luận, khay hệ thống và tường lửa là cơ cấu chấp hành.
+2. **Ràng buộc kiểu nhúng là ràng buộc chung sống:** ứng dụng chạy nền cùng trình duyệt và công việc của người dùng, nên ngân sách không phải "chạy được" mà là "chiếm bao nhiêu": độ trễ < 2,0 ms, RAM tăng thêm ≤ 10 MB, CPU < 1,5%, suy giảm độ chính xác < 1%.
+3. **Mô hình thiết kế cho phần cứng hạn chế:** 13 đặc trưng, 7.602 tham số, khoảng 17,3 nghìn phép nhân cộng mỗi lần suy luận, trọng số 30,4 KB FP32 (`7.602 × 4` byte trọng số thô; tệp ONNX là 31,66 KB) và 7,9 KB INT8 (vừa bộ nhớ đệm L1 dữ liệu 32 - 48 KB của một nhân CPU trên máy 1; về kích thước cũng vừa flash của vi điều khiển trong tài liệu [4], nhưng nhóm chưa triển khai trên vi điều khiển).
+4. **Tối ưu và đo trên thiết bị thật, kể cả kết quả không như kỳ vọng:** INT8 giảm trọng số 3,86 lần nhưng chậm hơn FP32 khoảng 1,7 - 1,9 lần vì đồ thị INT8 động có 33 nút so với 11 nút (thêm `DynamicQuantizeLinear`, `ConvInteger`, `MatMulInteger`, `Cast`, `Mul`); với mô hình nhỏ, chi phí lượng tử hóa lúc chạy lấn át phần tính toán tiết kiệm được. Lượng tử hóa tĩnh QDQ nhanh hơn bản động (Phase 04). Đây là bài học nhúng đáng trình bày.
+5. **Hệ thống thời gian thực trọn vòng:** bắt gói, hàng đợi vòng giới hạn bộ nhớ (bỏ gói cũ nhất khi quá tải), trích đặc trưng, suy luận đơn luồng tất định, gom cảnh báo; cảnh báo trong 0,065 s; chịu tải 10.000 gói/s không tràn bộ nhớ.
+
+Nguyên tắc trung thực: mọi số lấy từ file JSON trong `draft/edgeguard-app/reports/`; nêu rõ các điểm chưa đạt (CPU 2,35% một lõi, RAM tiến trình Python 86 MB so với phần mô hình 6 MB, F1 0,62 trên tập mở rộng do mất cân bằng 117:1, giới hạn RTT, chưa đo năng lượng trực tiếp).
+
+## 2. Phần cứng thực nghiệm (đưa vào mục 3.2 và 4.1)
+
+- **Máy 1 (Cẩm):** Lenovo 83LK, Intel Core i5-12450HX (8 nhân, 12 luồng, L2 7 MB, L3 12 MB), RAM 15,7 GB, Intel Wi-Fi 6 AX203, Windows 11, Npcap (bắt gói thật được).
+- **Máy 2 (Thanh):** MacBook, cần anh Thanh bổ sung chip, RAM, card mạng, phiên bản macOS; benchmark 1.000 lần lặp và bản `v1.0.0-rc1` đo trên máy này.
+- Không GPU rời, không NPU được sử dụng, không phần cứng ngoài; tổng chi phí phần cứng phát sinh 0 đồng.
+
+## 3. Báo cáo Word: dàn ý theo biểu mẫu `docs/templates/4_mau_bao_cao_do_an.docx`
+
+Mục tiêu khoảng 40 - 45 trang (giới hạn 30 - 70). Phần trước Chương 1 khoảng 8 trang: bìa, bìa lót, lời cảm ơn, nhận xét GVHD, mục lục, danh mục hình, bảng, từ viết tắt, tóm tắt, mở đầu.
+
+**Chương 1. Tổng quan về đề tài (4 trang)**
+- 1.1 Đặt vấn đề: Wi-Fi công cộng không cách ly máy khách, quét cổng `nmap`, NIDS truyền thống quá nặng cho laptop, giải pháp đám mây gây trễ và lộ dữ liệu.
+- 1.2 Mục tiêu: bảng 4 chỉ số ràng buộc nhúng và các mục tiêu định lượng trong đề cương.
+- 1.3 Đối tượng, phạm vi: phần cứng là laptop cá nhân (2 máy ở mục 2), chỉ dùng tài nguyên có sẵn; tấn công PortScan TCP; dữ liệu CIC-IDS2017.
+- 1.4 Cấu trúc báo cáo.
+
+**Chương 2. Cơ sở lý thuyết (7 trang)**
+- 2.1 Nghiên cứu liên quan: ngoài nước [1] - [4], trong nước [5], [6]; bảng so sánh nền tảng phần cứng (máy chủ, Raspberry Pi, vi điều khiển, laptop), mô hình, kích thước, độ chính xác, để định vị đề tài ở lớp thiết bị biên dạng máy cá nhân.
+- 2.2 Giao thức truyền thông: TCP/IP, bắt tay 3 bước, cờ SYN/ACK/FIN/RST, `nmap -sS` và `-sT`, luồng hai chiều 5-tuple, CICFlowMeter.
+- 2.3 AI trong hệ thống nhúng (Edge AI): khái niệm thiết bị biên và ràng buộc tài nguyên, 1D-CNN, lượng tử hóa (affine, động và tĩnh), ONNX và ONNX Runtime, lý do suy luận tại biên thay vì đám mây.
+
+**Chương 3. Phân tích và thiết kế hệ thống (12 trang, trọng tâm)**
+- 3.1 Kiến trúc tổng thể: sơ đồ 5 tầng theo chuỗi cảm biến, xử lý, chấp hành; yêu cầu chức năng; yêu cầu phi chức năng chính là ngân sách nhúng.
+- 3.2 Thiết kế phần cứng: bảng phần cứng hai máy; sơ đồ khối đường đi gói tin từ card Wi-Fi, trình điều khiển (Npcap trên Windows, BPF trên macOS), nhân hệ điều hành tới tiến trình EdgeGuard; ngân sách CPU và bộ nhớ chia sẻ với người dùng; lý do không dùng phần cứng ngoài.
+- 3.3 Thiết kế phần mềm và tích hợp AI:
+  - lưu đồ pipeline; sniffer và hàng đợi vòng; trích 15 đặc trưng và chuẩn hóa `log1p`;
+  - thời điểm phân loại (khi luồng kết thúc bằng FIN/RST hoặc hết hạn, chỉ tính luồng do máy khác khởi tạo) và lý do, dẫn kết quả kiểm thử;
+  - dữ liệu và huấn luyện: 2.000 mẫu, chọn 13/15 đặc trưng (ablation), huấn luyện cố định 150 epoch;
+  - thiết kế mô hình cho phần cứng hạn chế: bảng lớp, tham số, phép nhân cộng, bộ nhớ;
+  - tối ưu INT8: so sánh 3 phương án lượng tử hóa, đồ thị ONNX trước và sau.
+- 3.4 Lưu trữ dữ liệu: không dùng cơ sở dữ liệu; cấu hình JSON và nhật ký luồng CSV (ghi ngắn, thay cho mục "Thiết kế cơ sở dữ liệu" của biểu mẫu).
+
+**Chương 4. Kết quả thực nghiệm (12 trang)**
+- 4.1 Môi trường và công cụ: phần cứng, hệ điều hành, Python 3.12, ONNX Runtime, PyTorch, Scapy, PySide6, Npcap.
+- 4.2 Kết quả triển khai: ảnh khay hệ thống, popup cảnh báo, bảng điều tra, chế độ dòng lệnh, gói cài đặt Windows và macOS.
+- 4.3 Đánh giá và kiểm thử:
+  - độ chính xác: holdout, tập mở rộng 108.611 luồng kèm khoảng tin cậy Wilson, so với cây quyết định và ngưỡng một đặc trưng, FP32 so với INT8, ngưỡng 0,70;
+  - hiệu năng trên thiết bị thật: độ trễ P50, P95, P99, thông lượng, RAM tăng thêm, RSS tiến trình, CPU theo một lõi và toàn máy, chịu tải;
+  - kiểm thử luồng phân loại đầu cuối: phát hiện quét, cảnh báo nhầm trước và sau khi sửa;
+  - giới hạn RTT và thí nghiệm bổ sung tăng cường RTT (`draft/edgeguard-app/reports/rtt_augmentation_experiment.json`, 3 cấu hình x 5 seed), không thay mô hình triển khai. Kết quả cần nêu: bản gốc seed 42 trùng mô hình đang triển khai (911 báo nhầm, 909 phát hiện đúng); chỉ đổi seed huấn luyện, tỷ lệ báo nhầm trên tập mở rộng đã dao động 0,81% - 1,68%; tăng cường giúp phát hiện dò cổng đóng ở RTT lớn ở đa số seed nhưng không ổn định và tăng báo nhầm; nguyên nhân khả dĩ là gói dò tổng hợp có cờ SYN = 1 trong khi PortScan của CIC-IDS2017 ghi SYN = 0 (lệch đã nêu ở Phase 03);
+  - năng lượng: biểu mẫu yêu cầu; dùng thời gian CPU cho mỗi luồng làm đại lượng thay thế và ghi rõ chưa đo công suất trực tiếp (trừ khi nhóm chọn đo pin, xem mục 7);
+  - kiểm thử tự động (253 mục: 250 đạt, 2 bỏ qua, 1 xfail) và bộ kiểm định 7 tầng; so sánh với nghiên cứu liên quan.
+
+**Chương 5. Kết luận và hướng phát triển (3 trang)**
+- 5.1 Bảng đối chiếu mục tiêu (đạt, không đạt, lý do); hạn chế.
+- 5.2 Hướng phát triển: runtime C/C++ hoặc ONNX Runtime bản tối giản để bỏ chi phí trình thông dịch Python; lượng tử hóa tĩnh hoặc phần cứng có lệnh INT8, NPU; dữ liệu Wi-Fi thật và tăng cường RTT; thử chuyển mô hình lên vi điều khiển.
+
+**Tài liệu tham khảo** theo IEEE (6 tài liệu của đề cương và tài liệu ONNX Runtime, PyTorch, Scapy, Nmap). **Phụ lục:** bảng đặc trưng, lệnh tái lập số liệu.
+
+## 4. Hình và bảng
+
+- Đã có: `reports/figures/feature_importance_top15.png`, `phase07_latency_distribution.png`, `phase07_extended_accuracy_ci.png`; ảnh trong `docs/screenshots/`.
+- Cần làm (script sinh từ JSON, không vẽ tay số liệu): sơ đồ kiến trúc 5 tầng; sơ đồ phần cứng và đường đi gói tin; lưu đồ phân loại luồng; sơ đồ lớp 1D-CNN kèm tham số và phép nhân cộng; biểu đồ kích thước FP32 và INT8; biểu đồ P(PortScan) theo RTT (mô hình gốc và tăng cường, có đường ngưỡng 0,70); biểu đồ cảnh báo nhầm trước và sau khi sửa; bảng đối chiếu mục tiêu.
+
+## 5. Slide: 15 phút trình bày và 5 phút hỏi đáp, biểu mẫu `docs/templates/5_mau_slide_bao_cao.pptx` (16:9)
+
+Khoảng 20 slide, mỗi slide khoảng 45 giây, nhiều hình ít chữ; slide số liệu ghi nguồn file JSON ở chân trang.
+
+1. Bìa. 2. Mục lục.
+3. Bối cảnh: Wi-Fi quán cà phê và `nmap` (Thanh).
+4. Mục tiêu: 4 chỉ số ràng buộc nhúng (Cẩm).
+5. Laptop là thiết bị biên: bảng phần cứng, card Wi-Fi là cảm biến (Thanh).
+6. Cơ sở lý thuyết: Edge AI so với đám mây, 1D-CNN, INT8, ONNX (Cẩm).
+7. Nghiên cứu liên quan: bảng định vị theo nền tảng phần cứng (Cẩm).
+8. Kiến trúc 5 tầng: cảm biến, xử lý, chấp hành (Thanh).
+9. Thiết kế phần cứng: đường đi gói tin, Npcap/BPF, ngân sách tài nguyên (Thanh).
+10. Pipeline thời gian thực: hàng đợi vòng, thời điểm phân loại (Thanh).
+11. Mô hình cho phần cứng hạn chế: 7.602 tham số, 17,3 nghìn phép nhân cộng (Cẩm).
+12. Lượng tử hóa INT8: 3,86 lần nhỏ hơn, vì sao không nhanh hơn (Cẩm).
+13. Môi trường thực nghiệm (Thanh).
+14. Độ chính xác: Wilson CI, so với mốc đơn giản (Cẩm).
+15. Hiệu năng trên thiết bị thật: độ trễ, RAM, CPU, chịu tải (Cẩm).
+16. Kiểm thử luồng phân loại và bản sửa cảnh báo nhầm (Cẩm).
+17. Giới hạn RTT và thí nghiệm tăng cường (Cẩm).
+18. Demo: video 1 - 2 phút (Thanh).
+19. Kết luận: bảng đạt và không đạt (Cẩm). 20. Hướng phát triển (Thanh).
+21. Tài liệu tham khảo. 22. Hỏi và đáp. Phụ lục: số liệu chi tiết cho câu hỏi.
+
+## 6. Công cụ và tệp
+
+- Bản nguồn Markdown `docs/academic/4-bao-cao-do-an.md`; script `scripts/generate_report_docx.py` điền vào biểu mẫu Word của giảng viên (giữ kiểu Heading, Caption, mục lục tự động), xuất `docs/CE340_Bao_cao_do_an.docx` (khớp `build_submit_package.py`), kiểm tra mọi dòng Markdown có trong file Word như script báo cáo tuần.
+- Hình: `draft/edgeguard-app/scripts/make_report_figures.py` sinh từ JSON vào `reports/figures/`.
+- Slide: điền vào biểu mẫu `.pptx` của giảng viên bằng `python-pptx` (thêm vào `draft/edgeguard-app/requirements-dev.txt`), xuất `docs/CE340_Slide_bao_cao.pptx`.
+- Xuất PDF và tải lên Google Drive Nhóm 6: Cẩm thực hiện trên Microsoft Word, không chạy công cụ chuyển PDF tự động.
+
+## 7. Lịch thực hiện
+
+- 01/12 - 02/12: duyệt kế hoạch; thí nghiệm tăng cường RTT; script hình; nháp Chương 3 và 4.
+- 03/12: Chương 1, 2, 5; sinh Word bản 1.
+- 04/12: anh Thanh review phần sniffer, giao diện, đóng gói và bổ sung thông số máy Mac; slide bản 1.
+- 05/12: nộp báo cáo tuần 6; thử `nmap -sS` thật từ máy khác (đo RTT trước) và đo CPU khi bắt gói thật qua Npcap; bổ sung Chương 4; quay video demo.
+- 06/12: Word và slide bản cuối, tập thuyết trình theo phân vai.
+- 07/12: Cẩm xuất PDF, kiểm tra; anh Thanh đóng gói hồ sơ nộp bài (Phase 11).
+- 08/12: nộp.
+
+## 8. Cần nhóm quyết định
+
+1. Phân công Phase 09: `plans/` ghi anh Thanh lead, kế hoạch thực hiện gửi giảng viên ghi Cẩm làm báo cáo Word và slide. Đề xuất: Cẩm soạn toàn văn, anh Thanh viết hoặc duyệt mục 3.2 (đường đi gói tin), 3.3 phần sniffer và giao diện, 4.2.
+2. Thông số và ảnh chụp màn hình máy Mac của anh Thanh.
+3. Năng lượng: chỉ dùng thời gian CPU làm đại lượng thay thế, hay đo thêm mức xả pin khi chạy và không chạy ứng dụng (khoảng 1 giờ mỗi lần đo).
+4. Demo trên lớp: phát video hay chạy trực tiếp; nếu chạy `nmap` thật cần kiểm tra RTT dưới 5 ms.
+5. Bìa biểu mẫu: dòng "CỬ NHÂN NGÀNH <TÊN NGÀNH>" và "TRUNG TÂM PHÁT TRIỂN CÔNG NGHỆ THÔNG TIN" cần điền theo thông tin chính thức của lớp.

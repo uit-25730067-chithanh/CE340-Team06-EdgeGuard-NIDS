@@ -390,7 +390,7 @@ Biểu mẫu yêu cầu đánh giá mức tiêu thụ năng lượng. Nhóm chư
 
 ### 4.3.6. Kiểm thử tự động
 
-Bộ kiểm thử có 208 mục: 206 đạt, 2 bỏ qua (do điều kiện môi trường hệ điều hành hoặc thiếu CSV CIC-IDS2017 gốc trong `tmp/`). Bộ kiểm định `verify_final.py` đạt cả 7 tầng: cấu trúc thư mục, tệp bắt buộc, thông tin nhóm, liên kết tài liệu, chạy test, đóng gói hồ sơ nộp và đối chiếu tiến độ với tệp thực tế. Các test đối chiếu `empirical_benchmark_report.md` với các tệp JSON; số liệu trong báo cáo đồ án này được chép từ các tệp JSON và notebook, chưa có test tự động đối chiếu.
+Bộ kiểm thử có 253 mục: 250 đạt, 2 bỏ qua (do điều kiện môi trường hệ điều hành hoặc thiếu CSV CIC-IDS2017 gốc trong `tmp/`), 1 xfail (giới hạn RTT ở 10 ms trong `test_flow_classification_e2e.py`). Bộ kiểm định `verify_final.py` đạt cả 7 tầng: cấu trúc thư mục, tệp bắt buộc, thông tin nhóm, liên kết tài liệu, chạy test, đóng gói hồ sơ nộp và đối chiếu tiến độ với tệp thực tế. Các test đối chiếu `empirical_benchmark_report.md` với các tệp JSON; số liệu trong báo cáo đồ án này được chép từ các tệp JSON và notebook, chưa có test tự động đối chiếu.
 
 ### 4.3.7. So sánh với nghiên cứu liên quan
 

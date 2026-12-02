@@ -39,6 +39,8 @@ draft/edgeguard-app/assets/*.png
 draft/edgeguard-app/reports/screenshots/*.png
 draft/edgeguard-app/reports/figures/*.png
 !draft/edgeguard-app/reports/figures/feature_importance_top15.png
+!draft/edgeguard-app/reports/figures/phase02_*.png
+!draft/edgeguard-app/reports/figures/phase03_*.png
 !draft/edgeguard-app/reports/figures/phase07_*.png
 !draft/edgeguard-app/reports/figures/report_*.png
 
