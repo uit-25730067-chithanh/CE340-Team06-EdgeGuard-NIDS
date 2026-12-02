@@ -181,7 +181,7 @@
 
 ---
 
-### 🟢 Ngày 24/11/2026: PR #32 - Establish Automated Attack Replay Engine and Cafe Traffic Simulation for 1080p Demo (Merged)
+### 🟢 Ngày 24/11/2026: PR #32 - Establish Automated Attack Replay Engine and Cafe Traffic Simulation for 1080p Demo
 * **Mã PR & Issue:** PR #32 (nhánh `feat/interactive-demo-script-and-replay-engine`) - Đã merge vào `origin/main` (commit `6b9df97`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phân hệ Slide Thuyết trình & Video Demo Nghiệm thu (Phase 10 - Đặng Chí Thanh 50% hạ tầng demo)
 * **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
@@ -199,7 +199,7 @@
   - Vòng 4 (Phản Hồi & Giải Quyết Góp Ý CI Review): Tiếp thu và giải quyết toàn diện 4 điểm góp ý chuyên sâu từ Gemini PR Code Review: (1) Cấu hình linh hoạt card mạng qua biến môi trường `EDGEGUARD_INTERFACE` và cờ `--interface` trong `simulate_cafe_traffic.py` tránh binding nhầm `lo0`; (2) Cách ly an toàn âm thanh native và desktop notification qua `_safe_notify` bắt ngoại lệ `OSError`/`ImportError` trên môi trường headless/Linux; (3) Quản lý vòng đời tiến trình nền qua `atexit.register()` và OS signal handlers (`SIGINT`/`SIGTERM`) dọn dẹp sạch sẽ socket/thread không để lại zombie process; (4) Bổ sung hướng dẫn kiểm tra nhanh dung lượng tệp video và xác thực `.gitignore` compliance trong `draft/edgeguard-app/reports/video/README.md`; xây dựng `test_demo_recording_resilience.py` nâng tổng test suite lên 170 passed, 1 skipped (100%).
   - Vòng 5 (Chuẩn Hóa Kịch Bản Quay Video Single Take Theo Chuẩn CS315): Tiếp thu phản hồi rà soát kịch bản video demo: (1) Tinh chỉnh văn phong lời thoại từ trang trọng/văn viết sang tự nhiên, súc tích, đàm thoại kỹ thuật tương đồng chuẩn kịch bản video của học phần CS315; (2) Hợp nhất quy trình ghi hình thành kịch bản 01 người quay toàn trình từ đầu đến cuối trong một lượt liên tục (Single Take), loại bỏ việc chia ca hay đổi phiên không cần thiết, giúp quá trình ghi hình OBS/Recordly mượt mà và thực tế 100%.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
-  - Hiện trạng: **Đang mở (OPEN - Pending Review & Merge)**; bộ sinh luồng Wi-Fi Cafe: `draft/edgeguard-app/scripts/simulate_cafe_traffic.py`.
+  - Bộ sinh luồng Wi-Fi Cafe: `draft/edgeguard-app/scripts/simulate_cafe_traffic.py`.
   - Bộ điều phối diễn tập demo: `draft/edgeguard-app/scripts/run_demo_recording_scenario.py`.
   - Bộ kiểm thử replay engine: `draft/edgeguard-app/tests/test_demo_recording_engine.py` (10/10 tests passed).
   - Bộ kiểm thử phòng vệ và cách ly đa nền tảng: `draft/edgeguard-app/tests/test_demo_recording_resilience.py` (5/5 tests passed).
@@ -954,4 +954,4 @@
 | **PR #31** | `Finalize Extended Benchmark, Wilson Confidence Intervals, and Notebook 05` | `feat/phase-07-cam-ablation-benchmark` | Bùi Thị Mỷ Cẩm (`25730013`) | 24/11/2026 | Đóng chưa hợp nhất (Closed unmerged lúc 11:12:50Z) khi đang tách phần nghiên cứu thực nghiệm Phase 07; phân hệ Thanh được tách riêng tại PR #30 (Merged), còn phân hệ Cẩm (Notebook 05, Wilson CI 108,611 luồng, Decision Tree baseline) sẽ mở PR thay thế để hoàn thiện trước khi đóng Phase 07. |
 
 > **Quy chế kiểm toán Phụ lục (Audit Protocol):**
-> Tổng kiểm kê kho GitHub ngày 01/12/2026 ghi nhận 39 PR đã tạo: 35 PR đã hợp nhất (`MERGED`: PR #1 - #30, PR #32 - #36), 1 PR đã đóng chưa hợp nhất (`CLOSED`: PR #31) và 3 PR đang mở (`OPEN`: PR #37 - #39). Tuyệt đối cấm đưa PR đã đóng vào danh mục Merged ở phần thân chính.
+> Tuyệt đối cấm đưa PR đã đóng chưa hợp nhất (như `PR #31`) vào danh mục sự kiện hợp lệ ở phần thân chính của nhật ký tiến độ.
