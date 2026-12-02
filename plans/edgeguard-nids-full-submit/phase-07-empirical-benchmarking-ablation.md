@@ -4,7 +4,7 @@ title: "Đo Đạc Thực Nghiệm Đối Chứng & Ma Trận Benchmark"
 status: in-progress
 priority: P0
 effort: "6h"
-sprint: "Sprint 4 (03/12/2026 - 09/12/2026 | Tuần 7)"
+sprint: "Sprint 4 (02/12/2026 - 08/12/2026 | Tuần 7)"
 owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
 dependencies: ["06"]
 ---
@@ -115,8 +115,8 @@ ce340/assignments/final_exam/
 | **Độ trễ phân vị P99 (1,000 runs)** | **15.17 us** | **29.42 us** | Giới hạn đuôi trễ | ✅ PASSED |
 | **Thông lượng thô (FPS)** | **91,240.9 fps** | **49,091.8 fps** | **> 1,000 fps** | ✅ PASSED |
 | **Thông lượng Pipeline (FPS)** | **42,123.0 fps** | **36,390.1 fps** | **> 1,000 fps** | ✅ PASSED |
-| **Dynamic RAM RSS Delta** | **6.12 MB** | **6.50 MB** | **< 10.0 MB** | ✅ PASSED |
-| **Tải CPU khi ứng dụng chạy (INT8, mô phỏng 78.1 gói/s, khoảng 38 luồng/s, 60 s, Windows 11)** | - | **TB 2.35%** một lõi (lần đo lại 2.29%; trung vị 1.60%, P95 5.22%, max 9.40%); toàn máy 0.20% | **< 1.5%** | ❌ FAILED (< 1.5% single-core SLA; đạt theo toàn máy, `phase07_live_cpu.json`); số 1.25% trước bản sửa phân loại luồng đo khi phần lớn luồng mô phỏng không được phân loại |
+| **Dynamic RAM RSS Delta** | **6.12 MB** | **6.50 MB** | **< 10.0 MB** | ✅ PASSED (macOS, Windows); trên Linux CI test `test_int8_native_rss_delta_under_budget` vượt ngưỡng 2/59 lần từ 24/11 tới 02/12/2026 (10.68 MB run `45943564450`, 10.55 MB run `46699091342`), sát ngưỡng |
+| **Tải CPU khi ứng dụng chạy (INT8, mô phỏng 78.1 gói/s, khoảng 38 luồng/s, 60 s, Windows 11)** | - | **TB 2.35%** một lõi (trung vị 1.60%, P95 5.22%, max 9.40%); toàn máy 0.20% | **< 1.5%** | ❌ FAILED (< 1.5% single-core SLA; đạt theo toàn máy, `phase07_live_cpu.json`); số 1.25% trước bản sửa phân loại luồng đo khi phần lớn luồng mô phỏng không được phân loại |
 | **Tải CPU Chịu Tải (Stress 10k pkts/s)** | **-** | **5.80%** | **<= 25.0%** | ✅ PASSED |
 | **Độ ổn định Hàng đợi Stress** | **-** | **Drop 62.54% (an toàn)** | Không tràn RAM, không crash | ✅ PASSED |
 | **Độ tương đồng phán đoán** | **-** | **99.60%** | **>= 98.0%** | ✅ PASSED |

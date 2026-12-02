@@ -12,6 +12,22 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 02/12/2026: PR #45 - Fill Progress Log Gaps for PR 34 and PR 35 and Remove Unsourced CPU Figure
+* **Mã PR & Issue:** PR #45 (nhánh `docs/cam-progress-log-gaps`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Đồng bộ tài liệu (nhật ký tiến độ, Phase 07, báo cáo tuần 6)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Rà chéo tài liệu ngày 02/12/2026 cho thấy PR #34 và PR #35 chưa có mục trong nhật ký, và số CPU "đo lại 2,29%" ở báo cáo tuần 6 và kế hoạch Phase 07 không có tệp nguồn.
+  - Ghi kết quả test RSS trên Linux CI vào tiêu chí RAM của Phase 07 và sửa mốc sprint của Phase 07, Phase 08 theo Tuần 7 trong kế hoạch thực hiện đã nộp.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Thêm mục nhật ký PR #34, PR #35 từ mô tả PR, commit và comment trên GitHub; mục PR #35 ghi PR được hợp nhất sau khoảng 22 phút chưa có review và commit `b8e8845` đổi cách đo RSS mà mô tả PR chưa nhắc.
+  - Bỏ "đo lại 2,29%" (mọi bản `phase07_live_cpu.json` chỉ ghi 1,25% hoặc 2,35%), sinh lại `.docx` tuần 6; ghi test `test_int8_native_rss_delta_under_budget` vượt 10 MB ở 2/59 lần chạy CI Linux, giữ ngưỡng 10 MB; sprint Phase 07, 08 sửa thành 02/12 - 08/12.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `docs/progress-log.md`, `docs/academic/3.6-bao-cao-tuan-6.md`, `docs/weekly-reports/3.6-bao-cao-tuan-6.docx`, `plans/edgeguard-nids-full-submit/phase-07-empirical-benchmarking-ablation.md`, `phase-08-automated-testing-and-verification.md`, `README.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `verify_final.py` 7/7 tầng (250 passed, 2 skipped, 1 xfailed); `verify_progress_log.py` đạt; Doc Scout tầng tĩnh không cảnh báo; gộp với nhánh PR #43 không xung đột.
+
 ### 🟢 Ngày 01/12/2026: PR #43 - Draft the Final Report in Markdown With Figures From Measured Data
 * **Mã PR & Issue:** PR #43 (nhánh `docs/phase-09-cam-final-report`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Biên soạn Báo cáo Đồ án Cuối kỳ dạng Markdown (Phase 09 - Bùi Thị Mỷ Cẩm)
@@ -190,6 +206,40 @@
   - Kiểm định nhật ký tiến độ (`python3 scripts/verify_progress_log.py`): **PASSED** (33 PRs verified in reverse chronological order).
 
 ---
+
+### 🟢 Ngày 28/11/2026: PR #34 - Add Week 5 Progress Report
+* **Mã PR & Issue:** PR #34 (nhánh `docs/cam-weekly-report-week-05`), không có Issue liên kết; hợp nhất ngày 28/11/2026
+* **Thuộc Sprint & Phase:** Sprint 3 / Báo cáo tiến độ Tuần 5 (Phase 02 `edgeguard-nids-academic-reporting-and-drive-sync`), hạn nộp 28/11/2026
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Báo cáo tiến độ Tuần 5 (18/11/2026 - 24/11/2026) dạng Markdown (`docs/academic/3.5-bao-cao-tuan-5.md`) và bản Word sinh từ biểu mẫu giảng viên (`docs/weekly-reports/3.5-bao-cao-tuan-5.docx`): lượng tử hóa INT8, đánh giá suy giảm độ chính xác, phần tích hợp ứng dụng làm sớm, số đo chịu tải sơ bộ.
+  - Ghi hai điểm khác kế hoạch: tỷ lệ nén trọng số đo được 3,86 lần (thấp hơn mốc 3,9 lần), engine phân loại ngay khi luồng đủ 2 gói thay vì khi luồng kết thúc (sửa sau ở PR #38).
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Review của Đặng Chí Thanh (27/11/2026): đề nghị dùng số benchmark 1.000 lần lặp của PR #33 thay cho 100 lần của PR #30, cập nhật kết quả kiểm định thành 184 test và 7/7 tầng, biên dịch lại bản `.docx`.
+  - Commit `f9d84ca`: bổ sung số đo 1.000 lần (ghi rõ đo ngày 25/11/2026), giữ số 100 lần vì là kết quả trong kỳ 18/11 - 24/11; giữ kết quả kiểm định tại mốc cuối tuần 5 (156 test: 154 passed, 2 failed trên Windows) kèm ghi chú PR #35. Khi chạy lại tại commit `4d6ec1d` trên Windows, kết quả khác nhận xét (182 passed, 2 skipped khi có PySide6) và `verify_final.py` lỗi giải mã cp1252 ở tầng 5 (sửa ở PR #37). Commit `63be7d8` đổi nhãn phần cập nhật sau kỳ.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `docs/academic/3.5-bao-cao-tuan-5.md`, `docs/weekly-reports/3.5-bao-cao-tuan-5.docx`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Theo mô tả PR: chạy lại lượng tử hóa trên mã nguồn cuối tuần 5 cho tệp ONNX trùng từng byte; `pytest` trên nhánh 182 passed, 2 failed (2 test chỉ chạy trên Unix); `verify_final.py` 6/7 tầng (tầng 5 không đạt vì 2 test trên); `verify_progress_log.py` đạt.
+  - Mục nhật ký này bổ sung ngày 02/12/2026 vì trước đó PR #34 chưa có mục trong nhật ký.
+
+### 🟢 Ngày 27/11/2026: PR #35 - Sync SSOT Markdown Documentation and Fix Windows Test Portability
+* **Mã PR & Issue:** PR #35 (nhánh `fix/sync-ssot-and-windows-tests`), không có Issue liên kết; hợp nhất ngày 27/11/2026
+* **Thuộc Sprint & Phase:** Sprint 3 / Đồng bộ tài liệu sau PR #33 và tương thích Windows cho bộ kiểm thử (Phase 08)
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Gemini PR Code Reviewer (PR được tác giả hợp nhất sau khoảng 22 phút, chưa có review của thành viên còn lại)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Đồng bộ `README.md` và `docs/progress-log.md` sau khi PR #33 hợp nhất (trạng thái PR #33, số PR đã merge, làm rõ PR #30 đo sơ bộ 100 lần và PR #33 đo 1.000 lần).
+  - Đánh dấu bỏ qua trên Windows 2 test chỉ chạy được trên Unix: `test_setup_macos_bpf_perms_script_syntax_and_safety` (cần `bash`) và `test_sudo_user_resolution` (cần module `pwd`).
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Commit `4896e3c`: đồng bộ tài liệu và thêm `skipif` cho 2 test trên. CI tại commit này có test `test_int8_native_rss_delta_under_budget` vượt ngưỡng (10,68 MB, run `45943564450`).
+  - Commit `b8e8845`: đổi `measure_ort_native_rss_delta_mb` trong `tests/inference_helpers.py` từ đo với batch 1, 4, 16, 64 sang chỉ batch 1 để giảm dao động RSS trên CI; mô tả PR chưa nhắc thay đổi này (Bùi Thị Mỷ Cẩm ghi nhận trong review PR #34). Test vẫn vượt ngưỡng một lần nữa ngày 01/12/2026 (10,55 MB, run `46699091342`).
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `README.md`, `docs/progress-log.md`, `draft/edgeguard-app/tests/inference_helpers.py`, `draft/edgeguard-app/tests/test_network_resilience.py`, `draft/edgeguard-app/tests/test_settings_manager.py`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Theo mô tả PR: `pytest` 131 passed, 14 skipped; `verify_progress_log.py` đạt (32 PR); `verify_final.py` 7/7 tầng.
+  - Mục nhật ký này bổ sung ngày 02/12/2026 vì trước đó PR #35 chưa có mục trong nhật ký.
 
 ### 🟢 Ngày 25/11/2026: PR #33 - Execute Final Software Quality Gate, Full 7-Layer Verification, and Release Candidate Build (Merged)
 * **Mã PR & Issue:** PR #33 (nhánh `feat/final-quality-gate-rc1`) - Đã merge vào `origin/main` (commit `fdb2163`), không có Issue liên kết
