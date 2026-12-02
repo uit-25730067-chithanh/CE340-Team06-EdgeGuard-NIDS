@@ -27,6 +27,7 @@ class TrayApp:
         on_state_change: Optional[Callable[[SecurityState, SecurityState], None]] = None,
         on_flow: Optional[Callable[[Dict[str, Any]], None]] = None,
         enable_os_notification: bool = False, protected_ips: Optional[Iterable[str]] = None,
+        is_ip_blocked: Optional[Callable[[str], bool]] = None,
     ) -> None:
         self.interface, self.mode, self.simulate = interface, mode, simulate
         self.threshold, self.window_sec = max(2, int(threshold)), float(window_sec)
@@ -35,6 +36,7 @@ class TrayApp:
             local_ip_addresses() | ({SIMULATED_HOST_IP} if simulate else set()))
         self.on_alert, self.on_state_change, self.on_flow = on_alert, on_state_change, on_flow
         self.enable_os_notification, self._is_paused = enable_os_notification, False
+        self.is_ip_blocked = is_ip_blocked
         self._last_flow_sample_time, self._flow_sample_interval_sec = 0.0, 0.25
         self._process = psutil.Process(os.getpid())
         self._baseline_rss = self._process.memory_info().rss
@@ -114,7 +116,8 @@ class TrayApp:
                 self._stats["max_latency_ms"] = max(self._stats["max_latency_ms"], latency_ms)
 
             outbound = flow.src_ip in self.protected_ips
-            is_inbound_threat = (label == 1 and not outbound)
+            is_blocked_src = bool(self.is_ip_blocked and self.is_ip_blocked(flow.src_ip))
+            is_inbound_threat = (label == 1 and not outbound and not is_blocked_src)
             if is_inbound_threat:
                 self.tracker.record_threat(now, flow.src_ip, flow.dst_port, prob, flow.dst_ip, flow_id=key)
                 res = self.tracker.check_alert_condition(flow.src_ip, self.threshold, self._alert_cooldown_sec, now)

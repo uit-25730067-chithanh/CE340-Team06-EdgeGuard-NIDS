@@ -296,3 +296,16 @@ def test_background_monitoring_does_not_steal_focus_or_pop_up():
     assert ctrl.popup._security_state == SecurityState.MONITORING
     assert not ctrl.popup.isVisible()
     assert not ctrl.popup._pinned_for_alert
+
+
+def test_already_blocked_ip_alert_does_not_pop_up():
+    """ALERT events for an already-blocked IP must be ignored without popping up or pinning."""
+    from src.ui.gui.app_controller import AppController
+    ctrl = AppController(dry_run=True, simulate=True)
+    ctrl.firewall.block_ip("10.0.0.88")
+    ctrl.popup.hide()
+    ctrl.popup._pinned_for_alert = False
+    ev = AlertEvent(time.time(), "10.0.0.88", "192.168.1.100", [22, 80, 443], 3, 0.99)
+    ctrl._on_state_changed(SecurityState.ALERT, ev)
+    assert not ctrl.popup.isVisible()
+    assert not ctrl.popup._pinned_for_alert

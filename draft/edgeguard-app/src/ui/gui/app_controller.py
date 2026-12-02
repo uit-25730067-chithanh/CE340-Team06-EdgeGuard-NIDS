@@ -39,7 +39,7 @@ class AppController(QObject):
             interface=self.interface, mode=self.mode, simulate=self.simulate,
             threshold=int(self.settings.get("threshold", 3)), window_sec=3.0, on_alert=self._on_tray_alert,
             on_state_change=self._on_tray_state_change, on_flow=self._on_tray_flow,
-            enable_os_notification=self.desktop_notify,
+            enable_os_notification=self.desktop_notify, is_ip_blocked=self.firewall.is_blocked,
         )
 
         # UI Components
@@ -174,6 +174,8 @@ class AppController(QObject):
 
     def _on_state_changed(self, state: SecurityState, event: Optional[AlertEvent]) -> None:
         """Handle state change across popup and tray icon."""
+        if state == SecurityState.ALERT and event and self.firewall.is_blocked(event.src_ip):
+            return
         self.popup.update_security_state(state, event)
         self.tray.set_security_state(state, threat_count=self.tray_app.tracker.total_threats)
         if state == SecurityState.ALERT and event:
