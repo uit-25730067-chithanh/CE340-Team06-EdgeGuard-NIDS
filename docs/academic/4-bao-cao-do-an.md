@@ -3,6 +3,7 @@ Bản nguồn báo cáo đồ án CE340 (Phase 09). Sinh Word từ biểu mẫu 
 Quy ước: "# Chương n." là Heading 1, "# TIÊU ĐỀ" không có chữ Chương là tiêu đề không đánh số (Title), "## n.m." Heading 2, "### n.m.k." Heading 3; dòng "[[Hình n.k: chú thích | đường dẫn]]"
 là hình; dòng "Bảng n.k: chú thích" ngay trước một bảng Markdown là chú thích bảng. Mọi số liệu lấy từ file JSON trong
 draft/edgeguard-app/reports/ (ghi nguồn ở chú thích). Trạng thái: bản nháp đầy đủ 5 chương (đã điền thông số máy 2 và kết quả quét nmap thật qua Wi-Fi; hai ảnh chụp macOS 08, 09 tạm chưa đưa vào, chờ xác nhận cách chụp).
+Bìa (chốt ngày 02/12/2026): dòng ngành ghi "CỬ NHÂN NGÀNH KỸ THUẬT MÁY TÍNH"; dòng "TRUNG TÂM PHÁT TRIỂN CÔNG NGHỆ THÔNG TIN" giữ nguyên theo biểu mẫu.
 -->
 
 # LỜI CẢM ƠN
@@ -49,12 +50,12 @@ Báo cáo gồm 5 chương. Chương 1 trình bày bài toán, mục tiêu và p
 
 ## 1.1. Đặt vấn đề và tính cấp thiết
 
-Làm việc và học tập từ xa khiến việc mang laptop ra quán cà phê, thư viện, sân bay trở nên phổ biến. Ở những nơi này, người dùng thường kết nối Wi-Fi công cộng không mật khẩu hoặc dùng chung một mật khẩu đơn giản, nơi tính năng cách ly máy khách (Client Isolation) thường bị tắt để các thiết bị dùng chung máy in hay dịch vụ cục bộ. Khi đó, mọi thiết bị trong cùng mạng con đều có thể gửi gói tin trực tiếp tới nhau.
+Làm việc và học tập từ xa khiến việc mang laptop ra quán cà phê, thư viện, sân bay trở nên phổ biến. Ở những nơi này, người dùng thường kết nối Wi-Fi công cộng không mật khẩu hoặc dùng chung một mật khẩu đơn giản. Nếu mạng không bật tính năng cách ly máy khách (Client Isolation), chẳng hạn để các thiết bị dùng chung máy in hay dịch vụ cục bộ, mọi thiết bị trong cùng mạng con đều có thể gửi gói tin trực tiếp tới nhau.
 
 Nguy cơ hiện hữu nằm ở hai thực tế sau:
 
 - **Bản chất âm thầm và nguy hiểm của trinh sát cổng (`nmap`):** Quét cổng TCP (`nmap -sS`, `nmap -sT`) không làm treo máy hay nghẽn băng thông nên nạn nhân hoàn toàn không cảm nhận được. Tuy nhiên, chỉ trong vài giây, kẻ tấn công cùng mạng có thể lập bản đồ toàn bộ bề mặt tấn công của máy nạn nhân: phát hiện các cổng dịch vụ đang mở như SSH, SMB, RDP, cơ sở dữ liệu cục bộ, hoặc các cổng phát triển web (`3000`, `8000`, `8080`) thường bị bỏ quên mở công khai khi làm việc, kèm theo phiên bản dịch vụ và hệ điều hành làm bàn đạp khai thác lỗ hổng sâu hơn.
-- **Rào cản kỹ thuật bị xóa nhòa bởi tác tử AI:** Trước đây, việc rà quét mạng đòi hỏi kiến thức quản trị mạng hoặc an ninh mạng nhất định. Hiện nay, với sự phổ biến của các công cụ tác tử lập trình AI (như Claude Code, Antigravity, Cursor, Codex), ngay cả người không biết lập trình cũng có thể dễ dàng yêu cầu tác tử tự động tạo và chạy kịch bản dò xem xung quanh đang có những thiết bị nào, mở những cổng nào và truy cập vào dịch vụ gì. Trong khi đó, đa số người dùng phổ thông mang laptop đi làm việc lại thiếu công cụ phòng vệ chủ động để biết máy mình đang bị dò quét.
+- **Rào cản kỹ thuật ngày càng thấp:** `nmap` miễn phí, có tài liệu hướng dẫn chi tiết [8] và có thể quét cả dải cổng bằng một dòng lệnh. Theo nhận định của nhóm, các trợ lý lập trình dùng AI hiện nay còn giúp người ít kinh nghiệm viết và chạy kịch bản dò quét mạng dễ dàng hơn. Trong khi đó, đa số người dùng phổ thông mang laptop đi làm việc lại thiếu công cụ phòng vệ chủ động để biết máy mình đang bị dò quét.
 
 Các công cụ hiện hành đều để lại khoảng trống rõ rệt cho bài toán bảo vệ máy cá nhân trên Wi-Fi công cộng (Bảng 1.1).
 
@@ -62,10 +63,10 @@ Bảng 1.1: So sánh các giải pháp bảo vệ hiện hành với bài toán 
 
 | Giải pháp / Công cụ | Cơ chế hoạt động | Giới hạn đối với bài toán Wi-Fi công cộng |
 |:---|:---|:---|
-| VPN / Cloudflare WARP | Mã hóa lưu lượng ra Internet qua đường hầm | Thường cho phép lưu lượng mạng nội bộ (LAN) đi thẳng để dùng thiết bị cục bộ; không cảnh báo khi máy cùng mạng dò cổng |
+| VPN / Cloudflare WARP | Mã hóa lưu lượng ra Internet qua đường hầm | Bảo vệ lưu lượng đi ra Internet; không có chức năng phát hiện hay cảnh báo khi máy cùng mạng nội bộ dò cổng |
 | AdGuard / Bộ lọc DNS-HTTP | Lọc tên miền và nội dung web chiều đi theo danh sách luật | Chỉ xử lý tầng ứng dụng/DNS, không phân tích gói bắt tay TCP thô ở tầng giao vận |
 | Tường lửa mặc định (Windows Firewall / macOS pf) | Chặn thụ động các kết nối vào dựa trên luật cổng tĩnh | Không nhận diện hành vi rà quét theo chuỗi thời gian (nhiều cổng trong vài giây) và không cảnh báo tức thời cho người dùng |
-| Phần mềm bảo mật thương mại / NIDS (Snort, Suricata, Zeek) | Phân tích gói tin sâu bằng tập luật lớn trên máy chủ/gateway | Tiêu tốn hàng trăm MB đến hàng GB RAM, cấu hình phức tạp hoặc thu phí, không phù hợp chạy nền gọn nhẹ trên laptop |
+| Phần mềm bảo mật thương mại / NIDS (Snort, Suricata, Zeek) | Phân tích gói tin sâu bằng tập luật lớn trên máy chủ/gateway | Thiết kế cho máy chủ hoặc gateway, cần cấu hình và cập nhật tập luật (một số sản phẩm thu phí); không nhắm tới việc chạy nền trên laptop cá nhân |
 | **EdgeGuard NIDS (Đề xuất)** | **Bắt gói tại card Wi-Fi, suy luận luồng hai chiều bằng 1D-CNN INT8 trên CPU** | **100% ngoại tuyến, nhận diện hành vi rà quét và cảnh báo tức thời; phần lõi AI chỉ tăng thêm 6,5 MB RAM** |
 
 Xuất phát từ **ràng buộc vật lý của bài toán**, nhóm lựa chọn tư duy **"Thiết bị biên dùng chung" (Laptop-as-an-Edge-Device)** thay vì dùng bo mạch rời (Raspberry Pi, ESP32). Ở không gian công cộng như quán cà phê hay sân bay, người dùng không có quyền gắn thiết bị trung gian vào hạ tầng router của quán để giám sát lưu lượng. Việc biến chính laptop thành một hệ thống nhúng hoàn chỉnh theo vòng lặp **Cảm biến (card Wi-Fi có sẵn) -> Xử lý (mô hình 1D-CNN INT8 đơn luồng trên CPU, phần trọng số nặng 7.868 byte nằm gọn trong bộ nhớ đệm L1) -> Chấp hành (cảnh báo khay hệ thống + luật tường lửa)** giúp triển khai trực tiếp tại nơi cần bảo vệ với chi phí phần cứng bằng 0. Đổi lại, bài toán tài nguyên trên thiết bị *dùng chung* còn khắt khe hơn thiết bị nhúng chuyên dụng: ứng dụng phải nhường CPU và RAM cho công việc hằng ngày của người dùng mà vẫn giữ độ trễ phản hồi thời gian thực.
@@ -357,9 +358,9 @@ Bảng 4.2: Độ trễ suy luận một luồng (batch 1, ONNX Runtime CPU đơ
 
 - Độ trễ trung bình của INT8 bằng khoảng 1 - 3% ngân sách 2,0 ms; ngay cả lượt chậm nhất (626 µs trên máy 1) vẫn dưới ngưỡng. Thông lượng suy luận thô trên máy 2 là 91.241 luồng/s (FP32) và 49.092 luồng/s (INT8); tính cả bước trích đặc trưng là 42.123 và 36.390 luồng/s.
 - INT8 chậm hơn FP32 khoảng 1,7 - 1,9 lần trên cả hai máy, nhất quán với phân tích đồ thị ở mục 3.3.5.
-- **Bộ nhớ (tách bạch lõi AI và lớp vỏ ứng dụng):** phần lõi mô hình và ONNX Runtime chỉ tiêu tốn thêm 6,12 MB (FP32) và 6,50 MB (INT8) trên máy 2, hoặc 5,55 - 6,09 MB qua 5 lần đo trên máy 1, đạt chuẩn ≤ 10 MB của đề cương. Mức 86,3 MB RSS của cả tiến trình đo ở chế độ dòng lệnh, không nạp giao diện PySide6; phần lớn là trình thông dịch Python và các thư viện được nạp (NumPy, ONNX Runtime, Scapy, psutil). Đây là đánh đổi của giai đoạn nguyên mẫu viết bằng Python; viết lại vòng xử lý bằng C++ hoặc Rust có thể giảm phần này (mục 5.2).
+- **Bộ nhớ (tách bạch lõi AI và lớp vỏ ứng dụng):** phần lõi mô hình và ONNX Runtime chỉ tiêu tốn thêm 6,12 MB (FP32) và 6,50 MB (INT8) trên máy 2, hoặc 5,55 - 6,09 MB qua 5 lần đo trên máy 1, đạt chuẩn ≤ 10 MB của đề cương. Mức này phụ thuộc hệ điều hành: trên máy Linux của CI (GitHub Actions `ubuntu-latest`, Python 3.11), test `test_int8_native_rss_delta_under_budget` vượt ngưỡng 2 trong 59 lần chạy từ 24/11 tới 02/12/2026 (10,68 MB ở run `45943564450`, 10,55 MB ở run `46699091342`), nên trên Linux phần mô hình nằm sát ngưỡng 10 MB. Mức 86,3 MB RSS của cả tiến trình đo ở chế độ dòng lệnh, không nạp giao diện PySide6; phần lớn là trình thông dịch Python và các thư viện được nạp (NumPy, ONNX Runtime, Scapy, psutil). Đây là đánh đổi của giai đoạn nguyên mẫu viết bằng Python; viết lại vòng xử lý bằng C++ hoặc Rust có thể giảm phần này (mục 5.2).
 - **Chịu tải:** bơm 10.000 gói/s, hàng đợi 500 gói nhận được 7.329 gói/s, bỏ 3.127/5.000 gói (62,54%) theo chính sách bỏ gói cũ nhất; chương trình không dừng, RAM tăng thêm 0,08 MB, CPU đỉnh 5,8%.
-- **CPU khi chạy thật:** chạy ứng dụng ở chế độ dòng lệnh với mô hình INT8 và lưu lượng mô phỏng 78,1 gói/s (khoảng 38 luồng được phân loại mỗi giây) trong 60 s trên máy 1: CPU trung bình 2,35% của một luồng xử lý (lần đo lại 2,29%), tương ứng 0,20% toàn máy 12 luồng. Tiêu chí < 1,5% **không đạt** nếu tính theo một luồng xử lý, đạt nếu tính trên toàn máy. CPU tăng theo số luồng được phân loại, khoảng 0,6 ms cho mỗi luồng gồm trích đặc trưng, chuẩn hóa và suy luận.
+- **CPU khi chạy thật:** chạy ứng dụng ở chế độ dòng lệnh với mô hình INT8 và lưu lượng mô phỏng 78,1 gói/s (khoảng 38 luồng được phân loại mỗi giây) trong 60 s trên máy 1: CPU trung bình 2,35% của một luồng xử lý, tương ứng 0,20% toàn máy 12 luồng. Tiêu chí < 1,5% **không đạt** nếu tính theo một luồng xử lý, đạt nếu tính trên toàn máy. CPU tăng theo số luồng được phân loại, khoảng 0,6 ms cho mỗi luồng gồm trích đặc trưng, chuẩn hóa và suy luận.
 
 Hình 4.5 đặt các số đo cạnh giới hạn của học phần để thấy phần ngân sách đã dùng.
 
@@ -404,7 +405,7 @@ Biểu mẫu yêu cầu đánh giá mức tiêu thụ năng lượng. Nhóm chư
 
 ### 4.3.6. Kiểm thử tự động
 
-Bộ kiểm thử có 253 mục: 250 đạt, 2 bỏ qua (do điều kiện môi trường hệ điều hành hoặc thiếu CSV CIC-IDS2017 gốc trong `tmp/`), 1 xfail (giới hạn RTT ở 10 ms trong `test_flow_classification_e2e.py`). Bộ kiểm định `verify_final.py` đạt cả 7 tầng: cấu trúc thư mục, tệp bắt buộc, thông tin nhóm, liên kết tài liệu, chạy test, đóng gói hồ sơ nộp và đối chiếu tiến độ với tệp thực tế. Các test đối chiếu `empirical_benchmark_report.md` với các tệp JSON; số liệu trong báo cáo đồ án này được chép từ các tệp JSON và notebook, chưa có test tự động đối chiếu.
+Bộ kiểm thử có 253 mục: 250 đạt, 2 bỏ qua trên Windows (2 test chỉ chạy được trên Unix; thiếu CSV CIC-IDS2017 gốc trong `tmp/` thì thêm 2 test cần tập mở rộng bị bỏ qua), 1 xfail (giới hạn RTT ở 10 ms trong `test_flow_classification_e2e.py`). Bộ kiểm định `verify_final.py` đạt cả 7 tầng: cấu trúc thư mục, tệp bắt buộc, thông tin nhóm, liên kết tài liệu, chạy test, đóng gói hồ sơ nộp và đối chiếu tiến độ với tệp thực tế. Các test đối chiếu `empirical_benchmark_report.md` với các tệp JSON; số liệu trong báo cáo đồ án này được chép từ các tệp JSON và notebook, chưa có test tự động đối chiếu.
 
 ### 4.3.7. So sánh với nghiên cứu liên quan
 
@@ -433,7 +434,7 @@ Bảng 5.1: Đối chiếu kết quả với mục tiêu
 | FP32: accuracy và F1 ≥ 98% trên tập cân bằng | 98,50% và 0,9851 trên 400 mẫu holdout | Đạt |
 | INT8: nén khoảng 3 - 4 lần, suy giảm độ chính xác < 1% | Trọng số giảm 3,86 lần (7.868 byte); tệp ONNX giảm 2,03 lần (15,61 KB); F1 giảm 0,02 điểm phần trăm | Đạt phần trọng số và độ chính xác; tệp ONNX lớn hơn dự kiến |
 | Độ trễ < 2,0 ms (đề cương < 1,5 ms), thông lượng > 800 luồng/s | 20 - 52 µs mỗi luồng; lượt chậm nhất 0,63 ms; 49.092 luồng/s | Đạt |
-| RAM ≤ 10 MB khi chạy nền | Phần lõi mô hình + ONNX Runtime tăng thêm 6,5 MB; cả tiến trình Python ở chế độ dòng lệnh chiếm 86,3 MB RSS | Đạt cho phần lõi AI (≤ 10 MB); không đạt nếu tính cả tiến trình |
+| RAM ≤ 10 MB khi chạy nền | Phần lõi mô hình + ONNX Runtime tăng thêm 5,6 - 6,5 MB trên Windows và macOS, vượt 10 MB ở 2/59 lần chạy CI trên Linux; cả tiến trình Python ở chế độ dòng lệnh chiếm 86,3 MB RSS | Đạt cho phần lõi AI trên Windows và macOS, sát ngưỡng trên Linux; không đạt nếu tính cả tiến trình |
 | CPU < 1,5% khi giám sát nền | 2,35% một luồng xử lý, 0,20% toàn máy (mô phỏng 38 luồng/s) | Không đạt theo một luồng xử lý |
 | Khay hệ thống và popup cảnh báo < 3 s | Ba trạng thái an toàn, giám sát, cảnh báo; cảnh báo sau 0,065 s ở RTT ≤ 5 ms (kiểm thử phát lại) | Đạt |
 | Kiểm thử quét `nmap` thật từ máy khác cùng mạng Wi-Fi | Quét từ Windows 11 sang MacBook Pro qua Wi-Fi (`en0`, INT8, 3 cổng mở): 3 đợt quét, 137 luồng bị gắn nhãn quét cổng, đủ 24/24 cổng, 10 cảnh báo đúng IP máy tấn công (`real_nmap_test_macos.json`); chưa lưu lệnh `nmap` và RTT | Đạt với RTT chưa đo |
