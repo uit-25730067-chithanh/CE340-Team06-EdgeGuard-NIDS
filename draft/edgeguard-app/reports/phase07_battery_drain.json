@@ -1,0 +1,148 @@
+{
+  "runs": {
+    "baseline": [
+      {
+        "command": null,
+        "duration_sec": 2700,
+        "interval_sec": 10,
+        "warmup_sec": 60.0,
+        "platform": "Windows 11",
+        "python": "3.12.10",
+        "started": "2026-12-02 22:21:29",
+        "samples": 264,
+        "excluded_on_ac": 0,
+        "measured_sec": 2639.9,
+        "discharge_mw": {
+          "mean": 8258.9,
+          "median": 7898.0,
+          "min": 7313,
+          "max": 15964
+        },
+        "capacity_used_mwh": 6550,
+        "average_power_mw_from_capacity": 8932.2
+      },
+      {
+        "command": null,
+        "duration_sec": 2700,
+        "interval_sec": 10,
+        "warmup_sec": 60.0,
+        "platform": "Windows 11",
+        "python": "3.12.10",
+        "started": "2026-12-02 23:51:39",
+        "samples": 264,
+        "excluded_on_ac": 0,
+        "measured_sec": 2639.7,
+        "discharge_mw": {
+          "mean": 8358.6,
+          "median": 7663.5,
+          "min": 7235,
+          "max": 14440
+        },
+        "capacity_used_mwh": 6240,
+        "average_power_mw_from_capacity": 8510.1
+      }
+    ],
+    "edgeguard": [
+      {
+        "command": "main.py --cli --simulate --mode int8 --quiet",
+        "duration_sec": 2700,
+        "interval_sec": 10,
+        "warmup_sec": 60.0,
+        "platform": "Windows 11",
+        "python": "3.12.10",
+        "started": "2026-12-02 23:06:31",
+        "samples": 265,
+        "excluded_on_ac": 0,
+        "measured_sec": 2646.5,
+        "discharge_mw": {
+          "mean": 8691.5,
+          "median": 7973,
+          "min": 7456,
+          "max": 15511
+        },
+        "capacity_used_mwh": 6620,
+        "average_power_mw_from_capacity": 9005.0
+      },
+      {
+        "command": "main.py --cli --simulate --mode int8 --quiet",
+        "duration_sec": 2700,
+        "interval_sec": 10,
+        "warmup_sec": 60.0,
+        "platform": "Windows 11",
+        "python": "3.12.10",
+        "started": "2026-12-03 00:36:41",
+        "samples": 264,
+        "excluded_on_ac": 0,
+        "measured_sec": 2639.7,
+        "discharge_mw": {
+          "mean": 8701.3,
+          "median": 7777.0,
+          "min": 7291,
+          "max": 15597
+        },
+        "capacity_used_mwh": 6490,
+        "average_power_mw_from_capacity": 8850.9
+      }
+    ]
+  },
+  "comparison": {
+    "runs": {
+      "baseline": 2,
+      "edgeguard": 2
+    },
+    "by_estimator": {
+      "mean_discharge": {
+        "baseline_mw": 8308.8,
+        "edgeguard_mw": 8696.4,
+        "range_mw": {
+          "baseline": [
+            8258.9,
+            8358.6
+          ],
+          "edgeguard": [
+            8691.5,
+            8701.3
+          ]
+        },
+        "extra_power_mw": 387.6,
+        "extra_power_pct": 4.67,
+        "pairs_edgeguard_higher": "2/2"
+      },
+      "median_discharge": {
+        "baseline_mw": 7780.8,
+        "edgeguard_mw": 7875.0,
+        "range_mw": {
+          "baseline": [
+            7663.5,
+            7898.0
+          ],
+          "edgeguard": [
+            7777.0,
+            7973
+          ]
+        },
+        "extra_power_mw": 94.2,
+        "extra_power_pct": 1.21,
+        "pairs_edgeguard_higher": "2/2"
+      },
+      "capacity": {
+        "baseline_mw": 8721.2,
+        "edgeguard_mw": 8928.0,
+        "range_mw": {
+          "baseline": [
+            8510.1,
+            8932.2
+          ],
+          "edgeguard": [
+            8850.9,
+            9005.0
+          ]
+        },
+        "extra_power_mw": 206.8,
+        "extra_power_pct": 2.37,
+        "pairs_edgeguard_higher": "2/2"
+      }
+    }
+  },
+  "note": "Windows root/wmi:BatteryStatus; same reader process in both runs; on battery, constant brightness, no other user activity"
+}
