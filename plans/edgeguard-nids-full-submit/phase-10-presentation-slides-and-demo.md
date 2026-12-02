@@ -4,7 +4,7 @@ title: "Thiết Kế Slide Thuyết Trình & Video Demo 5 Phút"
 status: planned
 priority: P1
 effort: "8h"
-sprint: "Sprint 4 (08/12/2026 - 12/12/2026 | Tuần 8)"
+sprint: "Sprint 4 (01/12/2026 - 08/12/2026 | Tuần 7, báo cáo đợt 1 ngày 09/12/2026)"
 owner: "Bùi Thị Mỷ Cẩm (lead) & Đặng Chí Thanh"
 dependencies: ["09"]
 ---
@@ -37,7 +37,7 @@ dependencies: ["09"]
 Theo đề cương môn học của ThS. Phan Đình Duy, nhóm sinh viên phải báo cáo bảo vệ đề tài trực tiếp trước lớp trong thời lượng **15 phút thuyết trình + 5 phút hỏi đáp/demo**. Slide và video demo đóng vai trò then chốt trong việc truyền tải các đóng góp kỹ thuật về tối ưu hóa mô hình AI biên.
 
 ### 2.2. Mục tiêu kỹ thuật
-- **Bộ Slide PowerPoint:** 18 - 20 slide chuẩn 16:9, bố cục mạch lạc, tích hợp đầy đủ số liệu đo đạc thực nghiệm.
+- **Bộ Slide PowerPoint:** khoảng 20 slide chuẩn 16:9 theo biểu mẫu `docs/templates/5_mau_slide_bao_cao.pptx` (dàn ý ở mục 5 của `plans/20261201-cam-report-and-slides/plan.md`; thuyết trình 15 phút và 5 phút hỏi đáp), bố cục mạch lạc, tích hợp đầy đủ số liệu đo đạc thực nghiệm.
 - **Video Demo 5 phút:** Video chất lượng cao 1080p, âm thanh thuyết minh rõ ràng, minh chứng mô hình chạy on-device không cần Internet và không cần GPU.
 
 ---
@@ -47,9 +47,7 @@ Theo đề cương môn học của ThS. Phan Đình Duy, nhóm sinh viên phả
 ```text
 draft/edgeguard-app/
 ├── slides/
-│   ├── README.md                        # Hướng dẫn sinh bộ slide PPTX
-│   ├── generate_slides.js               # Script PptxGenJS sinh slide 16:9 chuẩn UIT
-│   └── presentation.pptx                # Tệp slide thuyết trình PowerPoint 16:9 (khi sinh)
+│   └── README.md                        # Hướng dẫn sinh bộ slide (python-pptx điền biểu mẫu giảng viên, xuất docs/CE340_Slide_bao_cao.pptx)
 └── reports/
     ├── demo_script_5min.md              # Kịch bản chi tiết video demo 5 phút
     └── video/                           # Thư mục lưu video demo nghiệm thu
@@ -60,13 +58,8 @@ draft/edgeguard-app/
 
 ## 4. CÁC BƯỚC TRIỂN KHAI & COMMAND LINE (IMPLEMENTATION STEPS)
 
-### Bước 1: Khởi Tạo Bộ Khung Slide Thuyết Trình Chuẩn UIT (PptxGenJS)
-Sử dụng script Node.js với `pptxgenjs` để sinh slide PowerPoint 16:9 tự động xuất ra `slides/presentation.pptx`:
-```bash
-cd draft/edgeguard-app/slides
-npm install pptxgenjs --no-save
-node generate_slides.js
-```
+### Bước 1: Điền Biểu Mẫu Slide Của Giảng Viên (python-pptx)
+Dùng `python-pptx` điền biểu mẫu `docs/templates/5_mau_slide_bao_cao.pptx` theo dàn ý ở mục 5 của `plans/20261201-cam-report-and-slides/plan.md`, xuất `docs/CE340_Slide_bao_cao.pptx` (mục 6 của kế hoạch đó). Script sinh slide chưa được viết; hướng PptxGenJS ghi trước đây không được triển khai.
 
 ### Bước 2: Soạn Thảo Kịch Bản Video Demo Chia Đôi Màn Hình
 Kiểm tra kịch bản demo tại `draft/edgeguard-app/reports/demo_script_5min.md`:
@@ -97,7 +90,7 @@ head -n 25 draft/edgeguard-app/reports/demo_script_5min.md 2>/dev/null || echo "
 
 | Tiêu chí | Ngưỡng cam kết | Kết quả dự kiến | Đánh giá |
 | :--- | :---: | :---: | :---: |
-| **Quy mô bộ Slide** | 18 - 20 slide | 18 slide hoàn chỉnh | 🔲 PENDING |
+| **Quy mô bộ Slide** | khoảng 20 slide | theo dàn ý mục 5 của kế hoạch báo cáo và slide | 🔲 PENDING |
 | **Tỷ lệ khung hình** | Chuẩn 16:9 Widescreen | 13.333 x 7.5 inches | 🔲 PENDING |
 | **Thời lượng video demo** | 4:30 - 5:30 phút | ~5:00 phút | 🔲 PENDING |
 | **Độ phân giải video** | Tối thiểu 1080p Full HD | 1920x1080 @ 60fps | 🔲 PENDING |
@@ -107,7 +100,7 @@ head -n 25 draft/edgeguard-app/reports/demo_script_5min.md 2>/dev/null || echo "
 
 ## 7. BẰNG CHỨNG THỰC NGHIỆM (EVIDENCE SECTION)
 
-Dàn ý 18 slide thuyết trình chính thức:
+Dàn ý chính thức nằm ở mục 5 của `plans/20261201-cam-report-and-slides/plan.md`. Dàn ý 18 slide dưới đây là bản dự kiến ban đầu, giữ lại để đối chiếu:
 ```text
 CẤU TRÚC 18 SLIDE THUYẾT TRÌNH BẢO VỆ ĐỒ ÁN CE340
   Slide 01: Trang bìa (EdgeGuard NIDS - CE340 - GVHD ThS. Phan Đình Duy)
@@ -134,6 +127,6 @@ CẤU TRÚC 18 SLIDE THUYẾT TRÌNH BẢO VỆ ĐỒ ÁN CE340
 
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
-> 🔲 **KẾ HOẠCH BÀN GIAO (14/12/2026):**
-> 1. **Mục tiêu phase:** Hoàn thành bộ slide thuyết trình 18 slide 16:9 và video demo 5 phút chia đôi màn hình trước thềm buổi báo cáo nghiệm thu trước lớp.
+> 🔲 **KẾ HOẠCH BÀN GIAO (08/12/2026):**
+> 1. **Mục tiêu phase:** Hoàn thành bộ slide thuyết trình khoảng 20 slide 16:9 và video demo 5 phút chia đôi màn hình trước thềm buổi báo cáo nghiệm thu trước lớp.
 > 2. **Chỉ dẫn cho Agent tiếp theo:** Sau khi hoàn thành Phase 10, tiến hành kích hoạt **Phase 11: Đóng Gói Hồ Sơ Nghiệm Thu & Kiểm Toán Nộp Bài**, chạy script `build_submit_package.py` xuất tệp zip cuối cùng `submit/25730067_25730013.zip` và hoàn tất hồ sơ nộp bài.

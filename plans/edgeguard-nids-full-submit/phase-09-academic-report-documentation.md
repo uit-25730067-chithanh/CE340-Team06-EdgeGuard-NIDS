@@ -4,8 +4,8 @@ title: "Biên Soạn Báo Cáo Học Thuật Chuẩn Word UIT"
 status: not-started
 priority: P1
 effort: "10h"
-sprint: "Sprint 4 (03/12/2026 - 09/12/2026 | Tuần 7)"
-owner: "Đặng Chí Thanh (lead) & Bùi Thị Mỷ Cẩm"
+sprint: "Sprint 4 (01/12/2026 - 08/12/2026 | Tuần 7)"
+owner: "Bùi Thị Mỷ Cẩm (lead) & Đặng Chí Thanh"
 dependencies: ["08"]
 ---
 
@@ -13,6 +13,7 @@ dependencies: ["08"]
 
 > **Thuộc kế hoạch tổng thể:** [plan.md](./plan.md)  
 > **Phase trước:** [Phase 08: Kiểm Thử Tự Động (Pytest) & Bộ Kiểm Định 7 Tầng Repo](./phase-08-automated-testing-and-verification.md)  
+> **Kế hoạch chi tiết (dàn ý, hình, lịch):** [`plans/20261201-cam-report-and-slides/plan.md`](../20261201-cam-report-and-slides/plan.md)  
 > **Phase tiếp theo:** [Phase 10: Thiết Kế Slide Thuyết Trình & Video Demo 5 Phút](./phase-10-presentation-slides-and-demo.md)  
 > **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - UIT ĐHQG-HCM  
 > **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  
@@ -26,8 +27,8 @@ dependencies: ["08"]
 
 | Thành viên | Vai trò | Trách nhiệm chính trong Phase 09 | Tỷ trọng đóng góp |
 | :--- | :--- | :--- | :---: |
-| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Thiết lập khung tài liệu học thuật theo tiêu chuẩn xuất bản UIT bằng kỹ năng `uit:academic-report`.<br>- Cấu hình bìa trang chuẩn học thuật: Khung viền đơn thanh lịch (1pt Deep Navy `#0C2340`), header đại học 3 cấp, bảng thông tin sinh viên và GVHD ThS. Phan Đình Duy.<br>- Biên soạn Chương 1 (Tổng quan & Tính cấp thiết của Edge AI) và Chương 2 (Kiến trúc hệ thống 5 tầng, Scapy Sniffer & Ring Buffer). | 50% |
-| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Biên soạn Chương 3 (Tối ưu hóa mô hình AI: Lượng tử hóa INT8 trên ONNX Runtime CPU) và Chương 4 (Thực nghiệm đối chứng định lượng: Latency, RAM, CPU, Throughput).<br>- Chèn các bảng số liệu benchmark và biểu đồ trực quan (`feature_importance_top15.png`, `confusion_matrix_15_features.png`).<br>- Soạn thảo kết luận, hướng phát triển tương lai và danh mục tài liệu tham khảo chính thống. | 50% |
+| **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Viết hoặc duyệt mục 3.2 (đường đi gói tin từ card mạng qua Npcap/BPF), phần sniffer và giao diện của mục 3.3, mục 4.2 (kết quả triển khai, ảnh chụp, gói cài đặt).<br>- Bổ sung thông số phần cứng và ảnh chụp trên máy Mac; review toàn văn trước khi nộp. | 50% |
+| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Soạn toàn văn 5 chương theo biểu mẫu `docs/templates/4_mau_bao_cao_do_an.docx` (phân công Tuần 7 trong `docs/academic/2-ke-hoach-thuc-hien.md`).<br>- Sinh hình và sơ đồ từ JSON (`make_report_figures.py`, `make_report_diagrams.py`), viết script điền biểu mẫu Word, đối chiếu mọi số liệu với `reports/*.json`. | 50% |
 
 ---
 
@@ -41,7 +42,7 @@ Theo quy chế làm việc tối cao `.agents/rules/work-rules.md`, báo cáo ng
 4. **Tuyệt đối cấm Agent tự ý xuất / chuyển đổi sang PDF:** Việc xuất bản PDF là trách nhiệm và công việc độc quyền của **USER**. Sản phẩm bàn giao của Agent chỉ bao gồm tệp Markdown (`.md`), sơ đồ vector và tệp Word (`.docx`).
 
 ### 2.2. Mục tiêu kỹ thuật
-- Dung lượng báo cáo: **≥ 20 trang** nội dung kỹ thuật chuyên sâu.
+- Dung lượng báo cáo: **30 - 70 trang** theo biểu mẫu (mục tiêu khoảng 40 - 45 trang).
 - Tích hợp đầy đủ các số liệu benchmark thực nghiệm thu được từ Phase 07.
 
 ---
@@ -49,15 +50,13 @@ Theo quy chế làm việc tối cao `.agents/rules/work-rules.md`, báo cáo ng
 ## 3. CẤU TRÚC TỆP TRỌNG TÂM (CORE FILE STRUCTURE)
 
 ```text
+docs/
+├── academic/4-bao-cao-do-an.md          # Bản nguồn Markdown của báo cáo
+└── CE340_Bao_cao_do_an.docx             # Tệp Word chính thức (build_submit_package.py tìm đúng đường dẫn này)
 draft/edgeguard-app/
-└── reports/
-    ├── EdgeGuard_NIDS_Final_Report.docx # Tệp báo cáo Word chính thức
-    ├── figures/                         # Hình ảnh và biểu đồ minh họa
-    │   ├── cover_banner_report.png
-    │   ├── feature_importance_top15.png
-    │   ├── confusion_matrix_15_features.png
-    │   └── feature_extraction_latency_comparison.png
-    └── bibliography.bib                 # Danh mục tài liệu trích dẫn IEEE
+├── scripts/make_report_figures.py       # Biểu đồ sinh từ reports/*.json
+├── scripts/make_report_diagrams.py      # Sơ đồ kiến trúc, phần cứng, lưu đồ
+└── reports/figures/                     # Hình dùng trong báo cáo
 ```
 
 ---
@@ -79,7 +78,7 @@ print('python-docx engine initialized successfully!')
 ```bash
 python3 -c "
 import os
-report_path = 'reports/EdgeGuard_NIDS_Final_Report.docx'
+report_path = '../../docs/CE340_Bao_cao_do_an.docx'
 if os.path.exists(report_path):
     print(f'Báo cáo đã tạo: {report_path} ({os.path.getsize(report_path)/1024:.1f} KB)')
 else:
@@ -95,7 +94,7 @@ else:
 - [ ] Thiết lập trang bìa chuẩn UIT không chèn ảnh logo, viền đơn Navy thanh lịch.
 - [ ] Tích hợp mục lục tự động Native Word TOC với dot-leader.
 - [ ] Cấu hình typography 100% Black (#000000), Times New Roman 13pt.
-- [ ] Hoàn thiện nội dung chi tiết 20 trang kèm trích dẫn tài liệu IEEE.
+- [ ] Hoàn thiện nội dung 30 - 70 trang kèm trích dẫn tài liệu IEEE.
 - [ ] Nhúng toàn bộ 4 biểu đồ benchmark thực nghiệm từ `reports/figures/`.
 - [ ] Tuân thủ quy định: Không chạy bất kỳ script nào để convert sang PDF (trách nhiệm của User).
 
@@ -105,7 +104,7 @@ else:
 
 | Tiêu chí | Ngưỡng cam kết | Kết quả dự kiến | Đánh giá |
 | :--- | :---: | :---: | :---: |
-| **Độ dài báo cáo** | ≥ 20 trang | **≥ 20 trang** | 🔲 PENDING |
+| **Độ dài báo cáo** | 30 - 70 trang | **khoảng 40 - 45 trang** | 🔲 PENDING |
 | **Quy chuẩn Font chữ** | Times New Roman 13pt, giãn dòng 1.3 | Tuân thủ 100% trong template | 🔲 PENDING |
 | **Màu chữ văn bản** | 100% Black (`#000000`) | Tuân thủ 100% | 🔲 PENDING |
 | **Bảng số liệu thực nghiệm** | Đầy đủ 4 chỉ số (Latency, RAM, CPU, Throughput) | Dữ liệu đo đạc thực từ Phase 07 | 🔲 PENDING |
@@ -115,7 +114,7 @@ else:
 
 ## 7. BẰNG CHỨNG THỰC NGHIỆM (EVIDENCE SECTION)
 
-Cấu trúc đề cương 5 chương của báo cáo học thuật chuẩn UIT:
+Dàn ý chính thức theo biểu mẫu giảng viên nằm ở mục 3 của `plans/20261201-cam-report-and-slides/plan.md` (Chương 1 Tổng quan, 2 Cơ sở lý thuyết, 3 Phân tích và thiết kế hệ thống, 4 Kết quả thực nghiệm, 5 Kết luận). Khung dưới đây là bản dự kiến ban đầu, giữ lại để đối chiếu:
 ```text
 BÁO CÁO NGHIỆM THU ĐỒ ÁN CE340: EDGEGUARD NIDS
   Trang bìa: Đại học Quốc gia TP.HCM - Trường ĐH CNTT - Khoa Kỹ thuật Máy tính
@@ -145,6 +144,6 @@ BÁO CÁO NGHIỆM THU ĐỒ ÁN CE340: EDGEGUARD NIDS
 
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
-> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 4 - 03/12/2026 - 10/12/2026):**
-> 1. **Mục tiêu phase:** Biên soạn cuốn báo cáo học thuật đồ án CE340 chuẩn Word (.docx ≥ 20 trang), Times New Roman 13pt, 100% màu chữ đen (#000000), nhúng biểu đồ và số liệu thực nghiệm.
+> 🔲 **KẾ HOẠCH BÀN GIAO (Sprint 4 - 01/12/2026 - 08/12/2026):**
+> 1. **Mục tiêu phase:** Biên soạn cuốn báo cáo học thuật đồ án CE340 chuẩn Word (.docx 30 - 70 trang, `docs/CE340_Bao_cao_do_an.docx`), Times New Roman 13pt, 100% màu chữ đen (#000000), nhúng biểu đồ và số liệu thực nghiệm.
 > 2. **Chỉ dẫn cho Agent tiếp theo:** Kích hoạt Phase 09 khi bước sang Sprint 4 sau khi Phase 08 hoàn thành; tuân thủ nghiêm ngặt quy chế không xuất file PDF trước khi chuyển giao sang Phase 10.

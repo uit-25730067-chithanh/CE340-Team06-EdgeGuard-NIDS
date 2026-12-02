@@ -37,7 +37,7 @@ Nhóm hoạt động theo cơ chế phối hợp chéo linh hoạt (50% - 50% Fl
 | **1** | `1_mau_de_cuong_chi_tiet.docx` | **1-de-cuong-chi-tiet.md** | **Đặng Chí Thanh** | Bùi Thị Mỷ Cẩm | Đề cương chi tiết 7 mục chuẩn UIT: Scope đề tài, tối thiểu 4 tài liệu tham khảo IEEE, mục tiêu 2 cấp độ và sơ đồ kiến trúc. |
 | **2** | `2_ke_hoach_thuc_hien.xlsx` | **2-ke-hoach-thuc-hien.md** | **Đặng Chí Thanh** | Bùi Thị Mỷ Cẩm | Kế hoạch thực hiện 7 tuần, phân bổ công việc theo tuần và đồng bộ trạng thái nghiệm thu. |
 | **3** | `3_mau_bao_cao_tuan.docx` | **3-mau-bao-cao-tuan.md** | **Bùi Thị Mỷ Cẩm** | Đặng Chí Thanh | Báo cáo tiến độ tuần định kỳ nộp thứ Bảy hàng tuần lên Google Drive Nhóm 6, kèm log thực nghiệm. |
-| **4** | `4_mau_bao_cao_do_an.docx` | **4-bao-cao-do-an.md** | **Đặng Chí Thanh** (Lead) | Bùi Thị Mỷ Cẩm (Co-lead) | Cuốn báo cáo đồ án 5 chương chuẩn UIT (độ dài 30 - 70 trang), 100% Black typography, số liệu khớp Phase 07. |
+| **4** | `4_mau_bao_cao_do_an.docx` | **4-bao-cao-do-an.md** | **Bùi Thị Mỷ Cẩm** (Lead) | Đặng Chí Thanh (Co-lead) | Cuốn báo cáo đồ án 5 chương chuẩn UIT (độ dài 30 - 70 trang), 100% Black typography, số liệu khớp Phase 07. |
 | **5** | `5_mau_slide_bao_cao.pptx` | **5-slide-bao-cao.md** | **Bùi Thị Mỷ Cẩm** (Lead) | Đặng Chí Thanh (Co-lead) | Kịch bản Slide 16:9 thuyết trình 10 phút bảo vệ, cấu trúc 5 phần cô đọng, công thức và hình vẽ minh họa. |
 
 ---

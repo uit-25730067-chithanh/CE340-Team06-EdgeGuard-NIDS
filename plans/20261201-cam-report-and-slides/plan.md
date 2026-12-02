@@ -3,8 +3,8 @@
 - **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340.G12.LT.TTNT), GVHD ThS. Phan Đình Duy
 - **Nhóm:** Đặng Chí Thanh (25730067), Bùi Thị Mỷ Cẩm (25730013)
 - **Hạn:** hoàn tất mọi sản phẩm trước 08/12/2026; báo cáo trước lớp đợt 1 ngày 09/12/2026
-- **Lập ngày:** 01/12/2026, trạng thái: chờ nhóm duyệt
-- **Thay thế:** phần dung lượng và phân chương của `plans/edgeguard-nids-full-submit/phase-09-academic-report-documentation.md` (ghi ≥ 20 trang) và `plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-03-final-thesis-report-uit.md` (khung chương khác biểu mẫu). Kế hoạch này theo đúng biểu mẫu của giảng viên và mức 30 - 70 trang.
+- **Lập ngày:** 01/12/2026, cập nhật 02/12/2026. **Trạng thái:** đang thực hiện; bản nháp Markdown của báo cáo nằm ở PR #43, các điểm ở mục 8 chỉ chốt khi nhóm quyết định.
+- **Thay thế:** phân công, dung lượng, phân chương và tệp đầu ra của `plans/edgeguard-nids-full-submit/phase-09-academic-report-documentation.md` (ghi ≥ 20 trang) và `plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-03-final-thesis-report-uit.md` (khung chương khác biểu mẫu). Kế hoạch này theo đúng biểu mẫu của giảng viên, mức 30 - 70 trang và phân công Tuần 7 trong kế hoạch thực hiện đã nộp (`docs/academic/2-ke-hoach-thuc-hien.md`: Cẩm báo cáo Word và slide, Thanh benchmark và đóng gói); hai tệp trên và `plans/edgeguard-nids-full-submit/phase-10-presentation-slides-and-demo.md` đã được sửa theo.
 
 ---
 
@@ -16,7 +16,7 @@
 2. **Ràng buộc kiểu nhúng là ràng buộc chung sống:** ứng dụng chạy nền cùng trình duyệt và công việc của người dùng, nên ngân sách không phải "chạy được" mà là "chiếm bao nhiêu": độ trễ < 2,0 ms, RAM tăng thêm ≤ 10 MB, CPU < 1,5%, suy giảm độ chính xác < 1%.
 3. **Mô hình thiết kế cho phần cứng hạn chế:** 13 đặc trưng, 7.602 tham số, khoảng 17,3 nghìn phép nhân cộng mỗi lần suy luận, trọng số 30,4 KB FP32 (`7.602 × 4` byte trọng số thô; tệp ONNX là 31,66 KB) và 7,9 KB INT8 (vừa bộ nhớ đệm L1 dữ liệu 32 - 48 KB của một nhân CPU trên máy 1; về kích thước cũng vừa flash của vi điều khiển trong tài liệu [4], nhưng nhóm chưa triển khai trên vi điều khiển).
 4. **Tối ưu và đo trên thiết bị thật, kể cả kết quả không như kỳ vọng:** INT8 giảm trọng số 3,86 lần nhưng chậm hơn FP32 khoảng 1,7 - 1,9 lần vì đồ thị INT8 động có 33 nút so với 11 nút (thêm `DynamicQuantizeLinear`, `ConvInteger`, `MatMulInteger`, `Cast`, `Mul`); với mô hình nhỏ, chi phí lượng tử hóa lúc chạy lấn át phần tính toán tiết kiệm được. Lượng tử hóa tĩnh QDQ nhanh hơn bản động (Phase 04). Đây là bài học nhúng đáng trình bày.
-5. **Hệ thống thời gian thực trọn vòng:** bắt gói, hàng đợi vòng giới hạn bộ nhớ (bỏ gói cũ nhất khi quá tải), trích đặc trưng, suy luận đơn luồng tất định, gom cảnh báo; cảnh báo trong 0,065 s; chịu tải 10.000 gói/s không tràn bộ nhớ.
+5. **Hệ thống thời gian thực trọn vòng:** bắt gói, hàng đợi vòng giới hạn bộ nhớ (bỏ gói cũ nhất khi quá tải), trích đặc trưng, suy luận đơn luồng tất định, gom cảnh báo; cảnh báo trong 0,065 s; khi dồn 10.000 gói/s, pipeline xử lý 7.329 gói/s, bỏ gói cũ nhất và không tràn bộ nhớ.
 
 Nguyên tắc trung thực: mọi số lấy từ file JSON trong `draft/edgeguard-app/reports/`; nêu rõ các điểm chưa đạt (CPU 2,35% một lõi, RAM tiến trình Python 86 MB so với phần mô hình 6 MB, F1 0,62 trên tập mở rộng do mất cân bằng 117:1, giới hạn RTT, chưa đo năng lượng trực tiếp).
 
@@ -59,7 +59,7 @@ Mục tiêu khoảng 40 - 45 trang (giới hạn 30 - 70). Phần trước Chư�
   - độ chính xác: holdout, tập mở rộng 108.611 luồng kèm khoảng tin cậy Wilson, so với cây quyết định và ngưỡng một đặc trưng, FP32 so với INT8, ngưỡng 0,70;
   - hiệu năng trên thiết bị thật: độ trễ P50, P95, P99, thông lượng, RAM tăng thêm, RSS tiến trình, CPU theo một lõi và toàn máy, chịu tải;
   - kiểm thử luồng phân loại đầu cuối: phát hiện quét, cảnh báo nhầm trước và sau khi sửa;
-  - giới hạn RTT và thí nghiệm bổ sung tăng cường RTT (`draft/edgeguard-app/reports/rtt_augmentation_experiment.json`, 3 cấu hình x 5 seed), không thay mô hình triển khai. Kết quả cần nêu: bản gốc seed 42 trùng mô hình đang triển khai (911 báo nhầm, 909 phát hiện đúng); chỉ đổi seed huấn luyện, tỷ lệ báo nhầm trên tập mở rộng đã dao động 0,81% - 1,68%; tăng cường giúp phát hiện dò cổng đóng ở RTT lớn ở đa số seed nhưng không ổn định và tăng báo nhầm; nguyên nhân khả dĩ là gói dò tổng hợp có cờ SYN = 1 trong khi PortScan của CIC-IDS2017 ghi SYN = 0 (lệch đã nêu ở Phase 03);
+  - giới hạn RTT và thí nghiệm bổ sung tăng cường RTT (`draft/edgeguard-app/reports/rtt_augmentation_experiment.json`, 3 cấu hình x 5 seed), không thay mô hình triển khai. Kết quả cần nêu: bản gốc seed 42 trùng mô hình đang triển khai (911 báo nhầm, 909 phát hiện đúng); chỉ đổi seed huấn luyện, tỷ lệ báo nhầm trên tập mở rộng đã dao động 0,81% - 1,68%; tăng cường giúp phát hiện dò cổng đóng ở RTT lớn ở đa số seed nhưng không ổn định và tăng báo nhầm; nguyên nhân chưa xác định, không phải do cờ SYN vì mô hình 13 đặc trưng đã bỏ hai đặc trưng đếm cờ (Phase 03); gói dò tổng hợp 1 gói mỗi chiều nằm ở vùng ít mẫu của dữ liệu quét cổng;
   - năng lượng: biểu mẫu yêu cầu; dùng thời gian CPU cho mỗi luồng làm đại lượng thay thế và ghi rõ chưa đo công suất trực tiếp (trừ khi nhóm chọn đo pin, xem mục 7);
   - kiểm thử tự động (253 mục: 250 đạt, 2 bỏ qua, 1 xfail) và bộ kiểm định 7 tầng; so sánh với nghiên cứu liên quan.
 
@@ -107,8 +107,8 @@ Khoảng 20 slide, mỗi slide khoảng 45 giây, nhiều hình ít chữ; slide
 
 ## 7. Lịch thực hiện
 
-- 01/12 - 02/12: duyệt kế hoạch; thí nghiệm tăng cường RTT; script hình; nháp Chương 3 và 4.
-- 03/12: Chương 1, 2, 5; sinh Word bản 1.
+- 01/12 (đã làm): thí nghiệm tăng cường RTT (PR #40); script hình và sơ đồ, bản nháp đủ 5 chương (PR #43).
+- 02/12 - 03/12: chốt số liệu của bản nháp sau khi PR #38 và PR #40 hợp nhất (sinh lại hình từ JSON trên nhánh chính); viết `scripts/generate_report_docx.py`, sinh Word bản 1.
 - 04/12: anh Thanh review phần sniffer, giao diện, đóng gói và bổ sung thông số máy Mac; slide bản 1.
 - 05/12: nộp báo cáo tuần 6; thử `nmap -sS` thật từ máy khác (đo RTT trước) và đo CPU khi bắt gói thật qua Npcap; bổ sung Chương 4; quay video demo.
 - 06/12: Word và slide bản cuối, tập thuyết trình theo phân vai.
@@ -117,8 +117,14 @@ Khoảng 20 slide, mỗi slide khoảng 45 giây, nhiều hình ít chữ; slide
 
 ## 8. Cần nhóm quyết định
 
-1. Phân công Phase 09: `plans/` ghi anh Thanh lead, kế hoạch thực hiện gửi giảng viên ghi Cẩm làm báo cáo Word và slide. Đề xuất: Cẩm soạn toàn văn, anh Thanh viết hoặc duyệt mục 3.2 (đường đi gói tin), 3.3 phần sniffer và giao diện, 4.2.
-2. Thông số và ảnh chụp màn hình máy Mac của anh Thanh.
-3. Năng lượng: chỉ dùng thời gian CPU làm đại lượng thay thế, hay đo thêm mức xả pin khi chạy và không chạy ứng dụng (khoảng 1 giờ mỗi lần đo).
-4. Demo trên lớp: phát video hay chạy trực tiếp; nếu chạy `nmap` thật cần kiểm tra RTT dưới 5 ms.
-5. Bìa biểu mẫu: dòng "CỬ NHÂN NGÀNH <TÊN NGÀNH>" và "TRUNG TÂM PHÁT TRIỂN CÔNG NGHỆ THÔNG TIN" cần điền theo thông tin chính thức của lớp.
+Đã thống nhất theo văn bản đã nộp:
+
+- Phân công Phase 09: theo kế hoạch thực hiện Tuần 7, Cẩm soạn toàn văn báo cáo Word và slide. Đề xuất anh Thanh viết hoặc duyệt mục 3.2 (đường đi gói tin), phần sniffer và giao diện của 3.3, mục 4.2; anh Thanh xác nhận khi review PR này.
+- Thời lượng thuyết trình (chốt ngày 02/12/2026): 15 phút trình bày và 5 phút hỏi đáp như mục 5; đề cương đã nộp (`docs/academic/1-de-cuong-chi-tiet.md`) ghi 10 phút bảo vệ.
+
+Còn mở (bản nháp ở PR #43 để trống hoặc ghi rõ "chưa thực hiện" ở đúng các chỗ này, không điền số giả định):
+
+1. Thông số và ảnh chụp màn hình máy Mac của anh Thanh (Bảng 3.2 của bản nháp).
+2. Năng lượng: chỉ dùng thời gian CPU làm đại lượng thay thế, hay đo thêm mức xả pin khi chạy và không chạy ứng dụng (khoảng 1 giờ mỗi lần đo).
+3. Demo trên lớp: phát video hay chạy trực tiếp; nếu chạy `nmap` thật cần kiểm tra RTT dưới 5 ms.
+4. Bìa biểu mẫu: dòng "CỬ NHÂN NGÀNH <TÊN NGÀNH>" và "TRUNG TÂM PHÁT TRIỂN CÔNG NGHỆ THÔNG TIN" cần điền theo thông tin chính thức của lớp.

@@ -74,8 +74,8 @@ gantt
     section Sprint 4: Verification & Report
     Phase 07 - Empirical Benchmarking & Profiling (PR #30):active, p7, 2026-11-24, 2026-12-08
     Phase 08 - Test Suite & 7-Layer Verification          :done, p8, 2026-11-24, 2026-11-25
-    Phase 09 - Academic Report (Word UIT)                 :active, p9, 2026-12-01, 2026-12-09
-    Phase 10 - Presentation Slides & Demo Video           :active, p10, 2026-11-24, 2026-12-14
+    Phase 09 - Academic Report (Word UIT)                 :active, p9, 2026-12-01, 2026-12-08
+    Phase 10 - Presentation Slides & Demo Video           :active, p10, 2026-11-24, 2026-12-08
     Phase 11 - Final Packaging & Submission Audit         :active, p11, 2026-11-24, 2026-12-16
 ```
 
