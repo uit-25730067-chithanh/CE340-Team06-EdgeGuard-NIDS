@@ -12,7 +12,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QFrame, QHBoxLayout, QHeaderView, QLabel, QPushButton,
-    QTableWidget, QTableWidgetItem, QVBoxLayout
+    QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 )
 from ..firewall_blocker import FirewallBlocker
 from .i18n import tr
@@ -58,8 +58,13 @@ class BlockedIpsView(QFrame):
         self.table = QTableWidget(self)
         self.table.setColumnCount(len(self.COL_KEYS))
         h = self.table.horizontalHeader()
-        h.setSectionResizeMode(QHeaderView.Interactive)
-        h.setStretchLastSection(True)
+        h.setSectionResizeMode(0, QHeaderView.ResizeToContents)
+        h.setSectionResizeMode(1, QHeaderView.Stretch)
+        h.setSectionResizeMode(2, QHeaderView.ResizeToContents)
+        h.setSectionResizeMode(3, QHeaderView.Stretch)
+        h.setSectionResizeMode(4, QHeaderView.ResizeToContents)
+        h.setSectionResizeMode(5, QHeaderView.Fixed)
+        self.table.setColumnWidth(5, 104)
         self.table.verticalHeader().setDefaultSectionSize(38)
         self.table.verticalHeader().setVisible(False)
         self.table.setShowGrid(False)
@@ -103,18 +108,23 @@ class BlockedIpsView(QFrame):
                 self.table.setItem(row, col, item)
 
             if is_active:
-                btn = QPushButton(tr("btn_unblock"), self.table)
-                btn.setFixedHeight(26)
-                btn.setStyleSheet("padding: 2px 10px;")
-                btn.setMinimumWidth(max(92, btn.sizeHint().width() + 12))
+                holder = QWidget(self.table)
+                hl = QHBoxLayout(holder)
+                hl.setContentsMargins(4, 4, 4, 4)
+                hl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                btn = QPushButton(tr("btn_unblock"), holder)
+                btn.setFixedSize(88, 26)
+                btn.setStyleSheet("padding: 2px 8px;")
                 btn.clicked.connect(lambda _chk=False, target=ip: self._unblock_ip_clicked(target))
-                self.table.setCellWidget(row, 5, btn)
+                hl.addWidget(btn)
+                self.table.setCellWidget(row, 5, holder)
             else:
                 self.table.setCellWidget(row, 5, None)
-                self.table.setItem(row, 5, QTableWidgetItem("-"))
+                dash = QTableWidgetItem("-")
+                dash.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                self.table.setItem(row, 5, dash)
 
-        self.table.resizeColumnsToContents()
-        self.table.setColumnWidth(5, max(self.table.columnWidth(5), 110))
+        self.table.setColumnWidth(5, 104)
 
     def _unblock_ip_clicked(self, ip: str) -> None:
         if not self.firewall:

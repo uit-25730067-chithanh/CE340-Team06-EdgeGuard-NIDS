@@ -255,7 +255,10 @@ def test_blocked_ips_view_history_and_unblock():
     assert "PortScan" in tbl.item(0, 3).text()
     assert tbl.item(0, 4).text() == tr("blocked_status_active")
 
-    btn_unblock = tbl.cellWidget(0, 5)
+    from PySide6.QtWidgets import QPushButton
+    cell_w = tbl.cellWidget(0, 5)
+    assert cell_w is not None
+    btn_unblock = cell_w if isinstance(cell_w, QPushButton) else cell_w.findChild(QPushButton)
     assert btn_unblock is not None
     assert tbl.columnWidth(5) >= btn_unblock.sizeHint().width()
     btn_unblock.click()
