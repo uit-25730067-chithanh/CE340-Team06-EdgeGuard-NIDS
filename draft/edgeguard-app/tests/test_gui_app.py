@@ -263,3 +263,24 @@ def test_blocked_ips_view_history_and_unblock():
     assert tr("blocked_status_active") != tbl.item(0, 4).text()
     assert tbl.cellWidget(0, 5) is None
     settings.hide()
+
+
+def test_gui_exits_cleanly_on_sigint():
+    """Verify Ctrl+C (SIGINT) terminates main.py --gui cleanly with exit code 0."""
+    import signal, subprocess
+    app_dir = Path(__file__).resolve().parents[1]
+    env = os.environ.copy()
+    env["QT_QPA_PLATFORM"] = "offscreen"
+    proc = subprocess.Popen(
+        [sys.executable, "main.py", "--gui", "--simulate"],
+        cwd=str(app_dir), env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    )
+    try:
+        time.sleep(1.0)
+        proc.send_signal(signal.SIGINT)
+        rc = proc.wait(timeout=5.0)
+        assert rc == 0, f"GUI did not exit cleanly on SIGINT (rc={rc})"
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait(timeout=2.0)

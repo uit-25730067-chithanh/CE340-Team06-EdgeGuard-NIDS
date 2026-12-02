@@ -57,6 +57,17 @@ def run_gui_app(args: argparse.Namespace) -> int:
         mode=args.mode, simulate=args.simulate, interface=iface,
         dry_run=not getattr(args, "live_firewall", False)
     )
+    stop_requested = False
+
+    def _on_gui_signal(_sig, _frame) -> None:
+        nonlocal stop_requested
+        stop_requested = True
+
+    signal.signal(signal.SIGINT, _on_gui_signal)
+    signal.signal(signal.SIGTERM, _on_gui_signal)
+    sig_timer = QTimer()
+    sig_timer.timeout.connect(lambda: (sig_timer.stop(), controller.stop()) if stop_requested else None)
+    sig_timer.start(200)
     controller.start()
 
     if args.duration:
