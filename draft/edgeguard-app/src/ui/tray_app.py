@@ -50,7 +50,7 @@ class TrayApp:
         self._flow_pushed_len = self.tracker._flow_pushed_len
         self._running, self._stop_event = False, threading.Event()
         self._worker_thread: Optional[threading.Thread] = None
-        self._last_alert_time, self._alert_cooldown_sec = 0.0, 3.0
+        self._last_alert_time, self._alert_cooldown_sec = 0.0, 15.0
         self._stats = {"packets": 0, "flows": 0, "alerts": 0, "inferences": 0, "max_latency_ms": 0.0, "bytes": 0}
 
     @property

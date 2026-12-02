@@ -36,6 +36,9 @@ class PopupWindow(QWidget):
         self.assets_dir, self._anim_group = get_resource_path("assets"), None
         self._scale, self._is_blossoming, self._snapshot_pixmap = 1.0, False, None
         self.arrow_x, self._last_hide_time, self._pinned_for_alert = 170, 0.0, False
+        self._alert_expire_timer = QTimer(self)
+        self._alert_expire_timer.setSingleShot(True)
+        self._alert_expire_timer.timeout.connect(self._expire_threat_banner)
         self.setFixedSize(340, 460); self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
         self.setAttribute(Qt.WA_TranslucentBackground, True); self._build_ui(); self._apply_theme()
 
@@ -149,6 +152,14 @@ class PopupWindow(QWidget):
         self.telemetry_card.update_metrics(pps, flows, f"{ram:.1f} MB RAM" if "ram_mb" in kwargs else f"+{ram_delta_mb:.1f} MB ΔRAM")
         self.radar.set_traffic_rate(pps, mb_s)
 
+    def _expire_threat_banner(self) -> None:
+        self._alert_expire_timer.stop()
+        self._pinned_for_alert = False
+        self.current_threat_ip, self._last_alert_event = None, None
+        self.threat_card.lbl_info.setText(tr("no_threat"))
+        self.threat_card.setVisible(False)
+        self.threat_card.btn_block.setVisible(False)
+
     def update_security_state(self, state: SecurityState, event: Optional[AlertEvent] = None) -> None:
         self._security_state, colors = state, get_colors(self.is_dark)
         if not self._guard_active: return
@@ -157,7 +168,7 @@ class PopupWindow(QWidget):
         if state == SecurityState.SECURE:
             self.lbl_status.setText(tr("state_secure")); self.lbl_status.setStyleSheet(f"font-size: 19px; font-weight: 800; color: {colors.secure};"); self.lbl_tagline.setText(tr("tagline_secure"))
             if not hold_recent_alert:
-                self.threat_card.lbl_info.setText(tr("no_threat")); self.threat_card.setVisible(False); self.threat_card.btn_block.setVisible(False); self.current_threat_ip, self._last_alert_event = None, None
+                self._expire_threat_banner()
         elif state == SecurityState.MONITORING:
             self.lbl_status.setText(tr("state_monitoring")); self.lbl_status.setStyleSheet(f"font-size: 19px; font-weight: 800; color: {colors.monitoring};"); self.lbl_tagline.setText(tr("tagline_monitoring"))
             if not hold_recent_alert: self.threat_card.setVisible(False); self.threat_card.btn_block.setVisible(False)
@@ -169,6 +180,7 @@ class PopupWindow(QWidget):
             if ev:
                 self.current_threat_ip = ev.src_ip; self.threat_card.lbl_info.setText(tr("threat_detected", ip=ev.src_ip))
                 b = self.firewall.is_blocked(ev.src_ip); self.threat_card.btn_block.setText(tr("blocked") if b else tr("block_now")); self.threat_card.btn_block.setEnabled(not b)
+                self._alert_expire_timer.start(5000 if b else 30000)
 
     def _on_block_clicked(self) -> None:
         if not self.current_threat_ip: return
@@ -184,6 +196,8 @@ class PopupWindow(QWidget):
         self.sig_block_finished.emit(ip, ok)
     def _on_block_finished(self, ip: str, ok: bool) -> None:
         self.threat_card.btn_block.setText(tr("blocked") if ok else tr("block_failed")); self.threat_card.btn_block.setEnabled(not ok)
+        if ok:
+            self._alert_expire_timer.start(5000)
 
     def update_language(self) -> None:
         self.lbl_title.setText(tr("app_title")); self.lbl_sub.setText(tr("app_subtitle"))

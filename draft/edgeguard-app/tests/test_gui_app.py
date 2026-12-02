@@ -310,3 +310,25 @@ def test_already_blocked_ip_alert_does_not_pop_up():
     ctrl._on_state_changed(SecurityState.ALERT, ev)
     assert not ctrl.popup.isVisible()
     assert not ctrl.popup._pinned_for_alert
+
+
+def test_popup_threat_banner_auto_expires_via_timer():
+    """ThreatBanner must arm auto-expire timer (5s after block, 30s unblocked) and hide cleanly."""
+    fw = FirewallBlocker(dry_run=True)
+    win = PopupWindow(firewall=fw)
+    win.show()
+    ev = AlertEvent(time.time(), "192.168.1.132", "192.168.1.164", [22, 80, 443], 3, 0.95)
+    win.update_security_state(SecurityState.ALERT, ev)
+    assert win._alert_expire_timer.isActive()
+    assert win._alert_expire_timer.interval() == 30000
+
+    win._on_block_clicked()
+    assert win._alert_expire_timer.isActive()
+    assert win._alert_expire_timer.interval() == 5000
+
+    win._expire_threat_banner()
+    assert not win.threat_card.isVisible()
+    assert not win.btn_block.isVisible()
+    assert win.current_threat_ip is None
+    assert not win._pinned_for_alert
+    win.hide()
