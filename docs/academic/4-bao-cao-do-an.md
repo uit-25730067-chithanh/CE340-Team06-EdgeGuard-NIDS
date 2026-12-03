@@ -316,11 +316,11 @@ Chương này trình bày kết quả đo trên thiết bị thật: độ chín
 
 Ứng dụng chạy dưới khay hệ thống với ba trạng thái an toàn, giám sát, cảnh báo; khi cảnh báo, popup hiển thị IP nguồn, các cổng bị quét và nút chặn IP. Cửa sổ tra cứu liệt kê các luồng đã phân loại kèm xác suất, cho phép lọc và xuất CSV. Ứng dụng có giao diện tiếng Việt và tiếng Anh, chế độ dòng lệnh cho máy không có giao diện, và bản cài đặt Windows (`.exe`) và macOS (`.dmg`, bản `v1.0.0-rc1` 52,97 MB) do GitHub Actions đóng gói.
 
-[[Hình 4.1: Popup khay hệ thống ở trạng thái an toàn | docs/screenshots/01_tray_popup_secure.png]]
+[[Hình 4.1: Popup khay hệ thống ở trạng thái an toàn (NETWORK SECURE) | docs/screenshots/01_popup_network_secure.png]]
 
-[[Hình 4.2: Popup ở trạng thái cảnh báo khi bị quét cổng | docs/screenshots/03_tray_popup_alert.png]]
+[[Hình 4.2: Cửa sổ cấu hình Preferences (thẻ General, en0 Wi-Fi và ngưỡng 3 flows / 3s) | docs/screenshots/03_preferences_general.png]]
 
-[[Hình 4.3: Cửa sổ tra cứu luồng | docs/screenshots/06_forensic_window_flows.png]]
+[[Hình 4.3: Cửa sổ tra cứu luồng Forensic Logs ở lưu lượng mạng bình thường | docs/screenshots/04_preferences_forensic_benign.png]]
 
 ## 4.3. Đánh giá và kiểm thử
 
@@ -399,15 +399,19 @@ Bảng 4.3: Thí nghiệm tăng cường RTT (ngưỡng 0,70, trung bình 5 seed
 
 **Thử nghiệm quét `nmap` thật qua Wi-Fi và cô lập IP trực tiếp.** Ở đợt đo ngày 02/12/2026 (`reports/real_nmap_test_macos.json`), máy tấn công Windows 11 (`192.168.1.132`) quét 24 cổng (`22, 80, 443, 8000 - 8020`) của máy 2 (MacBook Pro M1 Pro, `192.168.1.164`, card Wi-Fi `en0`) trong cùng mạng nội bộ; máy 2 chạy EdgeGuard NIDS với mô hình INT8 và mở 3 dịch vụ HTTP ở cổng `8000`, `8001`, `8002`. Tệp ghi 3 đợt quét, mỗi đợt kéo dài khoảng 10 s: 137 luồng từ máy tấn công bị gắn nhãn quét cổng (44 đến 47 luồng mỗi đợt, đủ 24/24 cổng ở cả 3 đợt, xác suất 0,72 - 0,91) và 10 cảnh báo (3 đến 4 cảnh báo mỗi đợt), tất cả đều đúng IP máy tấn công. Terminal phía Windows 11 chạy `nmap -sT -Pn -p 22,80,443,8000-8020 192.168.1.164` (mốc `2026-12-02 15:51`, thời gian quét 12,75 s) ghi nhận toàn bộ 24/24 cổng chuyển sang trạng thái `filtered` khi bị tường lửa cô lập (Hình 4.9). Kết quả đo RTT một chặng Wi-Fi từ máy 2 tới router mạng nội bộ (`ping -c 5 192.168.1.1`) đạt trung bình 4,135 ms (dải 3,858 - 4,398 ms, độ lệch chuẩn 0,223 ms, 0% mất gói), phản ánh đặc trưng trễ vài mili giây của mạng Wi-Fi thật (RTT trực tiếp hai đầu lúc quét đợt 02/12 không lưu riêng trong tệp JSON).
 
-Ở đợt kiểm thử ngày 03/12/2026 sau khi PR #44 sửa lỗi giữ cờ `--interface` và bố cục nút chặn IP, máy tấn công Windows 11 (`192.168.1.136`) quét sang máy 2 (`192.168.1.164`, `en0`, chế độ `--live-firewall`). Popup khay hệ thống bật `INTRUSION ALERT!` phát hiện `PortScan` từ IP `192.168.1.136` tại tải `81 pkts/s`, `19 flows`, `+4,7 MB ΔRAM` (Hình 4.10). Sau khi bấm `Block IP Now`, `FirewallBlocker` kích hoạt quy tắc định tuyến lỗ đen trong kernel macOS (`route add 192.168.1.136 127.0.0.1 -blackhole`; kiểm tra `netstat -rn` xác nhận mục `192.168.1.136 -> 127.0.0.1 UGHSB lo0` chặn toàn bộ lưu lượng ra vào máy tấn công, khiến các gói `ping` thử nghiệm từ máy 2 bị loại bỏ 100%), ghi nhận IP `192.168.1.136` vào thẻ `Blocked IPs` (`PortScan (3 ports)`, trạng thái `Blocked` lúc `23:39:35 03/12/2026`) cùng nút `Unblock` để khôi phục kết nối khi cần (Hình 4.11), và popup trở lại `NETWORK SECURE` (Hình 4.12). Video ghi hình trực tiếp quá trình kiểm thử quét và chặn qua Wi-Fi được lưu tại [Video Demo EdgeGuard NIDS](https://aceteam-uit.vercel.app/l/u4a0B4) (cũng ghi trong `demo/Link_video_demo.txt`; hiện là bản nháp chưa lồng tiếng).
+Ở đợt kiểm thử thực địa ngày 03/12 - 04/12/2026 sau khi PR #44 sửa lỗi giữ cờ `--interface`, thêm cửa sổ giữ cảnh báo 30 giây và quản lý `Blocked IPs`, máy tấn công Windows 11 (`192.168.1.136`) quét sang máy 2 (`192.168.1.164`, `en0`, chế độ `--live-firewall`). Khi phát hiện 3 luồng quét trong 3 giây, popup bật `INTRUSION ALERT!` báo `PortScan detected from IP: 192.168.1.136` cùng nút `Block IP Now` tại tải `19 pkts/s`, `15 flows` (Hình 4.10), và vẫn tiếp tục giữ thẻ cảnh báo này thêm 30 giây sau khi trạng thái chung quay lại `NETWORK SECURE` để người dùng kịp thao tác (Hình 4.11). Sau khi bấm `Block IP Now`, `FirewallBlocker` kích hoạt quy tắc định tuyến lỗ đen trên macOS (`route add 192.168.1.136 127.0.0.1 -blackhole`), ghi nhận `192.168.1.136` vào thẻ `Blocked IPs` (`PortScan (3 ports)`, trạng thái `Blocked`) cùng nút `Unblock` (Hình 4.12); sau khi kiểm tra gỡ chặn, thẻ cập nhật đầy đủ lịch sử `Unblocked` theo từng phiên (`23:40:06` và `00:28:30`, Hình 4.13). Đồng thời cửa sổ `Forensic Logs` trên macOS ghi nhận trực tiếp các luồng `PORTSCAN` từ `192.168.1.136 -> 192.168.1.164` với độ tin cậy `70,5% - 81,0%` (`100` luồng hiển thị xen kẽ luồng thường và `41/110` luồng khi lọc riêng `Threats Only (PortScan)`, Hình 4.14). Video ghi hình trực tiếp quá trình kiểm thử qua Wi-Fi được lưu tại [Video Demo EdgeGuard NIDS](https://aceteam-uit.vercel.app/l/u4a0B4) (cũng ghi trong `demo/Link_video_demo.txt`; hiện là bản nháp chưa lồng tiếng).
 
-[[Hình 4.9: Terminal Windows 11 chạy nmap -sT -Pn -p 22,80,443,8000-8020 192.168.1.164 trong 12,75 s cho kết quả 24/24 cổng filtered (mốc 2026-12-02 15:51) | docs/screenshots/10_windows_nmap_filtered_terminal.png]]
+[[Hình 4.9: Terminal Windows 11 chạy nmap -sT -Pn -p 22,80,443,8000-8020 192.168.1.164 trong 12,75 s cho kết quả 24/24 cổng filtered | docs/screenshots/07_windows_nmap_filtered_terminal.png]]
 
-[[Hình 4.10: Popup khay hệ thống hiển thị cảnh báo INTRUSION ALERT! từ IP 192.168.1.136 và nút Block IP Now trên macOS ngày 03/12/2026 | docs/screenshots/11_live_nmap_alert_block_button.png]]
+[[Hình 4.10: Popup khay hệ thống bật INTRUSION ALERT! phát hiện PortScan từ 192.168.1.136 kèm nút Block IP Now | docs/screenshots/08_live_nmap_alert_block_button.png]]
 
-[[Hình 4.11: Thẻ Blocked IPs trong Preferences quản lý IP 192.168.1.136 (PortScan (3 ports), Blocked lúc 23:39:35 03/12/2026) và thao tác Unblock | docs/screenshots/12_blocked_ips_tab_macos.png]]
+[[Hình 4.11: Popup trở về NETWORK SECURE nhưng vẫn giữ banner cảnh báo và nút Block IP Now trong cửa sổ giữ 30 giây | docs/screenshots/09_live_alert_hold_30s_secure.png]]
 
-[[Hình 4.12: Popup trở lại trạng thái NETWORK SECURE sau khi cô lập IP | docs/screenshots/13_live_network_secure_macos.png]]
+[[Hình 4.12: Thẻ Blocked IPs hiển thị IP 192.168.1.136 đang ở trạng thái Blocked kèm nút Unblock | docs/screenshots/10_live_blocked_ips_active.png]]
+
+[[Hình 4.13: Thẻ Blocked IPs sau khi thao tác Unblock ghi nhận đầy đủ lịch sử các phiên chặn và gỡ chặn | docs/screenshots/11_live_blocked_ips_unblocked.png]]
+
+[[Hình 4.14: Thẻ Forensic Logs lọc Threats Only (PortScan) hiển thị 41 luồng tấn công từ 192.168.1.136 -> 192.168.1.164 | docs/screenshots/13_live_forensic_threats_only.png]]
 
 ### 4.3.5. Năng lượng
 

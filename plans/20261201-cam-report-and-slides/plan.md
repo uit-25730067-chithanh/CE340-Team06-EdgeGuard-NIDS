@@ -105,7 +105,7 @@ Thời lượng theo quy chuẩn giảng viên nêu ở buổi 3 (`plans/edgegua
 - 01/12 (đã làm): thí nghiệm tăng cường RTT (PR #40); script hình và sơ đồ, bản nháp đủ 5 chương (PR #43).
 - 02/12 - 03/12: chốt số liệu của bản nháp sau khi PR #38 và PR #40 hợp nhất (sinh lại hình từ JSON trên nhánh chính); viết `scripts/generate_report_docx.py`, sinh Word bản 1.
 - 04/12: anh Thanh review phần sniffer, giao diện, đóng gói (thông số máy Mac đã bổ sung ngày 02/12); slide bản 1.
-- 05/12: nộp báo cáo tuần 6; đã thử `nmap` thật qua Wi-Fi và `--live-firewall` trên macOS (4 ảnh chụp thật tiếng Anh `10..13` trong `docs/screenshots/`, đo RTT tới router `192.168.1.1` = 4,14 ms), đã có bản nháp video demo chưa lồng tiếng (`demo/Link_video_demo.txt`); bổ sung đo CPU khi bắt gói thật qua Npcap và hoàn thiện lồng tiếng video demo.
+- 05/12: nộp báo cáo tuần 6; đã thử `nmap` thật qua Wi-Fi và `--live-firewall` trên macOS (bộ 13 ảnh chụp thật tiếng Anh `01..13` trong `docs/screenshots/`, đo RTT tới router `192.168.1.1` = 4,14 ms), đã có bản nháp video demo chưa lồng tiếng (`demo/Link_video_demo.txt`); bổ sung đo CPU khi bắt gói thật qua Npcap và hoàn thiện lồng tiếng video demo.
 - 06/12: Word và slide bản cuối, tập thuyết trình theo phân vai.
 - 07/12: Cẩm xuất PDF, kiểm tra; anh Thanh đóng gói hồ sơ nộp bài (Phase 11).
 - 08/12: nộp.
@@ -121,4 +121,4 @@ Thời lượng theo quy chuẩn giảng viên nêu ở buổi 3 (`plans/edgegua
 - Demo trên lớp (chốt ngày 02/12/2026): phát video demo là chính (bản nháp quay thật chưa lồng tiếng tại `demo/Link_video_demo.txt` -> `https://aceteam-uit.vercel.app/l/u4a0B4`); nếu được hỏi thì chạy trực tiếp chế độ mô phỏng (`--simulate`), không phụ thuộc mạng lớp học. Lý do: Wi-Fi lớp học không kiểm soát được RTT, và ở RTT từ 10 ms máy chỉ mở 1 đến 2 cổng có thể không bật cảnh báo (mục 4.3.4 của bản nháp).
 - Bìa biểu mẫu (chốt ngày 02/12/2026): dòng ngành ghi "CỬ NHÂN NGÀNH KỸ THUẬT MÁY TÍNH"; dòng "TRUNG TÂM PHÁT TRIỂN CÔNG NGHỆ THÔNG TIN" là phần in sẵn của biểu mẫu giảng viên nên giữ nguyên.
 
-Cập nhật ảnh thực địa & RTT (04/12/2026): đã gỡ 2 ảnh dựng lại/tiếng Việt cũ (`08_real_*`, `09_real_*`) theo xác nhận của anh Thanh, giữ 4 ảnh chụp thật giao diện tiếng Anh `docs/screenshots/10..13` (terminal `nmap -sT -Pn` Windows 11, cảnh báo `Block IP Now`, tab `Blocked IPs`, `NETWORK SECURE`) tích hợp vào `docs/academic/4-bao-cao-do-an.md` mục 4.3.4, đồng thời bổ sung RTT đo tới router Wi-Fi `192.168.1.1` (trung bình `4,135 ms`).
+Cập nhật ảnh thực địa & RTT (04/12/2026): đã thay toàn bộ ảnh dựng/dark-theme cũ bằng 13 ảnh chụp thật đồng nhất trên giao diện tiếng Anh `docs/screenshots/01..13` (giao diện popup/preferences, terminal Windows `nmap -sT -Pn`, cảnh báo giữ 30s nút `Block IP Now`, thẻ `Blocked IPs` khi chặn & sau `Unblock`, và thẻ `Forensic Logs` lọc 41 luồng `PortScan` từ `192.168.1.136`), tích hợp vào `docs/academic/4-bao-cao-do-an.md` mục 4.2 & 4.3.4, kèm RTT đo tới router Wi-Fi `192.168.1.1` (trung bình `4,135 ms`).
