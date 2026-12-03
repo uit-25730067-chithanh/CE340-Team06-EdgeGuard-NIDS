@@ -25,7 +25,7 @@ submit/
 └── 25730067_25730013/ (hoặc tệp nén 25730067_25730013.zip)
     ├── docs/                                    # Biểu mẫu CITD và tiến độ tuần
     │   ├── CE340_Bao_cao_do_an.docx             # Cuốn báo cáo đồ án (Word UIT)
-    │   ├── CE340_Bao_cao_do_an.pdf              # Bản PDF xuất bản (≥ 20 trang)
+    │   ├── CE340_Bao_cao_do_an.pdf              # Bản PDF xuất bản (30 - 70 trang)
     │   ├── CE340_Slide_bao_cao.pptx             # Slide thuyết trình bảo vệ 16:9
     │   ├── CE340_Slide_bao_cao.pdf              # Slide PDF xuất bản
     │   ├── CE340_De_cuong_chi_tiet.docx         # Đề cương chi tiết theo mẫu CITD

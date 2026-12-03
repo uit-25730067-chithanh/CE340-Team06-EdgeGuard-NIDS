@@ -23,6 +23,7 @@ FIRST_OPEN_PR = 31
 # Same-day order for PRs already logged (higher rank = newer event, placed higher). A PR missing from
 # this table is only checked for reverse-chronological dates, so parallel PRs do not all edit this line.
 PR_SAME_DAY_RANK = {
+    43: 460,
     41: 450,
     39: 440, 40: 435, 38: 430, 42: 420, 37: 370, 36: 360, 35: 350, 34: 340, 33: 330, 32: 320, 30: 300, 29: 290, 28: 280, 27: 270, 26: 260, 25: 250, 24: 240, 23: 230, 22: 220, 21: 210, 20: 200,
     16: 160, 19: 159, 17: 158, 18: 157, 15: 150, 14: 149, 13: 148,

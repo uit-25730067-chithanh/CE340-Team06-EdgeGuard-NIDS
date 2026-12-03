@@ -1,10 +1,10 @@
 ---
 phase: "10"
 title: "Thiết Kế Slide Thuyết Trình & Video Demo 5 Phút"
-status: planned
+status: in-progress
 priority: P1
 effort: "8h"
-sprint: "Sprint 4 (08/12/2026 - 12/12/2026 | Tuần 8)"
+sprint: "Sprint 4 (01/12/2026 - 08/12/2026 | Tuần 7, báo cáo đợt 1 ngày 09/12/2026)"
 owner: "Bùi Thị Mỷ Cẩm (lead) & Đặng Chí Thanh"
 dependencies: ["09"]
 ---
@@ -26,7 +26,7 @@ dependencies: ["09"]
 
 | Thành viên | Vai trò | Trách nhiệm chính trong Phase 10 | Tỷ trọng đóng góp |
 | :--- | :--- | :--- | :---: |
-| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Thiết kế bộ Slide thuyết trình báo cáo đồ án trên lớp (18 - 20 slides) tỉ lệ màn hình rộng 16:9 bằng kỹ năng `uit:powerpoint-slides`.<br>- Áp dụng bảng màu học thuật Slate/Navy/Teal cao cấp, công thức toán học chuẩn OMML, hạn chế chữ dài, tăng cường biểu đồ trực quan.<br>- Phân vai thuyết trình 50% - 50% (Cẩm trình bày phần Dữ liệu, Mô hình 1D-CNN và Lượng tử hóa INT8). | 50% |
+| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Thiết kế bộ Slide thuyết trình báo cáo đồ án trên lớp (khoảng 13 - 15 slide) tỉ lệ màn hình rộng 16:9 bằng kỹ năng `uit:powerpoint-slides`.<br>- Áp dụng bảng màu học thuật Slate/Navy/Teal cao cấp, công thức toán học chuẩn OMML, hạn chế chữ dài, tăng cường biểu đồ trực quan.<br>- Phân vai thuyết trình 50% - 50% (Cẩm trình bày phần Dữ liệu, Mô hình 1D-CNN và Lượng tử hóa INT8). | 50% |
 | **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Soạn thảo kịch bản và quay video demo 5 phút (định dạng 1080p 60fps) chia đôi màn hình đối chứng.<br>- Nửa trái: Màn hình console quét cổng mạng `simulate_attack_stream` hoặc `nmap -sS`; Nửa phải: Ứng dụng Desktop Tray Guard đổi trạng thái tức thời từ 🟢 SECURE sang 🔴 ALERT.<br>- Phân vai thuyết trình phần Kiến trúc hệ thống, Bắt gói tin Scapy, Benchmark đối chứng và Kết luận. | 50% |
 
 ---
@@ -34,10 +34,10 @@ dependencies: ["09"]
 ## 2. BỐI CẢNH & MỤC TIÊU KỸ THUẬT (CONTEXT & OBJECTIVES)
 
 ### 2.1. Yêu cầu nghiệm thu đồ án CE340 (Tuần 8 - Tuần 9)
-Theo đề cương môn học của ThS. Phan Đình Duy, nhóm sinh viên phải báo cáo bảo vệ đề tài trực tiếp trước lớp trong thời lượng **15 phút thuyết trình + 5 phút hỏi đáp/demo**. Slide và video demo đóng vai trò then chốt trong việc truyền tải các đóng góp kỹ thuật về tối ưu hóa mô hình AI biên.
+Theo quy chuẩn ThS. Phan Đình Duy nêu ở buổi 3 (`plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-04-presentation-slides-and-demo-video.md`) và đề cương đã nộp, mỗi nhóm có **10 phút báo cáo và 5 - 10 phút hỏi đáp**. Slide và video demo đóng vai trò then chốt trong việc truyền tải các đóng góp kỹ thuật về tối ưu hóa mô hình AI biên.
 
 ### 2.2. Mục tiêu kỹ thuật
-- **Bộ Slide PowerPoint:** 18 - 20 slide chuẩn 16:9, bố cục mạch lạc, tích hợp đầy đủ số liệu đo đạc thực nghiệm.
+- **Bộ Slide PowerPoint:** khoảng 13 - 15 slide chuẩn 16:9 theo biểu mẫu `docs/templates/5_mau_slide_bao_cao.pptx` (dàn ý ở mục 5 của `plans/20261201-cam-report-and-slides/plan.md`; 10 phút báo cáo và 5 - 10 phút hỏi đáp), bố cục mạch lạc, tích hợp đầy đủ số liệu đo đạc thực nghiệm.
 - **Video Demo 5 phút:** Video chất lượng cao 1080p, âm thanh thuyết minh rõ ràng, minh chứng mô hình chạy on-device không cần Internet và không cần GPU.
 
 ---
@@ -47,9 +47,7 @@ Theo đề cương môn học của ThS. Phan Đình Duy, nhóm sinh viên phả
 ```text
 draft/edgeguard-app/
 ├── slides/
-│   ├── README.md                        # Hướng dẫn sinh bộ slide PPTX
-│   ├── generate_slides.js               # Script PptxGenJS sinh slide 16:9 chuẩn UIT
-│   └── presentation.pptx                # Tệp slide thuyết trình PowerPoint 16:9 (khi sinh)
+│   └── README.md                        # Hướng dẫn sinh bộ slide (python-pptx điền biểu mẫu giảng viên, xuất docs/CE340_Slide_bao_cao.pptx)
 └── reports/
     ├── demo_script_5min.md              # Kịch bản chi tiết video demo 5 phút
     └── video/                           # Thư mục lưu video demo nghiệm thu
@@ -60,13 +58,8 @@ draft/edgeguard-app/
 
 ## 4. CÁC BƯỚC TRIỂN KHAI & COMMAND LINE (IMPLEMENTATION STEPS)
 
-### Bước 1: Khởi Tạo Bộ Khung Slide Thuyết Trình Chuẩn UIT (PptxGenJS)
-Sử dụng script Node.js với `pptxgenjs` để sinh slide PowerPoint 16:9 tự động xuất ra `slides/presentation.pptx`:
-```bash
-cd draft/edgeguard-app/slides
-npm install pptxgenjs --no-save
-node generate_slides.js
-```
+### Bước 1: Điền Biểu Mẫu Slide Của Giảng Viên (python-pptx)
+Dùng `python-pptx` điền biểu mẫu `docs/templates/5_mau_slide_bao_cao.pptx` theo dàn ý ở mục 5 của `plans/20261201-cam-report-and-slides/plan.md`, xuất `docs/CE340_Slide_bao_cao.pptx` (mục 6 của kế hoạch đó). Script sinh slide chưa được viết; hướng PptxGenJS ghi trước đây không được triển khai.
 
 ### Bước 2: Soạn Thảo Kịch Bản Video Demo Chia Đôi Màn Hình
 Kiểm tra kịch bản demo tại `draft/edgeguard-app/reports/demo_script_5min.md`:
@@ -79,15 +72,15 @@ head -n 25 draft/edgeguard-app/reports/demo_script_5min.md 2>/dev/null || echo "
 ## 5. DANH MỤC KIỂM TRA (CHECKLIST)
 
 ### A. Phân hệ Hạ tầng Diễn tập Demo & Video Demo 1080p (Đặng Chí Thanh - 50% - Đang thực hiện 🟡)
-- [x] Xây dựng kịch bản video demo 5 phút chi tiết theo từng mốc giây (Timeline 00:00 - 05:00) ([demo_script_5min.md](../../draft/edgeguard-app/reports/demo_script_5min.md)) *(PR #32 - Under Review)*.
-- [x] Lập trình bộ điều phối diễn tập và giả lập luồng mạng Wi-Fi Cafe ([run_demo_recording_scenario.py](../../draft/edgeguard-app/scripts/run_demo_recording_scenario.py), [simulate_cafe_traffic.py](../../draft/edgeguard-app/scripts/simulate_cafe_traffic.py)) *(PR #32 - Under Review)*.
-- [x] Soạn thảo hướng dẫn kỹ thuật ghi hình chia đôi màn hình 1080p 60fps ([README.md](../../draft/edgeguard-app/reports/video/README.md)) *(PR #32 - Under Review)*.
+- [x] Xây dựng kịch bản video demo 5 phút chi tiết theo từng mốc giây (Timeline 00:00 - 05:00) ([demo_script_5min.md](../../draft/edgeguard-app/reports/demo_script_5min.md)) *(PR #32 - Merged)*.
+- [x] Lập trình bộ điều phối diễn tập và giả lập luồng mạng Wi-Fi Cafe ([run_demo_recording_scenario.py](../../draft/edgeguard-app/scripts/run_demo_recording_scenario.py), [simulate_cafe_traffic.py](../../draft/edgeguard-app/scripts/simulate_cafe_traffic.py)) *(PR #32 - Merged)*.
+- [x] Soạn thảo hướng dẫn kỹ thuật ghi hình chia đôi màn hình 1080p 60fps ([README.md](../../draft/edgeguard-app/reports/video/README.md)) *(PR #32 - Merged)*.
 - [x] Cấu hình an toàn tệp video lớn trong `.gitignore` (đã cấu hình `*.mp4`, `*.mov`).
-- [x] Lập trình 15 unit tests chuyên trách replay engine và phòng vệ đa nền tảng (`test_demo_recording_engine.py`, `test_demo_recording_resilience.py`) *(PR #32 - Under Review)*.
-- [ ] Quay và biên tập video demo 1080p chia đôi màn hình minh chứng suy luận on-device, xuất liên kết vào `demo/Link_video_demo.txt`.
+- [x] Lập trình 15 unit tests chuyên trách replay engine và phòng vệ đa nền tảng (`test_demo_recording_engine.py`, `test_demo_recording_resilience.py`) *(PR #32 - Merged)*.
+- [ ] Quay và biên tập video demo 1080p chia đôi màn hình minh chứng suy luận on-device, xuất liên kết vào [`demo/Link_video_demo.txt`](../../demo/Link_video_demo.txt) (đã có bản nháp quay thực tế qua Wi-Fi chưa lồng tiếng: [Video Demo](https://aceteam-uit.vercel.app/l/u4a0B4)).
 
 ### B. Phân hệ Bộ Slide Thuyết trình 16:9 (Bùi Thị Mỷ Cẩm - 50% - Đang thực hiện 🟡)
-- [ ] Lập dàn ý chi tiết bộ slide thuyết trình bảo vệ đồ án CE340.
+- [ ] Lập dàn ý chi tiết bộ slide thuyết trình bảo vệ đồ án CE340 (đã chốt phân vai 10 phút báo cáo: Thanh 6 slide - Cẩm 6 slide).
 - [ ] Thiết kế slide bìa và slide kết luận với đầy đủ thông tin nhóm và GVHD ThS. Phan Đình Duy, xuất ra `docs/CE340_Slide_bao_cao.pptx`.
 - [ ] Nhúng ma trận benchmark đối chứng (FP32 vs INT8) và biểu đồ ablation study.
 
@@ -97,17 +90,17 @@ head -n 25 draft/edgeguard-app/reports/demo_script_5min.md 2>/dev/null || echo "
 
 | Tiêu chí | Ngưỡng cam kết | Kết quả dự kiến | Đánh giá |
 | :--- | :---: | :---: | :---: |
-| **Quy mô bộ Slide** | 18 - 20 slide | 18 slide hoàn chỉnh | 🔲 PENDING |
+| **Quy mô bộ Slide** | khoảng 13 - 15 slide | theo dàn ý mục 5 của kế hoạch báo cáo và slide | 🔲 PENDING |
 | **Tỷ lệ khung hình** | Chuẩn 16:9 Widescreen | 13.333 x 7.5 inches | 🔲 PENDING |
 | **Thời lượng video demo** | 4:30 - 5:30 phút | ~5:00 phút | 🔲 PENDING |
 | **Độ phân giải video** | Tối thiểu 1080p Full HD | 1920x1080 @ 60fps | 🔲 PENDING |
-| **Tỷ lệ phân vai nhóm** | 50% - 50% | Thanh 7.5 phút, Cẩm 7.5 phút | 🔲 PENDING |
+| **Tỷ lệ phân vai nhóm** | 50% - 50% | Thanh 5 phút, Cẩm 5 phút | 🔲 PENDING |
 
 ---
 
 ## 7. BẰNG CHỨNG THỰC NGHIỆM (EVIDENCE SECTION)
 
-Dàn ý 18 slide thuyết trình chính thức:
+Dàn ý chính thức nằm ở mục 5 của `plans/20261201-cam-report-and-slides/plan.md`. Dàn ý 18 slide dưới đây là bản dự kiến ban đầu, giữ lại để đối chiếu:
 ```text
 CẤU TRÚC 18 SLIDE THUYẾT TRÌNH BẢO VỆ ĐỒ ÁN CE340
   Slide 01: Trang bìa (EdgeGuard NIDS - CE340 - GVHD ThS. Phan Đình Duy)
@@ -134,6 +127,6 @@ CẤU TRÚC 18 SLIDE THUYẾT TRÌNH BẢO VỆ ĐỒ ÁN CE340
 
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
-> 🔲 **KẾ HOẠCH BÀN GIAO (14/12/2026):**
-> 1. **Mục tiêu phase:** Hoàn thành bộ slide thuyết trình 18 slide 16:9 và video demo 5 phút chia đôi màn hình trước thềm buổi báo cáo nghiệm thu trước lớp.
+> 🔲 **KẾ HOẠCH BÀN GIAO (08/12/2026):**
+> 1. **Mục tiêu phase:** Hoàn thành bộ slide thuyết trình khoảng 13 - 15 slide 16:9 và video demo 5 phút chia đôi màn hình trước thềm buổi báo cáo nghiệm thu trước lớp.
 > 2. **Chỉ dẫn cho Agent tiếp theo:** Sau khi hoàn thành Phase 10, tiến hành kích hoạt **Phase 11: Đóng Gói Hồ Sơ Nghiệm Thu & Kiểm Toán Nộp Bài**, chạy script `build_submit_package.py` xuất tệp zip cuối cùng `submit/25730067_25730013.zip` và hoàn tất hồ sơ nộp bài.

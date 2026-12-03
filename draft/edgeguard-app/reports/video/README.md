@@ -12,6 +12,7 @@ Nhóm sinh viên thực hiện: **Nhóm 06 (Team 06)**
 
 Tài liệu này đặc tả quy trình và thông số kỹ thuật phục vụ ghi hình Video Demo nghiệm thu đồ án **EdgeGuard NIDS** theo chuẩn xuất bản học thuật UIT:
 
+* **Bản ghi hình thực tế hiện có:** [Video Demo Thực Nghiệm qua Wi-Fi (bản nháp chưa lồng tiếng)](https://aceteam-uit.vercel.app/l/u4a0B4), lưu liên kết tại [`demo/Link_video_demo.txt`](../../../../demo/Link_video_demo.txt) (quay trực tiếp Windows 11 chạy `nmap -sT -Pn` quét macOS `--live-firewall`, bấm `Block IP Now` và quản lý trên thẻ `Blocked IPs`).
 * **Độ phân giải video:** 1080p Full HD (`1920x1080`), tốc độ khung hình 60 fps mượt mà, triệt tiêu giật lag trên màn hình Retina 2x.
 * **Thời lượng video:** Khoảng 05 phút (300 giây, dao động trong khoảng 4:30 - 5:30 phút theo yêu cầu nghiệm thu).
 * **Bố cục chia đôi màn hình (Split-Screen 50/50):**
@@ -50,9 +51,9 @@ Tài liệu này đặc tả quy trình và thông số kỹ thuật phục vụ
 | :--- | :--- | :---: | :--- | :--- |
 | **0:00 - 0:45** | Cảnh 1: Khởi động bảo vệ quán Cafe | 🟢 `SECURE` (Xanh lá) | Giới thiệu bối cảnh an ninh mạng Wi-Fi công cộng, rủi ro quét cổng tại quán cafe; giới thiệu kiến trúc AI biên EdgeGuard NIDS. | Chạy ứng dụng EdgeGuard, hiển thị icon khay hệ thống, kích hoạt luồng HTTP/DNS quán cafe chân thực. |
 | **0:45 - 1:30** | Cảnh 2: Thăm dò rà quét nhẹ đơn cổng | 🟡 `MONITORING` (Vàng cam) | Phân tích cơ chế Debounce: Khi kẻ tấn công gửi gói tin thăm dò đơn lẻ (1 cổng), hệ thống không báo động giả gây phiền toái. | Nhấn Enter trên kịch bản điều phối gửi `WARN:192.168.1.189`. Icon đổi sang màu Vàng cam, bảng Forensic ghi nhận luồng. |
-| **1:30 - 2:30** | Cảnh 3: Tấn công dồn dập PortScan | 🔴 `ALERT` (Đỏ) | Thuyết minh đợt rà quét dồn dập vượt ngưỡng 3 luồng/cổng trong 3 giây. Mô hình 1D-CNN INT8 đạt F1 holdout 0.9851, độ trễ suy luận ~0.020 ms (< 1.5 ms SLA). | Nhấn Enter gửi `ATTACK:192.168.1.189`. Icon đỏ rực, chuông Ping native vang lên, popup nở hoa, tường lửa kích hoạt cô lập IP. |
-| **2:30 - 3:15** | Cảnh 4: Phục hồi an toàn Clean Teardown | 🟢 `SECURE` (Xanh lá) | Giải thích quy trình tự động dỡ bỏ lệnh chặn, khôi phục mạng an toàn, bảo vệ người dùng không bị gián đoạn kết nối. | Nhấn Enter gửi `RESET:192.168.1.189`. Tường lửa unblock IP, xóa cache rà quét, icon trở về Xanh lá an toàn 100%. |
-| **3:15 - 4:15** | Cảnh 5: Đối chứng Benchmark định lượng | Trực quan hóa số liệu | Trình bày bảng so sánh FP32 vs INT8: File ONNX giảm 50.69% (từ 31.66 KB xuống 15.61 KB, nén 3.86x trọng số), độ trễ 20.37 us (~0.020 ms), Dynamic RAM delta 6.50 MB. | Mở tệp báo cáo `reports/empirical_benchmark_report.md` và slide đối chứng số liệu. |
+| **1:30 - 2:30** | Cảnh 3: Tấn công dồn dập PortScan | 🔴 `ALERT` (Đỏ) | Thuyết minh đợt rà quét dồn dập vượt ngưỡng 3 luồng/cổng trong 3 giây (`nmap -sT -Pn`). Mô hình 1D-CNN INT8 đạt F1 holdout 0.9851, độ trễ suy luận 20 - 52 us (0.020 - 0.052 ms, đạt SLA < 2.0 ms). | Nhấn Enter gửi `ATTACK:192.168.1.189` hoặc quét `nmap -sT -Pn` từ máy khác. Icon đỏ rực, chuông Ping native vang lên, popup hiển thị nút `Block IP Now` (giữ 30s); bấm chặn kích hoạt `route add <ip> 127.0.0.1 -blackhole` (`FirewallBlocker`) và lưu vào thẻ `Blocked IPs`. |
+| **2:30 - 3:15** | Cảnh 4: Phục hồi an toàn Clean Teardown | 🟢 `SECURE` (Xanh lá) | Giải thích quy trình gỡ bỏ lệnh chặn trên thẻ `Blocked IPs` (`Unblock` / `route delete <ip>`), khôi phục mạng an toàn, bảo vệ người dùng không bị gián đoạn kết nối. | Nhấn Enter gửi `RESET:192.168.1.189` hoặc bấm `Unblock` trong thẻ `Blocked IPs`. `FirewallBlocker` gỡ route blackhole, xóa cache rà quét, popup trở về `NETWORK SECURE`, icon về Xanh lá. |
+| **3:15 - 4:15** | Cảnh 5: Đối chứng Benchmark định lượng | Trực quan hóa số liệu | Trình bày bảng so sánh FP32 vs INT8: File ONNX giảm 50.69% (từ 31.66 KB xuống 15.61 KB, nén 3.86x trọng số), độ trễ 20 - 52 us (20.37 us máy 2 / 51.76 us máy 1), Dynamic RAM delta 6.50 MB. | Mở tệp báo cáo `reports/empirical_benchmark_report.md` và slide đối chứng số liệu. |
 | **4:15 - 5:00** | Cảnh 6: Kết luận & Định hướng | Tổng kết đề tài | Tóm tắt các đóng góp kỹ thuật, khả năng triển khai thực tế trên thiết bị biên; gửi lời cảm ơn ThS. Phan Đình Duy. | Dọn dẹp môi trường ghi hình sạch sẽ, kết thúc phiên quay. |
 
 ---
@@ -68,13 +69,19 @@ cd draft/edgeguard-app
 ### Bước 2: Mở sẵn cửa sổ Nhật ký Forensic
 Trên thanh Menu Bar, nhấp vào biểu tượng EdgeGuard -> Chọn **Khảo sát luồng mạng (Forensic Inspection)**.
 
-### Bước 3: Khởi chạy kịch bản điều phối từng bước
+### Bước 3: Khởi chạy kịch bản điều phối hoặc quét `nmap` thật qua Wi-Fi
+- **Kịch bản phát lại điều phối từng bước:**
 ```bash
 python3 draft/edgeguard-app/scripts/run_demo_recording_scenario.py --step-by-step --with-traffic
 ```
 * **Khi thuyết minh về việc thăm dò (Cảnh 2):** Nhấn `[Enter]` để kích hoạt Cảnh 2.
 * **Khi thuyết minh về đợt tấn công rà quét dồn dập (Cảnh 3):** Nhấn `[Enter]` để kích hoạt Cảnh 3.
 * **Khi chuyển sang phần phục hồi hệ thống (Cảnh 4):** Nhấn `[Enter]` để chuyển sang Cảnh 4.
+
+- **Kịch bản quét `nmap` thật qua Wi-Fi (PR #44, khuyến nghị cho video thực nghiệm):**
+  - Chạy ứng dụng trên macOS với quyền root: `sudo python3 main.py --interface en0 --mode int8 --live-firewall`.
+  - Từ máy Windows cùng mạng Wi-Fi, chạy `nmap -sT -Pn -p 22,80,443,8000-8020 <IP_macOS>`.
+  - Trên popup `INTRUSION ALERT!`, bấm `Block IP Now` (`FirewallBlocker` chạy `route add <ip> 127.0.0.1 -blackhole`), mở thẻ `Blocked IPs` xác nhận trạng thái `Blocked` và thử `Unblock` khi phục hồi.
 
 ---
 

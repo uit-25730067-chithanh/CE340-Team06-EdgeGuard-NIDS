@@ -1,0 +1,80 @@
+{
+  "probe": "nmap -sS",
+  "ports_scanned": 100,
+  "probe_gap_ms": 5.0,
+  "results": [
+    {
+      "rtt_ms": 1,
+      "open_ports": 1,
+      "runs": 10,
+      "runs_with_alert": 10
+    },
+    {
+      "rtt_ms": 1,
+      "open_ports": 2,
+      "runs": 10,
+      "runs_with_alert": 10
+    },
+    {
+      "rtt_ms": 1,
+      "open_ports": 3,
+      "runs": 10,
+      "runs_with_alert": 10
+    },
+    {
+      "rtt_ms": 1,
+      "open_ports": 5,
+      "runs": 10,
+      "runs_with_alert": 10
+    },
+    {
+      "rtt_ms": 10,
+      "open_ports": 1,
+      "runs": 10,
+      "runs_with_alert": 0
+    },
+    {
+      "rtt_ms": 10,
+      "open_ports": 2,
+      "runs": 10,
+      "runs_with_alert": 0
+    },
+    {
+      "rtt_ms": 10,
+      "open_ports": 3,
+      "runs": 10,
+      "runs_with_alert": 10
+    },
+    {
+      "rtt_ms": 10,
+      "open_ports": 5,
+      "runs": 10,
+      "runs_with_alert": 10
+    },
+    {
+      "rtt_ms": 20,
+      "open_ports": 1,
+      "runs": 10,
+      "runs_with_alert": 0
+    },
+    {
+      "rtt_ms": 20,
+      "open_ports": 2,
+      "runs": 10,
+      "runs_with_alert": 0
+    },
+    {
+      "rtt_ms": 20,
+      "open_ports": 3,
+      "runs": 10,
+      "runs_with_alert": 10
+    },
+    {
+      "rtt_ms": 20,
+      "open_ports": 5,
+      "runs": 10,
+      "runs_with_alert": 10
+    }
+  ],
+  "note": "synthetic scapy packets through the real sniffer parser, FlowExtractor, ONNX model and TrayApp"
+}

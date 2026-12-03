@@ -17,14 +17,16 @@ docs/academic/
 ├── 2-ke-hoach-thuc-hien.xlsx      # Bảng kế hoạch thực hiện 7 tuần biểu mẫu Excel
 ├── 3.1-bao-cao-tuan-1.md          # Báo cáo tiến độ Tuần 1 (Hoàn thành nghiệm thu)
 ├── 3.2-bao-cao-tuan-2.md          # Báo cáo tiến độ Tuần 2 (Hoàn thành nghiệm thu)
-├── 3.3-bao-cao-tuan-3.md          # Báo cáo tiến độ Tuần 3 (Cập nhật nghiệm thu đến 11/11/2026)
-├── 4-bao-cao-do-an.md             # Khung báo cáo đồ án (dự kiến Phase 03 học thuật)
-└── 5-slide-bao-cao.md             # Khung slide thuyết trình (dự kiến Phase 04 học thuật)
+├── 3.3-bao-cao-tuan-3.md          # Báo cáo tiến độ Tuần 3 (Hoàn thành nghiệm thu)
+├── 3.4-bao-cao-tuan-4.md          # Báo cáo tiến độ Tuần 4 (Hoàn thành nghiệm thu)
+├── 3.5-bao-cao-tuan-5.md          # Báo cáo tiến độ Tuần 5 (Hoàn thành nghiệm thu)
+├── 3.6-bao-cao-tuan-6.md          # Báo cáo tiến độ Tuần 6 (Hoàn thành nghiệm thu)
+└── 4-bao-cao-do-an.md             # Bản nháp đầy đủ 5 chương báo cáo đồ án (PR #43)
 ```
 
 > [!NOTE]
 > **Hiện Trạng Thực Thi (Execution Status):**  
-> Đã hoàn thành nghiệm thu Đề cương chi tiết (`1-de-cuong-chi-tiet.md` & `1_de_cuong_chi_tiet.docx`), Kế hoạch thực hiện (`2-ke-hoach-thuc-hien.md` & `2-ke-hoach-thuc-hien.xlsx`), cùng các Báo cáo tiến độ Tuần 1, Tuần 2 và Tuần 3 theo đúng quy chuẩn phẳng. Các tệp báo cáo đồ án và slide sẽ tiếp tục được hoàn thiện theo tiến độ các phase tiếp theo.
+> Đã hoàn thành Đề cương chi tiết ([`1-de-cuong-chi-tiet.md`](./1-de-cuong-chi-tiet.md) & [`1_de_cuong_chi_tiet.docx`](./1_de_cuong_chi_tiet.docx)), Kế hoạch thực hiện ([`2-ke-hoach-thuc-hien.md`](./2-ke-hoach-thuc-hien.md) & [`2-ke-hoach-thuc-hien.xlsx`](./2-ke-hoach-thuc-hien.xlsx)), cùng 6 Báo cáo tiến độ tuần ([Tuần 1](./3.1-bao-cao-tuan-1.md), [Tuần 2](./3.2-bao-cao-tuan-2.md), [Tuần 3](./3.3-bao-cao-tuan-3.md), [Tuần 4](./3.4-bao-cao-tuan-4.md), [Tuần 5](./3.5-bao-cao-tuan-5.md), [Tuần 6](./3.6-bao-cao-tuan-6.md), kèm bản `.docx` tại `../weekly-reports/`). Bản nháp đầy đủ 5 chương của báo cáo đồ án ([`4-bao-cao-do-an.md`](./4-bao-cao-do-an.md)) đã hoàn thiện trong PR #43 với đầy đủ số liệu Phase 07, kiểm thử `nmap` thật qua Wi-Fi và đo xả pin (PR #46), sẵn sàng biên dịch sang `docs/CE340_Bao_cao_do_an.docx`. Bộ slide bảo vệ dự kiến xuất sang `docs/CE340_Slide_bao_cao.pptx` từ mẫu [`5_mau_slide_bao_cao.pptx`](../templates/5_mau_slide_bao_cao.pptx) bằng `python-pptx`.
 
 ---
 
@@ -37,7 +39,7 @@ Nhóm hoạt động theo cơ chế phối hợp chéo linh hoạt (50% - 50% Fl
 | **1** | `1_mau_de_cuong_chi_tiet.docx` | **1-de-cuong-chi-tiet.md** | **Đặng Chí Thanh** | Bùi Thị Mỷ Cẩm | Đề cương chi tiết 7 mục chuẩn UIT: Scope đề tài, tối thiểu 4 tài liệu tham khảo IEEE, mục tiêu 2 cấp độ và sơ đồ kiến trúc. |
 | **2** | `2_ke_hoach_thuc_hien.xlsx` | **2-ke-hoach-thuc-hien.md** | **Đặng Chí Thanh** | Bùi Thị Mỷ Cẩm | Kế hoạch thực hiện 7 tuần, phân bổ công việc theo tuần và đồng bộ trạng thái nghiệm thu. |
 | **3** | `3_mau_bao_cao_tuan.docx` | **3-mau-bao-cao-tuan.md** | **Bùi Thị Mỷ Cẩm** | Đặng Chí Thanh | Báo cáo tiến độ tuần định kỳ nộp thứ Bảy hàng tuần lên Google Drive Nhóm 6, kèm log thực nghiệm. |
-| **4** | `4_mau_bao_cao_do_an.docx` | **4-bao-cao-do-an.md** | **Đặng Chí Thanh** (Lead) | Bùi Thị Mỷ Cẩm (Co-lead) | Cuốn báo cáo đồ án 5 chương chuẩn UIT (độ dài 30 - 70 trang), 100% Black typography, số liệu khớp Phase 07. |
+| **4** | `4_mau_bao_cao_do_an.docx` | **4-bao-cao-do-an.md** | **Bùi Thị Mỷ Cẩm** (Lead) | Đặng Chí Thanh (Co-lead) | Cuốn báo cáo đồ án 5 chương chuẩn UIT (độ dài 30 - 70 trang), 100% Black typography, số liệu khớp Phase 07. |
 | **5** | `5_mau_slide_bao_cao.pptx` | **5-slide-bao-cao.md** | **Bùi Thị Mỷ Cẩm** (Lead) | Đặng Chí Thanh (Co-lead) | Kịch bản Slide 16:9 thuyết trình 10 phút bảo vệ, cấu trúc 5 phần cô đọng, công thức và hình vẽ minh họa. |
 
 ---

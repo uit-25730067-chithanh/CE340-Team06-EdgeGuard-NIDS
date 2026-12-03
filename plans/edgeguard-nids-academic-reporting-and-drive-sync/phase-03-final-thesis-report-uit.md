@@ -1,11 +1,11 @@
 ---
 phase: "03"
 title: "Biên Soạn & Nghiệm Thu Báo Cáo Đồ Án Chính Thức (30 - 70 Trang)"
-status: not-started
+status: in-progress
 priority: P0
 effort: "12h"
-sprint: "Sprint 4 (03/12/2026 - 10/12/2026)"
-owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
+sprint: "Sprint 4 (01/12/2026 - 08/12/2026)"
+owner: "Bùi Thị Mỷ Cẩm (soạn toàn văn) & Đặng Chí Thanh"
 dependencies: ["02"]
 ---
 
@@ -13,6 +13,7 @@ dependencies: ["02"]
 
 > **Thuộc kế hoạch:** [plan.md](./plan.md)  
 > **Kế hoạch kỹ thuật song song:** [Phase 09 của Technical Plan](../edgeguard-nids-full-submit/plan.md)  
+> **Dàn ý và lịch chính thức (thay khung chương trong tệp này):** [`plans/20261201-cam-report-and-slides/plan.md`](../20261201-cam-report-and-slides/plan.md)  
 > **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - UIT ĐHQG-HCM  
 > **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  
 > **Nhóm thực hiện (50% - 50%):**  

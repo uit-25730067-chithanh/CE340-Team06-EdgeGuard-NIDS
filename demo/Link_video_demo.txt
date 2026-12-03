@@ -1,0 +1,9 @@
+EdgeGuard NIDS - Video Demo Thuc Nghiem (CE340 - Nhom 6: 25730067 - 25730013)
+================================================================================
+
+URL Video Demo (Short Link):
+https://aceteam-uit.vercel.app/l/u4a0B4
+
+Trang thai:
+- Ban quay demo thuc te qua Wi-Fi (Windows 11 quet nmap -> macOS EdgeGuard NIDS phat hien, chan IP bang --live-firewall va quan ly tai the Blocked IPs).
+- Hien la ban nhap chua long tieng; lien ket se duoc cap nhat lai neu nhom xuat ban long tieng hoan chinh.

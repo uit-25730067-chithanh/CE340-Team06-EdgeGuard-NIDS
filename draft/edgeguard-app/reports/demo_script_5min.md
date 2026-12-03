@@ -19,6 +19,7 @@ Nhóm sinh viên thực hiện: **Nhóm 06 (Team 06)**
 * **Âm thanh:**
   - Kênh 1: Âm thanh hệ thống ghi nhận chuông native `Ping` phát ra từ macOS khi có cảnh báo Alert.
   - Kênh 2: Giọng đọc thu âm trực tiếp rõ ràng, tự nhiên, không lẫn tạp âm.
+* **Chế độ kiểm thử thực tế (Real Wi-Fi `nmap -sT -Pn`, sau PR #44):** Ngoài kịch bản phát lại (`run_demo_recording_scenario.py`), có thể quay/demo trực tiếp với máy tấn công chạy `nmap -sT -Pn -p 22,80,443,8000-8020 <IP_may_2>`, máy 2 chạy `sudo python3 main.py --interface en0 --mode int8 --live-firewall`, bấm `Block IP Now` trên Popup cảnh báo (giữ hiển thị 30s) để kích hoạt `route add <ip> 127.0.0.1 -blackhole` và kiểm tra thẻ `Blocked IPs` (`Unblock`). Bản quay thử thực tế chưa lồng tiếng: [Video Demo](https://aceteam-uit.vercel.app/l/u4a0B4) ([`demo/Link_video_demo.txt`](../../../demo/Link_video_demo.txt)).
 
 ---
 
@@ -73,7 +74,7 @@ Nhóm sinh viên thực hiện: **Nhóm 06 (Team 06)**
 
 | Thời gian | Lời thoại tự nhiên | Thao tác trên màn hình (Terminal & GUI) |
 | :--- | :--- | :--- |
-| **1:30 - 2:30** (60s) | "Tiếp theo, kẻ tấn công bắt đầu leo thang, gửi liên tiếp các gói tin quét vào hàng loạt cổng trọng yếu như SSH 22, Web 80, 443 và 8080. (Tiếng chuông native Ping phát ra) Ngay lập tức, mô hình 1D-CNN INT8 nhận diện đây là hành vi PortScan với độ tin cậy trên 99%. Icon khay lập tức đổi sang màu đỏ Alert, cửa sổ popup tự động hiển thị thông tin cảnh báo, và tường lửa pfctl kích hoạt ngay lệnh cách ly IP nguồn để bảo vệ máy tính an toàn." | Nhấn `[Enter]` trên Terminal để kích hoạt Cảnh 3 (`ATTACK`). Chuông Ping native phát ra từ macOS, icon đổi sang màu đỏ rực (`ALERT`), cửa sổ popup 340x460px bung ra mượt mà hiển thị cảnh báo đỏ và thanh tiến trình đếm ngược 8 giây tự phục hồi. |
+| **1:30 - 2:30** (60s) | "Tiếp theo, kẻ tấn công bắt đầu leo thang, gửi liên tiếp các gói tin quét vào hàng loạt cổng trọng yếu như SSH 22, Web 80, 443 và 8000 - 8020 (`nmap -sT -Pn`). (Tiếng chuông native Ping phát ra) Ngay lập tức, mô hình 1D-CNN INT8 nhận diện đây là hành vi PortScan. Icon khay đổi sang màu đỏ Alert, popup tự động hiển thị IP nguồn, cổng bị quét và nút `Block IP Now` (giữ trong 30 giây). Khi nhấn `Block IP Now` ở chế độ `--live-firewall`, `FirewallBlocker` thực thi lệnh `route add <ip> 127.0.0.1 -blackhole` trên macOS để cô lập IP nguồn và ghi nhận vào thẻ `Blocked IPs`." | Nhấn `[Enter]` trên Terminal để kích hoạt Cảnh 3 (`ATTACK`), hoặc chạy `nmap -sT -Pn` từ máy khác trong mạng Wi-Fi. Chuông Ping native phát ra, icon đổi màu đỏ (`ALERT`), popup hiển thị cảnh báo và nút `Block IP Now`; bấm chặn và mở thẻ `Blocked IPs` trong Preferences để kiểm chứng IP ở trạng thái `Blocked`. |
 
 ---
 
@@ -83,7 +84,7 @@ Nhóm sinh viên thực hiện: **Nhóm 06 (Team 06)**
 
 | Thời gian | Lời thoại tự nhiên | Thao tác trên màn hình (Terminal & GUI) |
 | :--- | :--- | :--- |
-| **2:30 - 3:15** (45s) | "Sau khi đợt tấn công chấm dứt, hệ thống bước vào quy trình phục hồi an toàn. Tường lửa tự động dỡ bỏ quy tắc chặn IP, bộ đệm theo dõi được làm sạch, và EdgeGuard quay trở về trạng thái Secure với icon màu xanh lá ban đầu. Toàn bộ cơ chế này giúp người dùng an tâm làm việc mà không lo bị chặn nhầm hay gián đoạn kết nối Internet thực tế sau sự cố." | Nhấn `[Enter]` trên Terminal chuyển sang Cảnh 4 (`RESET`). Tường lửa unblock IP 192.168.1.189, xóa cache, popup đóng lại an toàn, icon khay chuyển về màu xanh lá bình thường. |
+| **2:30 - 3:15** (45s) | "Sau khi đợt tấn công chấm dứt hoặc khi người dùng xác nhận an toàn, ta có thể nhấn `Unblock` ngay trong thẻ `Blocked IPs` (hoặc kịch bản phát lại thực hiện `route delete <ip>`) để gỡ bỏ quy tắc blackhole, làm sạch bộ đệm và đưa EdgeGuard quay trở về trạng thái Secure với icon màu xanh lá ban đầu." | Nhấn `[Enter]` trên Terminal chuyển sang Cảnh 4 (`RESET`) hoặc bấm `Unblock` trong thẻ `Blocked IPs`. `FirewallBlocker` gỡ route blackhole cho IP bị chặn, xóa cache, popup trở về `NETWORK SECURE`, icon khay chuyển về màu xanh lá. |
 
 ---
 
@@ -93,7 +94,7 @@ Nhóm sinh viên thực hiện: **Nhóm 06 (Team 06)**
 
 | Thời gian | Lời thoại tự nhiên | Thao tác trên màn hình (Terminal & GUI) |
 | :--- | :--- | :--- |
-| **3:15 - 4:15** (60s) | "Để mô hình có thể chạy nhẹ nhàng trên thiết bị cá nhân, nhóm đã tối ưu hóa mạng 1D-CNN qua kỹ thuật lượng tử hóa INT8 động sau huấn luyện. Kết quả đo đạc thực nghiệm cho thấy trọng số giảm 3.86 lần và dung lượng tệp ONNX giảm từ 31.66 KB xuống chỉ còn 15.61 KB (tiết kiệm 50.69%). Độ trễ suy luận trung bình trên CPU đạt khoảng 0.020 mili-giây (20.37 micro-giây/luồng qua 1,000 vòng đo xen kẽ), trong khi RAM delta suy luận duy trì ở mức 6.50 MB, đáp ứng nghiêm ngặt SLA < 1.5 ms và <= 10.0 MB của môn học." | Mở bảng đối chứng `empirical_benchmark_report.md`, rê chuột lần lượt qua 4 chỉ số cốt lõi: Dung lượng tệp (15.61 KB), Độ trễ CPU INT8 (20.37 us / 0.020 ms), F1 Holdout (0.9851 / 99.97% đồng thuận FP32 trên 108,611 luồng) và Dynamic RAM Delta (6.50 MB). |
+| **3:15 - 4:15** (60s) | "Để mô hình có thể chạy nhẹ nhàng trên thiết bị cá nhân, nhóm đã tối ưu hóa mạng 1D-CNN qua kỹ thuật lượng tử hóa INT8 động sau huấn luyện. Kết quả đo đạc thực nghiệm cho thấy trọng số giảm 3.86 lần và dung lượng tệp ONNX giảm từ 31.66 KB xuống chỉ còn 15.61 KB (tiết kiệm 50.69%). Độ trễ suy luận trung bình đạt 20.37 micro-giây/luồng trên MacBook Pro M1 Pro và 51.76 micro-giây/luồng trên laptop Windows (tức 20 - 52 us), trong khi RAM delta suy luận duy trì ở mức 6.50 MB, đáp ứng nghiêm ngặt SLA < 2.0 ms và <= 10.0 MB của môn học." | Mở bảng đối chứng `empirical_benchmark_report.md`, rê chuột lần lượt qua 4 chỉ số cốt lõi: Dung lượng tệp (15.61 KB), Độ trễ CPU INT8 (20 - 52 us / 0.020 - 0.052 ms), F1 Holdout (0.9851 / 99.97% đồng thuận FP32 trên 108,611 luồng) và Dynamic RAM Delta (6.50 MB). |
 
 ---
 
@@ -111,7 +112,7 @@ Nhóm sinh viên thực hiện: **Nhóm 06 (Team 06)**
 
 1. **Chuẩn bị môi trường phần mềm:**
    - Ứng dụng Terminal (iTerm2 hoặc Warp) đặt ở nửa trái màn hình (rộng 960px), font JetBrains Mono 14pt nền tối.
-   - Ứng dụng EdgeGuard NIDS khởi động sẵn trên thanh Menu Bar, kiểm tra quyền `pfctl` đã được cấu hình không đòi hỏi nhập mật khẩu sudo khi chạy.
+   - Ứng dụng EdgeGuard NIDS khởi động sẵn trên thanh Menu Bar; nếu quay chế độ chặn thật `--live-firewall` (dùng `route add <ip> 127.0.0.1 -blackhole` qua `FirewallBlocker`), chạy bằng `sudo` và kiểm tra sẵn quyền đọc `/dev/bpf*` trên macOS.
 2. **Thiết lập phần mềm ghi hình (Recordly / OBS Studio):**
    - Độ phân giải khung hình 1920x1080 (16:9), tốc độ 60fps.
    - Bật hiển thị con trỏ chuột và kích hoạt tính năng thu âm cả âm thanh micro lẫn âm thanh hệ thống (System Audio).

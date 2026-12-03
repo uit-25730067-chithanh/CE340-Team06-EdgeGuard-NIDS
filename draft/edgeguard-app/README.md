@@ -55,7 +55,7 @@ python3 scripts/run_feature_ablation.py
 ```bash
 python3 -m pytest tests -rs
 ```
-Runs the full verification suite on Python 3.12 (183 passed, 1 skipped across 184 collected items in 25 test modules - 100% pass rate of runnable tests covering engine, sniffer, network resilience watcher, flow buffer, 15-dim feature extractor, firewall blocker, PySide6 Qt GUI widgets, notification, demo replay, and packaging).
+Runs the full verification suite on Python 3.12 (267 passed, 2 skipped, 1 xfailed across 270 collected items in 30 test modules - 100% pass rate of runnable tests covering engine, sniffer, network resilience watcher, flow buffer, 15-dim feature extractor, firewall blocker, PySide6 Qt GUI widgets, notification, demo replay, extended evaluation, RTT experiment, battery drain, and packaging).
 
 ---
 
@@ -71,9 +71,16 @@ draft/edgeguard-app/
 │   ├── engine/           # ONNX Runtime CPU inference engine
 │   └── ui/               # System tray status, popup dashboard & forensic log
 ├── scripts/              # Packaging (build_desktop_app.py) & ablation scripts
-├── tests/                # Automated pytest unit verification suite (259 test items, 30 modules)
+├── tests/                # Automated pytest unit verification suite (270 test items, 30 modules)
 ├── main.py               # Main dual-mode application entry point (GUI/CLI)
 ├── run_gui.sh            # One-click desktop GUI launcher script
 ├── requirements.txt      # Python dependencies specification
 └── README.md             # This guide
 ```
+
+---
+
+## 📎 Related Artifacts
+- [Verification Screenshots (`docs/screenshots/README.md`)](../../docs/screenshots/README.md) - 15 UI and live Wi-Fi `nmap` + `--live-firewall` captures.
+- [Empirical Reports & Figures (`reports/README.md`)](./reports/README.md) - Phase 04/07 JSON logs, ablation, and 300 DPI figures.
+- [Demo Video Draft Link (`demo/Link_video_demo.txt`)](../../demo/Link_video_demo.txt) - Draft live Wi-Fi capture without voiceover.

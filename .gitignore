@@ -42,6 +42,7 @@ draft/edgeguard-app/reports/figures/*.png
 !draft/edgeguard-app/reports/figures/phase02_*.png
 !draft/edgeguard-app/reports/figures/phase03_*.png
 !draft/edgeguard-app/reports/figures/phase07_*.png
+!draft/edgeguard-app/reports/figures/report_*.png
 
 # Submission packages & ZIP archives (Generated on demand, do not commit)
 *.zip

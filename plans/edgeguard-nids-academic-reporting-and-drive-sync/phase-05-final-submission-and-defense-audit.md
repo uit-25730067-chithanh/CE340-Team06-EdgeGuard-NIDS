@@ -4,7 +4,7 @@ title: "Kiểm Toán Nghiệm Thu & Đóng Gói Nộp Bài Học Vụ"
 status: not-started
 priority: P0
 effort: "6h"
-sprint: "Sprint 4 (14/12/2026 - 16/12/2026)"
+sprint: "Sprint 4 (02/12/2026 - 16/12/2026 | nộp 08/12, báo cáo trên lớp 09/12 hoặc 16/12)"
 owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
 dependencies: ["03", "04"]
 ---

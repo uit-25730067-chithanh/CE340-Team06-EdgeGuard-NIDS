@@ -32,7 +32,7 @@
 - Không huấn luyện các mô hình Transformer khổng lồ hàng trăm triệu tham số gây quá tải CPU máy tính.
 
 ### 4. Acceptance Criteria (Tiêu chí nghiệm thu định lượng)
-| Tiêu chí | Mục tiêu cam kết | Kết quả kiểm chứng thực tế | Đánh giá |
+| Tiêu chí | Mục tiêu cam kết | Ước lượng ban đầu (Brainstorm) | Đánh giá |
 | :--- | :---: | :---: | :---: |
 | **Độ trễ suy luận (Mean Latency)** | < 2.0 ms | **1.18 ms** | [x] PASSED |
 | **Mức tiêu thụ bộ nhớ RAM** | ≤ 10.0 MB | **8.2 MB** | [x] PASSED |
@@ -40,6 +40,9 @@
 | **Tỷ lệ nén kích thước mô hình** | Giảm ≥ 3x | Trọng số **3.86x** (30,408 B → 7,868 B, INT8 dynamic `QUInt8`); file ONNX 2.03x (31.66 KB → 15.61 KB) | [x] PASSED |
 | **Độ suy giảm chính xác (Accuracy Drop)** | < 1.0% | Holdout **0.00 điểm** (98.50%, đồng thuận nhãn 100%); tập mở rộng recall 0.00 điểm, báo nhầm +0.001 điểm (`reports/phase04_int8_quantization.json`) | [x] PASSED |
 | **Kiểm thử tự động (Unit Tests)** | 100% Pass | **21/21 passed** (1 skipped) | [x] PASSED |
+
+> [!NOTE]
+> **Hiệu chỉnh SSOT Phase 07 (Đối chiếu số liệu đo thực nghiệm cuối kỳ):** Các giá trị `1.18 ms`, `8.2 MB`, `1.1%` và `21/21 passed` ở bảng trên là ước lượng/mốc ban đầu khi lập giao kèo thiết kế (giữ nguyên để đối chiếu). Số liệu đo thực tế cuối cùng được quản lý tập trung tại [`docs/edge-nids-architecture.md`](./docs/edge-nids-architecture.md) và [`draft/edgeguard-app/reports/empirical_benchmark_report.md`](./draft/edgeguard-app/reports/empirical_benchmark_report.md): độ trễ INT8 trung bình **20.37 us** (FP32 **10.96 us**), Dynamic RAM Delta **6.50 MB** (FP32 **6.12 MB**), Live CPU trung bình **2.35%** một lõi (**0.20%** toàn máy, không đạt ngưỡng `< 1.5%` một lõi), và bộ kiểm thử tự động đạt **267 passed, 2 skipped, 1 xfailed** trên **270 test items** (30 module).
 
 ---
 
@@ -80,8 +83,8 @@ Không cần trang bị router đắt tiền hay thiết bị phần cứng nhú
    nmap -sS -T4 -p 20-100 192.168.1.50
    ```
 3. Module Scapy bắt các gói tin TCP SYN liên tục gõ vào các cổng từ 20 đến 100.
-4. `FlowExtractor` tổng hợp đặc trưng luồng (đặc trưng `syn_flag_cnt` và tốc độ `flow_pkts_s` tăng vọt).
-5. Mô hình lượng tử hóa INT8 suy luận trong 1.18 ms, kích hoạt cảnh báo đỏ rực (🚨 ALERT) và hiển thị thông báo tức thời.
+4. `FlowExtractor` tổng hợp đặc trưng luồng (tốc độ `flow_pkts_s`, độ dài gói chiều đi và tỷ lệ cờ/gói; lưu ý: ở mô hình triển khai 13 đặc trưng từ Phase 03, hai đặc trưng đếm cờ `syn_flag_cnt` và `rst_flag_cnt` đã được loại bỏ qua ablation để tránh lệch/giả mạo cờ, và độ trễ suy luận INT8 đo thực tế là **20.37 us**, tức `0.020 ms`, vượt xa SLA `< 2.0 ms`).
+5. Mô hình lượng tử hóa INT8 suy luận dưới ngưỡng `< 2.0 ms`, kích hoạt cảnh báo đỏ rực (🚨 ALERT) và hiển thị thông báo tức thời.
 
 ---
 
@@ -92,7 +95,10 @@ Video demo 5 phút nộp nghiệm thu được cấu trúc chặt chẽ theo ti�
 1. **Phút 00:00 - 01:00:** Giới thiệu bài toán Wi-Fi Cafe Guard, tại sao bắt buộc dùng Edge AI (tính riêng tư & độ trễ < 2ms).
 2. **Phút 01:00 - 02:00:** Giải thích kiến trúc mạng 1D-CNN và kỹ thuật lượng tử hóa Post-Training Quantization INT8 trên ONNX Runtime CPU.
 3. **Phút 02:00 - 04:00:** **Thực nghiệm chia đôi màn hình (Side-by-side Live Demo):**
-   - **Màn hình trái (Baseline FP32):** Hiển thị ứng dụng chạy FP32 với console log: Latency ~4.85ms, RAM ~28.4MB.
-   - **Màn hình phải (Optimized INT8):** Hiển thị ứng dụng chạy INT8 với console log: Latency ~1.18ms, RAM ~8.2MB.
-   - Kích hoạt nmap scan tại bàn: Cả 2 màn hình cùng phát hiện và chuyển sang đỏ (🚨 ALERT) đồng thời chứng minh mô hình nén INT8 phản ứng nhanh hơn 4 lần và tiết kiệm 71% RAM.
+   - **Màn hình trái (Baseline FP32):** Hiển thị ứng dụng chạy FP32 với console log minh họa ban đầu (placeholder brainstorm: Latency ~4.85ms, RAM ~28.4MB).
+   - **Màn hình phải (Optimized INT8):** Hiển thị ứng dụng chạy INT8 với console log minh họa ban đầu (placeholder brainstorm: Latency ~1.18ms, RAM ~8.2MB).
+   - Kích hoạt nmap scan tại bàn: Cả 2 màn hình cùng phát hiện và chuyển sang đỏ (🚨 ALERT) đồng thời minh chứng mô hình nén INT8.
 4. **Phút 04:00 - 05:00:** Tổng kết bảng ma trận số liệu khoa học và kết luận.
+
+> [!NOTE]
+> **Hiệu chỉnh số liệu thực tế khi quay demo (Phase 07 SSOT):** Các con số `~4.85ms / ~28.4MB` và `~1.18ms / ~8.2MB` trên chỉ là ước lượng kịch bản ban đầu. Số đo thực nghiệm cuối kỳ trên máy thật (`empirical_benchmark_report.md`) là: FP32 raw mean **10.96 us** / Dynamic RAM delta **6.12 MB** (file **31.66 KB**) vs INT8 raw mean **20.37 us** / Dynamic RAM delta **6.50 MB** (file **15.61 KB**, trọng số nén **3.86x**: `30,408 B` -> `7,868 B`). Kịch bản demo thực địa dùng `nmap -sT` thật qua Wi-Fi + `--live-firewall` (`docs/screenshots/README.md`, bản nháp video tại `demo/Link_video_demo.txt`).
