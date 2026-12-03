@@ -12,6 +12,24 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 03/12/2026: PR #46 - Measure Battery Drain With and Without EdgeGuard on Machine 1
+* **Mã PR & Issue:** PR #46 (nhánh `feat/phase-07-cam-battery-drain`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Phase 07, đo năng lượng (quyết định của nhóm ngày 02/12/2026 thay đại lượng thay thế là thời gian CPU)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Biểu mẫu báo cáo yêu cầu đánh giá năng lượng; nhóm chốt đo mức xả pin trên máy 1 khi chạy và không chạy EdgeGuard.
+  - Xây dựng `scripts/measure_battery_drain.py` đọc `root/wmi:BatteryStatus` (mWh, mW) mỗi 10 s, lưu nhiều lượt cho mỗi nhãn, so sánh theo 3 cách tính.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Chạy thử cho thấy hoạt động nền lấn át phần EdgeGuard tiêu thụ thêm, nên script lưu nhiều lượt, đo xen kẽ, giữ máy thức bằng `SetThreadExecutionState`, dừng nếu cắm sạc hoặc pin dưới 25%.
+  - Đo 4 lượt 44 phút xen kẽ (22:21 ngày 02/12 tới 01:21 ngày 03/12, rút sạc, máy rảnh): trung bình công suất xả bị kéo bởi các đỉnh nền, nên báo cáo cả trung vị và mức tụt dung lượng, kèm số cặp lượt.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `draft/edgeguard-app/scripts/measure_battery_drain.py`, `draft/edgeguard-app/tests/test_battery_drain.py` (6 tests), `draft/edgeguard-app/reports/phase07_battery_drain.json`.
+  - Đồng bộ `README.md`, `draft/edgeguard-app/README.md`, `plans/edgeguard-nids-full-submit/plan.md`, `phase-07-empirical-benchmarking-ablation.md`, `phase-08-automated-testing-and-verification.md`, `plans/20261201-cam-report-and-slides/plan.md`, `docs/progress-log.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Máy rảnh xả khoảng 8,3 W; EdgeGuard tốn thêm 94 mW (1,2%, trung vị), 207 mW (2,4%, theo dung lượng) hoặc 388 mW (4,7%, trung bình); lượt có EdgeGuard xả nhiều hơn ở 2/2 cặp lượt theo cả 3 cách.
+  - `verify_final.py` 7/7 tầng (256 passed, 2 skipped, 1 xfailed trên 259 mục); `verify_progress_log.py` đạt; `--recompute` khớp số tính tay.
+
 ### 🟢 Ngày 02/12/2026: PR #45 - Fill Progress Log Gaps for PR 34 and PR 35 and Remove Unsourced CPU Figure
 * **Mã PR & Issue:** PR #45 (nhánh `docs/cam-progress-log-gaps`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Đồng bộ tài liệu (nhật ký tiến độ, Phase 07, báo cáo tuần 6)

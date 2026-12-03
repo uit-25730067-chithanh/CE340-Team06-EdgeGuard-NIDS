@@ -61,7 +61,7 @@ Mục tiêu khoảng 40 - 45 trang (giới hạn 30 - 70). Phần trước Chư�
   - kiểm thử luồng phân loại đầu cuối: phát hiện quét, cảnh báo nhầm trước và sau khi sửa;
   - giới hạn RTT và thí nghiệm bổ sung tăng cường RTT (`draft/edgeguard-app/reports/rtt_augmentation_experiment.json`, 3 cấu hình x 5 seed), không thay mô hình triển khai. Kết quả cần nêu: bản gốc seed 42 trùng mô hình đang triển khai (911 báo nhầm, 909 phát hiện đúng); chỉ đổi seed huấn luyện, tỷ lệ báo nhầm trên tập mở rộng đã dao động 0,81% - 1,68%; tăng cường giúp phát hiện dò cổng đóng ở RTT lớn ở đa số seed nhưng không ổn định và tăng báo nhầm; nguyên nhân chưa xác định, không phải do cờ SYN vì mô hình 13 đặc trưng đã bỏ hai đặc trưng đếm cờ (Phase 03); gói dò tổng hợp 1 gói mỗi chiều nằm ở vùng ít mẫu của dữ liệu quét cổng;
   - năng lượng: biểu mẫu yêu cầu; dùng thời gian CPU cho mỗi luồng làm đại lượng thay thế và ghi rõ chưa đo công suất trực tiếp; khi có kết quả đo mức xả pin (mục 8) thì bổ sung vào mục 4.3.5;
-  - kiểm thử tự động (253 mục: 250 đạt, 2 bỏ qua, 1 xfail) và bộ kiểm định 7 tầng; so sánh với nghiên cứu liên quan.
+  - kiểm thử tự động (259 mục: 256 đạt, 2 bỏ qua, 1 xfail) và bộ kiểm định 7 tầng; so sánh với nghiên cứu liên quan.
 
 **Chương 5. Kết luận và hướng phát triển (3 trang)**
 - 5.1 Bảng đối chiếu mục tiêu (đạt, không đạt, lý do); hạn chế.
