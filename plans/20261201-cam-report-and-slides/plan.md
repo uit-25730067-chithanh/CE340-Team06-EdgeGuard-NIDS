@@ -105,7 +105,7 @@ Thời lượng theo quy chuẩn giảng viên nêu ở buổi 3 (`plans/edgegua
 - 01/12 (đã làm): thí nghiệm tăng cường RTT (PR #40); script hình và sơ đồ, bản nháp đủ 5 chương (PR #43).
 - 02/12 - 03/12: chốt số liệu của bản nháp sau khi PR #38 và PR #40 hợp nhất (sinh lại hình từ JSON trên nhánh chính); viết `scripts/generate_report_docx.py`, sinh Word bản 1.
 - 04/12: anh Thanh review phần sniffer, giao diện, đóng gói (thông số máy Mac đã bổ sung ngày 02/12); slide bản 1.
-- 05/12: nộp báo cáo tuần 6; đã thử `nmap` thật qua Wi-Fi và `--live-firewall` trên macOS (ảnh `10..15` trong `docs/screenshots/`), đã có bản nháp video demo chưa lồng tiếng (`demo/Link_video_demo.txt`); bổ sung đo CPU khi bắt gói thật qua Npcap, đo RTT đợt quét thật nếu chạy lại và hoàn thiện lồng tiếng video demo.
+- 05/12: nộp báo cáo tuần 6; đã thử `nmap` thật qua Wi-Fi và `--live-firewall` trên macOS (4 ảnh chụp thật tiếng Anh `10..13` trong `docs/screenshots/`, đo RTT tới router `192.168.1.1` = 4,14 ms), đã có bản nháp video demo chưa lồng tiếng (`demo/Link_video_demo.txt`); bổ sung đo CPU khi bắt gói thật qua Npcap và hoàn thiện lồng tiếng video demo.
 - 06/12: Word và slide bản cuối, tập thuyết trình theo phân vai.
 - 07/12: Cẩm xuất PDF, kiểm tra; anh Thanh đóng gói hồ sơ nộp bài (Phase 11).
 - 08/12: nộp.
@@ -115,10 +115,10 @@ Thời lượng theo quy chuẩn giảng viên nêu ở buổi 3 (`plans/edgegua
 Đã thống nhất:
 
 - Phân công Phase 09: theo kế hoạch thực hiện Tuần 7, Cẩm soạn toàn văn báo cáo Word và slide. Đề xuất anh Thanh viết hoặc duyệt mục 3.2 (đường đi gói tin), phần sniffer và giao diện của 3.3, mục 4.2; anh Thanh xác nhận khi review PR này.
-- Thời lượng thuyết trình (chốt lại ngày 02/12/2026): 10 phút báo cáo và 5 - 10 phút hỏi đáp như mục 5, theo quy chuẩn giảng viên ở buổi 3 (`plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-04-presentation-slides-and-demo-video.md`) và đề cương đã nộp (`docs/academic/1-de-cuong-chi-tiet.md`). Mức 15 phút ghi trước đó không có nguồn.
+- Thời lượng thuyết trình & phân vai Slide (chốt ngày 02/12 và xác nhận 04/12): **10 phút báo cáo và 5 - 10 phút hỏi đáp** theo quy chuẩn giảng viên ở buổi 3 (`plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-04-presentation-slides-and-demo-video.md`) và đề cương đã nộp (`docs/academic/1-de-cuong-chi-tiet.md`). Đã thống nhất chia **Thanh 6 slide** (Tổng quan, Kiến trúc, Phần cứng, Phần mềm, Môi trường, Demo) - **Cẩm 6 slide** (Dữ liệu, 1D-CNN, INT8, Đánh giá/Benchmark, Giới hạn RTT/Năng lượng, Kết luận).
 - Thông số máy Mac của anh Thanh: đã điền ở Bảng 3.2 của bản nháp (PR #43).
-- Năng lượng (chốt ngày 02/12/2026): đo thêm mức xả pin của máy 1 khi chạy và không chạy ứng dụng, đo xen kẽ nhiều lượt khi máy rảnh, đưa kết quả vào mục 4.3.5; cho tới khi có số đo, báo cáo giữ đại lượng thay thế là thời gian CPU.
+- Năng lượng (chốt ngày 02/12/2026): đã đo mức xả pin của máy 1 khi chạy và không chạy ứng dụng (`phase07_battery_drain.json`) và cập nhật vào mục 4.3.5.
 - Demo trên lớp (chốt ngày 02/12/2026): phát video demo là chính (bản nháp quay thật chưa lồng tiếng tại `demo/Link_video_demo.txt` -> `https://aceteam-uit.vercel.app/l/u4a0B4`); nếu được hỏi thì chạy trực tiếp chế độ mô phỏng (`--simulate`), không phụ thuộc mạng lớp học. Lý do: Wi-Fi lớp học không kiểm soát được RTT, và ở RTT từ 10 ms máy chỉ mở 1 đến 2 cổng có thể không bật cảnh báo (mục 4.3.4 của bản nháp).
 - Bìa biểu mẫu (chốt ngày 02/12/2026): dòng ngành ghi "CỬ NHÂN NGÀNH KỸ THUẬT MÁY TÍNH"; dòng "TRUNG TÂM PHÁT TRIỂN CÔNG NGHỆ THÔNG TIN" là phần in sẵn của biểu mẫu giảng viên nên giữ nguyên.
 
-Cập nhật ảnh thực địa & lệnh `nmap` (03/12/2026): hai ảnh cũ đã được đổi tên thành `docs/screenshots/10_real_nmap_alert_macos.png` và `11_real_nmap_forensic_macos.png`, đồng thời bổ sung ảnh `12..15` (cảnh báo nút `Block IP Now`, tab `Blocked IPs`, trạng thái `NETWORK SECURE` sau chặn tường lửa thật và terminal `nmap -sT -Pn` trên Windows 11, lập chỉ mục tại `docs/screenshots/README.md`) và đã tích hợp vào `docs/academic/4-bao-cao-do-an.md` mục 4.3.4; còn lại RTT của lần quét ngày 02/12 (`.132`) chưa được ghi nhận.
+Cập nhật ảnh thực địa & RTT (04/12/2026): đã gỡ 2 ảnh dựng lại/tiếng Việt cũ (`08_real_*`, `09_real_*`) theo xác nhận của anh Thanh, giữ 4 ảnh chụp thật giao diện tiếng Anh `docs/screenshots/10..13` (terminal `nmap -sT -Pn` Windows 11, cảnh báo `Block IP Now`, tab `Blocked IPs`, `NETWORK SECURE`) tích hợp vào `docs/academic/4-bao-cao-do-an.md` mục 4.3.4, đồng thời bổ sung RTT đo tới router Wi-Fi `192.168.1.1` (trung bình `4,135 ms`).

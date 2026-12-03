@@ -80,7 +80,7 @@ head -n 25 draft/edgeguard-app/reports/demo_script_5min.md 2>/dev/null || echo "
 - [ ] Quay và biên tập video demo 1080p chia đôi màn hình minh chứng suy luận on-device, xuất liên kết vào [`demo/Link_video_demo.txt`](../../demo/Link_video_demo.txt) (đã có bản nháp quay thực tế qua Wi-Fi chưa lồng tiếng: [Video Demo](https://aceteam-uit.vercel.app/l/u4a0B4)).
 
 ### B. Phân hệ Bộ Slide Thuyết trình 16:9 (Bùi Thị Mỷ Cẩm - 50% - Đang thực hiện 🟡)
-- [ ] Lập dàn ý chi tiết bộ slide thuyết trình bảo vệ đồ án CE340.
+- [ ] Lập dàn ý chi tiết bộ slide thuyết trình bảo vệ đồ án CE340 (đã chốt phân vai 10 phút báo cáo: Thanh 6 slide - Cẩm 6 slide).
 - [ ] Thiết kế slide bìa và slide kết luận với đầy đủ thông tin nhóm và GVHD ThS. Phan Đình Duy, xuất ra `docs/CE340_Slide_bao_cao.pptx`.
 - [ ] Nhúng ma trận benchmark đối chứng (FP32 vs INT8) và biểu đồ ablation study.
 
