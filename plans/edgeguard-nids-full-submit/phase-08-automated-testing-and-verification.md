@@ -27,7 +27,7 @@ dependencies: ["07"]
 | Thành viên | Vai trò | Trách nhiệm chính trong Phase 08 | Tỷ trọng đóng góp |
 | :--- | :--- | :--- | :---: |
 | **Đặng Chí Thanh** (`25730067`) | Architecture Lead | - Hiện thực và tối ưu hóa công cụ kiểm định tĩnh 7 tầng `verify_final.py`.<br>- Xây dựng thuật toán quét liên kết nội bộ Markdown (Markdown Relative Link Audit) để phát hiện và ngăn chặn triệt để liên kết gãy (Broken 404 Links).<br>- Tích hợp Layer 7 (Milestone SSOT & Physical Artifact Grounding Gate) chống khai báo ảo tiến độ.<br>- Giám sát tính toàn vẹn của thư mục `submit/`, tự động dọn sạch tệp `.zip` tạm thời sau mỗi lần chạy kiểm tra.<br>- Tác giả 150 unit tests qua 20 module kiểm thử hạ tầng (kiến trúc, bắt gói tin, khay hệ thống, chịu tải, thông báo đa nền tảng, CLI đóng gói, replay engine). | 50% |
-| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Tác giả 102 unit tests qua 9 module AI/Lượng tử hóa/Đánh giá mở rộng/Kiểm thử luồng phân loại/Tăng cường RTT (`test_feature_ablation.py`, `test_live_pipeline_regression.py`, `test_train_baseline.py`, `test_quantization.py`, `test_quantization_pipeline.py`, `test_phase07_evaluation.py`, `test_phase07_live_cpu.py`, `test_flow_classification_e2e.py`, `test_rtt_augmentation_experiment.py`) và 1 test mục 6 trong `test_benchmark_reporter.py`; đồng tác giả các bản cập nhật kiểm thử dữ liệu/đặc trưng/suy luận.<br>- Đã tích hợp kiểm thử đánh giá mở rộng trên 108,611 luồng CIC-IDS2017 (Phase 07) và ký duyệt nghiệm thu test suite (01/12/2026). | 50% |
+| **Bùi Thị Mỷ Cẩm** (`25730013`) | Edge AI Lead | - Tác giả 108 unit tests qua 10 module AI/Lượng tử hóa/Đánh giá mở rộng/Kiểm thử luồng phân loại/Tăng cường RTT/Đo mức xả pin (`test_feature_ablation.py`, `test_live_pipeline_regression.py`, `test_train_baseline.py`, `test_quantization.py`, `test_quantization_pipeline.py`, `test_phase07_evaluation.py`, `test_phase07_live_cpu.py`, `test_flow_classification_e2e.py`, `test_rtt_augmentation_experiment.py`, `test_battery_drain.py`) và 1 test mục 6 trong `test_benchmark_reporter.py`; đồng tác giả các bản cập nhật kiểm thử dữ liệu/đặc trưng/suy luận.<br>- Đã tích hợp kiểm thử đánh giá mở rộng trên 108,611 luồng CIC-IDS2017 (Phase 07) và ký duyệt nghiệm thu test suite (01/12/2026). | 50% |
 
 ---
 
@@ -45,7 +45,7 @@ Nhằm loại bỏ hoàn toàn các lỗi ngớ ngẩn (như quên đặt MSSV, 
 
 ### 2.2. Mục tiêu kỹ thuật
 - Tỷ lệ vượt qua của toàn bộ 7 tầng: **100% Passed**.
-- Tỷ lệ vượt qua của bộ test suite (Python 3.12): **250 unit tests passed, 2 skipped, 1 xfailed** trên 253 mục kiểm thử (đo ngày 02/12/2026 trên Windows có PySide6 và CSV CIC-IDS2017 gốc; 2 test skipped là 2 test chỉ chạy trên Unix; 1 xfailed là giới hạn RTT của mô hình trong `test_flow_classification_e2e.py`, đánh dấu `strict`; 0 `ResourceWarning`). Mốc nghiệm thu PR #33: 183 passed, 1 skipped trên 184 mục.
+- Tỷ lệ vượt qua của bộ test suite (Python 3.12): **256 unit tests passed, 2 skipped, 1 xfailed** trên 259 mục kiểm thử (đo ngày 02/12/2026 trên Windows có PySide6 và CSV CIC-IDS2017 gốc; 2 test skipped là 2 test chỉ chạy trên Unix; 1 xfailed là giới hạn RTT của mô hình trong `test_flow_classification_e2e.py`, đánh dấu `strict`; 0 `ResourceWarning`). Mốc nghiệm thu PR #33: 183 passed, 1 skipped trên 184 mục.
 
 ---
 
@@ -112,11 +112,11 @@ python3 verify_final.py
 - [x] Chạy `verify_final.py` đạt 100% Passed ở toàn bộ 7 tầng kiểm định.
 
 ### B. Phân hệ Kiểm thử Mô hình AI & Tối ưu hóa Biên (Bùi Thị Mỷ Cẩm - 50% - Đang thực hiện 🟡)
-- [x] Tác giả 34 unit tests (33 passed, 1 skipped) cho 5 module AI/Lượng tử hóa (`test_feature_ablation.py`, `test_live_pipeline_regression.py`, `test_train_baseline.py`, `test_quantization.py`, `test_quantization_pipeline.py`) và đồng tác giả các bản cập nhật kiểm thử dữ liệu/đặc trưng/suy luận (mốc PR #33; Phase 07 thêm 23 tests trong `test_phase07_evaluation.py`, 5 tests trong `test_phase07_live_cpu.py` và 4 tests trong `test_rtt_augmentation_experiment.py`; kiểm thử luồng phân loại đầu cuối thêm 36 tests trong `test_flow_classification_e2e.py`, nâng phân hệ lên 102 tests).
+- [x] Tác giả 34 unit tests (33 passed, 1 skipped) cho 5 module AI/Lượng tử hóa (`test_feature_ablation.py`, `test_live_pipeline_regression.py`, `test_train_baseline.py`, `test_quantization.py`, `test_quantization_pipeline.py`) và đồng tác giả các bản cập nhật kiểm thử dữ liệu/đặc trưng/suy luận (mốc PR #33; Phase 07 thêm 23 tests trong `test_phase07_evaluation.py`, 5 tests trong `test_phase07_live_cpu.py`, 4 tests trong `test_rtt_augmentation_experiment.py` và 6 tests trong `test_battery_drain.py`; kiểm thử luồng phân loại đầu cuối thêm 36 tests trong `test_flow_classification_e2e.py`, nâng phân hệ lên 108 tests).
 - [x] Tích hợp kiểm thử đánh giá mở rộng trên toàn bộ 108,611 luồng CIC-IDS2017 và kiểm toán khoảng tin cậy Wilson 95% (đồng bộ nghiệm thu cùng Phase 07): `tests/test_phase07_evaluation.py` (23 tests: Wilson đối chiếu SciPy, McNemar, tính lại kết quả từ mô hình và CSV gốc, đối chiếu mục 6 của báo cáo benchmark).
 - [x] Kiểm thử luồng phân loại đầu cuối (kế hoạch Tuần 6): `scripts/flow_replay_lib.py` phát lại gói wire qua `TrayApp` thật theo nhịp 50 ms, `scripts/evaluate_flow_classification.py` ghi `reports/flow_classification_e2e.json`, `tests/test_flow_classification_e2e.py` (36 tests). Quét cổng ở RTT 1 ms bị phát hiện trong 0.1 s. Đã sửa lỗi cảnh báo nhầm do phân loại giữa chừng: `TrayApp` phân loại khi luồng kết thúc (FIN/RST) hoặc hết hạn và chỉ ghi nhận mối đe dọa từ luồng do máy khác khởi tạo (0/35 cấu hình bình thường có cảnh báo, trước khi sửa có tới 10/10 lần). Còn lại giới hạn mô hình đánh dấu `xfail(strict=True)`: dò cổng đóng không được phát hiện khi RTT từ khoảng 6 ms trở lên.
 - [x] Kiểm thử thí nghiệm tăng cường RTT (PR #40): `tests/test_rtt_augmentation_experiment.py` (4 tests kiểm tra tính lại đặc trưng thời gian, chỉ tăng cường PortScan ngắn, nhất quán JSON và không ghi đè `models/`).
-- [x] Thẩm định và ký duyệt nghiệm thu toàn bộ test suite (01/12/2026, Python 3.12): `pytest -W error::ResourceWarning` **250 passed, 2 skipped, 1 xfailed** trên 253 mục; `verify_final.py` 7/7 tầng PASSED. Sửa `verify_final.py` đọc output của bước con bằng UTF-8: trước đó trên Windows tầng 5 crash (`res.stdout` là `None` do giải mã cp1252) dù pytest đã pass.
+- [x] Thẩm định và ký duyệt nghiệm thu toàn bộ test suite (01/12/2026, Python 3.12): `pytest -W error::ResourceWarning` **256 passed, 2 skipped, 1 xfailed** trên 259 mục; `verify_final.py` 7/7 tầng PASSED. Sửa `verify_final.py` đọc output của bước con bằng UTF-8: trước đó trên Windows tầng 5 crash (`res.stdout` là `None` do giải mã cp1252) dù pytest đã pass.
 
 ---
 
@@ -128,7 +128,7 @@ python3 verify_final.py
 | **Layer 2: Required Files** | 45 tệp tài liệu, code, model, demo, benchmark | 100% tồn tại | ✅ PASSED |
 | **Layer 3: Student IDs & Team** | MSSV 25730067, 25730013, GV Duy | Xuất hiện trên 6 tệp chính + progress log | ✅ PASSED |
 | **Layer 4: Markdown Links** | Liên kết nội bộ tương đối | 0 broken link (404) | ✅ PASSED |
-| **Layer 5: Test Suite (Pytest)** | Unit tests tự động (Python 3.12) | 250 passed, 2 skipped, 1 xfailed trên 253 mục (0 `ResourceWarning`), exit code 0; mốc PR #33: 183 passed, 1 skipped | ✅ PASSED (Phân hệ Thanh & Cẩm) |
+| **Layer 5: Test Suite (Pytest)** | Unit tests tự động (Python 3.12) | 256 passed, 2 skipped, 1 xfailed trên 259 mục (0 `ResourceWarning`), exit code 0; mốc PR #33: 183 passed, 1 skipped | ✅ PASSED (Phân hệ Thanh & Cẩm) |
 | **Layer 6: Package Integrity** | Đóng gói zip root `25730067_25730013/` | Bao gồm báo cáo tuần thật, dọn sạch sau test | ✅ PASSED |
 | **Layer 7: Milestone SSOT** | Đối soát tiến độ và cú pháp Mermaid Gantt | 7/7 milestone đã đóng khớp đĩa thực tế | ✅ PASSED |
 
@@ -159,4 +159,4 @@ Kết quả thực tế khi thực thi `python3 verify_final.py`:
 
 > ✅ **NGHIỆM THU PHASE 08 (PASSED):**
 > 1. **Phân hệ Đặng Chí Thanh (50%):** Hoàn tất 100% hạ tầng kiểm định 7 tầng `verify_final.py`, 150 tests kiến trúc/hệ thống, cách ly `conftest.py` không `ResourceWarning`, và kiểm thử độc lập cho thông báo đa nền tảng và CLI đóng gói.
-> 2. **Phân hệ Bùi Thị Mỷ Cẩm (50%):** Hoàn thành 33 passed, 1 skipped (34 items) cho 5 module AI/Lượng tử hóa cốt lõi tại mốc PR #33 (183 tests); Phase 07 bổ sung 23 tests đánh giá mở rộng, 5 tests đo CPU ứng dụng và 4 tests tăng cường RTT, kiểm thử luồng phân loại đầu cuối bổ sung 36 tests (kiểm tra luồng outbound được thêm vào test bảng điều tra có sẵn, không tăng số mục), toàn bộ hiện có 253 mục kiểm thử (250 passed, 2 skipped, 1 xfailed); ký duyệt test suite ngày 01/12/2026. 7 tầng kiểm định đạt chuẩn nghiệm thu PASSED.
+> 2. **Phân hệ Bùi Thị Mỷ Cẩm (50%):** Hoàn thành 33 passed, 1 skipped (34 items) cho 5 module AI/Lượng tử hóa cốt lõi tại mốc PR #33 (183 tests); Phase 07 bổ sung 23 tests đánh giá mở rộng, 5 tests đo CPU ứng dụng, 4 tests tăng cường RTT và 6 tests đo mức xả pin, kiểm thử luồng phân loại đầu cuối bổ sung 36 tests (kiểm tra luồng outbound được thêm vào test bảng điều tra có sẵn, không tăng số mục), toàn bộ hiện có 259 mục kiểm thử (256 passed, 2 skipped, 1 xfailed); ký duyệt test suite ngày 01/12/2026. 7 tầng kiểm định đạt chuẩn nghiệm thu PASSED.
