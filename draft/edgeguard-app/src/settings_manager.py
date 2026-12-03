@@ -15,7 +15,7 @@ from typing import Any, Dict
 DEFAULT_SETTINGS: Dict[str, Any] = {
     "interface": "en0",
     "threshold": 3,
-    "auto_block": True,
+    "auto_block": False,
     "desktop_notify": True,
     "language": "vi",
     "launch_login": True,

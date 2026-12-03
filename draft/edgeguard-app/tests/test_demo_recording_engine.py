@@ -120,6 +120,7 @@ def test_trigger_listener_full_command_reception():
 
 def test_app_controller_cli_trigger_state_transitions(qapp):
     ctrl = AppController(simulate=True, dry_run=True)
+    ctrl.auto_block = True
     attacker_ip = "192.168.1.189"
     try:
         # Phase 1: Warn
@@ -141,6 +142,7 @@ def test_app_controller_cli_trigger_state_transitions(qapp):
 
 def test_auto_reversion_and_clean_firewall_unblock(qapp):
     ctrl = AppController(simulate=True, dry_run=True)
+    ctrl.auto_block = True
     attacker_ip = "192.168.1.189"
     try:
         # Trigger attack with rapid 0.1s auto-revert

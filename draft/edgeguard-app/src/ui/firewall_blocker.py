@@ -9,11 +9,14 @@ Lead: Dang Chi Thanh (25730067).
 import ipaddress
 import logging
 import os
+from pathlib import Path
 import platform
 import re
 import socket
 import subprocess
-from typing import List, Optional, Set
+from typing import Dict, List, Optional, Set
+from ..settings_manager import get_settings_path
+from .firewall_history import FirewallHistory
 
 logger = logging.getLogger("EdgeGuard.Firewall")
 
@@ -65,14 +68,55 @@ class FirewallBlocker:
 
     _detect_system_protected_ips = staticmethod(_detect_system_protected_ips)
 
-    def __init__(self, dry_run: bool = False, protected_ips: Optional[Set[str]] = None):
+    def __init__(self, dry_run: bool = False, protected_ips: Optional[Set[str]] = None, history_path: Optional[Path] = None):
         self.dry_run = dry_run
         self.os_type = platform.system().lower()
         self._blocked_ips: Set[str] = set()
+        if history_path is None and not os.environ.get("PYTEST_CURRENT_TEST"):
+            history_path = get_settings_path().parent / "blocked_ips.json"
+        self.history = FirewallHistory(storage_path=history_path)
         self._is_privileged = self._check_privileges()
         self.protected_ips: Set[str] = set(DEFAULT_PROTECTED_IPS) | _detect_system_protected_ips()
         if protected_ips:
             self.protected_ips.update(protected_ips)
+        if not self.dry_run:
+            self._sync_os_blocked_ips()
+        self._restore_persisted_blocks()
+
+    def _restore_persisted_blocks(self) -> None:
+        """Restore active blocked IPs matching the current mode and enforce OS rules."""
+        expected_mode = "dry_run" if self.dry_run else "live"
+        for rec in self.history.get_records():
+            if rec.get("status") != "active" or rec.get("mode") != expected_mode:
+                continue
+            try:
+                clean = self.validate_ip(str(rec.get("ip", "")), protected=self.protected_ips)
+            except ValueError:
+                continue
+            if clean not in self._blocked_ips:
+                if self.dry_run:
+                    self._blocked_ips.add(clean)
+                elif self._is_privileged and self._exec_firewall(clean, is_add=True):
+                    self._blocked_ips.add(clean)
+
+    def _sync_os_blocked_ips(self) -> None:
+        """Restore already-active OS blackhole routes into _blocked_ips on startup."""
+        if self.os_type != "darwin":
+            return
+        try:
+            out = subprocess.run(["netstat", "-rn", "-f", "inet"], capture_output=True, text=True, timeout=1.5).stdout
+            for line in out.splitlines():
+                parts = line.split()
+                if len(parts) >= 3 and parts[1] == "127.0.0.1" and "B" in parts[2]:
+                    try:
+                        clean = self.validate_ip(parts[0], protected=self.protected_ips)
+                    except ValueError:
+                        continue
+                    if clean not in self._blocked_ips:
+                        self._blocked_ips.add(clean)
+                        self.history.record_block(clean, reason="PortScan (Existing Rule)", mode="live")
+        except Exception:
+            pass
 
     def _check_privileges(self) -> bool:
         """Check if current process has root/admin rights."""
@@ -133,12 +177,17 @@ class FirewallBlocker:
             return False
         try:
             res = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=2.0)
-            return res.returncode == 0
+            if res.returncode == 0:
+                return True
+            err = (res.stderr or "").lower()
+            if self.os_type == "darwin" and ((is_add and "file exists" in err) or (not is_add and "not in table" in err)):
+                return True
+            return False
         except Exception as exc:
             logger.error("Failed to execute firewall command for %s: %s", clean_ip, exc)
             return False
 
-    def block_ip(self, ip: str) -> bool:
+    def block_ip(self, ip: str, reason: str = "PortScan", device: Optional[str] = None) -> bool:
         """Block incoming/outgoing traffic from given IP address."""
         clean_ip = self.validate_ip(ip, protected=self.protected_ips)
         if clean_ip in self._blocked_ips:
@@ -148,11 +197,11 @@ class FirewallBlocker:
             return False
         if self.dry_run:
             logger.info("Firewall block simulated for %s (dry_run=True)", clean_ip)
-            self._blocked_ips.add(clean_ip)
+            self._blocked_ips.add(clean_ip); self.history.record_block(clean_ip, reason=reason, device=device, mode="dry_run")
             return True
 
         if self._exec_firewall(clean_ip, is_add=True):
-            self._blocked_ips.add(clean_ip)
+            self._blocked_ips.add(clean_ip); self.history.record_block(clean_ip, reason=reason, device=device, mode="live")
             logger.info("Successfully blocked IP: %s", clean_ip)
             return True
         logger.warning("Firewall rule execution failed for %s", clean_ip)
@@ -167,11 +216,11 @@ class FirewallBlocker:
             logger.error("Firewall unblock failed for %s: root/admin privileges required", clean_ip)
             return False
         if self.dry_run:
-            self._blocked_ips.discard(clean_ip)
+            self._blocked_ips.discard(clean_ip); self.history.record_unblock(clean_ip)
             return True
 
         if self._exec_firewall(clean_ip, is_add=False):
-            self._blocked_ips.discard(clean_ip)
+            self._blocked_ips.discard(clean_ip); self.history.record_unblock(clean_ip)
             return True
         return False
 
@@ -186,6 +235,10 @@ class FirewallBlocker:
     def get_blocked_ips(self) -> List[str]:
         """Return list of all currently blocked IP addresses."""
         return sorted(list(self._blocked_ips))
+
+    def get_block_history(self) -> List[Dict[str, object]]:
+        """Return full block/unblock history records."""
+        return self.history.get_records()
 
     def clear_all(self) -> int:
         """Remove all active blocks."""

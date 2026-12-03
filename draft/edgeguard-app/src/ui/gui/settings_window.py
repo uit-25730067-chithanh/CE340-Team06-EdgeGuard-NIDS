@@ -13,7 +13,9 @@ from PySide6.QtWidgets import (
     QDialog, QLabel, QMessageBox, QPushButton, QTabWidget, QVBoxLayout
 )
 from .about_view import AboutView
+from .blocked_ips_view import BlockedIpsView
 from .forensic_view import ForensicView
+from ..firewall_blocker import FirewallBlocker
 from .i18n import get_language, tr
 from .settings_general_view import SettingsGeneralView
 from .support_view import SupportView
@@ -34,11 +36,12 @@ class SettingsWindow(QDialog):
                  initial_settings: Optional[Dict[str, Any]] = None,
                  on_save: Optional[Callable[[Dict[str, Any]], None]] = None,
                  on_quit: Optional[Callable[[], None]] = None,
-                 on_open_forensics: Optional[Callable[[], None]] = None):
+                 on_open_forensics: Optional[Callable[[], None]] = None,
+                 firewall: Optional[FirewallBlocker] = None):
         super().__init__(parent)
         self._theme_locked = is_dark is not None
         self._is_dark = is_system_dark_mode() if is_dark is None else is_dark
-        self.on_save, self.on_quit, self.on_open_forensics = on_save, on_quit, on_open_forensics
+        self.on_save, self.on_quit, self.on_open_forensics, self.firewall = on_save, on_quit, on_open_forensics, firewall
         self.assets_dir = get_resource_path("assets")
         self.resize(720, 540)
         self.setMinimumSize(580, 480)
@@ -72,7 +75,7 @@ class SettingsWindow(QDialog):
         super().showEvent(event)
         if not getattr(self, "_theme_locked", False):
             self._is_dark = is_system_dark_mode()
-        self._apply_theme()
+        self._apply_theme(); self.blocked_view.refresh()
 
     def _apply_theme(self) -> None:
         self.setStyleSheet(get_stylesheet(self.is_dark))
@@ -99,6 +102,7 @@ class SettingsWindow(QDialog):
         self.general_view.setting_changed.connect(self._auto_save)
 
         self.forensic_view = ForensicView(self, is_dark=self.is_dark, on_popout=self.on_open_forensics)
+        self.blocked_view = BlockedIpsView(self, firewall=self.firewall)
         self.support_view = SupportView(self, on_quit=self._handle_quit)
         self.about_view = AboutView(self, on_quit=self._handle_quit)
         self.about_view.sig_test_warn.connect(self.sig_test_warn.emit)
@@ -106,8 +110,10 @@ class SettingsWindow(QDialog):
 
         self.tabs.addTab(self.general_view, "")
         self.tabs.addTab(self.forensic_view, "")
+        self.tabs.addTab(self.blocked_view, "")
         self.tabs.addTab(self.support_view, "")
         self.tabs.addTab(self.about_view, "")
+        self.tabs.currentChanged.connect(lambda idx: idx == 2 and self.blocked_view.refresh())
         layout.addWidget(self.tabs)
 
         # Footer references from general view
@@ -139,10 +145,12 @@ class SettingsWindow(QDialog):
         self.setWindowTitle("EdgeGuard NIDS - Cài Đặt Hệ Thống (Preferences)" if get_language() == "vi" else "Preferences - EdgeGuard NIDS")
         self.tabs.setTabText(0, tr("tab_general"))
         self.tabs.setTabText(1, tr("tab_forensics"))
-        self.tabs.setTabText(2, tr("tab_support"))
-        self.tabs.setTabText(3, tr("tab_about"))
+        self.tabs.setTabText(2, tr("tab_blocked"))
+        self.tabs.setTabText(3, tr("tab_support"))
+        self.tabs.setTabText(4, tr("tab_about"))
         self.general_view.update_language()
         self.forensic_view.update_language()
+        self.blocked_view.update_language()
         self.support_view.update_language()
         self.about_view.update_language()
 

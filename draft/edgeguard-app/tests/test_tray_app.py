@@ -103,6 +103,8 @@ def test_cli_argument_parsing(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["main.py", "--mode", "fp32", "--simulate", "--interface", "wlan0", "--threshold", "4"])
     args = parse_args()
     assert args.mode == "fp32" and args.simulate and args.interface == "wlan0" and args.threshold == 4
+    monkeypatch.setattr(sys, "argv", ["main.py"])
+    assert parse_args().interface is None
 
 
 def test_tray_app_ram_and_response_sla():
@@ -186,3 +188,42 @@ def test_tray_app_single_packet_syn_scan_on_expiration():
     app.sniffer.buffer.push(syn_pkt); app.process_pending_packets()
     app.evaluate_flows(current_time=time.time())
     assert app.get_telemetry()["inferences"] >= 1
+
+
+def test_tray_app_ignores_midstream_tcp_teardown_without_syn():
+    """Mid-connection FIN-ACK/RST teardowns (SYN=0) must not trigger PORTSCAN alerts or monitoring."""
+    seen = []
+    app = TrayApp(interface="lo0", mode="int8", threshold=3, window_sec=3.0, on_flow=seen.append)
+    now = time.time()
+    for i in range(4):
+        sp, dp = 443, 55000 + i
+        app.sniffer.buffer.push({
+            "src_ip": "142.250.1.1", "dst_ip": "192.168.1.164", "src_port": sp, "dst_port": dp,
+            "proto": "TCP", "length": 0, "timestamp": now + i * 0.002,
+            "tcp_flags": {"SYN": False, "ACK": True, "FIN": True, "RST": False}, "tcp_window": 0,
+        })
+        app.sniffer.buffer.push({
+            "src_ip": "192.168.1.164", "dst_ip": "142.250.1.1", "src_port": dp, "dst_port": sp,
+            "proto": "TCP", "length": 0, "timestamp": now + i * 0.002 + 0.0005,
+            "tcp_flags": {"SYN": False, "ACK": False, "FIN": False, "RST": True}, "tcp_window": 0,
+        })
+    app.process_pending_packets()
+    alerts = app.evaluate_flows(current_time=now + 0.1)
+    assert len(alerts) == 0
+    assert app.state == SecurityState.SECURE
+    assert all(r["verdict"] == "BENIGN" for r in seen)
+
+
+def test_tray_app_ignores_already_blocked_ip():
+    """Already-blocked IPs must be dropped before extraction, alerts, or forensic logging."""
+    blocked = {"10.0.0.99"}
+    seen = []
+    app = TrayApp(interface="lo0", mode="int8", threshold=3, window_sec=3.0, on_flow=seen.append, is_ip_blocked=blocked.__contains__)
+    app.sniffer.inject_attack_burst("10.0.0.99", [22, 80, 443, 8080])
+    processed = app.process_pending_packets()
+    alerts = app.evaluate_flows(current_time=time.time() + 0.1)
+    assert processed == 0
+    assert len(alerts) == 0
+    assert len(seen) == 0
+    assert app.state == SecurityState.SECURE
+    assert app.tracker.total_threats == 0

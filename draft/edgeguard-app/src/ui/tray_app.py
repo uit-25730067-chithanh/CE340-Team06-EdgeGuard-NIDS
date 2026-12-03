@@ -27,6 +27,7 @@ class TrayApp:
         on_state_change: Optional[Callable[[SecurityState, SecurityState], None]] = None,
         on_flow: Optional[Callable[[Dict[str, Any]], None]] = None,
         enable_os_notification: bool = False, protected_ips: Optional[Iterable[str]] = None,
+        is_ip_blocked: Optional[Callable[[str], bool]] = None,
     ) -> None:
         self.interface, self.mode, self.simulate = interface, mode, simulate
         self.threshold, self.window_sec = max(2, int(threshold)), float(window_sec)
@@ -35,6 +36,7 @@ class TrayApp:
             local_ip_addresses() | ({SIMULATED_HOST_IP} if simulate else set()))
         self.on_alert, self.on_state_change, self.on_flow = on_alert, on_state_change, on_flow
         self.enable_os_notification, self._is_paused = enable_os_notification, False
+        self.is_ip_blocked = is_ip_blocked
         self._last_flow_sample_time, self._flow_sample_interval_sec = 0.0, 0.25
         self._process = psutil.Process(os.getpid())
         self._baseline_rss = self._process.memory_info().rss
@@ -48,7 +50,7 @@ class TrayApp:
         self._flow_pushed_len = self.tracker._flow_pushed_len
         self._running, self._stop_event = False, threading.Event()
         self._worker_thread: Optional[threading.Thread] = None
-        self._last_alert_time, self._alert_cooldown_sec = 0.0, 3.0
+        self._last_alert_time, self._alert_cooldown_sec = 0.0, 15.0
         self._stats = {"packets": 0, "flows": 0, "alerts": 0, "inferences": 0, "max_latency_ms": 0.0, "bytes": 0}
 
     @property
@@ -76,6 +78,11 @@ class TrayApp:
             pkt = self.sniffer.buffer.pop(block=False)
             if pkt is None:
                 break
+            if self.is_ip_blocked and (
+                self.is_ip_blocked(str(pkt.get("src_ip") or pkt.get("src") or ""))
+                or self.is_ip_blocked(str(pkt.get("dst_ip") or pkt.get("dst") or ""))
+            ):
+                continue
             count += 1
             with self._lock:
                 self._stats["packets"] += 1
@@ -103,6 +110,10 @@ class TrayApp:
             t_detect = time.perf_counter()
             raw_vec = self.extractor.extract_raw_features(key)
             label, prob, latency_ms = self.engine.predict_flow(raw_vec)
+            # Mid-stream TCP teardowns/RSTs/keepalives (no SYN observed) after idle timeout or app startup
+            # look identical to 0-byte PortScan flows in the 13-D feature space; never treat them as PortScan.
+            if label == 1 and flow.proto == "TCP" and flow.syn_flag_cnt == 0:
+                label = 0
             self.tracker._flow_pushed_len[key] = tot_pkts
 
             with self._lock:
@@ -110,7 +121,12 @@ class TrayApp:
                 self._stats["max_latency_ms"] = max(self._stats["max_latency_ms"], latency_ms)
 
             outbound = flow.src_ip in self.protected_ips
-            if label == 1 and not outbound:
+            is_blocked_src = bool(self.is_ip_blocked and self.is_ip_blocked(flow.src_ip))
+            if is_blocked_src:
+                self.tracker.reset_ip(flow.src_ip)
+                continue
+            is_inbound_threat = (label == 1 and not outbound)
+            if is_inbound_threat:
                 self.tracker.record_threat(now, flow.src_ip, flow.dst_port, prob, flow.dst_ip, flow_id=key)
                 res = self.tracker.check_alert_condition(flow.src_ip, self.threshold, self._alert_cooldown_sec, now)
                 if res.triggered:
@@ -127,8 +143,9 @@ class TrayApp:
                         if self.state == SecurityState.SECURE:
                             self.set_state(SecurityState.MONITORING)
 
-            if self.on_flow and (label == 1 or (now - self._last_flow_sample_time >= self._flow_sample_interval_sec)):
-                if label == 0: self._last_flow_sample_time = now
+            if self.on_flow and (is_inbound_threat or (now - self._last_flow_sample_time >= self._flow_sample_interval_sec)):
+                if not is_inbound_threat:
+                    self._last_flow_sample_time = now
                 dur = max(0.0001, flow.last_time - flow.start_time)
                 tot_bytes = flow.totlen_fwd_pkts + flow.totlen_bwd_pkts
                 self.on_flow({

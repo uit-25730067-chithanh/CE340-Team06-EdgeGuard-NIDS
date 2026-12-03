@@ -163,6 +163,18 @@ def build_app(dry_run: bool = False, onefile: bool = False, dmg: bool = False, t
         return run_res.returncode
 
     print(f"\nPackaging SUCCESS! Distributable output created in {dist_dir}")
+    if os_type == "darwin":
+        plist_path = dist_dir / "EdgeGuard.app" / "Contents" / "Info.plist"
+        if plist_path.is_file():
+            import plistlib
+            with plist_path.open("rb") as fh:
+                plist_data = plistlib.load(fh)
+            plist_data["NSLocalNetworkUsageDescription"] = (
+                "EdgeGuard NIDS inspects local network packet headers on the selected interface to detect PortScan activity."
+            )
+            with plist_path.open("wb") as fh:
+                plistlib.dump(plist_data, fh)
+            subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(dist_dir / "EdgeGuard.app")], check=False)
     if dmg and os_type == "darwin":
         dmg_ret = create_macos_dmg(dist_dir, tag=tag)
         if dmg_ret != 0:

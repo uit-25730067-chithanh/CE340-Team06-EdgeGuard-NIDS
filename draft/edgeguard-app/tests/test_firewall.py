@@ -159,3 +159,37 @@ def test_windows_gateway_detection(mock_platform, mock_run):
     assert "192.168.1.254" in ips
 
 
+@patch("subprocess.run")
+@patch("platform.system", return_value="Darwin")
+def test_darwin_syncs_existing_blackhole_routes_and_handles_file_exists(mock_platform, mock_run):
+    """Verify macOS FirewallBlocker restores active blackhole routes on startup and treats File exists as blocked."""
+    netstat_out = "127.0.0.1 127.0.0.1 UH lo0\n192.168.1.132 127.0.0.1 UGHSB lo0\n"
+    mock_run.side_effect = [
+        MagicMock(returncode=0, stdout="", stderr=""),  # route -n get default
+        MagicMock(returncode=0, stdout=netstat_out, stderr=""),  # netstat -rn -f inet
+        MagicMock(returncode=1, stdout="", stderr="route: writing to routing socket: File exists\n"),  # route add
+    ]
+    blocker = FirewallBlocker(dry_run=False)
+    blocker._is_privileged = True
+    assert blocker.is_blocked("192.168.1.132")
+    assert blocker.block_ip("10.0.0.77") is True
+    assert blocker.is_blocked("10.0.0.77")
+
+
+def test_firewall_persists_blocked_ips_across_restarts(tmp_path):
+    """Verify blocked IPs and history persist to JSON across FirewallBlocker restarts."""
+    hist_file = tmp_path / "blocked_ips.json"
+    b1 = FirewallBlocker(dry_run=True, history_path=hist_file)
+    assert b1.block_ip("192.168.1.132", reason="PortScan") is True
+
+    b2 = FirewallBlocker(dry_run=True, history_path=hist_file)
+    assert b2.is_blocked("192.168.1.132") is True
+    assert len(b2.get_block_history()) == 1
+    assert b2.get_block_history()[0]["status"] == "active"
+
+    assert b2.unblock_ip("192.168.1.132") is True
+    b3 = FirewallBlocker(dry_run=True, history_path=hist_file)
+    assert b3.is_blocked("192.168.1.132") is False
+    assert b3.get_block_history()[0]["status"] == "unblocked"
+
+
