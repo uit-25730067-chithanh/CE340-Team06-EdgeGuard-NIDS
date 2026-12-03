@@ -309,7 +309,7 @@ Chương này trình bày kết quả đo trên thiết bị thật: độ chín
 ## 4.1. Môi trường và công cụ triển khai
 
 - **Phần cứng:** hai máy ở Bảng 3.2. Theo nhật ký PR #33, benchmark 1.000 lần lặp và bản cài đặt `v1.0.0-rc1` thực hiện trên máy 2 (macOS); lượng tử hóa, notebook đo độ trễ, đo CPU và kiểm thử luồng phân loại thực hiện trên máy 1 (Windows 11).
-- **Phần mềm:** Python 3.12; PyTorch 2.15 (bản CPU) để huấn luyện; ONNX 1.23 và ONNX Runtime 1.31 (CPU) để lượng tử hóa và suy luận; Scapy 2.8 và Npcap để bắt gói; scikit-learn 1.9 cho các mô hình so sánh; PySide6 6.12 cho giao diện; psutil 7.2 để đo CPU và bộ nhớ; NumPy 2.5.
+- **Phần mềm:** Python 3.12 trên cả hai máy. Máy 1 (Windows 11) dùng PyTorch 2.15 (bản CPU) để huấn luyện, ONNX 1.23, ONNX Runtime 1.31 (CPU), Scapy 2.8 và Npcap để bắt gói, scikit-learn 1.9 cho các mô hình so sánh, PySide6 6.12 cho giao diện, psutil 7.2 để đo CPU/bộ nhớ và NumPy 2.5; máy 2 (MacBook Pro M1 Pro, macOS) dùng Python 3.12, ONNX Runtime 1.24, scikit-learn 1.8 và NumPy 2.3.
 - **Kiểm thử:** pytest và bộ kiểm định 7 tầng `verify_final.py`; các notebook 01 - 05 đã chạy, có kết quả.
 
 ## 4.2. Kết quả triển khai
@@ -343,7 +343,7 @@ Bảng 4.1: Độ chính xác theo luật argmax (`reports/phase07_extended_eval
 - Suy giảm do lượng tử hóa: F1 trên tập mở rộng giảm 0,02 điểm phần trăm, đạt yêu cầu < 1%.
 - Ở ngưỡng triển khai 0,70, tỷ lệ báo nhầm của cả hai mô hình giảm còn 0,85%; INT8 bỏ sót 20/922 luồng quét so với 13 của FP32 (McNemar p = 0,27, chưa có ý nghĩa thống kê).
 - F1 trên tập mở rộng chỉ khoảng 0,62 vì lớp lành tính nhiều hơn khoảng 117 lần: tỷ lệ báo nhầm 1% vẫn sinh nhiều luồng báo nhầm hơn số luồng quét thật. Đây là lý do hệ thống gom cảnh báo theo IP thay vì báo động theo từng luồng.
-- Hạn chế: tập mở rộng lấy từ cùng tệp ghi lưu lượng với dữ liệu huấn luyện nên không hoàn toàn độc lập.
+- Hạn chế: tập mở rộng lấy từ cùng tệp ghi lưu lượng với dữ liệu huấn luyện nên không hoàn toàn độc lập. Biểu đồ khoảng tin cậy Wilson 95% trên tập mở rộng được xuất tại `draft/edgeguard-app/reports/figures/phase07_extended_accuracy_ci.png`.
 
 ### 4.3.2. Hiệu năng và tài nguyên trên thiết bị thật
 
@@ -397,17 +397,19 @@ Bảng 4.3: Thí nghiệm tăng cường RTT (ngưỡng 0,70, trung bình 5 seed
 - Chỉ đổi seed huấn luyện, tỷ lệ báo nhầm trên tập mở rộng đã dao động từ 0,81% tới 1,68%: holdout 400 mẫu không đủ để chọn mô hình ổn định.
 - Tăng cường giúp phát hiện dò cổng đóng ở RTT lớn ở 4/5 seed nhưng tăng tỷ lệ báo nhầm, mạnh nhất ở cấu hình 3 bản sao. Ở mỗi cấu hình có một seed không phát hiện được gói dò cổng đóng kể cả ở RTT 1 ms (seed 45 ở bản gốc, seed 43 ở hai bản tăng cường). Nguyên nhân chưa xác định. Mô hình không dùng hai đặc trưng đếm cờ TCP (mục 3.3.4) nên đây không phải do cờ SYN; gói dò tổng hợp (1 gói mỗi chiều, không có dữ liệu) nằm ở vùng ít mẫu của dữ liệu quét cổng, chỉ 22,8% luồng quét trong tập 2.000 mẫu có đúng 1 gói chiều đi, nên mỗi seed học ranh giới khác nhau ở vùng này. Vì đánh đổi chưa ổn định, nhóm giữ mô hình triển khai và ghi giới hạn này; khi demo, nhóm đo RTT trước và chạy `nmap` qua đường có RTT thấp.
 
-**Thử nghiệm quét `nmap` thật qua Wi-Fi và cô lập IP trực tiếp.** Ở đợt đo ghi log (`reports/real_nmap_test_macos.json`), máy tấn công Windows 11 (`192.168.1.132`) quét 24 cổng (`22, 80, 443, 8000 - 8020`) của máy 2 (MacBook Pro M1 Pro, `192.168.1.164`, card Wi-Fi `en0`) trong cùng mạng nội bộ; máy 2 chạy EdgeGuard NIDS với mô hình INT8 và mở 3 dịch vụ HTTP ở cổng `8000`, `8001`, `8002`. Tệp ghi 3 đợt quét, mỗi đợt kéo dài khoảng 10 s: 137 luồng từ máy tấn công bị gắn nhãn quét cổng (44 đến 47 luồng mỗi đợt, đủ 24/24 cổng ở cả 3 đợt, xác suất 0,72 - 0,91) và 10 cảnh báo (3 đến 4 cảnh báo mỗi đợt), tất cả đều đúng IP máy tấn công.
+**Thử nghiệm quét `nmap` thật qua Wi-Fi và cô lập IP trực tiếp.** Ở đợt đo ngày 02/12/2026 (`reports/real_nmap_test_macos.json`), máy tấn công Windows 11 (`192.168.1.132`) quét 24 cổng (`22, 80, 443, 8000 - 8020`) của máy 2 (MacBook Pro M1 Pro, `192.168.1.164`, card Wi-Fi `en0`) trong cùng mạng nội bộ; máy 2 chạy EdgeGuard NIDS với mô hình INT8 và mở 3 dịch vụ HTTP ở cổng `8000`, `8001`, `8002`. Tệp ghi 3 đợt quét, mỗi đợt kéo dài khoảng 10 s: 137 luồng từ máy tấn công bị gắn nhãn quét cổng (44 đến 47 luồng mỗi đợt, đủ 24/24 cổng ở cả 3 đợt, xác suất 0,72 - 0,91) và 10 cảnh báo (3 đến 4 cảnh báo mỗi đợt), tất cả đều đúng IP máy tấn công. Bảng Forensic Logs trên macOS ghi nhận các luồng quét mang cờ SYN với độ tin cậy 76,5% - 86,1% (Hình 4.9); đồng thời terminal phía Windows 11 chạy `nmap -sT -Pn -p 22,80,443,8000-8020 192.168.1.164` (mốc `2026-12-02 15:51`, thời gian quét 12,75 s) ghi nhận toàn bộ 24/24 cổng chuyển sang trạng thái `filtered` khi bị tường lửa cô lập (Hình 4.10).
 
-Ở đợt kiểm thử bổ sung sau khi hoàn thiện nút chặn tường lửa và thẻ quản lý `Blocked IPs`, máy tấn công Windows 11 (`192.168.1.136`) chạy lệnh `nmap -sT -Pn -p 22,80,443,8000-8020 192.168.1.164` trong 12,75 s (Hình 4.9). Trên máy 2 (`en0`, chế độ `--live-firewall`), popup khay hệ thống bật `INTRUSION ALERT!` phát hiện `PortScan` từ IP `192.168.1.136` tại tải `81 pkts/s`, `19 flows`, `+4,7 MB ΔRAM` (Hình 4.10). Sau khi bấm `Block IP Now`, quy tắc chặn trên macOS (`route -n add -host 192.168.1.136 127.0.0.1 -blackhole`) được kích hoạt: toàn bộ 24/24 cổng phía máy quét chuyển sang trạng thái `filtered`, đồng thời IP `192.168.1.136` được ghi vào thẻ `Blocked IPs` (`PortScan (3 ports)`, trạng thái `Blocked`) cùng nút `Unblock` để khôi phục kết nối khi cần (Hình 4.11) và popup trở lại `NETWORK SECURE` (Hình 4.12). Video minh họa quy trình quét và chặn thực tế được lưu tại [Google Drive Demo](https://drive.google.com/file/d/1O4w1TQYNCJuAosJLV7V3LoePHpZuE5OW/view).
+Ở đợt kiểm thử ngày 03/12/2026 sau khi PR #44 sửa lỗi giữ cờ `--interface` và bố cục nút chặn IP, máy tấn công Windows 11 (`192.168.1.136`) quét sang máy 2 (`192.168.1.164`, `en0`, chế độ `--live-firewall`). Popup khay hệ thống bật `INTRUSION ALERT!` phát hiện `PortScan` từ IP `192.168.1.136` tại tải `81 pkts/s`, `19 flows`, `+4,7 MB ΔRAM` (Hình 4.11). Sau khi bấm `Block IP Now`, `FirewallBlocker` kích hoạt quy tắc trên macOS (`route add 192.168.1.136 127.0.0.1 -blackhole`), ghi nhận IP `192.168.1.136` vào thẻ `Blocked IPs` (`PortScan (3 ports)`, trạng thái `Blocked` lúc `23:39:35 03/12/2026`) cùng nút `Unblock` để khôi phục kết nối khi cần (Hình 4.12), và popup trở lại `NETWORK SECURE` (Hình 4.13). Video ghi hình trực tiếp quá trình kiểm thử quét và chặn qua Wi-Fi được lưu tại [Google Drive Demo](https://drive.google.com/file/d/1O4w1TQYNCJuAosJLV7V3LoePHpZuE5OW/view) (cũng ghi trong `demo/Link_video_demo.txt`; hiện là bản nháp chưa lồng tiếng).
 
-[[Hình 4.9: Lệnh nmap -sT -Pn quét 24 cổng từ Windows 11 sang macOS qua Wi-Fi cho kết quả filtered sau khi bị chặn | docs/screenshots/13_windows_nmap_filtered_terminal.png]]
+[[Hình 4.9: Cửa sổ Forensic Logs trên macOS ghi nhận các luồng quét nmap thật từ 192.168.1.132 ngày 02/12/2026 | docs/screenshots/11_real_nmap_forensic_macos.png]]
 
-[[Hình 4.10: Popup khay hệ thống hiển thị cảnh báo PortScan từ IP 192.168.1.136 và nút Block IP Now trên macOS | docs/screenshots/10_live_nmap_alert_block_button.png]]
+[[Hình 4.10: Terminal Windows 11 chạy nmap -sT -Pn -p 22,80,443,8000-8020 192.168.1.164 trong 12,75 s cho kết quả 24/24 cổng filtered (mốc 2026-12-02 15:51) | docs/screenshots/12_windows_nmap_filtered_terminal.png]]
 
-[[Hình 4.11: Thẻ Blocked IPs trong Preferences quản lý danh sách IP đã chặn và thao tác Unblock | docs/screenshots/11_blocked_ips_tab_macos.png]]
+[[Hình 4.11: Popup khay hệ thống hiển thị cảnh báo INTRUSION ALERT! từ IP 192.168.1.136 và nút Block IP Now trên macOS ngày 03/12/2026 | docs/screenshots/13_live_nmap_alert_block_button.png]]
 
-[[Hình 4.12: Popup trở lại trạng thái NETWORK SECURE sau khi xử lý cảnh báo | docs/screenshots/12_live_network_secure_macos.png]]
+[[Hình 4.12: Thẻ Blocked IPs trong Preferences quản lý IP 192.168.1.136 (PortScan (3 ports), Blocked lúc 23:39:35 03/12/2026) và thao tác Unblock | docs/screenshots/14_blocked_ips_tab_macos.png]]
+
+[[Hình 4.13: Popup trở lại trạng thái NETWORK SECURE sau khi cô lập IP | docs/screenshots/15_live_network_secure_macos.png]]
 
 ### 4.3.5. Năng lượng
 
@@ -447,7 +449,7 @@ Bảng 5.1: Đối chiếu kết quả với mục tiêu
 | RAM ≤ 10 MB khi chạy nền | Phần lõi mô hình + ONNX Runtime tăng thêm 5,6 - 6,5 MB trên Windows và macOS, vượt 10 MB ở 2/59 lần chạy CI trên Linux; cả tiến trình Python ở chế độ dòng lệnh chiếm 86,3 MB RSS | Đạt cho phần lõi AI trên Windows và macOS, sát ngưỡng trên Linux; không đạt nếu tính cả tiến trình |
 | CPU < 1,5% khi giám sát nền | 2,35% một luồng xử lý, 0,20% toàn máy (mô phỏng 38 luồng/s) | Không đạt theo một luồng xử lý |
 | Khay hệ thống và popup cảnh báo < 3 s | Ba trạng thái an toàn, giám sát, cảnh báo; cảnh báo sau 0,065 s ở RTT ≤ 5 ms (kiểm thử phát lại) | Đạt |
-| Kiểm thử quét `nmap` thật từ máy khác cùng mạng Wi-Fi | Quét từ Windows 11 (`nmap -sT -Pn -p 22,80,443,8000-8020`) sang MacBook Pro qua Wi-Fi (`en0`, INT8): bắt được 137 luồng, đủ 24/24 cổng, 10 cảnh báo (`real_nmap_test_macos.json`); kiểm thử chặn thật từ `192.168.1.136` chuyển 24/24 cổng sang `filtered` trong 12,75 s và quản lý ở thẻ `Blocked IPs` | Đạt |
+| Kiểm thử quét `nmap` thật từ máy khác cùng mạng Wi-Fi | Đợt 02/12 (`192.168.1.132` -> `192.168.1.164`, `en0`, INT8): bắt được 137 luồng, đủ 24/24 cổng, 10 cảnh báo (`real_nmap_test_macos.json`), terminal Windows ghi 24/24 cổng `filtered` trong 12,75 s; đợt 03/12 (`192.168.1.136`, `--live-firewall` sau PR #44): popup hiển thị `INTRUSION ALERT!` và nút `Block IP Now`, chặn thành công và quản lý ở thẻ `Blocked IPs` | Đạt |
 | Đánh giá tiêu thụ năng lượng | Đo xả pin 4 lượt 44 phút trên máy 1 (`phase07_battery_drain.json`): EdgeGuard tăng 94,2 - 387,6 mW (+1,21% đến +4,67%) trên nền ~8 W | Đạt |
 
 Ngoài các chỉ số, đồ án rút ra ba bài học cho AI trên thiết bị nhúng:
