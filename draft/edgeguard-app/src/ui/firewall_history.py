@@ -13,16 +13,23 @@ import time
 from typing import Any, Dict, List, Optional
 
 
-def resolve_device_label(ip: str) -> str:
-    """Resolve LAN hostname for an IP without mutating global socket timeout."""
+def resolve_device_label(ip: str, timeout_sec: float = 0.4) -> str:
+    """Resolve LAN hostname for an IP with a bounded wait and without mutating global socket state."""
     clean_ip = ip.strip()
-    try:
-        host = socket.gethostbyaddr(clean_ip)[0]
-        if host and host != clean_ip:
-            return host
-    except Exception:
-        pass
-    return "LAN Host"
+    result: List[str] = []
+
+    def _lookup() -> None:
+        try:
+            host = socket.gethostbyaddr(clean_ip)[0]
+            if host and host != clean_ip:
+                result.append(host)
+        except Exception:
+            pass
+
+    worker = threading.Thread(target=_lookup, daemon=True)
+    worker.start()
+    worker.join(timeout=timeout_sec)
+    return result[0] if result else "LAN Host"
 
 
 class FirewallHistory:
