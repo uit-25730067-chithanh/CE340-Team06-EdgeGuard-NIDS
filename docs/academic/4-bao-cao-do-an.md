@@ -2,7 +2,7 @@
 Bản nguồn báo cáo đồ án CE340 (Phase 09). Sinh Word từ biểu mẫu docs/templates/4_mau_bao_cao_do_an.docx.
 Quy ước: "# Chương n." là Heading 1, "# TIÊU ĐỀ" không có chữ Chương là tiêu đề không đánh số (Title), "## n.m." Heading 2, "### n.m.k." Heading 3; dòng "[[Hình n.k: chú thích | đường dẫn]]"
 là hình; dòng "Bảng n.k: chú thích" ngay trước một bảng Markdown là chú thích bảng. Mọi số liệu lấy từ file JSON trong
-draft/edgeguard-app/reports/ (ghi nguồn ở chú thích). Trạng thái: bản nháp đầy đủ 5 chương (đã điền thông số máy 2 và kết quả quét nmap thật qua Wi-Fi; hai ảnh chụp macOS 08, 09 tạm chưa đưa vào, chờ xác nhận cách chụp).
+draft/edgeguard-app/reports/ (ghi nguồn ở chú thích). Trạng thái: bản nháp đầy đủ 5 chương (đã cập nhật thông số máy 2, kết quả đo xả pin từ PR #46, số liệu test PR #44 và ảnh chụp kiểm thử nmap + live-firewall thực tế qua Wi-Fi).
 Bìa (chốt ngày 02/12/2026): dòng ngành ghi "CỬ NHÂN NGÀNH KỸ THUẬT MÁY TÍNH"; dòng "TRUNG TÂM PHÁT TRIỂN CÔNG NGHỆ THÔNG TIN" giữ nguyên theo biểu mẫu.
 -->
 
@@ -397,15 +397,25 @@ Bảng 4.3: Thí nghiệm tăng cường RTT (ngưỡng 0,70, trung bình 5 seed
 - Chỉ đổi seed huấn luyện, tỷ lệ báo nhầm trên tập mở rộng đã dao động từ 0,81% tới 1,68%: holdout 400 mẫu không đủ để chọn mô hình ổn định.
 - Tăng cường giúp phát hiện dò cổng đóng ở RTT lớn ở 4/5 seed nhưng tăng tỷ lệ báo nhầm, mạnh nhất ở cấu hình 3 bản sao. Ở mỗi cấu hình có một seed không phát hiện được gói dò cổng đóng kể cả ở RTT 1 ms (seed 45 ở bản gốc, seed 43 ở hai bản tăng cường). Nguyên nhân chưa xác định. Mô hình không dùng hai đặc trưng đếm cờ TCP (mục 3.3.4) nên đây không phải do cờ SYN; gói dò tổng hợp (1 gói mỗi chiều, không có dữ liệu) nằm ở vùng ít mẫu của dữ liệu quét cổng, chỉ 22,8% luồng quét trong tập 2.000 mẫu có đúng 1 gói chiều đi, nên mỗi seed học ranh giới khác nhau ở vùng này. Vì đánh đổi chưa ổn định, nhóm giữ mô hình triển khai và ghi giới hạn này; khi demo, nhóm đo RTT trước và chạy `nmap` qua đường có RTT thấp.
 
-**Thử nghiệm quét `nmap` thật qua Wi-Fi.** Máy tấn công Windows 11 (`192.168.1.132`) quét 24 cổng (`22, 80, 443, 8000 - 8020`) của máy 2 (MacBook Pro M1 Pro, `192.168.1.164`, card Wi-Fi `en0`) trong cùng mạng nội bộ; máy 2 chạy EdgeGuard NIDS với mô hình INT8 và mở 3 dịch vụ HTTP ở cổng `8000`, `8001`, `8002` (`reports/real_nmap_test_macos.json`). Tệp ghi 3 đợt quét, mỗi đợt kéo dài khoảng 10 s: 137 luồng từ máy tấn công bị gắn nhãn quét cổng (44 đến 47 luồng mỗi đợt, đủ 24/24 cổng ở cả 3 đợt, xác suất 0,72 - 0,91) và 10 cảnh báo (3 đến 4 cảnh báo mỗi đợt), tất cả đều đúng IP máy tấn công. Tệp không lưu lệnh `nmap` đã chạy và RTT giữa hai máy, nên thử nghiệm này xác nhận hệ thống hoạt động với lưu lượng quét thật, nhưng chưa cho biết RTT lúc đo; máy mục tiêu có 3 cổng mở, thuộc trường hợp vẫn cảnh báo được ở trên.
+**Thử nghiệm quét `nmap` thật qua Wi-Fi và cô lập IP trực tiếp.** Ở đợt đo ghi log (`reports/real_nmap_test_macos.json`), máy tấn công Windows 11 (`192.168.1.132`) quét 24 cổng (`22, 80, 443, 8000 - 8020`) của máy 2 (MacBook Pro M1 Pro, `192.168.1.164`, card Wi-Fi `en0`) trong cùng mạng nội bộ; máy 2 chạy EdgeGuard NIDS với mô hình INT8 và mở 3 dịch vụ HTTP ở cổng `8000`, `8001`, `8002`. Tệp ghi 3 đợt quét, mỗi đợt kéo dài khoảng 10 s: 137 luồng từ máy tấn công bị gắn nhãn quét cổng (44 đến 47 luồng mỗi đợt, đủ 24/24 cổng ở cả 3 đợt, xác suất 0,72 - 0,91) và 10 cảnh báo (3 đến 4 cảnh báo mỗi đợt), tất cả đều đúng IP máy tấn công.
+
+Ở đợt kiểm thử bổ sung sau khi hoàn thiện nút chặn tường lửa và thẻ quản lý `Blocked IPs`, máy tấn công Windows 11 (`192.168.1.136`) chạy lệnh `nmap -sT -Pn -p 22,80,443,8000-8020 192.168.1.164` trong 12,75 s (Hình 4.9). Trên máy 2 (`en0`, chế độ `--live-firewall`), popup khay hệ thống bật `INTRUSION ALERT!` phát hiện `PortScan` từ IP `192.168.1.136` tại tải `81 pkts/s`, `19 flows`, `+4,7 MB ΔRAM` (Hình 4.10). Sau khi bấm `Block IP Now`, quy tắc chặn trên macOS (`route -n add -host 192.168.1.136 127.0.0.1 -blackhole`) được kích hoạt: toàn bộ 24/24 cổng phía máy quét chuyển sang trạng thái `filtered`, đồng thời IP `192.168.1.136` được ghi vào thẻ `Blocked IPs` (`PortScan (3 ports)`, trạng thái `Blocked`) cùng nút `Unblock` để khôi phục kết nối khi cần (Hình 4.11) và popup trở lại `NETWORK SECURE` (Hình 4.12). Video minh họa quy trình quét và chặn thực tế được lưu tại [Google Drive Demo](https://drive.google.com/file/d/1O4w1TQYNCJuAosJLV7V3LoePHpZuE5OW/view).
+
+[[Hình 4.9: Lệnh nmap -sT -Pn quét 24 cổng từ Windows 11 sang macOS qua Wi-Fi cho kết quả filtered sau khi bị chặn | docs/screenshots/13_windows_nmap_filtered_terminal.png]]
+
+[[Hình 4.10: Popup khay hệ thống hiển thị cảnh báo PortScan từ IP 192.168.1.136 và nút Block IP Now trên macOS | docs/screenshots/10_live_nmap_alert_block_button.png]]
+
+[[Hình 4.11: Thẻ Blocked IPs trong Preferences quản lý danh sách IP đã chặn và thao tác Unblock | docs/screenshots/11_blocked_ips_tab_macos.png]]
+
+[[Hình 4.12: Popup trở lại trạng thái NETWORK SECURE sau khi xử lý cảnh báo | docs/screenshots/12_live_network_secure_macos.png]]
 
 ### 4.3.5. Năng lượng
 
-Biểu mẫu yêu cầu đánh giá mức tiêu thụ năng lượng. Nhóm chưa đo công suất trực tiếp vì laptop không có cảm biến công suất cho từng tiến trình và việc đo qua mức xả pin cần thời gian dài. Nhóm dùng thời gian CPU làm đại lượng thay thế: khoảng 0,6 ms CPU cho mỗi luồng được phân loại, tương đương 2,35% của một luồng xử lý ở tải mô phỏng 38 luồng/s. Năng lượng tiêu thụ thêm tỉ lệ với thời gian CPU này.
+Biểu mẫu yêu cầu đánh giá mức tiêu thụ năng lượng. Ngoài đại lượng thay thế theo thời gian CPU (khoảng 0,6 ms CPU cho mỗi luồng được phân loại, tương đương 2,35% của một luồng xử lý ở tải mô phỏng 38 luồng/s), nhóm đã đo trực tiếp mức xả pin trên máy 1 bằng script `scripts/measure_battery_drain.py` đọc `root/wmi:BatteryStatus` mỗi 10 s qua 4 lượt đo xen kẽ (2 lượt nền rảnh và 2 lượt chạy `main.py --cli --simulate --mode int8 --quiet`, mỗi lượt 44 phút, rút sạc, độ sáng cố định; `reports/phase07_battery_drain.json`). Trên nền máy rảnh tiêu thụ khoảng 7,8 - 8,7 W, EdgeGuard làm tăng công suất xả ở cả 2/2 cặp lượt theo cả ba cách ước lượng: tăng 94,2 mW (+1,21%) theo trung vị công suất tức thời (`7.780,8` lên `7.875,0 mW`), tăng 206,8 mW (+2,37%) theo độ sụt dung lượng pin (`8.721,2` lên `8.928,0 mW`) và tăng 387,6 mW (+4,67%) theo trung bình công suất tức thời (`8.308,8` lên `8.696,4 mW`).
 
 ### 4.3.6. Kiểm thử tự động
 
-Bộ kiểm thử có 253 mục: 250 đạt, 2 bỏ qua trên Windows (2 test chỉ chạy được trên Unix; thiếu CSV CIC-IDS2017 gốc trong `tmp/` thì thêm 2 test cần tập mở rộng bị bỏ qua), 1 xfail (giới hạn RTT ở 10 ms trong `test_flow_classification_e2e.py`). Bộ kiểm định `verify_final.py` đạt cả 7 tầng: cấu trúc thư mục, tệp bắt buộc, thông tin nhóm, liên kết tài liệu, chạy test, đóng gói hồ sơ nộp và đối chiếu tiến độ với tệp thực tế. Các test đối chiếu `empirical_benchmark_report.md` với các tệp JSON; số liệu trong báo cáo đồ án này được chép từ các tệp JSON và notebook, chưa có test tự động đối chiếu.
+Bộ kiểm thử có 270 mục: 267 đạt, 2 bỏ qua trên Windows (2 test chỉ chạy được trên Unix; thiếu CSV CIC-IDS2017 gốc trong `tmp/` thì thêm 2 test cần tập mở rộng bị bỏ qua), 1 xfail (giới hạn RTT ở 10 ms trong `test_flow_classification_e2e.py`). Bộ kiểm định `verify_final.py` đạt cả 7 tầng: cấu trúc thư mục, tệp bắt buộc, thông tin nhóm, liên kết tài liệu, chạy test, đóng gói hồ sơ nộp và đối chiếu tiến độ với tệp thực tế. Các test đối chiếu `empirical_benchmark_report.md` với các tệp JSON; số liệu trong báo cáo đồ án này được chép từ các tệp JSON và notebook, chưa có test tự động đối chiếu.
 
 ### 4.3.7. So sánh với nghiên cứu liên quan
 
@@ -437,7 +447,8 @@ Bảng 5.1: Đối chiếu kết quả với mục tiêu
 | RAM ≤ 10 MB khi chạy nền | Phần lõi mô hình + ONNX Runtime tăng thêm 5,6 - 6,5 MB trên Windows và macOS, vượt 10 MB ở 2/59 lần chạy CI trên Linux; cả tiến trình Python ở chế độ dòng lệnh chiếm 86,3 MB RSS | Đạt cho phần lõi AI trên Windows và macOS, sát ngưỡng trên Linux; không đạt nếu tính cả tiến trình |
 | CPU < 1,5% khi giám sát nền | 2,35% một luồng xử lý, 0,20% toàn máy (mô phỏng 38 luồng/s) | Không đạt theo một luồng xử lý |
 | Khay hệ thống và popup cảnh báo < 3 s | Ba trạng thái an toàn, giám sát, cảnh báo; cảnh báo sau 0,065 s ở RTT ≤ 5 ms (kiểm thử phát lại) | Đạt |
-| Kiểm thử quét `nmap` thật từ máy khác cùng mạng Wi-Fi | Quét từ Windows 11 sang MacBook Pro qua Wi-Fi (`en0`, INT8, 3 cổng mở): 3 đợt quét, 137 luồng bị gắn nhãn quét cổng, đủ 24/24 cổng, 10 cảnh báo đúng IP máy tấn công (`real_nmap_test_macos.json`); chưa lưu lệnh `nmap` và RTT | Đạt với RTT chưa đo |
+| Kiểm thử quét `nmap` thật từ máy khác cùng mạng Wi-Fi | Quét từ Windows 11 (`nmap -sT -Pn -p 22,80,443,8000-8020`) sang MacBook Pro qua Wi-Fi (`en0`, INT8): bắt được 137 luồng, đủ 24/24 cổng, 10 cảnh báo (`real_nmap_test_macos.json`); kiểm thử chặn thật từ `192.168.1.136` chuyển 24/24 cổng sang `filtered` trong 12,75 s và quản lý ở thẻ `Blocked IPs` | Đạt |
+| Đánh giá tiêu thụ năng lượng | Đo xả pin 4 lượt 44 phút trên máy 1 (`phase07_battery_drain.json`): EdgeGuard tăng 94,2 - 387,6 mW (+1,21% đến +4,67%) trên nền ~8 W | Đạt |
 
 Ngoài các chỉ số, đồ án rút ra ba bài học cho AI trên thiết bị nhúng:
 

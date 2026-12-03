@@ -28,7 +28,7 @@ class AppController(QObject):
         self.settings = load_user_settings()
         self.mode, self.simulate = mode, simulate
         self.interface = interface if interface is not None else self.settings.get("interface", "en0")
-        self.auto_block = bool(self.settings.get("auto_block", True))
+        self.auto_block = bool(self.settings.get("auto_block", False))
         self.desktop_notify = bool(self.settings.get("desktop_notify", True))
         set_language(self.settings.get("language", "vi"))
         self._running, self._last_pkt_count, self._last_byte_count = False, 0, 0
@@ -39,7 +39,7 @@ class AppController(QObject):
             interface=self.interface, mode=self.mode, simulate=self.simulate,
             threshold=int(self.settings.get("threshold", 3)), window_sec=3.0, on_alert=self._on_tray_alert,
             on_state_change=self._on_tray_state_change, on_flow=self._on_tray_flow,
-            enable_os_notification=self.desktop_notify,
+            enable_os_notification=self.desktop_notify, is_ip_blocked=self.firewall.is_blocked,
         )
 
         # UI Components
@@ -53,6 +53,7 @@ class AppController(QObject):
 
         # Wire Signals
         for sig, slot in ((self.sig_telemetry, self.popup.update_telemetry), (self.sig_state_changed, self._on_state_changed), (self.sig_flow_logged, self._on_flow_logged)): sig.connect(slot)
+        self.popup.sig_block_finished.connect(self._on_manual_block_finished)
         for act, slot in ((self.tray.action_forensics, self.open_forensics), (self.tray.action_settings, self.open_settings), (self.tray.action_quit, self.stop)): act.triggered.connect(slot)
         self.tray.action_toggle_guard.triggered.connect(lambda: self.toggle_guard(self.tray_app.is_paused)); self.tray.messageClicked.connect(self.toggle_popup)
         self.timer = QTimer(self); self.timer.timeout.connect(self._emit_telemetry)
@@ -66,7 +67,7 @@ class AppController(QObject):
     def stop(self) -> None:
         """Gracefully terminate background workers and exit application."""
         self._running = False
-        self.timer.stop(); self.trigger_listener.stop(); self.tray_app.stop(); self.firewall.clear_all()
+        self.timer.stop(); self.trigger_listener.stop(); self.tray_app.stop()
         app = QApplication.instance()
         if app: app.quit()
 
@@ -91,7 +92,7 @@ class AppController(QObject):
         """Open settings configuration window."""
         if not self.settings_win:
             self.settings_win = SettingsWindow(is_dark=self.popup.is_dark, initial_settings=self.settings,
-                                               on_quit=self.stop, on_open_forensics=self.open_forensics)
+                                               on_quit=self.stop, on_open_forensics=self.open_forensics, firewall=self.firewall)
             for rec in self.flow_history: self.settings_win.add_flow_record(rec)
             self.settings_win.settings_saved.connect(self._on_settings_saved); self.settings_win.language_changed.connect(self._on_language_changed)
             self.settings_win.quit_requested.connect(self.stop); self.settings_win.sig_test_warn.connect(lambda: self.trigger_warning_scenario())
@@ -129,6 +130,13 @@ class AppController(QObject):
     def trigger_test_attack(self, src_ip: str = "192.168.1.189", auto_revert_sec: float = 8.0) -> None:
         """Inject simulated PortScan attack scenario (Alert / Red state)."""
         self.tray_app.sniffer.inject_attack_burst(src_ip, [22, 80, 443, 8080, 3389])
+        prev_auto = self.auto_block
+        self.auto_block = False
+        try:
+            self.tray_app.process_pending_packets()
+            self.tray_app.evaluate_flows()
+        finally:
+            self.auto_block = prev_auto
         ev = AlertEvent(time.time(), src_ip, "192.168.1.100", [22, 80, 443, 8080, 3389], 5, 0.994)
         self.popup._pinned_for_alert = True; self.popup.update_security_state(SecurityState.ALERT, ev)
         self.tray.set_security_state(SecurityState.ALERT, threat_count=5)
@@ -163,6 +171,8 @@ class AppController(QObject):
         else: self.popup.update_language()
 
     def _on_tray_alert(self, ev: AlertEvent) -> None:
+        if self.firewall.is_blocked(ev.src_ip):
+            return
         self.sig_state_changed.emit(SecurityState.ALERT, ev)
         self.sig_flow_logged.emit({"timestamp": ev.timestamp, "src_ip": ev.src_ip, "src_port": 0, "dst_ip": ev.dst_ip,
                                    "dst_port": ev.ports[0] if ev.ports else 0, "proto": "TCP",
@@ -171,21 +181,30 @@ class AppController(QObject):
     def _on_tray_flow(self, record: Dict[str, Any]) -> None: self.sig_flow_logged.emit(record)
     def _on_tray_state_change(self, prev: SecurityState, new_state: SecurityState) -> None: self.sig_state_changed.emit(new_state, None)
 
+    def _on_manual_block_finished(self, ip: str, ok: bool) -> None:
+        if ok:
+            self.tray_app.tracker.reset_ip(ip)
+        if self.settings_win:
+            self.settings_win.blocked_view.refresh()
+
     def _on_state_changed(self, state: SecurityState, event: Optional[AlertEvent]) -> None:
         """Handle state change across popup and tray icon."""
+        if state == SecurityState.ALERT and event and self.firewall.is_blocked(event.src_ip):
+            self.tray_app.tracker.reset_ip(event.src_ip)
+            return
+        if state == SecurityState.ALERT and event and self.auto_block and not self.firewall.is_blocked(event.src_ip):
+            try:
+                if self.firewall.block_ip(event.src_ip):
+                    self.tray_app.tracker.reset_ip(event.src_ip)
+                    if self.settings_win:
+                        self.settings_win.blocked_view.refresh()
+            except ValueError: pass
         self.popup.update_security_state(state, event)
         self.tray.set_security_state(state, threat_count=self.tray_app.tracker.total_threats)
-        if state == SecurityState.MONITORING:
+        if state == SecurityState.ALERT and event:
             self.popup._pinned_for_alert = True
-            self._safe_notify(tr("notify_warn_title"), tr("notify_warn_body", ip="network"), sound="")
-            self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
-        elif state == SecurityState.ALERT and event:
-            self.popup._pinned_for_alert = True
-            if self.auto_block and not self.firewall.is_blocked(event.src_ip):
-                try: self.firewall.block_ip(event.src_ip)
-                except ValueError: pass
             self._safe_notify(tr("notify_alert_title"), tr("notify_alert_body", ip=event.src_ip, count=int(event.flow_count)), sound="Ping")
-            self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_(); self.popup.activateWindow()
+            self.popup.blossom_show(self.tray.geometry()); self.popup.show(); self.popup.raise_()
 
     def _emit_telemetry(self) -> None:
         """Emit periodic system resource metrics to UI based on real process telemetry."""

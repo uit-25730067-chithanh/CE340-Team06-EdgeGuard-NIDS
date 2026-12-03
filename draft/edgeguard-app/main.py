@@ -28,7 +28,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--cli", action="store_true", default=False, help="Chạy ở chế độ console daemon không đồ họa")
     parser.add_argument("--mode", choices=["int8", "fp32"], default="int8", help="Chế độ mô hình ONNX suy luận")
     parser.add_argument("--simulate", action="store_true", help="Chế độ mô phỏng luồng gói tin phát lại (không cần root)")
-    parser.add_argument("--interface", default="en0", help="Card mạng lắng nghe gói tin thực tế")
+    parser.add_argument("--interface", default=None, help="Card mạng lắng nghe gói tin thực tế")
     parser.add_argument("--duration", type=float, default=None, help="Thời gian chạy trước khi tự động dừng an toàn (giây)")
     parser.add_argument("--threshold", type=int, default=3, help="Ngưỡng luồng PortScan để kích hoạt ALERT")
     parser.add_argument("--window", type=float, default=3.0, help="Cửa sổ thời gian gom và đánh giá luồng (giây)")
@@ -51,12 +51,23 @@ def run_gui_app(args: argparse.Namespace) -> int:
     app.setFont(QFont(".AppleSystemUIFont" if platform.system() == "Darwin" else "Segoe UI", 13))
 
     settings = load_user_settings()
-    iface = args.interface if args.interface != "en0" else settings.get("interface", "en0")
+    iface = args.interface if args.interface is not None else settings.get("interface", "en0")
 
     controller = AppController(
         mode=args.mode, simulate=args.simulate, interface=iface,
         dry_run=not getattr(args, "live_firewall", False)
     )
+    stop_requested = False
+
+    def _on_gui_signal(_sig, _frame) -> None:
+        nonlocal stop_requested
+        stop_requested = True
+
+    signal.signal(signal.SIGINT, _on_gui_signal)
+    signal.signal(signal.SIGTERM, _on_gui_signal)
+    sig_timer = QTimer()
+    sig_timer.timeout.connect(lambda: (sig_timer.stop(), controller.stop()) if stop_requested else None)
+    sig_timer.start(200)
     controller.start()
 
     if args.duration:
@@ -88,7 +99,7 @@ def run_cli_app(args: argparse.Namespace) -> int:
             sys.stdout.flush()
 
     settings = load_user_settings()
-    iface = args.interface if args.interface != "en0" else settings.get("interface", "en0")
+    iface = args.interface if args.interface is not None else settings.get("interface", "en0")
     thresh = args.threshold if args.threshold != 3 else int(settings.get("threshold", 3))
 
     app = TrayApp(

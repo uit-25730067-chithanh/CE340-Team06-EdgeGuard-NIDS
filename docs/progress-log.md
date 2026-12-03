@@ -30,6 +30,27 @@
   - Máy rảnh xả khoảng 8,3 W; EdgeGuard tốn thêm 94 mW (1,2%, trung vị), 207 mW (2,4%, theo dung lượng) hoặc 388 mW (4,7%, trung bình); lượt có EdgeGuard xả nhiều hơn ở 2/2 cặp lượt theo cả 3 cách.
   - `verify_final.py` 7/7 tầng (256 passed, 2 skipped, 1 xfailed trên 259 mục); `verify_progress_log.py` đạt; `--recompute` khớp số tính tay.
 
+### 🟢 Ngày 02/12/2026: PR #44 - Preserve Explicit Network Interface Flag and Extend Block Button Hold Window
+* **Mã PR & Issue:** PR #44 (nhánh `fix/cli-interface-and-block-button`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Sửa lỗi thực địa macOS (`--interface` & nút `Block IP Now` trên Popup GUI)
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Trong quá trình kiểm thử quét `nmap` thực tế qua Wi-Fi (`en0`) từ Windows 11 sang MacBook Pro Apple M1 Pro, phát hiện 2 lỗi cản trở vận hành:
+    1. `draft/edgeguard-app/main.py` gán `default="en0"` cho `--interface` và kiểm tra `if args.interface != "en0"`, khiến người dùng truyền tường minh `--interface en0` bị bỏ qua và rơi về `en7` trong `settings.json`.
+    2. `draft/edgeguard-app/src/ui/gui/popup_window.py` ẩn `threat_card` và nút `Block IP Now` ngay lập tức khi `TrayApp` chuyển từ `ALERT` về `MONITORING`/`SECURE` sau 3.0 giây, khiến người dùng không kịp bấm nút chặn IP kẻ tấn công.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Sửa `--interface` sang `default=None` và kiểm tra `args.interface is not None` trong `main.py`.
+  - Bổ sung cửa sổ giữ hiển thị cảnh báo `30.0` giây (`_last_alert_ts`) trong `PopupWindow.update_security_state` để giữ `threat_card` và nút `Block IP Now` khả dụng trong 30 giây sau khi phát hiện `ALERT`.
+  - Sửa `PopupWindow._on_block_clicked` dùng Qt `Signal(str, bool)` (`sig_block_finished`) thay cho `QTimer.singleShot` trong `threading.Thread` nền, khắc phục dứt điểm lỗi nút `Blocking...` bị treo vô hạn khi chạy `--live-firewall`.
+  - Bổ sung `FirewallHistory` (`src/ui/firewall_history.py`) và tab **IP Đã Chặn (`BlockedIpsView`)** trong `SettingsWindow` hiển thị danh sách IP, thiết bị/hostname, thời điểm chặn, lý do/cổng, trạng thái và nút `Gỡ Chặn` / `Gỡ Chặn Tất Cả`.
+  - Sửa `ThreatBanner` (`src/ui/gui/popup_cards.py`) sang `QVBoxLayout` xếp dọc 2 tầng để không cắt chữ IP và nút `IP Isolated (Blocked)`; xử lý `SIGINT`/`SIGTERM` trong `run_gui_app` (`main.py`) để `Ctrl+C` thoát GUI sạch với mã 0.
+  - Bổ sung 4 unit tests mới (`test_popup_keeps_block_button_visible_within_hold_window`, `test_popup_live_block_thread_updates_ui_without_hanging`, `test_blocked_ips_view_history_and_unblock`, `test_gui_exits_cleanly_on_sigint`) trong `tests/test_gui_app.py` và cập nhật `test_cli_argument_parsing` trong `tests/test_tray_app.py`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `draft/edgeguard-app/main.py`, `draft/edgeguard-app/src/ui/firewall_history.py`, `draft/edgeguard-app/src/ui/firewall_blocker.py`, `draft/edgeguard-app/src/ui/gui/popup_window.py`, `draft/edgeguard-app/src/ui/gui/popup_cards.py`, `draft/edgeguard-app/src/ui/gui/blocked_ips_view.py`, `draft/edgeguard-app/src/ui/gui/settings_window.py`, `draft/edgeguard-app/src/ui/gui/app_controller.py`, `draft/edgeguard-app/src/ui/gui/i18n.py`, `draft/edgeguard-app/tests/test_gui_app.py`, `draft/edgeguard-app/tests/test_tray_app.py`, `docs/progress-log.md`, `README.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `pytest` (267 passed, 2 skipped, 1 xfailed; 13/13 tests trong `test_gui_app.py` pass); `verify_final.py` 7/7 tầng PASSED.
+
 ### 🟢 Ngày 02/12/2026: PR #45 - Fill Progress Log Gaps for PR 34 and PR 35 and Remove Unsourced CPU Figure
 * **Mã PR & Issue:** PR #45 (nhánh `docs/cam-progress-log-gaps`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Đồng bộ tài liệu (nhật ký tiến độ, Phase 07, báo cáo tuần 6)

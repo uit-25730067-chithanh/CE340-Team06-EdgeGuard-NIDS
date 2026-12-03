@@ -77,7 +77,7 @@ head -n 25 draft/edgeguard-app/reports/demo_script_5min.md 2>/dev/null || echo "
 - [x] Soạn thảo hướng dẫn kỹ thuật ghi hình chia đôi màn hình 1080p 60fps ([README.md](../../draft/edgeguard-app/reports/video/README.md)) *(PR #32 - Under Review)*.
 - [x] Cấu hình an toàn tệp video lớn trong `.gitignore` (đã cấu hình `*.mp4`, `*.mov`).
 - [x] Lập trình 15 unit tests chuyên trách replay engine và phòng vệ đa nền tảng (`test_demo_recording_engine.py`, `test_demo_recording_resilience.py`) *(PR #32 - Under Review)*.
-- [ ] Quay và biên tập video demo 1080p chia đôi màn hình minh chứng suy luận on-device, xuất liên kết vào `demo/Link_video_demo.txt`.
+- [ ] Quay và biên tập video demo 1080p chia đôi màn hình minh chứng suy luận on-device, xuất liên kết vào `demo/Link_video_demo.txt` (bản nháp quay thực tế chưa lồng tiếng: [Google Drive Demo](https://drive.google.com/file/d/1O4w1TQYNCJuAosJLV7V3LoePHpZuE5OW/view)).
 
 ### B. Phân hệ Bộ Slide Thuyết trình 16:9 (Bùi Thị Mỷ Cẩm - 50% - Đang thực hiện 🟡)
 - [ ] Lập dàn ý chi tiết bộ slide thuyết trình bảo vệ đồ án CE340.
