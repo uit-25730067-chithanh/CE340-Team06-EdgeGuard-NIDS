@@ -4,7 +4,7 @@ title: "Đo Đạc Thực Nghiệm Đối Chứng & Ma Trận Benchmark"
 status: in-progress
 priority: P0
 effort: "6h"
-sprint: "Sprint 4 (03/12/2026 - 09/12/2026 | Tuần 7)"
+sprint: "Sprint 4 (02/12/2026 - 08/12/2026 | Tuần 7)"
 owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
 dependencies: ["06"]
 ---
@@ -98,6 +98,7 @@ ce340/assignments/final_exam/
   - mẫu CPU "nền" 0.00% chỉ đo tiến trình benchmark đang ngủ 0.2 s nên đổi nhãn; tiêu chí CPU được đo trên chính ứng dụng bằng `scripts/measure_live_cpu.py` (`reports/phase07_live_cpu.json`); sau bản sửa thời điểm phân loại luồng (Phase 06) đo lại được 2.35% một lõi, không đạt < 1.5% theo một lõi;
   - báo cáo dựng lại được nguyên văn từ JSON, khóa bằng `tests/test_phase07_live_cpu.py` (5 tests).
 - [x] Thí nghiệm bổ sung đánh đổi tăng cường RTT (`scripts/rtt_augmentation_experiment.py` -> `reports/rtt_augmentation_experiment.json`, không thay đổi mô hình đang triển khai): 3 cấu hình (gốc; nhẹ: 1 bản sao tới 15 ms; mạnh: 3 bản sao tới 40 ms) x 5 seed huấn luyện FP32 trong bộ nhớ. Tăng cường nhẹ đạt báo nhầm TB 1.24% (gốc 1.11%), 4/5 seed phát hiện dò cổng đóng tới 30 ms; tăng cường mạnh đẩy báo nhầm lên 1.77%. Giới hạn RTT của mô hình triển khai không đổi (`xfail` trong `test_flow_classification_e2e.py`).
+- [x] Đo mức xả pin (năng lượng) trên máy 1, thay đại lượng thay thế là thời gian CPU: `scripts/measure_battery_drain.py` -> `reports/phase07_battery_drain.json`, đọc `root/wmi:BatteryStatus` (mWh, mW) mỗi 10 s, 4 lượt 44 phút xen kẽ không chạy và có chạy `main.py --cli --simulate --mode int8` (78 gói/s), rút sạc, máy rảnh. EdgeGuard tốn thêm 94 mW (1.2%, trung vị), 207 mW (2.4%, theo dung lượng pin tụt) hoặc 388 mW (4.7%, trung bình công suất xả, bị kéo bởi các đỉnh do tác vụ nền) trên nền khoảng 8.3 W; lượt có EdgeGuard xả nhiều hơn ở 2/2 cặp lượt theo cả 3 cách. `tests/test_battery_drain.py` (6 tests).
 
 ---
 
@@ -115,8 +116,8 @@ ce340/assignments/final_exam/
 | **Độ trễ phân vị P99 (1,000 runs)** | **15.17 us** | **29.42 us** | Giới hạn đuôi trễ | ✅ PASSED |
 | **Thông lượng thô (FPS)** | **91,240.9 fps** | **49,091.8 fps** | **> 1,000 fps** | ✅ PASSED |
 | **Thông lượng Pipeline (FPS)** | **42,123.0 fps** | **36,390.1 fps** | **> 1,000 fps** | ✅ PASSED |
-| **Dynamic RAM RSS Delta** | **6.12 MB** | **6.50 MB** | **< 10.0 MB** | ✅ PASSED |
-| **Tải CPU khi ứng dụng chạy (INT8, mô phỏng 78.1 gói/s, khoảng 38 luồng/s, 60 s, Windows 11)** | - | **TB 2.35%** một lõi (lần đo lại 2.29%; trung vị 1.60%, P95 5.22%, max 9.40%); toàn máy 0.20% | **< 1.5%** | ❌ FAILED (< 1.5% single-core SLA; đạt theo toàn máy, `phase07_live_cpu.json`); số 1.25% trước bản sửa phân loại luồng đo khi phần lớn luồng mô phỏng không được phân loại |
+| **Dynamic RAM RSS Delta** | **6.12 MB** | **6.50 MB** | **< 10.0 MB** | ✅ PASSED (macOS, Windows); trên Linux CI test `test_int8_native_rss_delta_under_budget` vượt ngưỡng 2/59 lần từ 24/11 tới 02/12/2026 (10.68 MB run `45943564450`, 10.55 MB run `46699091342`), sát ngưỡng |
+| **Tải CPU khi ứng dụng chạy (INT8, mô phỏng 78.1 gói/s, khoảng 38 luồng/s, 60 s, Windows 11)** | - | **TB 2.35%** một lõi (trung vị 1.60%, P95 5.22%, max 9.40%); toàn máy 0.20% | **< 1.5%** | ❌ FAILED (< 1.5% single-core SLA; đạt theo toàn máy, `phase07_live_cpu.json`); số 1.25% trước bản sửa phân loại luồng đo khi phần lớn luồng mô phỏng không được phân loại |
 | **Tải CPU Chịu Tải (Stress 10k pkts/s)** | **-** | **5.80%** | **<= 25.0%** | ✅ PASSED |
 | **Độ ổn định Hàng đợi Stress** | **-** | **Drop 62.54% (an toàn)** | Không tràn RAM, không crash | ✅ PASSED |
 | **Độ tương đồng phán đoán** | **-** | **99.60%** | **>= 98.0%** | ✅ PASSED |
