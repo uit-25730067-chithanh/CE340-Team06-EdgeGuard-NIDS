@@ -142,8 +142,8 @@ def main() -> None:
     settings.tabs.setCurrentIndex(0)
     capture_widget(settings, [reports_dir / "07_settings_general_vi.png", docs_dir / "07_settings_general_vi.png"])
 
-    # 8. 08_settings_about_tests_vi.png (Cài Đặt Hệ Thống: Tab Giới Thiệu & Nút Thử Nghiệm)
-    settings.tabs.setCurrentIndex(3)
+    # 8. 08_settings_about_tests_vi.png (Cài Đặt Hệ Thống: Tab Nâng Cao / Giới Thiệu)
+    settings.tabs.setCurrentIndex(4)
     capture_widget(settings, [reports_dir / "08_settings_about_tests_vi.png", docs_dir / "08_settings_about_tests_vi.png"])
 
     # 9. 09_settings_general_en.png (Preferences: General Tab - English)
