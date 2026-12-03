@@ -19,7 +19,7 @@ Nhóm sinh viên thực hiện: **Nhóm 06 (Team 06)**
 * **Âm thanh:**
   - Kênh 1: Âm thanh hệ thống ghi nhận chuông native `Ping` phát ra từ macOS khi có cảnh báo Alert.
   - Kênh 2: Giọng đọc thu âm trực tiếp rõ ràng, tự nhiên, không lẫn tạp âm.
-* **Chế độ kiểm thử thực tế (Real Wi-Fi `nmap -sT -Pn`, sau PR #44):** Ngoài kịch bản phát lại (`run_demo_recording_scenario.py`), có thể quay/demo trực tiếp với máy tấn công chạy `nmap -sT -Pn -p 22,80,443,8000-8020 <IP_may_2>`, máy 2 chạy `sudo python3 main.py --interface en0 --mode int8 --live-firewall`, bấm `Block IP Now` trên Popup cảnh báo (giữ hiển thị 30s) để kích hoạt `route add <ip> 127.0.0.1 -blackhole` và kiểm tra thẻ `Blocked IPs` (`Unblock`).
+* **Chế độ kiểm thử thực tế (Real Wi-Fi `nmap -sT -Pn`, sau PR #44):** Ngoài kịch bản phát lại (`run_demo_recording_scenario.py`), có thể quay/demo trực tiếp với máy tấn công chạy `nmap -sT -Pn -p 22,80,443,8000-8020 <IP_may_2>`, máy 2 chạy `sudo python3 main.py --interface en0 --mode int8 --live-firewall`, bấm `Block IP Now` trên Popup cảnh báo (giữ hiển thị 30s) để kích hoạt `route add <ip> 127.0.0.1 -blackhole` và kiểm tra thẻ `Blocked IPs` (`Unblock`). Bản quay thử thực tế chưa lồng tiếng: [Video Demo](https://aceteam-uit.vercel.app/l/u4a0B4) ([`demo/Link_video_demo.txt`](../../../demo/Link_video_demo.txt)).
 
 ---
 

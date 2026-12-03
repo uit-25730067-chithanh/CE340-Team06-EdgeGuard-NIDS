@@ -12,7 +12,7 @@ Nhóm sinh viên thực hiện: **Nhóm 06 (Team 06)**
 
 Tài liệu này đặc tả quy trình và thông số kỹ thuật phục vụ ghi hình Video Demo nghiệm thu đồ án **EdgeGuard NIDS** theo chuẩn xuất bản học thuật UIT:
 
-* **Bản ghi hình thực tế hiện có:** [Video Demo Thực Nghiệm qua Wi-Fi (Google Drive - bản nháp chưa lồng tiếng)](https://drive.google.com/file/d/1O4w1TQYNCJuAosJLV7V3LoePHpZuE5OW/view), lưu liên kết tại [`demo/Link_video_demo.txt`](../../../../demo/Link_video_demo.txt) (quay trực tiếp Windows 11 chạy `nmap -sT -Pn` quét macOS `--live-firewall`, bấm `Block IP Now` và quản lý trên thẻ `Blocked IPs`).
+* **Bản ghi hình thực tế hiện có:** [Video Demo Thực Nghiệm qua Wi-Fi (bản nháp chưa lồng tiếng)](https://aceteam-uit.vercel.app/l/u4a0B4), lưu liên kết tại [`demo/Link_video_demo.txt`](../../../../demo/Link_video_demo.txt) (quay trực tiếp Windows 11 chạy `nmap -sT -Pn` quét macOS `--live-firewall`, bấm `Block IP Now` và quản lý trên thẻ `Blocked IPs`).
 * **Độ phân giải video:** 1080p Full HD (`1920x1080`), tốc độ khung hình 60 fps mượt mà, triệt tiêu giật lag trên màn hình Retina 2x.
 * **Thời lượng video:** Khoảng 05 phút (300 giây, dao động trong khoảng 4:30 - 5:30 phút theo yêu cầu nghiệm thu).
 * **Bố cục chia đôi màn hình (Split-Screen 50/50):**
