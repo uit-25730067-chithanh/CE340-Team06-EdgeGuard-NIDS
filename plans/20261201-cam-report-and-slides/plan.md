@@ -18,7 +18,7 @@
 4. **Tối ưu và đo trên thiết bị thật, kể cả kết quả không như kỳ vọng:** INT8 giảm trọng số 3,86 lần nhưng chậm hơn FP32 khoảng 1,7 - 1,9 lần vì đồ thị INT8 động có 33 nút so với 11 nút (thêm `DynamicQuantizeLinear`, `ConvInteger`, `MatMulInteger`, `Cast`, `Mul`); với mô hình nhỏ, chi phí lượng tử hóa lúc chạy lấn át phần tính toán tiết kiệm được. Lượng tử hóa tĩnh QDQ nhanh hơn bản động (Phase 04). Đây là bài học nhúng đáng trình bày.
 5. **Hệ thống thời gian thực trọn vòng:** bắt gói, hàng đợi vòng giới hạn bộ nhớ (bỏ gói cũ nhất khi quá tải), trích đặc trưng, suy luận đơn luồng tất định, gom cảnh báo; cảnh báo trong 0,065 s; khi dồn 10.000 gói/s, pipeline xử lý 7.329 gói/s, bỏ gói cũ nhất và không tràn bộ nhớ.
 
-Nguyên tắc trung thực: mọi số lấy từ file JSON trong `draft/edgeguard-app/reports/`; nêu rõ các điểm chưa đạt (CPU 2,35% một lõi, RAM tiến trình Python 86 MB so với phần mô hình 6 MB, F1 0,62 trên tập mở rộng do mất cân bằng 117:1, giới hạn RTT, chưa đo năng lượng trực tiếp).
+Nguyên tắc trung thực: mọi số lấy từ file JSON trong `draft/edgeguard-app/reports/`; nêu rõ các điểm chưa đạt (CPU 2,35% một lõi, RAM tiến trình Python 86 MB so với phần mô hình 6 MB, F1 0,62 trên tập mở rộng do mất cân bằng 117:1, giới hạn RTT; năng lượng đã đo trực tiếp qua mức xả pin máy 1 trong `phase07_battery_drain.json`).
 
 ## 2. Phần cứng thực nghiệm (đưa vào mục 3.2 và 4.1)
 
@@ -89,7 +89,7 @@ Thời lượng theo quy chuẩn giảng viên nêu ở buổi 3 (`plans/edgegua
 10. Độ chính xác: Wilson CI, so với mốc đơn giản (Cẩm).
 11. Hiệu năng trên thiết bị thật: độ trễ, RAM, CPU (Cẩm).
 12. Kiểm thử chuỗi xử lý, giới hạn RTT và thí nghiệm tăng cường (Cẩm).
-13. Demo: phát video khoảng 1 phút; chạy chế độ mô phỏng nếu được hỏi (Thanh).
+13. Demo: phát video khoảng 1 phút (đã có bản nháp quay thực tế chưa lồng tiếng tại `demo/Link_video_demo.txt` / Google Drive); chạy chế độ mô phỏng nếu được hỏi (Thanh).
 14. Kết luận: bảng đạt và không đạt, hướng phát triển (Cẩm).
 15. Tài liệu tham khảo. 16. Hỏi và đáp. Phụ lục: số liệu chi tiết cho câu hỏi.
 
@@ -105,7 +105,7 @@ Thời lượng theo quy chuẩn giảng viên nêu ở buổi 3 (`plans/edgegua
 - 01/12 (đã làm): thí nghiệm tăng cường RTT (PR #40); script hình và sơ đồ, bản nháp đủ 5 chương (PR #43).
 - 02/12 - 03/12: chốt số liệu của bản nháp sau khi PR #38 và PR #40 hợp nhất (sinh lại hình từ JSON trên nhánh chính); viết `scripts/generate_report_docx.py`, sinh Word bản 1.
 - 04/12: anh Thanh review phần sniffer, giao diện, đóng gói (thông số máy Mac đã bổ sung ngày 02/12); slide bản 1.
-- 05/12: nộp báo cáo tuần 6; thử `nmap -sS` thật từ máy khác (đo RTT trước) và đo CPU khi bắt gói thật qua Npcap; bổ sung Chương 4; quay video demo.
+- 05/12: nộp báo cáo tuần 6; đã thử `nmap` thật qua Wi-Fi và `--live-firewall` trên macOS (ảnh `10..15` trong `docs/screenshots/`), đã có bản nháp video demo chưa lồng tiếng (`demo/Link_video_demo.txt`); bổ sung đo CPU khi bắt gói thật qua Npcap, đo RTT đợt quét thật nếu chạy lại và hoàn thiện lồng tiếng video demo.
 - 06/12: Word và slide bản cuối, tập thuyết trình theo phân vai.
 - 07/12: Cẩm xuất PDF, kiểm tra; anh Thanh đóng gói hồ sơ nộp bài (Phase 11).
 - 08/12: nộp.
@@ -118,7 +118,7 @@ Thời lượng theo quy chuẩn giảng viên nêu ở buổi 3 (`plans/edgegua
 - Thời lượng thuyết trình (chốt lại ngày 02/12/2026): 10 phút báo cáo và 5 - 10 phút hỏi đáp như mục 5, theo quy chuẩn giảng viên ở buổi 3 (`plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-04-presentation-slides-and-demo-video.md`) và đề cương đã nộp (`docs/academic/1-de-cuong-chi-tiet.md`). Mức 15 phút ghi trước đó không có nguồn.
 - Thông số máy Mac của anh Thanh: đã điền ở Bảng 3.2 của bản nháp (PR #43).
 - Năng lượng (chốt ngày 02/12/2026): đo thêm mức xả pin của máy 1 khi chạy và không chạy ứng dụng, đo xen kẽ nhiều lượt khi máy rảnh, đưa kết quả vào mục 4.3.5; cho tới khi có số đo, báo cáo giữ đại lượng thay thế là thời gian CPU.
-- Demo trên lớp (chốt ngày 02/12/2026): phát video demo là chính; nếu được hỏi thì chạy trực tiếp chế độ mô phỏng (`--simulate`), không phụ thuộc mạng lớp học. Lý do: Wi-Fi lớp học không kiểm soát được RTT, và ở RTT từ 10 ms máy chỉ mở 1 đến 2 cổng có thể không bật cảnh báo (mục 4.3.4 của bản nháp).
+- Demo trên lớp (chốt ngày 02/12/2026): phát video demo là chính (bản nháp quay thật chưa lồng tiếng tại `demo/Link_video_demo.txt` -> `https://drive.google.com/file/d/1O4w1TQYNCJuAosJLV7V3LoePHpZuE5OW/view`); nếu được hỏi thì chạy trực tiếp chế độ mô phỏng (`--simulate`), không phụ thuộc mạng lớp học. Lý do: Wi-Fi lớp học không kiểm soát được RTT, và ở RTT từ 10 ms máy chỉ mở 1 đến 2 cổng có thể không bật cảnh báo (mục 4.3.4 của bản nháp).
 - Bìa biểu mẫu (chốt ngày 02/12/2026): dòng ngành ghi "CỬ NHÂN NGÀNH KỸ THUẬT MÁY TÍNH"; dòng "TRUNG TÂM PHÁT TRIỂN CÔNG NGHỆ THÔNG TIN" là phần in sẵn của biểu mẫu giảng viên nên giữ nguyên.
 
-Còn chờ anh Thanh: cách chụp hai ảnh macOS (`docs/screenshots/08_real_nmap_alert_macos.png`, `09_real_nmap_forensic_macos.png`) và lệnh `nmap`, RTT của lần quét thật; hai ảnh tạm chưa đưa vào bản nháp.
+Cập nhật ảnh thực địa & lệnh `nmap` (03/12/2026): hai ảnh cũ đã được đổi tên thành `docs/screenshots/10_real_nmap_alert_macos.png` và `11_real_nmap_forensic_macos.png`, đồng thời bổ sung ảnh `12..15` (cảnh báo nút `Block IP Now`, tab `Blocked IPs`, trạng thái `NETWORK SECURE` sau chặn tường lửa thật và terminal `nmap -sT -Pn` trên Windows 11, lập chỉ mục tại `docs/screenshots/README.md`) và đã tích hợp vào `docs/academic/4-bao-cao-do-an.md` mục 4.3.4; còn lại RTT của lần quét ngày 02/12 (`.132`) chưa được ghi nhận.

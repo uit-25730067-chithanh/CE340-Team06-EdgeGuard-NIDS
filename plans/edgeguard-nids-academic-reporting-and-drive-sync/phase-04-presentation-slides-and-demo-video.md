@@ -47,12 +47,12 @@ dependencies: ["03"]
 ## 3. CÁC BƯỚC TRIỂN KHAI
 
 ### Bước 1: Biên soạn Bộ Slide PowerPoint Chuẩn UIT
-Biên soạn kịch bản slide Markdown tại `docs/academic/5-slide-bao-cao.md`. Sử dụng công cụ `uit:powerpoint-slides` hoặc script Python/Node.js để đổ dữ liệu từ Markdown vào tệp mẫu `docs/templates/5_mau_slide_bao_cao.pptx`, lưu ra `docs/formal-artifacts/Slide báo cáo đồ án - Nhóm 6.pptx`.
+Biên soạn kịch bản slide Markdown tại `docs/academic/5-slide-bao-cao.md`. Sử dụng công cụ `uit:powerpoint-slides` hoặc script `python-pptx` để đổ dữ liệu từ Markdown vào tệp mẫu `docs/templates/5_mau_slide_bao_cao.pptx`, lưu ra `docs/CE340_Slide_bao_cao.pptx` (khớp `build_submit_package.py` và `plans/20261201-cam-report-and-slides/plan.md`).
 
 ### Bước 2: Quay và Biên Tập Video Demo 2 - 5 Phút
 - Ghi hình desktop với độ phân giải Full HD (1920x1080).
 - Thuyết minh súc tích các bước thực hiện.
-- Xuất tệp `EdgeGuard_NIDS_Demo_1080p.mp4` dung lượng tối ưu (<100MB).
+- Xuất tệp `EdgeGuard_Demo_1080p.mp4` dung lượng tối ưu (<100MB), đồng thời cập nhật liên kết vào [`demo/Link_video_demo.txt`](../../demo/Link_video_demo.txt) (bản nháp quay thực tế qua Wi-Fi chưa lồng tiếng đã có tại [Google Drive Demo](https://drive.google.com/file/d/1O4w1TQYNCJuAosJLV7V3LoePHpZuE5OW/view)).
 
 ### Bước 3: Đồng bộ lên Google Drive Nhóm 6
 - Tải tệp Slide `.pptx` và Video demo `.mp4` lên thư mục Nhóm 6 trước ngày báo cáo chính thức.
@@ -63,7 +63,7 @@ Biên soạn kịch bản slide Markdown tại `docs/academic/5-slide-bao-cao.md
 
 - [ ] Hoàn thiện bộ slide 16:9 với 13-15 slide cô đọng, thời lượng thuyết trình 10 phút.
 - [x] Soạn kịch bản và tài liệu kỹ thuật quay video demo chia đôi màn hình 1080p 60fps ([reports/demo_script_5min.md](../../draft/edgeguard-app/reports/demo_script_5min.md), [reports/video/README.md](../../draft/edgeguard-app/reports/video/README.md)).
-- [ ] Quay và biên tập video demo từ 2 đến 5 phút chia đôi màn hình đối chứng (chạy script `run_demo_recording_scenario.py`).
-- [ ] Xuất file `Slide báo cáo đồ án - Nhóm 6.pptx` và lưu vào `docs/formal-artifacts/`.
-- [ ] Tải slide và video demo lên thư mục Google Drive Nhóm 6.
+- [ ] Quay và biên tập hoàn chỉnh video demo `EdgeGuard_Demo_1080p.mp4` (đã có bản nháp thực địa chưa lồng tiếng lưu tại [`demo/Link_video_demo.txt`](../../demo/Link_video_demo.txt) -> [Google Drive Demo](https://drive.google.com/file/d/1O4w1TQYNCJuAosJLV7V3LoePHpZuE5OW/view)).
+- [ ] Xuất file `docs/CE340_Slide_bao_cao.pptx` (khớp `build_submit_package.py`).
+- [ ] Tải slide và video demo hoàn chỉnh lên thư mục Google Drive Nhóm 6.
 - [ ] Đăng ký ngày báo cáo (9/12 hoặc 16/12) trên Google Form của thầy khi mở link.

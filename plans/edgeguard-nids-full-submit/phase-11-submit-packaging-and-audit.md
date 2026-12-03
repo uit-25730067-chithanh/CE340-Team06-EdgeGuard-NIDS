@@ -98,7 +98,8 @@ python3 verify_final.py
 
 ### B. Phân hệ Hồ sơ Học vụ & Thẩm định Nghiệm thu Cuối kỳ (Bùi Thị Mỷ Cẩm - 50% - Đang thực hiện 🟡)
 - [ ] Rà soát danh mục loại trừ: Chặn triệt để `.venv`, `__pycache__`, `.pytest_cache`, thư mục `.git`, các tệp tạm thời `tmp/` và checkpoint mô hình nặng >50MB.
-- [ ] Cập nhật hồ sơ nghiệm thu đề tài `SUBMIT.md` và tệp hướng dẫn nộp bài học vụ tại `submit/README.md`.
+- [x] Khởi tạo tệp hướng dẫn nộp bài học vụ tại [`submit/README.md`](../../submit/README.md) và bản nháp liên kết video demo tại [`demo/Link_video_demo.txt`](../../demo/Link_video_demo.txt).
+- [ ] Cập nhật hồ sơ nghiệm thu đề tài `SUBMIT.md` trước khi đóng gói chính thức.
 - [ ] Kiểm tra tính toàn vẹn của gói ZIP cuối cùng khi có đủ Báo cáo Word 30 - 70 trang (Phase 09) và Slide PPTX (Phase 10).
 - [ ] Thẩm định và ký nhận gói nộp bài Moodle chính thức trước ngày 08/12/2026 (hạn nộp trong kế hoạch thực hiện đã gửi giảng viên).
 
