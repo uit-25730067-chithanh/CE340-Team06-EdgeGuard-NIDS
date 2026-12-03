@@ -218,9 +218,9 @@ def test_popup_keeps_block_button_visible_within_hold_window():
     win.hide()
 
 
-def test_popup_live_block_thread_updates_ui_without_hanging(monkeypatch):
+def test_popup_live_block_thread_updates_ui_without_hanging(monkeypatch, tmp_path):
     """Verify non-dry-run threaded block marshals back via Signal without hanging on Blocking..."""
-    fw = FirewallBlocker(dry_run=False)
+    fw = FirewallBlocker(dry_run=False, history_path=tmp_path / "fw_history.json")
     fw._is_privileged = True
     monkeypatch.setattr(fw, "_exec_firewall", lambda ip, is_add: True)
 
@@ -275,19 +275,19 @@ def test_gui_exits_cleanly_on_sigint():
     app_dir = Path(__file__).resolve().parents[1]
     env = os.environ.copy()
     env["QT_QPA_PLATFORM"] = "offscreen"
-    proc = subprocess.Popen(
+    with subprocess.Popen(
         [sys.executable, "main.py", "--gui", "--simulate"],
         cwd=str(app_dir), env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-    )
-    try:
-        time.sleep(1.0)
-        proc.send_signal(signal.SIGINT)
-        rc = proc.wait(timeout=5.0)
-        assert rc == 0, f"GUI did not exit cleanly on SIGINT (rc={rc})"
-    finally:
-        if proc.poll() is None:
-            proc.kill()
-            proc.wait(timeout=2.0)
+    ) as proc:
+        try:
+            time.sleep(1.0)
+            proc.send_signal(signal.SIGINT)
+            rc = proc.wait(timeout=5.0)
+            assert rc == 0, f"GUI did not exit cleanly on SIGINT (rc={rc})"
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait(timeout=2.0)
 
 
 def test_background_monitoring_does_not_steal_focus_or_pop_up():
