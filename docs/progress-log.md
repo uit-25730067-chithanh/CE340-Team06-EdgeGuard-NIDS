@@ -12,6 +12,25 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 04/12/2026: PR #49 - Skip SIGINT GUI Test on Windows and Report Windows Test Result
+* **Mã PR & Issue:** PR #49 (nhánh `fix/cam-windows-sigint-test`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Phase 08, giữ bộ kiểm định chạy được trên Windows
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Sau PR #44, `verify_final.py` trên Windows dừng ở tầng 5: `test_gui_exits_cleanly_on_sigint` gọi `Popen.send_signal(SIGINT)`, Windows chỉ nhận `SIGTERM`, `CTRL_C_EVENT`, `CTRL_BREAK_EVENT` nên báo `ValueError: Unsupported signal: 2`. CI chạy trên Linux nên không lộ lỗi.
+  - `SIGTERM` trên Windows gọi `TerminateProcess`, ứng dụng không bắt được; `CTRL_C_EVENT` gửi cho cả console nên dừng luôn pytest. Không có cách gửi Ctrl+C riêng cho tiến trình con trong test.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Chờ review của Đặng Chí Thanh.
+  - Giữ phạm vi nhỏ: không đổi mã ứng dụng (`main.py` vẫn bắt SIGINT như PR #44), chỉ đổi điều kiện chạy test trên Windows và câu kết quả ở báo cáo.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `draft/edgeguard-app/tests/test_gui_app.py`: đánh dấu bỏ qua test SIGINT trên Windows, giống 2 test chỉ chạy được trên Unix đã có.
+  - `docs/academic/4-bao-cao-do-an.md` mục 4.3.6: ghi đúng kết quả trên Windows (266 đạt, 3 bỏ qua, 1 xfail trên 270 mục).
+  - Đồng bộ `README.md` và `docs/progress-log.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - Trước sửa, trên Windows 11, Python 3.12.10: 266 passed, 1 failed, 2 skipped, 1 xfailed; `verify_final.py` tầng 5 FAILED.
+  - Sau sửa: 266 passed, 3 skipped, 1 xfailed; `verify_final.py` 7/7 tầng. Trên Linux và macOS test vẫn chạy, số mục không đổi (270).
+
 ### 🟢 Ngày 03/12/2026: PR #46 - Measure Battery Drain With and Without EdgeGuard on Machine 1
 * **Mã PR & Issue:** PR #46 (nhánh `feat/phase-07-cam-battery-drain`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phase 07, đo năng lượng (quyết định của nhóm ngày 02/12/2026 thay đại lượng thay thế là thời gian CPU)

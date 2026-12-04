@@ -77,6 +77,7 @@ gantt
 
 | PR | Tiêu đề & Nội dung trọng tâm | Trạng thái | Đóng góp kỹ thuật chính |
 | :---: | :--- | :---: | :--- |
+| **#49** | Skip SIGINT GUI Test on Windows and Report Windows Test Result | `Review` 📝 | Bỏ qua `test_gui_exits_cleanly_on_sigint` trên Windows (`Popen.send_signal` không hỗ trợ SIGINT) để `verify_final.py` đạt 7/7 trên Windows; ghi kết quả Windows (266 đạt, 3 bỏ qua, 1 xfail) ở mục 4.3.6 báo cáo |
 | **#44** | Preserve Explicit Network Interface Flag and Extend Block Button Hold Window | `Merged` ✅ | Sửa `--interface` mặc định thành `None`, giữ nút `Block IP Now` 30s, sửa treo `Blocking...` bằng Qt `Signal`, sửa bố cục dọc `ThreatBanner`, xử lý `SIGINT` thoát GUI sạch, thêm tab `IP Đã Chặn` (`BlockedIpsView`), **267 passed, 2 skipped, 1 xfailed**. |
 | **#46** | Measure Battery Drain With and Without EdgeGuard on Machine 1 | `Merged` ✅ | Đo mức xả pin máy 1, 4 lượt 44 phút xen kẽ (`scripts/measure_battery_drain.py`, `reports/phase07_battery_drain.json`): EdgeGuard tốn thêm 94 - 388 mW (1.2 - 4.7%) trên nền khoảng 8.3 W tùy cách tính, cao hơn ở 2/2 cặp lượt; 6 unit tests mới (**256 passed, 2 skipped, 1 xfailed**). |
 | **#45** | Fill Progress Log Gaps for PR 34 and PR 35 and Remove Unsourced CPU Figure | `Merged` ✅ | Bổ sung mục nhật ký cho PR #34, #35; bỏ số CPU "đo lại 2,29%" không có tệp nguồn ở báo cáo tuần 6 và kế hoạch Phase 07; ghi test RSS vượt 10 MB ở 2/59 lần chạy CI Linux; sửa sprint Phase 07, 08. |
