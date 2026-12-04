@@ -17,7 +17,7 @@ from slide_xml_fx import NS, verify_pptx  # noqa: E402
 
 
 def test_committed_slide_deck_passes_xml_and_layout_audit():
-    """Verify docs/CE340_Slide_bao_cao.pptx exists and passes all layout/OOXML checks."""
+    """Verify draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx exists and passes all layout/OOXML checks."""
     assert DEFAULT_OUTPUT.is_file(), f"Missing {DEFAULT_OUTPUT}"
     errors = verify_pptx(DEFAULT_OUTPUT, expected_slides=18)
     assert not errors, "Slide audit errors:\n" + "\n".join(errors)

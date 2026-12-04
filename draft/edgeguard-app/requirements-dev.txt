@@ -21,5 +21,5 @@ torch>=2.2.0                    # Train EdgeCNN baseline FP32, export models/edg
 
 # Weekly & final academic generators (scripts/generate_weekly_docx.py, scripts/generate_slides_pptx.py)
 python-docx>=1.1.0              # Fill the lecturer's .docx template from docs/academic/3.N-bao-cao-tuan-N.md
-python-pptx>=1.0.2              # Fill the lecturer's .pptx template into docs/CE340_Slide_bao_cao.pptx
+python-pptx>=1.0.2              # Fill the lecturer's .pptx template into draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx
 Pillow>=10.0.0                  # Measure exact PNG dimensions to preserve aspect ratios on slides

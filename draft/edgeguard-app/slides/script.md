@@ -5,7 +5,7 @@
 - **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (`CE340.G12.LT.TTNT`) - UIT ĐHQG-HCM
 - **Giảng viên hướng dẫn:** ThS. Phan Đình Duy
 - **Nhóm 6 (50% - 50%):** Đặng Chí Thanh (`25730067`) & Bùi Thị Mỷ Cẩm (`25730013`)
-- **Tệp trình chiếu:** [`docs/CE340_Slide_bao_cao.pptx`](../../../docs/CE340_Slide_bao_cao.pptx) (MS Teams / Trực tiếp)
+- **Tệp trình chiếu:** [`./CE340_Slide_bao_cao.pptx`](./CE340_Slide_bao_cao.pptx) (MS Teams / Trực tiếp)
 - **Link Video Demo (đã lồng tiếng):** `https://aceteam-uit.vercel.app/l/u4a0B4`
 - **Thời lượng:** `10 phút (600s)` trình bày (`Thanh 265s + Demo lồng tiếng ~70s`, `Cẩm 265s`) + `5 - 10 phút` hỏi đáp
 
