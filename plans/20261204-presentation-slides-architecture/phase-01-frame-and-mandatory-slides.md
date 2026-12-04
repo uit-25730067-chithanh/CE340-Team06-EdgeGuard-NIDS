@@ -46,21 +46,21 @@ Từ phân tích tệp `docs/templates/5_mau_slide_bao_cao.pptx`:
   1. Tổng quan đề tài & Ràng buộc nhúng (40s)
   2. Cơ sở lý thuyết & Định vị nghiên cứu (40s)
   3. Phân tích & Thiết kế hệ thống EdgeGuard (3p05s)
-  4. Kết quả thực nghiệm & Video Demo (4p55s)
+  4. Kết quả thực nghiệm & Video Demo (3p35s)
   5. Tổng kết, Tài liệu tham khảo & Hỏi đáp (1p10s)
 
-### 3.3. Slide 13 - Tổng Kết & Hướng Phát Triển (Layout `So sanh 2`)
+### 3.3. Slide 13 - Tổng Kết & Hướng Phát Triển (Layout `Trang trong 1`)
 - **Mục đích:** Chốt lại giá trị học thuật sau khi xem Demo; đối chiếu trung thực mục tiêu Đạt / Chưa đạt.
 - **Cột trái - Bảng đối chiếu mục tiêu (rút gọn từ Bảng 5.1):**
-  - Đạt: 15 đặc trưng `log1p`; FP32 Acc `98,50%`; Trọng số INT8 nén `3,86×` (`7.868 B`, suy giảm `0,02%`); Độ trễ `20-52 µs`; RAM lõi AI `5,6-6,5 MB`; Tray alert `0,065 s`; Chặn thật 24/24 cổng qua Wi-Fi; Đo pin `+1,21%..+4,67%`.
+  - Đạt: 15 đặc trưng `log1p`; FP32 Acc `98,50%`; Trọng số INT8 nén `3,86×` (`7.868 B`, Holdout `ΔF1 = 0`, mở rộng `0,02 điểm %`); Độ trễ `20-52 µs`; RAM lõi AI `5,6-6,5 MB`; Tray alert `≤ 0,065 s` (RTT `≤ 5 ms`); Chặn thật 24/24 cổng qua Wi-Fi; Đo pin `+1,21%..+4,67%`.
   - Chưa đạt / Giới hạn: CPU `2,35%` theo 1 luồng (`0,20%` toàn máy); RSS cả tiến trình Python `86,3 MB`; Tệp ONNX INT8 chạy chậm hơn FP32 `1,7-1,9×`; Bỏ sót dò cổng đóng ở `RTT ≥ 6 ms`.
 - **Cột phải - 3 Bài học nhúng & 4 Hướng phát triển:**
   - Bài học: Lượng tử hóa động không tự làm nhanh hơn với mô hình nhỏ; Phải kiểm thử cả chuỗi xử lý thay vì chỉ mô hình; Dữ liệu huấn luyện phải khớp miền Wi-Fi thật.
   - Hướng phát triển: Viết lại vòng xử lý bằng C++/Rust; Lượng tử hóa tĩnh / NPU; Thu thập dữ liệu Wi-Fi RTT thật; Mở rộng quét Null/FIN/UDP & thử nghiệm trên MCU.
 
-### 3.4. Slide 14 - Tài Liệu Tham Khảo (Layout `OBJECT`)
-- **Mục đích:** Tuân thủ `uit:powerpoint-slides` Rule 6 & Rule 22 (trình bày 1 cột duy nhất, phân bổ đều theo chiều dọc, chuẩn IEEE).
-- **Nội dung:** 8 tài liệu khớp 100% mục Tài liệu tham khảo của `docs/academic/4-bao-cao-do-an.md` ([1] CIC-IDS2017, [2] Roopak, [3] Qazi, [4] Im & Lee, [5] Nguyen Realguard, [6] Nguyen Feature Selection, [7] ONNX Runtime, [8] Nmap).
+### 3.4. Slide 14 - Tài Liệu Tham Khảo (Layout `Trang trong 1`, 2 cột cân đối)
+- **Mục đích:** Trình bày đầy đủ danh mục tài liệu trích dẫn chuẩn IEEE không gộp ngoặc.
+- **Nội dung:** Toàn bộ 13 tài liệu `[1]-[13]` khớp nguyên mã đánh số trong `docs/academic/4-bao-cao-do-an.md` (`[1]-[6]` bên trái, `[7]-[13]` bên phải).
 
 ### 3.5. Slide 15 - Cảm Ơn Thầy Cô & Các Bạn - Hỏi Đáp (Q&A) (Layout `BLANK` / `1_Tiêu đề`)
 - **Mục đích:** Kết thúc trang trọng buổi thuyết trình, cảm ơn GVHD ThS. Phan Đình Duy và các bạn cùng lớp, mở phiên hỏi đáp 5 - 10 phút.

@@ -39,7 +39,7 @@ created: 2026-12-04
 | **11** | 4.3 Kết Quả Triển Khai & Giới Hạn RTT | Nội dung | Cẩm | 40s | `docs/screenshots/01, 09, 12` + `report_rtt_sweep.png` |
 | **12** | 4.4 Video Demo Thực Nghiệm (Qua Wi-Fi) | Demo gần cuối | Thanh | 90s | Clip/Link `demo/Link_video_demo.txt` + `08_windows_nmap...png` |
 | **13** | 5. Tổng Kết, Bài Học & Hướng Phát Triển | Khung bắt buộc | Cẩm | 40s | Bảng đối chiếu Đạt / Không đạt + 4 hướng mở rộng |
-| **14** | Tài Liệu Tham Khảo (IEEE) | Khung bắt buộc | Cẩm | 15s | Danh sách [1]-[8] 1 cột chuẩn UIT |
+| **14** | Tài Liệu Tham Khảo (IEEE) | Khung bắt buộc | Cẩm | 15s | Danh sách `[1]-[13]` 2 cột chuẩn IEEE khớp báo cáo |
 | **15** | Cảm Ơn Thầy Cô & Các Bạn - Hỏi Đáp (Q&A) | Khung bắt buộc | Thanh & Cẩm | 15s | Lời cảm ơn + Link Repo/Demo |
 | **16-18** | Phụ Lục Dự Phòng Q&A (Không tính vào 10 phút) | Backup | Cả nhóm | Q&A | 15 đặc trưng, RTT Augmentation, Pin & 270 Tests |
 

@@ -48,7 +48,7 @@ Dự án được phân chia thành 12 phase nghiêm ngặt trải qua 4 Sprint:
 * 🧮 **Phase 04 INT8 Quantization & Export:** Mô hình lượng tử hóa động (`dynamic_quint8`) `edgeguard_int8.onnx` (15.61 KB, trọng số 7,868 B, nén 3.86x trọng số và giảm 50.69% dung lượng tệp so với FP32 31.66 KB), holdout accuracy 98.50% (F1 0.9851), trên 108,611 luồng CIC mở rộng đạt đồng thuận nhãn 99.97% với FP32.
 * 🛡️ **Phase 06 Tray Guard:** Ứng dụng khay hệ thống PySide6 Desktop GUI (`src/ui/gui/`), cửa sổ Pop-up 340x460px với Radar sóng tỏa động, cửa sổ Cài Đặt `SettingsWindow` 720x540px (min 580x480px), cửa sổ Forensic Log 820x500px hiển thị 15 đặc trưng & xuất CSV, `FirewallBlocker` bảo vệ Gateway/DNS, vector SVG, 3 trạng thái an ninh (`SECURE`, `MONITORING`, `ALERT`) + Paused, 15 ảnh chụp thật tiếng Anh tại [`docs/screenshots/README.md`](./docs/screenshots/README.md), đáp ứng SLA RAM <= 10.0 MB delta & phản hồi cảnh báo < 50 ms.
 * 🩹 **Sửa chuẩn hóa (16/11/2026):** `FlowExtractor.normalize_vector` kẹp sàn < -1 về `NEGATIVE_FLOOR = -1.0` tại chỗ bằng `np.maximum(arr, NEGATIVE_FLOOR, out=arr)` (10 luồng CIC lỗi từng có giá trị tới -1.93e8; train/holdout không có giá trị < -1).
-* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 8/12 phase (Phase 00 - 06, 08 đã passed; Phase 07 đang In-Progress tối ưu Live CPU < 1.5% một lõi; Phase 09, 10 đang thực hiện, Phase 11 kế hoạch; PR #1 - #47, trừ PR #31). Bộ kiểm thử tự động trên Python 3.12 có **273 test items (270 passed, 2 skipped, 1 xfailed)**, qua 31 module (Phân hệ Đặng Chí Thanh: 164 tests qua 21 module gồm 3 tests kiểm định slide PPTX; Phân hệ Bùi Thị Mỷ Cẩm: 108 tests qua 10 module AI/Lượng tử hóa/Đánh giá mở rộng/đo CPU/kiểm thử luồng/tăng cường RTT/đo pin, cộng 1 test mục 6 trong `test_benchmark_reporter.py`). Số test skipped tùy môi trường: trên Windows có 2 test chỉ chạy trên Unix; khi thiếu CSV CIC-IDS2017 gốc có thêm 2 test cần tập mở rộng. Công cụ `verify_final.py` đạt 7/7 tầng PASSED trên CI (Ubuntu) và trên Windows.
+* 📊 **Hiện trạng dữ liệu & kiểm thử:** Đã nghiệm thu 8/12 phase (Phase 00 - 06, 08 đã passed; Phase 07 đang In-Progress tối ưu Live CPU < 1.5% một lõi; Phase 09, 10 đang thực hiện, Phase 11 kế hoạch; PR #1 - #47, trừ PR #31). Bộ kiểm thử tự động trên Python 3.12 có **273 test items (270 passed, 2 skipped, 1 xfailed)** qua 31 module (gồm 3 tests kiểm định slide PPTX tại `test_slides_pptx.py`). Số test skipped tùy môi trường: trên Windows có 2 test chỉ chạy trên Unix; khi thiếu CSV CIC-IDS2017 gốc có thêm 2 test cần tập mở rộng. Công cụ `verify_final.py` đạt 7/7 tầng PASSED trên CI (Ubuntu) và trên Windows.
 
 ```mermaid
 gantt
@@ -145,7 +145,7 @@ CE340-Team06-EdgeGuard-NIDS/
 pip install -r requirements.txt
 ```
 
-### 2. Chạy Kiểm Thử Tự Động (Python 3.12 - 267 Passed, 2 Skipped, 1 Xfailed)
+### 2. Chạy Kiểm Thử Tự Động (Python 3.12 - 270 Passed, 2 Skipped, 1 Xfailed)
 ```bash
 python3 -m pytest draft/edgeguard-app/tests -rs
 # Hoặc chạy trong thư mục draft/edgeguard-app/:

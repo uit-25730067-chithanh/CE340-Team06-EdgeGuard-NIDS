@@ -59,7 +59,7 @@ draft/edgeguard-app/
 ## 4. CÁC BƯỚC TRIỂN KHAI & COMMAND LINE (IMPLEMENTATION STEPS)
 
 ### Bước 1: Điền Biểu Mẫu Slide Của Giảng Viên (python-pptx)
-Dùng `python-pptx` điền biểu mẫu `docs/templates/5_mau_slide_bao_cao.pptx` theo dàn ý ở mục 5 của `plans/20261201-cam-report-and-slides/plan.md`, xuất `docs/CE340_Slide_bao_cao.pptx` (mục 6 của kế hoạch đó). Script sinh slide chưa được viết; hướng PptxGenJS ghi trước đây không được triển khai.
+Dùng `python-pptx` điền biểu mẫu `docs/templates/5_mau_slide_bao_cao.pptx` từ nguồn `docs/academic/5-slide-bao-cao.md` theo kiến trúc `plans/20261204-presentation-slides-architecture/plan.md`, xuất `docs/CE340_Slide_bao_cao.pptx`. Script sinh slide đã hoàn thiện tại `scripts/generate_slides_pptx.py` (kèm 4 module phụ trợ và `tests/test_slides_pptx.py`); hướng PptxGenJS ghi trước đây không được triển khai.
 
 ### Bước 2: Soạn Thảo Kịch Bản Video Demo Chia Đôi Màn Hình
 Kiểm tra kịch bản demo tại `draft/edgeguard-app/reports/demo_script_5min.md`:
@@ -90,11 +90,11 @@ head -n 25 draft/edgeguard-app/reports/demo_script_5min.md 2>/dev/null || echo "
 
 | Tiêu chí | Ngưỡng cam kết | Kết quả dự kiến | Đánh giá |
 | :--- | :---: | :---: | :---: |
-| **Quy mô bộ Slide** | khoảng 13 - 15 slide | theo dàn ý mục 5 của kế hoạch báo cáo và slide | 🔲 PENDING |
-| **Tỷ lệ khung hình** | Chuẩn 16:9 Widescreen | 13.333 x 7.5 inches | 🔲 PENDING |
-| **Thời lượng video demo** | 4:30 - 5:30 phút | ~5:00 phút | 🔲 PENDING |
+| **Quy mô bộ Slide** | `15` slide chính (`10 phút`) | `15` slide chính + `3` phụ lục Q&A (`18` slide) | ✅ PASS |
+| **Tỷ lệ khung hình** | Chuẩn 16:9 Widescreen | `13.333 × 7.5` inches (`5_mau_slide_bao_cao.pptx`) | ✅ PASS |
+| **Thời lượng video demo** | 4:30 - 5:30 phút | ~5:00 phút (đã có bản nháp thực địa, chờ lồng tiếng) | 🔲 PENDING |
 | **Độ phân giải video** | Tối thiểu 1080p Full HD | 1920x1080 @ 60fps | 🔲 PENDING |
-| **Tỷ lệ phân vai nhóm** | 50% - 50% | Thanh 5 phút, Cẩm 5 phút | 🔲 PENDING |
+| **Tỷ lệ phân vai nhóm** | 50% - 50% | Thanh `295s`, Cẩm `270s`, chung `35s` (`600s`) | ✅ PASS |
 
 ---
 

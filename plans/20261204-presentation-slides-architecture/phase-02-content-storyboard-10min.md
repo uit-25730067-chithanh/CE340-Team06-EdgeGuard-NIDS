@@ -10,7 +10,8 @@ owner: "Bùi Thị Mỷ Cẩm & Đặng Chí Thanh"
 
 ## 1. Nguyên Tắc Phân Bổ Thời Gian (Đúng 10 Phút = 600 Giây)
 
-- **Tổng thời lượng trình bày:** `10:00` (600 giây) chia đều **Thanh ~5 phút (`290s`) - Cẩm ~5 phút (`310s`)**.
+- **Tổng thời lượng trình bày:** `10:00` (600 giây): **Thanh `295s` + Cẩm `270s` + chung `35s`** (Slide 01 và Slide 15).
+- **Layout nền:** Toàn bộ slide nội dung dùng nền `Trang trong 1` (`layout[11]`) nhưng thay đổi bố cục thẻ/bảng/ảnh đa dạng qua từng màn hình (không lặp kiểu bố cục ở 3 slide liên tiếp).
 - **Số slide trình chiếu chính:** **15 slide** (Slide 01 -> Slide 15), tránh nhồi nhét 20-22 slide gây cháy giờ.
 - **Quy tắc mật độ chữ (Telegraphic Style):** Tối đa 1 câu dẫn ngắn + 3-5 cụm từ khóa/bullet ngắn trên mỗi khung, ưu tiên biểu đồ và ảnh chụp thực nghiệm.
 - **Vị trí Video Demo:** Đặt tại **Slide 12** (ngay sau phần Kết quả thực nghiệm, ngay trước Slide 13 Tổng kết -> Slide 14 Tham khảo -> Slide 15 Cảm ơn & Q&A).

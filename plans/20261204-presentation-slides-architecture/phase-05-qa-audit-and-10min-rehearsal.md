@@ -34,7 +34,7 @@ owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
 - *(Lưu ý quy chế CE340: Việc xuất `CE340_Slide_bao_cao.pdf` để nộp lên Google Drive và gói ZIP sẽ do thành viên nhóm thực hiện thủ công từ PowerPoint nhằm bảo toàn 100% bố cục và phông chữ).*
 
 ### Lớp 3 - Diễn Tập Bấm Giờ 10 Phút & Cập Nhật Trạng Thái Dự Án
-- Chạy thử buổi thuyết trình giả lập giữa Thanh (`290s`) và Cẩm (`310s`) sử dụng `Speaker Notes` của Slide 01 -> Slide 15:
+- Chạy thử buổi thuyết trình giả lập (`Thanh 295s + Cẩm 270s + chung 35s = 600s`) sử dụng `Speaker Notes` của Slide 01 -> Slide 15:
   - Cắt bớt câu chữ nói dài dòng nếu slide vượt quá `45s`.
   - Kiểm thử chuyển tiếp mượt vào Video Demo (Slide 12) rồi chốt Kết luận (Slide 13) -> Cảm ơn (Slide 15).
 - Chạy `python3 verify_final.py` kiểm định tích hợp tệp `docs/CE340_Slide_bao_cao.pptx`.
