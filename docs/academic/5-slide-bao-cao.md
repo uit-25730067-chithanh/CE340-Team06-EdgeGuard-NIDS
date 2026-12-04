@@ -4,6 +4,7 @@
 - **Giảng viên hướng dẫn:** ThS. Phan Đình Duy
 - **Nhóm 6 (50% - 50%):** Đặng Chí Thanh (`25730067`) & Bùi Thị Mỷ Cẩm (`25730013`)
 - **Thời lượng báo cáo:** `10 phút` (`600 giây`: Thanh `295s` + Cẩm `270s` + chung `35s`) + `5 - 10 phút` hỏi đáp
+- **Kịch bản lời thoại chi tiết:** [`draft/edgeguard-app/slides/script.md`](../../draft/edgeguard-app/slides/script.md)
 - **Tệp đích:** `docs/CE340_Slide_bao_cao.pptx` (16:9, `13.333 × 7.5 in`, phong cách khối vuông UIT sinh từ `docs/templates/5_mau_slide_bao_cao.pptx`)
 
 ---
