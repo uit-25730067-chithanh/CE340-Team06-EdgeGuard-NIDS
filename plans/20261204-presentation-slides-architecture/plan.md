@@ -26,10 +26,10 @@ created: 2026-12-04
 
 | Slide | Vai Trò & Tiêu Đề Màn Hình | Loại | Người Nói | Thời Lượng | Minh Chứng / Hình Ảnh Gắn Kèm |
 | :---: | :--- | :---: | :---: | :---: | :--- |
-| **01** | Trang Chào Mừng & Bìa Đồ Án | Khung bắt buộc | Cẩm & Thanh | 20s | Thông tin trường, môn học, đề tài, GVHD |
+| **01** | Trang Chào Mừng & Bìa Đồ Án | Khung bắt buộc | Thanh | 20s | Thông tin trường, môn học, đề tài, GVHD |
 | **02** | Giới Thiệu Thành Viên Nhóm & Mục Lục | Khung bắt buộc | Thanh | 30s | Bảng thành viên 50%-50% + Lộ trình 5 chương |
 | **03** | 1. Tổng Quan: Bài Toán Wi-Fi Công Cộng & Mục Tiêu | Nội dung | Thanh | 40s | Bảng 4 chỉ số ràng buộc chung sống |
-| **04** | 2. Cơ Sở Lý Thuyết & Định Vị Nghiên Cứu | Nội dung | Cẩm | 40s | Edge vs Cloud, 1D-CNN, Bảng định vị [3]-[5] |
+| **04** | 2. Cơ Sở Lý Thuyết & Định Vị Nghiên Cứu | Nội dung | Thanh | 40s | Edge vs Cloud, 1D-CNN, Bảng định vị [3]-[5] |
 | **05** | 3.1 Kiến Trúc Tổng Thể 5 Tầng (Zero-Sensor) | Nội dung | Thanh | 45s | Sơ đồ khối vector native 5 tầng (`Tầng 1 -> Tầng 5`) |
 | **06** | 3.2 Thiết Kế Phần Cứng & Đường Đi Gói Tin | Nội dung | Thanh | 45s | Bảng Máy 1 & 2 + chuỗi đường đi gói tin vector native |
 | **07** | 3.3 Pipeline Phần Mềm & Chống Báo Nhầm | Nội dung | Thanh | 45s | Lưu đồ 4 bước vector native + `report_false_alerts.png` |
@@ -37,10 +37,10 @@ created: 2026-12-04
 | **09** | 4.1 Độ Chính Xác & Kiểm Định Mở Rộng | Nội dung | Cẩm | 40s | `phase03_training_and_confusion.png` + `phase07_extended_accuracy_ci.png` |
 | **10** | 4.2 Hiệu Năng Thiết Bị Thật & Năng Lượng | Nội dung | Cẩm | 45s | `report_embedded_budget.png` + 4 KPI thực nghiệm |
 | **11** | 4.3 Kết Quả Triển Khai Thực Địa Qua Wi-Fi | Nội dung | Cẩm | 40s | Luồng 4 ảnh chụp thật `docs/screenshots/{01,02,09,11}` |
-| **12** | 4.4 Video Demo Thực Nghiệm (Qua Wi-Fi) | Demo gần cuối | Thanh | 90s | Clip/Link `demo/Link_video_demo.txt` + `08_windows_nmap...png` & `12_live_blocked_ips_active.png` |
+| **12** | 4.4 Video Demo Thực Nghiệm (Qua Wi-Fi) | Demo gần cuối | Cẩm (Clip: Thanh) | 90s | Clip/Link `demo/Link_video_demo.txt` + `08_windows_nmap...png` & `12_live_blocked_ips_active.png` |
 | **13** | 5. Tổng Kết, Bài Học & Hướng Phát Triển | Khung bắt buộc | Cẩm | 40s | Bảng đối chiếu Đạt / Hạn chế + 3 bài học & 4 hướng mở rộng |
 | **14** | Tài Liệu Tham Khảo (IEEE) | Khung bắt buộc | Cẩm | 15s | Danh sách `[1]-[13]` 2 cột chuẩn IEEE khớp báo cáo |
-| **15** | Cảm Ơn Thầy Cô & Các Bạn - Hỏi Đáp (Q&A) | Khung bắt buộc | Thanh & Cẩm | 15s | Lời cảm ơn + Link Repo/Demo |
+| **15** | Cảm Ơn Thầy Cô & Các Bạn - Hỏi Đáp (Q&A) | Khung bắt buộc | Cẩm | 15s | Lời cảm ơn + Link Repo/Demo |
 | **16-18** | Phụ Lục Dự Phòng Q&A (Không tính vào 10 phút) | Backup | Cả nhóm | Q&A | 15 đặc trưng, `report_rtt_sweep.png` + RTT 5 seed, Pin & `273` Tests |
 
 ## 3. Phân Chia Các Phase Thực Thi
