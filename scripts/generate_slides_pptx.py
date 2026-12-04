@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate docs/CE340_Slide_bao_cao.pptx from the lecturer's template.
+"""Generate draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx from the lecturer's template.
 
 Usage (from assignments/final_exam/):
     python3 scripts/generate_slides_pptx.py
@@ -24,7 +24,7 @@ from slides_part_b import build_slides_part_b
 
 ROOT = SCRIPTS_DIR.parent
 DEFAULT_TEMPLATE = ROOT / "docs" / "templates" / "5_mau_slide_bao_cao.pptx"
-DEFAULT_OUTPUT = ROOT / "docs" / "CE340_Slide_bao_cao.pptx"
+DEFAULT_OUTPUT = ROOT / "draft" / "edgeguard-app" / "slides" / "CE340_Slide_bao_cao.pptx"
 
 
 def build_deck(template_path: Path = DEFAULT_TEMPLATE, output_path: Path = DEFAULT_OUTPUT) -> Path:

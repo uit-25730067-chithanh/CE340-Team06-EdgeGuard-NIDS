@@ -59,8 +59,8 @@ def assemble_docs(docs_out: Path) -> None:
     doc_items = [
         ("CE340_Bao_cao_do_an.docx", None, templates / "4_mau_bao_cao_do_an.docx"),
         ("CE340_Bao_cao_do_an.pdf", None, None),
-        ("CE340_Slide_bao_cao.pptx", None, templates / "5_mau_slide_bao_cao.pptx"),
-        ("CE340_Slide_bao_cao.pdf", None, None),
+        ("CE340_Slide_bao_cao.pptx", ROOT_DIR / "draft" / "edgeguard-app" / "slides" / "CE340_Slide_bao_cao.pptx", templates / "5_mau_slide_bao_cao.pptx"),
+        ("CE340_Slide_bao_cao.pdf", ROOT_DIR / "draft" / "edgeguard-app" / "slides" / "CE340_Slide_bao_cao.pdf", None),
         ("CE340_De_cuong_chi_tiet.docx", academic / "1_de_cuong_chi_tiet.docx", templates / "1_mau_de_cuong_chi_tiet.docx"),
         ("CE340_Ke_hoach_thuc_hien.xlsx", academic / "2-ke-hoach-thuc-hien.xlsx", templates / "2_ke_hoach_thuc_hien.xlsx"),
     ]

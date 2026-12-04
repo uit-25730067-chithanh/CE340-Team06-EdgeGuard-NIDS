@@ -348,7 +348,7 @@ def check_tier1_static(root: Path) -> tuple[list[str], list[str], int]:
             7: ["scripts/measure_latency.py"],
             8: ["draft/edgeguard-app/tests/test_environment.py"],
             9: ["draft/edgeguard-app/reports/report_source.md"],
-            10: ["docs/CE340_Slide_bao_cao.pptx"],
+            10: ["draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx"],
             11: ["build_submit_package.py", "submit/README.md"],
         }
 
