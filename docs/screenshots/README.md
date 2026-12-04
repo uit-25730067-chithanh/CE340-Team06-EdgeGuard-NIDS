@@ -16,7 +16,7 @@ Danh mục 15 ảnh chụp trực tiếp trên thiết bị thật (100% giao di
 - `09_live_nmap_alert_block_button.png`: Popup bật cảnh báo `INTRUSION ALERT!` (radar đỏ) khi phát hiện `PortScan` từ IP `192.168.1.136` kèm nút `Block IP Now` (`19 pkts/s`, `15 flows`, `+37,5 MB ΔRAM`).
 - `10_live_alert_hold_30s_secure.png`: Popup quay lại trạng thái `NETWORK SECURE` nhưng vẫn giữ thẻ cảnh báo đỏ `PortScan detected from IP: 192.168.1.136` + nút `Block IP Now` trong cửa sổ giữ 30 giây (`00:00:35`).
 - `11_live_popup_ip_isolated_blocked.png`: Popup sau khi bấm chặn thành công (`PortScan detected from IP: 192.168.1.189` -> nút chuyển sang `IP Isolated (Blocked)`, `64 pkts/s`, `118 flows`, `+21,5 MB ΔRAM`).
-- `12_live_blocked_ips_active.png`: Thẻ `Blocked IPs` ghi nhận IP `192.168.1.136` đang ở trạng thái `Blocked` (`Active blocks: 1`, `PortScan (3 ports)`) cùng nút `Unblock`.
+- `12_live_blocked_ips_active.png`: Thẻ `Blocked IPs` ghi nhận IP `192.168.1.136` (`desktop-...`, `16:23:52 04/12/2026`) đang ở trạng thái `Blocked` (`Active blocks: 1 | Total history: 11`, `PortScan (3 ports)`) cùng nút `Unblock`.
 - `13_live_blocked_ips_unblocked.png`: Thẻ `Blocked IPs` sau khi thao tác `Unblock` (`Active blocks: 0 | Total history: 9`, ghi nhận mốc `Unblocked (23:40:06)` và `Unblocked (00:28:30)` ngày `03/12/2026` cùng lịch sử `02/12/2026`).
 - `14_live_forensic_all_with_portscan.png`: Thẻ `Forensic Logs` (`All Verdicts`, `Total flows recorded: 100`) hiển thị lưu lượng bình thường xen kẽ các luồng `PORTSCAN` từ `192.168.1.136 -> 192.168.1.164` (`70.5% - 81.0%`).
 - `15_live_forensic_threats_only.png`: Thẻ `Forensic Logs` bật bộ lọc `Threats Only (PortScan)` (`Total flows recorded: 110 | Displayed: 41`), lọc riêng các luồng tấn công từ `192.168.1.136`.

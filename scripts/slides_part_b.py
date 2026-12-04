@@ -378,7 +378,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     add_styled_table(
         ctx17, 6.80, 1.20, 5.88, 2.70,
-        ["Cấu hình (FP32, 0,70)", "FPR TB", "Recall", "Seed đạt (/4) @ 1..50 ms"],
+        ["Cấu hình (FP32, 0,70)", "FPR TB", "Recall", "Seed đạt (/5) @ 1..50 ms"],
         [
             ["Gốc (k=0)", "1,11%", "98,72%", "4 / 0 / 0 / 0 / 0 / 0"],
             ["Nhẹ (k=1, 15ms, +686)", "1,24%", "98,50%", "4 / 4 / 4 / 4 / 4 / 3"],
