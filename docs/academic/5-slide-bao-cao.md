@@ -3,18 +3,18 @@
 - **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (`CE340.G12.LT.TTNT`) - UIT ĐHQG-HCM
 - **Giảng viên hướng dẫn:** ThS. Phan Đình Duy
 - **Nhóm 6 (50% - 50%):** Đặng Chí Thanh (`25730067`) & Bùi Thị Mỷ Cẩm (`25730013`)
-- **Thời lượng báo cáo:** `10 phút` (`600 giây`: Thanh `295s` + Cẩm `270s` + chung `35s`) + `5 - 10 phút` hỏi đáp
+- **Thời lượng báo cáo:** `10 phút` (`600 giây`: Thanh `265s` + lồng tiếng Video Demo `~70s`; Cẩm `265s`) + `5 - 10 phút` hỏi đáp
 - **Kịch bản lời thoại chi tiết:** [`draft/edgeguard-app/slides/script.md`](../../draft/edgeguard-app/slides/script.md)
 - **Tệp đích:** `docs/CE340_Slide_bao_cao.pptx` (16:9, `13.333 × 7.5 in`, phong cách khối vuông UIT sinh từ `docs/templates/5_mau_slide_bao_cao.pptx`)
 
 ---
 
 ## Slide 01 | Trang Chào Mừng & Bìa Đồ Án
-- **Thời lượng:** 20s (0:00 - 0:20) | **Người nói:** Cẩm & Thanh | **Layout:** `Tiêu đề`
+- **Thời lượng:** 20s (0:00 - 0:20) | **Người nói:** Thanh | **Layout:** `Tiêu đề`
 - **Tiêu đề chính:** EDGEGUARD NIDS - Hệ Thống AI Biên Phát Hiện Xâm Nhập Mạng Cục Bộ Tại Card Mạng
 - **Phụ đề:** Học phần: CE340.G12.LT.TTNT - Trí tuệ nhân tạo cho hệ thống nhúng
 - **Thông tin nhóm:** GVHD: ThS. Phan Đình Duy | Đặng Chí Thanh (25730067) | Bùi Thị Mỷ Cẩm (25730013) | Nhóm 6 - 12/2026
-- **Speaker Notes:** Kính chào Thầy Phan Đình Duy và các bạn. Nhóm 6 xin trình bày đồ án CE340: EdgeGuard NIDS, hệ thống AI biên phát hiện quét cổng mạng cục bộ ngay tại card mạng laptop.
+- **Speaker Notes:** Em chào Thầy Duy và các bạn! Em là Chí Thanh, cùng bạn Bùi Thị Mỷ Cẩm đại diện Nhóm 6 xin trình bày đồ án: EdgeGuard NIDS - hệ thống AI biên phát hiện quét cổng mạng cục bộ ngay tại card mạng laptop.
 
 ---
 
@@ -22,7 +22,7 @@
 - **Thời lượng:** 30s (0:20 - 0:50) | **Người nói:** Thanh | **Layout:** 2 cột + Thẻ ý tưởng cốt lõi
 - **Tiêu đề:** Giới thiệu Nhóm 6 & Nội dung trình bày
 - **Nội dung:** Thành viên (Thanh 50% - Cẩm 50%); ý tưởng cốt lõi (tại quán cà phê không thể gắn bo mạch vào router -> laptop là thiết bị biên `0 VNĐ`: Card Wi-Fi -> CPU -> Khay/Tường lửa); Mục lục 5 phần chính.
-- **Speaker Notes:** Nhóm gồm 2 thành viên chia đều 50%-50%. Điểm xuất phát của đề tài là tại quán cà phê, người dùng không thể gắn Raspberry Pi vào router, nên chính laptop phải đóng vai trò thiết bị biên.
+- **Speaker Notes:** Nhóm tụi em chia đều 50-50 giữa phần hệ thống và phần mô hình AI. Ý tưởng xuất phát từ thực tế đi quán cà phê không thể gắn mạch nhúng vào router, nên chính laptop phải là thiết bị biên 0 đồng: dùng Wi-Fi thu gói, CPU chạy AI và chặn ngay trên máy. Bài gồm 5 phần như trên slide.
 
 ---
 
@@ -31,16 +31,16 @@
 - **Tiêu đề:** 1. Tổng quan: Wi-Fi công cộng & Ràng buộc nhúng
 - **Nội dung:** Wi-Fi thiếu cách ly, `nmap` quét cổng trong vài giây; VPN/Firewall tĩnh/Cloud AI không phù hợp; 4 KPI ràng buộc (`< 2,0 ms`, `≤ 10 MB`, `< 1,5% CPU`, `< 1,0%` suy giảm INT8).
 - **Nguồn chân trang:** `Nguồn: docs/academic/1-de-cuong-chi-tiet.md (Mục 1.1 - 1.2)`
-- **Speaker Notes:** Khác thiết bị nhúng chuyên dụng, laptop phải chạy đồng thời với trình duyệt và công việc của người dùng. Do đó ngân sách chung sống về độ trễ, RAM và CPU là tiêu chí cốt lõi.
+- **Speaker Notes:** Trên Wi-Fi công cộng thiếu cách ly, kẻ xấu chỉ mất vài giây để dò cổng mở. Tường lửa tĩnh hay VPN không bắt được kiểu quét chuỗi cổng, còn đẩy dữ liệu lên mạng lại chậm và lộ dữ liệu riêng tư. Nên nhóm đặt mục tiêu chạy ngoại tuyến 100%, cảnh báo dưới 3 giây và giữ 4 ngưỡng nhường tài nguyên cho công việc hằng ngày như 4 ô bên dưới.
 
 ---
 
 ## Slide 04 | 2. Cơ Sở Lý Thuyết & Định Vị Nghiên Cứu
-- **Thời lượng:** 40s (1:30 - 2:10) | **Người nói:** Cẩm | **Layout:** 3 khối vector (`Flow` -> `1D-CNN` -> `INT8`) + Bảng định vị 4 công trình
+- **Thời lượng:** 40s (1:30 - 2:10) | **Người nói:** Thanh | **Layout:** 3 khối vector (`Flow` -> `1D-CNN` -> `INT8`) + Bảng định vị 4 công trình
 - **Tiêu đề:** 2. Cơ sở lý thuyết & Định vị nghiên cứu
 - **Nội dung:** Luồng 5-tuple (`2 - 4` gói `RST`), `1D-CNN` trên vector `13` chiều, nén trọng số INT8 + ONNX Runtime (`intra_op = 1`); Bảng định vị Qazi [3], Im & Lee [4], Realguard [5], **EdgeGuard** (`98,50%`, `7.868 B`, `20 - 52 µs`).
 - **Nguồn chân trang:** `Nguồn: docs/academic/4-bao-cao-do-an.md (Chương 2, Bảng 2.1 & 4.4)`
-- **Speaker Notes:** Kế thừa 1D-CNN từ Qazi và hướng triển khai gọn nhẹ của Realguard, nhóm dịch chuyển điểm suy luận từ gateway xuống trực tiếp máy cá nhân cần bảo vệ.
+- **Speaker Notes:** Nhìn vào 3 khối trên slide: hành vi quét cổng luôn tạo ra các luồng rất ngắn chỉ vài gói rồi ngắt. Nhóm chọn mạng tích chập 1 chiều gọn nhẹ, nén sang 8-bit để suy luận một luồng ngay trên CPU. So với 3 nghiên cứu trước thường đặt trên router hoặc vi điều khiển rời ở bảng dưới, nhóm đưa thẳng AI vào laptop cá nhân mà vẫn đạt độ chính xác 98,5%.
 
 ---
 
@@ -49,7 +49,7 @@
 - **Tiêu đề:** 3.1 Kiến trúc 5 tầng theo vòng lặp nhúng
 - **Nội dung:** Sơ đồ luồng một chiều 5 tầng: `Tầng 1 Cảm biến` -> `Tầng 2 Thu nhận (Scapy, 1.000 gói)` -> `Tầng 3 Đặc trưng (15 -> 13 chiều, log1p)` -> `Tầng 4 AI Biên (1D-CNN INT8)` -> `Tầng 5 Chấp hành (≥ 3 luồng/3s, Tray & Firewall)`; Nguyên tắc Drop-Oldest và Whitelist Gateway.
 - **Nguồn chân trang:** `Nguồn: docs/edge-nids-architecture.md`
-- **Speaker Notes:** Hệ thống gồm 5 tầng dữ liệu đi một chiều: từ cảm biến card mạng qua tầng thu nhận giới hạn bộ nhớ, trích đặc trưng, suy luận INT8 và tầng quyết định chấp hành cảnh báo hoặc chặn IP.
+- **Speaker Notes:** Như sơ đồ 5 tầng một chiều trên slide: gói tin đi từ card Wi-Fi có sẵn, qua bộ lọc ở nhân hệ điều hành, rút gọn còn 13 đặc trưng, vào mô hình 8-bit rồi gom đủ ngưỡng mới bật cảnh báo hoặc chặn IP. Để chạy êm khi người dùng làm việc hằng ngày, bộ đệm giữ giới hạn cố định, đầy thì tự bỏ gói cũ tránh tràn RAM và luôn bảo vệ sẵn IP máy, router.
 
 ---
 
@@ -58,7 +58,7 @@
 - **Tiêu đề:** 3.2 Phần cứng mục tiêu & Đường đi gói tin
 - **Nội dung:** Máy 1 Lenovo 83LK (i5-12450HX, L1d `32-48 KB`, AX203, Win 11 + Npcap) vs Máy 2 MacBook Pro 18,3 (M1 Pro, L1d `64-128 KB`, `en0`, macOS + BPF); Chuỗi `Sóng Wi-Fi -> Card Wi-Fi -> Nhân OS -> Ring Buffer -> CPU & L1 Cache (7.868 B)`.
 - **Nguồn chân trang:** `Nguồn: docs/academic/4-bao-cao-do-an.md (Bảng 3.2)`
-- **Speaker Notes:** Nhóm đo đạc trên 2 kiến trúc laptop thật: Windows x86_64 dùng Npcap và macOS ARM64 dùng BPF. Toàn bộ trọng số INT8 dưới 8 KB nên nằm gọn trong L1 Data Cache.
+- **Speaker Notes:** Nhóm đo thực nghiệm trực tiếp trên 2 chiếc laptop phổ thông dùng Windows và MacBook như bảng cấu hình ở trên. Theo chuỗi đường đi bên dưới, gói mạng nội bộ đi qua card Wi-Fi, được lọc bớt ở nhân hệ điều hành trước khi vào ứng dụng. Vì toàn bộ trọng số sau nén chưa tới 8 KB nên nó nằm lọt trong bộ nhớ đệm L1 nhanh nhất của CPU cả hai máy, không tốn thêm phần cứng.
 
 ---
 
@@ -67,7 +67,7 @@
 - **Tiêu đề:** 3.3 Chuỗi xử lý luồng & Giải pháp triệt tiêu báo nhầm
 - **Nội dung:** 4 bước xử lý (`Đợi FIN/RST hoặc rảnh > 3s` -> `1D-CNN P ≥ 0,70` -> `Chỉ xét IP ngoài` -> `Gom ≥ 3 luồng/3s`); Biểu đồ `report_false_alerts.png` (`60/70 -> 0/35`, phát hiện `10/10` trong `≤ 0,065 s` ở `RTT ≤ 5 ms`).
 - **Nguồn chân trang:** `Nguồn: reports/flow_classification_e2e.json & flow_classification_e2e_before_fix.json`
-- **Speaker Notes:** Khi kiểm thử cả chuỗi xử lý, nhóm phát hiện kết nối trình duyệt mở sẵn từng gây 60/70 lần báo nhầm. Chuyển sang phân loại khi luồng kết thúc và chỉ tính luồng từ ngoài đã đưa báo nhầm về 0/35.
+- **Speaker Notes:** Lúc đầu thử nghiệm cả chuỗi, app phân loại quá sớm khi kết nối vừa mở nên app nhận nhầm kết nối trình duyệt tới 60 trên 70 lần chạy. Nhóm sửa theo 4 bước bên trái: đợi luồng kết thúc hẳn, chỉ tính kết nối từ ngoài vào và gom đủ 3 luồng quét mới cảnh báo. Biểu đồ bên phải cho thấy báo nhầm giảm hẳn từ 60/70 về 0 trên 35 cấu hình bình thường. [Chuyển lượt sang Cẩm]: Phần mô hình AI và kết quả đo đạc sau đây mời bạn Cẩm tiếp tục.
 
 ---
 
@@ -76,7 +76,7 @@
 - **Tiêu đề:** 3.4 Mô hình 1D-CNN & Nghịch lý tối ưu INT8
 - **Nội dung:** Lọc `13` đặc trưng (bỏ `SYN`/`ACK`), `7.602` tham số, `17.328` MACs; INT8 nén `3,86x` (`30.408 -> 7.868 B`), tệp ONNX `31,66 -> 15,61 KB`, đồng thuận `99,971%`, chậm hơn FP32 `1,7 - 1,9x` do đồ thị động thêm `22` nút (`33` vs `11`).
 - **Nguồn chân trang:** `Nguồn: reports/phase04_int8_quantization.json & phase03_feature_set_comparison.json`
-- **Speaker Notes:** Đây là bài học nhúng quan trọng: với mô hình chỉ 17 nghìn phép nhân cộng, lượng tử hóa động nén trọng số 3,86 lần nhưng thêm 22 nút tính scale lúc chạy nên chậm hơn FP32 khoảng 1,7 đến 1,9 lần.
+- **Speaker Notes:** Em cảm ơn anh Thanh. Em chào Thầy và các bạn, em là Mỷ Cẩm, xin trình bày tiếp phần mô hình và thực nghiệm. Từ 15 đặc trưng, nhóm bỏ 2 cột cờ hay bị lệch nhãn trong dữ liệu mẫu để giữ 13 đặc trưng ổn định cho mạng tích chập 1 chiều, hơn 7.600 tham số. Nén 8-bit giúp gọn gần 4 lần và vẫn giữ đúng nhãn 99,97%. Nhưng ở biểu đồ phải, bản 8-bit lại chậm hơn bản gốc gần gấp đôi vì nén động tự thêm các nút tính tỉ lệ lúc chạy trên một mạng vốn quá nhỏ.
 
 ---
 
@@ -85,7 +85,7 @@
 - **Tiêu đề:** 4.1 Độ chính xác Holdout & 108.611 luồng mở rộng
 - **Nội dung:** `1D-CNN FP32` (`98,50%` Holdout, `0,6180` F1), `1D-CNN INT8` (`98,50%`, `0,6178` F1, `1,03%` FPR argmax / `0,85%` ở ngưỡng `0,70`), giảm báo nhầm `3,3x` so với Cây quyết định (`3,45%`).
 - **Nguồn chân trang:** `Nguồn: reports/phase07_extended_evaluation.json`
-- **Speaker Notes:** INT8 chỉ giảm 0,02 điểm phần trăm F1 trên 108.611 luồng (Holdout không đổi) và giảm báo nhầm 3,3 lần so với cây quyết định. Ở ngưỡng triển khai 0,70, báo nhầm giảm tiếp còn 0,85%; hệ thống gom ≥ 3 luồng/3 giây do mất cân bằng 117:1.
+- **Speaker Notes:** Nhìn bảng và hai biểu đồ đánh giá: trên tập kiểm thử cân bằng lẫn hơn 108 nghìn luồng rất lệch ngoài thực tế, mô hình giữ độ chính xác 98,5% và hầu như không hao hụt sau nén. So với cây quyết định, mô hình giảm báo nhầm hơn 3 lần, và khi nâng ngưỡng tin cậy lên 0,70, tỷ lệ báo nhầm tiếp tục giảm dưới 1%.
 
 ---
 
@@ -94,7 +94,7 @@
 - **Tiêu đề:** 4.2 Hiệu năng thiết bị thật & Tiêu thụ năng lượng
 - **Nội dung:** Latency `20,4 µs` (M2) / `51,8 µs` (M1, max `626 µs`), RAM lõi `5,6 - 6,5 MB`, CPU `2,35%` 1 luồng / `0,20%` toàn máy, RSS Python `86,3 MB`, chịu tải `7.329 gói/s` (`+0,08 MB`), xả pin `+94,2 .. +387,6 mW` (`+1,2% .. +4,7%`).
 - **Nguồn chân trang:** `Nguồn: empirical_benchmark_metrics.json & phase07_{latency,cpu,battery}.json`
-- **Speaker Notes:** Độ trễ INT8 chỉ chiếm 1-3% ngân sách 2 ms. Về pin trên Máy 1 qua 4 lượt 44 phút, EdgeGuard chỉ tăng 1,21-4,67% công suất xả.
+- **Speaker Notes:** Trên 2 máy thật ở 4 ô bên phải, độ trễ suy luận chỉ vài chục micro-giây nên rất nhẹ so với ngưỡng 2 mili-giây. RAM lõi AI giữ dưới 10 MB, tải dồn dập không tràn bộ nhớ và đo xả pin thực tế chỉ tốn thêm 1 đến 5%. Bên cạnh đó, nhóm ghi nhận thẳng 2 điểm còn cao do chạy trên Python là CPU 1 luồng đơn và RAM cả tiến trình.
 
 ---
 
@@ -103,16 +103,16 @@
 - **Tiêu đề:** 4.3 Triển khai thực địa: Luồng vận hành qua Wi-Fi
 - **Nội dung:** `01_popup_network_secure.png` -> `02_popup_monitoring_flows.png` -> `09_live_nmap_alert_block_button.png` -> `11_live_popup_ip_isolated_blocked.png`; Bắt `137` luồng PortScan (`44 - 47` luồng/đợt), `10` cảnh báo đúng IP kẻ tấn công, cô lập `24/24` cổng `filtered`, RTT router `4,14 ms`.
 - **Nguồn chân trang:** `Nguồn: docs/screenshots/{01,02,09,11} & real_nmap_test_macos.json`
-- **Speaker Notes:** Ứng dụng chạy thực tế qua Wi-Fi cho thấy đủ 4 trạng thái từ An toàn, Giám sát, Báo động nút chặn 30 giây đến Cô lập IP tức thời, khóa trọn 24/24 cổng trên macOS.
+- **Speaker Notes:** Đây là 4 màn hình giao diện app chạy thật qua Wi-Fi khi quét thử từ Windows sang MacBook: từ bình thường (xanh), đang theo dõi (cam), bật báo động đỏ giữ nút chặn 30 giây cho tới lúc cô lập xong IP. Kết quả kiểm thử ngoài thực tế cho thấy app bắt trọn đợt quét và khóa khiến máy tấn công thấy cả 24 cổng đều bị lọc.
 
 ---
 
 ## Slide 12 | 4.4 Video Demo: Phát Hiện & Cô Lập Nmap Qua Wi-Fi
-- **Thời lượng:** 90s (7:20 - 8:50) | **Người nói:** Thanh | **Layout:** 2 ảnh đối chứng (`08`, `12`) + Nút link Video + Kịch bản 3 bước
+- **Thời lượng:** 90s (7:20 - 8:50) | **Người nói:** Cẩm mở/chốt + Clip Thanh lồng tiếng sẵn | **Layout:** 2 ảnh đối chứng (`08`, `12`) + Nút link Video + Kịch bản 3 bước
 - **Tiêu đề:** 4.4 Video Demo: Phát hiện & Cô lập nmap qua Wi-Fi
 - **Nội dung:** `08_windows_nmap_filtered_terminal.png` + `12_live_blocked_ips_active.png`; Hyperlink `https://aceteam-uit.vercel.app/l/u4a0B4`; Dự phòng `python main.py --cli --simulate --mode int8`; Kịch bản 3 bước (`NETWORK SECURE` -> `nmap -sT` `INTRUSION ALERT!` -> `Block IP Now` -> `24/24` `filtered`).
 - **Nguồn chân trang:** `Nguồn: demo/Link_video_demo.txt & docs/screenshots/{08,12}`
-- **Speaker Notes:** (Phát video demo) Đây là bản quay đối chứng trực tiếp qua Wi-Fi giữa Windows 11 và macOS. Khi Win 11 quét 24 cổng, EdgeGuard phát hiện trong tích tắc và chặn IP bằng route blackhole.
+- **Speaker Notes:** Trước clip (~10s): Mời Thầy và các bạn xem đoạn video demo đã có sẵn lời thoại minh họa quá trình quét và chặn thật qua Wi-Fi. [Phát Video Demo ~70s]. Sau clip (~10s): Như mọi người vừa thấy, toàn bộ 24 cổng phía máy quét đều bị lọc và IP đã vào danh sách chặn.
 
 ---
 
@@ -121,19 +121,19 @@
 - **Tiêu đề:** 5. Tổng kết nghiệm thu & Hướng phát triển
 - **Nội dung:** Đạt (`98,50%`, `3,86x`, `20 - 52 µs`, RAM lõi `5,6 - 6,5 MB`, chặn `24/24`, pin `+1,2..+4,7%`); Hạn chế (CPU 1 luồng `2,35%`, RSS `86,3 MB`, INT8 động, `RTT ≥ 6 ms`); 3 bài học & 4 hướng phát triển (C++/Rust, Static INT8/NPU, Wi-Fi RTT thật, Null/FIN/UDP/MCU).
 - **Nguồn chân trang:** `Nguồn: docs/academic/4-bao-cao-do-an.md (Bảng 5.1 & Mục 5.2)`
-- **Speaker Notes:** Tổng kết lại, đồ án đã chứng minh laptop có thể tự phòng vệ AI ngoại tuyến với chi phí 0 đồng, đồng thời chỉ rõ nguyên nhân kỹ thuật của các hạn chế và lộ trình khắc phục bằng C++ và Static INT8.
+- **Speaker Notes:** Tổng hợp lại như 4 ô trên slide: đồ án đã chứng minh laptop có thể tự phòng vệ mạng cục bộ bằng AI ngoại tuyến 0 đồng, đạt độ chính xác, tốc độ lõi và hiệu quả chặn thực tế. Bước tiếp theo, nhóm sẽ viết lại phần xử lý bằng C++ hoặc Rust giảm RAM xuống dưới 10 MB, dùng nén tĩnh và thu thêm dữ liệu Wi-Fi độ trễ cao.
 
 ---
 
 ## Slide 14 | Tài Liệu Tham Khảo (Chuẩn IEEE)
 - **Thời lượng:** 15s (9:30 - 9:45) | **Người nói:** Cẩm | **Layout:** 2 cột chuẩn IEEE (`[1]-[6]` & `[7]-[13]`)
-- **Speaker Notes:** Đây là 13 nguồn tài liệu tham khảo chuẩn IEEE xuyên suốt báo cáo và thực nghiệm.
+- **Speaker Notes:** Trên slide là 13 tài liệu tham khảo chuẩn IEEE làm cơ sở cho dữ liệu, mô hình đối chiếu và công cụ đo đạc của nhóm.
 
 ---
 
 ## Slide 15 | Cảm Ơn & Hỏi Đáp (Q&A)
-- **Thời lượng:** 15s (9:45 - 10:00) | **Người nói:** Thanh & Cẩm | **Layout:** Trang kết vuông tối giản + Hyperlink GitHub & Video Demo `https://aceteam-uit.vercel.app/l/u4a0B4`
-- **Speaker Notes:** Phần trình bày của Nhóm 6 đến đây là kết thúc. Xin cảm ơn Thầy và các bạn, mời Thầy và các bạn đặt câu hỏi.
+- **Thời lượng:** 15s (9:45 - 10:00) | **Người nói:** Cẩm | **Layout:** Trang kết vuông tối giản + Hyperlink GitHub & Video Demo `https://aceteam-uit.vercel.app/l/u4a0B4`
+- **Speaker Notes:** Phần trình bày của Nhóm 6 đến đây là hết. Link GitHub và Demo gắn sẵn trên slide. Em cảm ơn Thầy Duy và các bạn đã lắng nghe, mời mọi người đặt câu hỏi ạ.
 
 ---
 
