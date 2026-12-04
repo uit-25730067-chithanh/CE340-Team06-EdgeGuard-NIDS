@@ -46,17 +46,17 @@ Sử dụng hệ màu nhất quán từ `ppt/theme/theme1.xml` của biểu mẫ
 
 | Slide | Tệp Hình Ảnh / Biểu Đồ Đính Kèm | Nguồn Dữ Liệu Xác Thực | Bố Cục Đề Xuất |
 | :---: | :--- | :--- | :--- |
-| **05** | `draft/edgeguard-app/reports/figures/report_architecture.png` | `docs/edge-nids-architecture.md` | Trái chữ (35%) - Phải sơ đồ (65%) |
-| **06** | `draft/edgeguard-app/reports/figures/report_hardware_path.png` | `docs/academic/4-bao-cao-do-an.md` (Mục 3.2) | Trên bảng phần cứng - Dưới sơ đồ gói tin |
-| **07** | `draft/edgeguard-app/reports/figures/report_flow_decision.png`<br>`draft/edgeguard-app/reports/figures/report_false_alerts.png` | `reports/flow_classification_e2e.json`<br>`reports/flow_classification_e2e_before_fix.json` | Hai cột ngang: Trái lưu đồ - Phải biểu đồ báo nhầm |
-| **08** | `draft/edgeguard-app/reports/figures/report_model_size.png`<br>(Phụ lục thêm `phase02_ablation_f1.png`) | `reports/empirical_benchmark_metrics.json`<br>`reports/phase02_ablation.json` | Trái bảng thông số 1D-CNN - Phải biểu đồ nén & nút đồ thị |
-| **09** | `draft/edgeguard-app/reports/figures/phase03_training_and_confusion.png`<br>`draft/edgeguard-app/reports/figures/phase07_extended_accuracy_ci.png` | `reports/phase07_extended_evaluation.json` | Trên bảng 4 mô hình - Dưới 2 biểu đồ song song |
-| **10** | `draft/edgeguard-app/reports/figures/report_embedded_budget.png`<br>`draft/edgeguard-app/reports/figures/phase07_latency_distribution.png` | `reports/empirical_benchmark_metrics.json`<br>`reports/phase07_latency_memory.json`<br>`reports/phase07_battery_drain.json` | Trái 2 biểu đồ xếp dọc - Phải thẻ số đo & xả pin |
-| **11** | `docs/screenshots/01_popup_network_secure.png`<br>`docs/screenshots/09_live_nmap_alert_block_button.png`<br>`docs/screenshots/12_live_blocked_ips_active.png`<br>`draft/edgeguard-app/reports/figures/report_rtt_sweep.png` | `reports/real_nmap_test_macos.json`<br>`reports/scan_open_ports_rtt.json` | Trái lưới 3 ảnh UI thật - Phải đồ thị giới hạn RTT |
-| **12** | Video `demo/Link_video_demo.txt` (cắt clip 60-90s hoặc nhúng MP4)<br>Ảnh đối chứng: `docs/screenshots/08_windows_nmap_filtered_terminal.png` & `15_live_forensic_threats_only.png` | `demo/Link_video_demo.txt`<br>`reports/real_nmap_test_macos.json` | Khung Video 70% bên trái - Kịch bản 3 bước 30% bên phải |
-| **16** | `draft/edgeguard-app/reports/figures/feature_importance_top15.png`<br>`draft/edgeguard-app/reports/figures/phase02_input_dim_cost.png` | `reports/phase02_ablation.json` | Phụ lục A: Bảng 15 đặc trưng + 2 biểu đồ |
-| **17** | Dữ liệu Bảng 4.3 (RTT Augmentation) | `reports/rtt_augmentation_experiment.json` | Phụ lục B: Bảng 3 cấu hình × 5 seed + McNemar |
-| **18** | Dữ liệu Đo pin & Kiểm định 7 tầng | `reports/phase07_battery_drain.json` & `verify_final.py` | Phụ lục C: 2 thẻ song song (Pin + 270 unit tests) |
+| **05** | Sơ đồ khối vector native 5 tầng (`Tầng 1 -> Tầng 5`) | `docs/edge-nids-architecture.md` | 5 khối vuông + mũi tên + thẻ nguyên tắc |
+| **06** | Chuỗi đường đi gói tin vector native + Bảng Máy 1 & 2 | `docs/academic/4-bao-cao-do-an.md` (Mục 3.2) | Trên bảng phần cứng - Dưới chuỗi gói tin |
+| **07** | Lưu đồ 4 bước vector native + `draft/edgeguard-app/reports/figures/report_false_alerts.png` | `reports/flow_classification_e2e.json`<br>`reports/flow_classification_e2e_before_fix.json` | Trái lưu đồ dọc - Phải biểu đồ & thẻ sửa lỗi |
+| **08** | `draft/edgeguard-app/reports/figures/report_model_size.png` + thẻ nút ONNX (`11` vs `33`) | `reports/phase04_int8_quantization.json`<br>`reports/phase03_feature_set_comparison.json` | Trái bảng & thẻ - Phải biểu đồ & thẻ đồng thuận |
+| **09** | `draft/edgeguard-app/reports/figures/phase03_training_and_confusion.png`<br>`draft/edgeguard-app/reports/figures/phase07_extended_accuracy_ci.png` | `reports/phase07_extended_evaluation.json` | Trên bảng 4 mô hình - Dải `P ≥ 0,70` - Dưới 2 biểu đồ |
+| **10** | `draft/edgeguard-app/reports/figures/report_embedded_budget.png` + 4 ô KPI | `reports/empirical_benchmark_metrics.json`<br>`reports/phase07_latency_memory.json`<br>`reports/phase07_battery_drain.json` | Trái biểu đồ & thẻ chịu tải - Phải 4 KPI vuông |
+| **11** | `docs/screenshots/{01,02,09,11}` (`popup`) | `reports/real_nmap_test_macos.json` | Luồng 4 ảnh chụp thật nối mũi tên + dải kết quả Wi-Fi |
+| **12** | Link `demo/Link_video_demo.txt`<br>Ảnh đối chứng: `docs/screenshots/08_windows_nmap_filtered_terminal.png` & `12_live_blocked_ips_active.png` | `demo/Link_video_demo.txt`<br>`reports/real_nmap_test_macos.json` | Trái 2 ảnh đối chứng + nút Demo - Phải kịch bản 3 bước |
+| **16** | `draft/edgeguard-app/reports/figures/feature_importance_top15.png`<br>`draft/edgeguard-app/reports/figures/phase02_input_dim_cost.png` | `ablation_study_feature_selection.csv`<br>`phase03_feature_set_comparison.json` | Phụ lục A: Bảng 15 đặc trưng + 2 biểu đồ |
+| **17** | `draft/edgeguard-app/reports/figures/report_rtt_sweep.png` + Bảng Bảng 4.3 & McNemar | `reports/rtt_augmentation_experiment.json`<br>`reports/scan_open_ports_rtt.json` | Phụ lục B: Biểu đồ RTT + Bảng 3 cấu hình × 5 seed + McNemar |
+| **18** | Dữ liệu Đo pin & Kiểm định 7 tầng | `reports/phase07_battery_drain.json` & `verify_final.py` | Phụ lục C: Bảng pin Máy 1 + `273` test items |
 
 ## 4. Quy Tắc Chống Méo Ảnh
 

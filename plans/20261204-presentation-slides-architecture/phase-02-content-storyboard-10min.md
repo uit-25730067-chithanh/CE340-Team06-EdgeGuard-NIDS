@@ -76,19 +76,19 @@ owner: "Bùi Thị Mỷ Cẩm & Đặng Chí Thanh"
 - **Hình ảnh đính kèm:** `draft/edgeguard-app/reports/figures/report_embedded_budget.png` và `phase07_latency_distribution.png`.
 - **Nội dung:** Số liệu đo trên Máy 2 (`20,37 µs`, `49.092` luồng/s), Máy 1 (`51,76 µs`), chịu tải `10.000 gói/s` không sập, đo xả pin 4 lượt 44 phút (`+94,2` đến `+387,6 mW` trên nền ~8 W).
 
-### Slide 11 - 4.3 Kết Quả Triển Khai Thực Địa & Giới Hạn RTT
+### Slide 11 - 4.3 Kết Quả Triển Khai Thực Địa Qua Wi-Fi
 - **Người nói & Thời lượng:** Cẩm | `40s` (`6:40 - 7:20`).
-- **Layout:** `So sanh 2` (Trái: ảnh chụp UI & chặn IP thật qua Wi-Fi; Phải: đồ thị giới hạn RTT).
-- **Thông điệp 10 giây:** Giao diện Tray 3 trạng thái phát hiện và cô lập đủ 24/24 cổng `nmap` qua Wi-Fi thật; ghi nhận trung thực giới hạn bỏ sót dò cổng đóng khi `RTT ≥ 6 ms`.
-- **Hình ảnh đính kèm:** `docs/screenshots/01_popup_network_secure.png`, `09_live_nmap_alert_block_button.png`, `12_live_blocked_ips_active.png` và `draft/edgeguard-app/reports/figures/report_rtt_sweep.png`.
-- **Nội dung:** Thử nghiệm Win11 -> macOS `en0` (`137` luồng, `10` cảnh báo, `24/24` cổng `filtered`, RTT router `4,14 ms`); giải thích nguyên nhân RTT (trung vị tập train `0,69 ms`).
+- **Layout:** Luồng 4 ảnh chụp thật nối mũi tên (`01 -> 02 -> 09 -> 11`) + Dải kiểm chứng Wi-Fi dưới.
+- **Thông điệp 10 giây:** Giao diện Tray 3 trạng thái phát hiện và cô lập đủ 24/24 cổng `nmap` qua Wi-Fi thật.
+- **Hình ảnh đính kèm:** `docs/screenshots/01_popup_network_secure.png`, `02_popup_monitoring_flows.png`, `09_live_nmap_alert_block_button.png` và `11_live_popup_ip_isolated_blocked.png` (`report_rtt_sweep.png` chuyển sang Slide 17 Phụ lục B).
+- **Nội dung:** Thử nghiệm Win11 -> macOS `en0` (`137` luồng, `10` cảnh báo, `24/24` cổng `filtered`, RTT router `4,14 ms`).
 
 ### Slide 12 - 4.4 Video Demo Thực Nghiệm (Kẹp Gần Cuối)
 - **Người nói & Thời lượng:** Thanh | `90s` (`7:20 - 8:50`).
-- **Layout:** `Hình ảnh` / `BLANK` tối ưu cho khung Video 16:9 lớn.
+- **Layout:** Hai ảnh đối chứng thực địa + Nút mở Video Demo + Kịch bản 3 bước bên phải.
 - **Thông điệp 10 giây:** Trực quan hóa toàn bộ chuỗi phát hiện thời gian thực và chặn IP qua Wi-Fi giữa Windows 11 và macOS (`--live-firewall`).
 - **Cấu trúc màn hình Demo:**
-  - **Khung chính (70% diện tích bên trái/trên):** Nhúng trực tiếp trích đoạn video demo `60-90s` (hoặc poster ảnh chụp đối chứng `08_windows_nmap_filtered_terminal.png` + `09_live_nmap_alert_block_button.png` + `15_live_forensic_threats_only.png` kèm nút Click/Link mở video `https://aceteam-uit.vercel.app/l/u4a0B4` từ `demo/Link_video_demo.txt`).
+  - **Khung chính (trái):** Hai ảnh đối chứng `08_windows_nmap_filtered_terminal.png` + `12_live_blocked_ips_active.png` kèm nút Click/Link mở video `https://aceteam-uit.vercel.app/l/u4a0B4` từ `demo/Link_video_demo.txt`.
   - **Thanh tóm tắt kịch bản (30% bên phải/dưới):**
     1. Trạng thái nền `NETWORK SECURE` (lưu lượng web bình thường).
     2. Máy tấn công Win11 quét `nmap -sT` 24 cổng qua Wi-Fi.
