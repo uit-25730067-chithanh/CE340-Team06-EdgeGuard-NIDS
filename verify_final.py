@@ -375,7 +375,7 @@ def check_layer_7_milestones_and_artifacts():
             ],
             9: ["docs/CE340_Bao_cao_do_an.docx", "draft/edgeguard-app/reports/report_source.md"],
             10: [
-                "docs/CE340_Slide_bao_cao.pptx",
+                "draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx",
                 "draft/edgeguard-app/scripts/run_demo_recording_scenario.py",
                 "draft/edgeguard-app/scripts/simulate_cafe_traffic.py",
                 "draft/edgeguard-app/reports/demo_script_5min.md",

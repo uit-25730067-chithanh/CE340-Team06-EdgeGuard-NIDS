@@ -47,7 +47,7 @@ dependencies: ["03"]
 ## 3. CÁC BƯỚC TRIỂN KHAI
 
 ### Bước 1: Biên soạn Bộ Slide PowerPoint Chuẩn UIT
-Biên soạn kịch bản slide Markdown tại `docs/academic/5-slide-bao-cao.md`. Sử dụng công cụ `uit:powerpoint-slides` hoặc script `python-pptx` để đổ dữ liệu từ Markdown vào tệp mẫu `docs/templates/5_mau_slide_bao_cao.pptx`, lưu ra `docs/CE340_Slide_bao_cao.pptx` (khớp `build_submit_package.py` và `plans/20261201-cam-report-and-slides/plan.md`).
+Biên soạn kịch bản slide Markdown tại `docs/academic/5-slide-bao-cao.md`. Sử dụng công cụ `uit:powerpoint-slides` hoặc script `python-pptx` để đổ dữ liệu từ Markdown vào tệp mẫu `docs/templates/5_mau_slide_bao_cao.pptx`, lưu ra `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` (khớp `build_submit_package.py` và `plans/20261201-cam-report-and-slides/plan.md`).
 
 ### Bước 2: Quay và Biên Tập Video Demo 2 - 5 Phút
 - Ghi hình desktop với độ phân giải Full HD (1920x1080).
@@ -61,9 +61,9 @@ Biên soạn kịch bản slide Markdown tại `docs/academic/5-slide-bao-cao.md
 
 ## 4. DANH MỤC KIỂM TRA (CHECKLIST)
 
-- [ ] Hoàn thiện bộ slide 16:9 với 13-15 slide cô đọng, thời lượng thuyết trình 10 phút.
+- [x] Hoàn thiện bộ slide 16:9 với `15` slide chính cô đọng (`10 phút`) + `3` slide Phụ lục Q&A tại `docs/academic/5-slide-bao-cao.md`.
 - [x] Soạn kịch bản và tài liệu kỹ thuật quay video demo chia đôi màn hình 1080p 60fps ([reports/demo_script_5min.md](../../draft/edgeguard-app/reports/demo_script_5min.md), [reports/video/README.md](../../draft/edgeguard-app/reports/video/README.md)).
 - [ ] Quay và biên tập hoàn chỉnh video demo `EdgeGuard_Demo_1080p.mp4` (đã có bản nháp thực địa chưa lồng tiếng lưu tại [`demo/Link_video_demo.txt`](../../demo/Link_video_demo.txt) -> [Video Demo](https://aceteam-uit.vercel.app/l/u4a0B4)).
-- [ ] Xuất file `docs/CE340_Slide_bao_cao.pptx` (khớp `build_submit_package.py`).
+- [x] Xuất file `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` (`scripts/generate_slides_pptx.py`, khớp `build_submit_package.py`).
 - [ ] Tải slide và video demo hoàn chỉnh lên thư mục Google Drive Nhóm 6.
 - [ ] Đăng ký ngày báo cáo (9/12 hoặc 16/12) trên Google Form của thầy khi mở link.

@@ -47,7 +47,7 @@ Theo quy chuẩn ThS. Phan Đình Duy nêu ở buổi 3 (`plans/edgeguard-nids-a
 ```text
 draft/edgeguard-app/
 ├── slides/
-│   └── README.md                        # Hướng dẫn sinh bộ slide (python-pptx điền biểu mẫu giảng viên, xuất docs/CE340_Slide_bao_cao.pptx)
+│   └── README.md                        # Hướng dẫn sinh bộ slide (python-pptx điền biểu mẫu giảng viên, xuất draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx)
 └── reports/
     ├── demo_script_5min.md              # Kịch bản chi tiết video demo 5 phút
     └── video/                           # Thư mục lưu video demo nghiệm thu
@@ -59,7 +59,7 @@ draft/edgeguard-app/
 ## 4. CÁC BƯỚC TRIỂN KHAI & COMMAND LINE (IMPLEMENTATION STEPS)
 
 ### Bước 1: Điền Biểu Mẫu Slide Của Giảng Viên (python-pptx)
-Dùng `python-pptx` điền biểu mẫu `docs/templates/5_mau_slide_bao_cao.pptx` theo dàn ý ở mục 5 của `plans/20261201-cam-report-and-slides/plan.md`, xuất `docs/CE340_Slide_bao_cao.pptx` (mục 6 của kế hoạch đó). Script sinh slide chưa được viết; hướng PptxGenJS ghi trước đây không được triển khai.
+Dùng `python-pptx` điền biểu mẫu `docs/templates/5_mau_slide_bao_cao.pptx` từ nguồn `docs/academic/5-slide-bao-cao.md` theo kiến trúc `plans/20261204-presentation-slides-architecture/plan.md`, xuất `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx`. Script sinh slide đã hoàn thiện tại `scripts/generate_slides_pptx.py` (kèm 4 module phụ trợ và `tests/test_slides_pptx.py`); hướng PptxGenJS ghi trước đây không được triển khai.
 
 ### Bước 2: Soạn Thảo Kịch Bản Video Demo Chia Đôi Màn Hình
 Kiểm tra kịch bản demo tại `draft/edgeguard-app/reports/demo_script_5min.md`:
@@ -79,10 +79,10 @@ head -n 25 draft/edgeguard-app/reports/demo_script_5min.md 2>/dev/null || echo "
 - [x] Lập trình 15 unit tests chuyên trách replay engine và phòng vệ đa nền tảng (`test_demo_recording_engine.py`, `test_demo_recording_resilience.py`) *(PR #32 - Merged)*.
 - [ ] Quay và biên tập video demo 1080p chia đôi màn hình minh chứng suy luận on-device, xuất liên kết vào [`demo/Link_video_demo.txt`](../../demo/Link_video_demo.txt) (đã có bản nháp quay thực tế qua Wi-Fi chưa lồng tiếng: [Video Demo](https://aceteam-uit.vercel.app/l/u4a0B4)).
 
-### B. Phân hệ Bộ Slide Thuyết trình 16:9 (Bùi Thị Mỷ Cẩm - 50% - Đang thực hiện 🟡)
-- [ ] Lập dàn ý chi tiết bộ slide thuyết trình bảo vệ đồ án CE340 (đã chốt phân vai 10 phút báo cáo: Thanh 6 slide - Cẩm 6 slide).
-- [ ] Thiết kế slide bìa và slide kết luận với đầy đủ thông tin nhóm và GVHD ThS. Phan Đình Duy, xuất ra `docs/CE340_Slide_bao_cao.pptx`.
-- [ ] Nhúng ma trận benchmark đối chứng (FP32 vs INT8) và biểu đồ ablation study.
+### B. Phân hệ Bộ Slide Thuyết trình 16:9 (Bùi Thị Mỷ Cẩm & Đặng Chí Thanh - 50% - Hoàn thiện bản PPTX ✅)
+- [x] Lập dàn ý chi tiết bộ slide thuyết trình bảo vệ đồ án CE340 (`plans/20261204-presentation-slides-architecture/plan.md`, chốt 10 phút báo cáo: `15` slide chính + `3` Phụ lục Q&A).
+- [x] Biên soạn SSOT Markdown (`docs/academic/5-slide-bao-cao.md`) và script `scripts/generate_slides_pptx.py` (kèm OpenXML transition + entrance animations) xuất `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx`.
+- [x] Nhúng bảng đối chứng benchmark (`FP32` vs `INT8`), biểu đồ ablation, ảnh chụp thực địa và poster + hyperlink Video Demo tại Slide 12.
 
 ---
 
@@ -90,11 +90,11 @@ head -n 25 draft/edgeguard-app/reports/demo_script_5min.md 2>/dev/null || echo "
 
 | Tiêu chí | Ngưỡng cam kết | Kết quả dự kiến | Đánh giá |
 | :--- | :---: | :---: | :---: |
-| **Quy mô bộ Slide** | khoảng 13 - 15 slide | theo dàn ý mục 5 của kế hoạch báo cáo và slide | 🔲 PENDING |
-| **Tỷ lệ khung hình** | Chuẩn 16:9 Widescreen | 13.333 x 7.5 inches | 🔲 PENDING |
-| **Thời lượng video demo** | 4:30 - 5:30 phút | ~5:00 phút | 🔲 PENDING |
+| **Quy mô bộ Slide** | `15` slide chính (`10 phút`) | `15` slide chính + `3` phụ lục Q&A (`18` slide) | ✅ PASS |
+| **Tỷ lệ khung hình** | Chuẩn 16:9 Widescreen | `13.333 × 7.5` inches (`5_mau_slide_bao_cao.pptx`) | ✅ PASS |
+| **Thời lượng video demo** | 4:30 - 5:30 phút | ~5:00 phút (đã có bản nháp thực địa, chờ lồng tiếng) | 🔲 PENDING |
 | **Độ phân giải video** | Tối thiểu 1080p Full HD | 1920x1080 @ 60fps | 🔲 PENDING |
-| **Tỷ lệ phân vai nhóm** | 50% - 50% | Thanh 5 phút, Cẩm 5 phút | 🔲 PENDING |
+| **Tỷ lệ phân vai nhóm** | 50% - 50% | Thanh `295s`, Cẩm `270s`, chung `35s` (`600s`) | ✅ PASS |
 
 ---
 
