@@ -10,7 +10,7 @@ owner: "Bùi Thị Mỷ Cẩm & Đặng Chí Thanh"
 
 ## 1. Mục Tiêu
 
-Thiết lập quy trình tự động sinh tệp PowerPoint `docs/CE340_Slide_bao_cao.pptx` có thể tái lập 100% từ nguồn Markdown và dữ liệu thực nghiệm, sử dụng trực tiếp biểu mẫu `docs/templates/5_mau_slide_bao_cao.pptx` qua thư viện `python-pptx`.
+Thiết lập quy trình tự động sinh tệp PowerPoint `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` có thể tái lập 100% từ nguồn Markdown và dữ liệu thực nghiệm, sử dụng trực tiếp biểu mẫu `docs/templates/5_mau_slide_bao_cao.pptx` qua thư viện `python-pptx`.
 
 ## 2. Danh Sách Tệp Tạo Mới / Cập Nhật
 
@@ -30,9 +30,9 @@ Thiết lập quy trình tự động sinh tệp PowerPoint `docs/CE340_Slide_ba
      - `set_speaker_notes()` (ghi ghi chú diễn thuyết vào Notes pane của từng slide).
    - Tại **Slide 12 (Video Demo)**:
      - Nếu có tệp video cục bộ tối ưu trong `draft/edgeguard-app/reports/video/EdgeGuard_Demo_1080p.mp4` (hoặc bản cắt 60-90s), nhúng video hoặc khung poster ảnh chụp kèm hyperlink trực tiếp tới file cục bộ + short link `https://aceteam-uit.vercel.app/l/u4a0B4` trong `demo/Link_video_demo.txt` để trình chiếu mượt dù có hay không có Internet.
-   - Xuất trực tiếp tệp `docs/CE340_Slide_bao_cao.pptx`.
+   - Xuất trực tiếp tệp `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx`.
 4. **`draft/edgeguard-app/slides/README.md` (Cập nhật):**
-   - Ghi rõ lệnh chạy thực tế: `python3 scripts/generate_slides_pptx.py` để tái tạo `docs/CE340_Slide_bao_cao.pptx`.
+   - Ghi rõ lệnh chạy thực tế: `python3 scripts/generate_slides_pptx.py` để tái tạo `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx`.
 
 ## 3. Lưu Ý Kỹ Thuật Khi Dùng `python-pptx` Trên Template Giảng Viên
 
@@ -44,5 +44,5 @@ Thiết lập quy trình tự động sinh tệp PowerPoint `docs/CE340_Slide_ba
 
 - [x] `python-pptx` và `Pillow` chạy sạch trong môi trường dev.
 - [x] Hoàn thành `docs/academic/5-slide-bao-cao.md` đầy đủ 15 slide chính + 3 slide phụ lục + speaker notes.
-- [x] `scripts/generate_slides_pptx.py` chạy exit code `0`, xuất `docs/CE340_Slide_bao_cao.pptx` không lỗi XML khi mở bằng PowerPoint/Keynote.
-- [x] Kích thước `docs/CE340_Slide_bao_cao.pptx` nằm trong ngưỡng an toàn cho gói nộp bài `< 50 MB`.
+- [x] `scripts/generate_slides_pptx.py` chạy exit code `0`, xuất `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` không lỗi XML khi mở bằng PowerPoint/Keynote.
+- [x] Kích thước `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` nằm trong ngưỡng an toàn cho gói nộp bài `< 50 MB`.

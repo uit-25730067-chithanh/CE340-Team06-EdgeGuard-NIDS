@@ -10,12 +10,12 @@ owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
 
 ## 1. Mục Tiêu
 
-Đảm bảo bộ slide `docs/CE340_Slide_bao_cao.pptx` không sai lệch số liệu, không vỡ bố cục khi chiếu trên máy chiếu lớp học, video demo chạy thông suốt, và hai thành viên nói khớp đúng khung 10 phút.
+Đảm bảo bộ slide `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` không sai lệch số liệu, không vỡ bố cục khi chiếu trên máy chiếu lớp học, video demo chạy thông suốt, và hai thành viên nói khớp đúng khung 10 phút.
 
 ## 2. Quy Trình Kiểm Định 3 Lớp
 
 ### Lớp 1 - Kiểm Định Số Liệu & Văn Bản Tự Động
-- Đối chiếu chéo mọi con số trên `docs/academic/5-slide-bao-cao.md` và `docs/CE340_Slide_bao_cao.pptx` với `docs/academic/4-bao-cao-do-an.md` và các tệp JSON:
+- Đối chiếu chéo mọi con số trên `docs/academic/5-slide-bao-cao.md` và `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` với `docs/academic/4-bao-cao-do-an.md` và các tệp JSON:
   - `reports/empirical_benchmark_metrics.json` (`10,96 µs`, `20,37 µs`, `6,12 MB`, `6,50 MB`, `31,66 KB`, `15,61 KB`).
   - `reports/phase07_latency_memory.json` (`31,07 µs`, `51,76 µs`).
   - `reports/phase07_extended_evaluation.json` (`98,50%`, `0,6180`, `0,6178`, `108.611` luồng).
@@ -27,7 +27,7 @@ owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
   - Không có font size `< 10 pt`, không chứa ký tự em dash (`U+2014`) hay placeholder `{{...}}` còn sót.
 
 ### Lớp 2 - Thẩm Định Trực Quan Trên Giao Diện Thật
-- Mở `docs/CE340_Slide_bao_cao.pptx` trực tiếp bằng **Microsoft PowerPoint** hoặc **Apple Keynote** trên macOS (hoặc cài LibreOffice + `pdftoppm` để xuất ảnh thumbnail kiểm tra từng trang).
+- Mở `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` trực tiếp bằng **Microsoft PowerPoint** hoặc **Apple Keynote** trên macOS (hoặc cài LibreOffice + `pdftoppm` để xuất ảnh thumbnail kiểm tra từng trang).
 - Kiểm tra toàn bộ 18 slide ở chế độ trình chiếu toàn màn hình 16:9:
   - Chữ rõ ràng từ xa, độ tương phản cao, ảnh chụp UI và biểu đồ không mờ/bị cắt mất chú thích trục.
   - Slide 12 (Video Demo) phát thử liên kết/clip hoạt động trơn tru trên máy sẽ mang đi báo cáo.
@@ -37,7 +37,7 @@ owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
 - Chạy thử buổi thuyết trình giả lập (`Thanh 295s + Cẩm 270s + chung 35s = 600s`) sử dụng `Speaker Notes` của Slide 01 -> Slide 15:
   - Cắt bớt câu chữ nói dài dòng nếu slide vượt quá `45s`.
   - Kiểm thử chuyển tiếp mượt vào Video Demo (Slide 12) rồi chốt Kết luận (Slide 13) -> Cảm ơn (Slide 15).
-- Chạy `python3 verify_final.py` kiểm định tích hợp tệp `docs/CE340_Slide_bao_cao.pptx`.
+- Chạy `python3 verify_final.py` kiểm định tích hợp tệp `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx`.
 - Cập nhật trạng thái hoàn thành sang `plans/20261201-cam-report-and-slides/plan.md`, `plans/edgeguard-nids-full-submit/phase-10-presentation-slides-and-demo.md`, `docs/progress-log.md` và `README.md`, rồi mở Pull Request chuẩn `uu:git-split-push` trên submodule `assignments/final_exam`.
 
 ## 3. Checklist Hoàn Thành Phase 05
