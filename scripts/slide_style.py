@@ -1,4 +1,4 @@
-"""Styling, layout constants, and rich shape builders for CE340 PPTX slides."""
+"""Square UIT textbook-style helpers and layout primitives for CE340 PPTX slides."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -10,22 +10,22 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
-# Palette inherited from docs/templates/5_mau_slide_bao_cao.pptx theme1.xml
+# Palette aligned with docs/templates/5_mau_slide_bao_cao.pptx theme1.xml
 PALETTE = {
-    "navy": RGBColor(0x1C, 0x30, 0x5E),       # UIT Deep Navy (headers, table head)
+    "navy": RGBColor(0x1C, 0x30, 0x5E),       # UIT Deep Navy
     "slate": RGBColor(0x2A, 0x2F, 0x4F),      # Primary body text
-    "muted": RGBColor(0x5A, 0x65, 0x7D),      # Secondary / source captions
-    "blue": RGBColor(0x00, 0x71, 0xFF),       # FP32 / Primary accent
+    "muted": RGBColor(0x5A, 0x65, 0x7D),      # Secondary / captions
+    "blue": RGBColor(0x00, 0x71, 0xFF),       # Primary accent / FP32
     "green": RGBColor(0x41, 0x85, 0x5B),      # SECURE / Achieved
-    "amber": RGBColor(0xDE, 0x8F, 0x05),      # INT8 / Trade-off
+    "amber": RGBColor(0xDE, 0x8F, 0x05),      # MONITORING / Trade-off
     "red": RGBColor(0xDC, 0x35, 0x45),        # ALERT / PortScan / Unmet
-    "bg_card": RGBColor(0xF4, 0xF8, 0xFC),    # Soft card surface
-    "bg_blue": RGBColor(0xED, 0xF4, 0xFF),    # Highlight blue card
-    "bg_amber": RGBColor(0xFF, 0xF8, 0xEB),   # Highlight amber card
-    "bg_green": RGBColor(0xEE, 0xF7, 0xF1),   # Highlight green card
-    "bg_red": RGBColor(0xFD, 0xF0, 0xF1),     # Highlight red card
-    "border": RGBColor(0xD0, 0xD7, 0xE2),     # Subtle card/table border
-    "row_alt": RGBColor(0xF4, 0xF8, 0xFC),    # Alternating table row
+    "bg_card": RGBColor(0xF5, 0xF7, 0xFA),    # Clean flat panel tint
+    "bg_blue": RGBColor(0xEE, 0xF4, 0xFF),    # Soft blue panel tint
+    "bg_amber": RGBColor(0xFF, 0xF8, 0xEC),   # Soft amber panel tint
+    "bg_green": RGBColor(0xEF, 0xF7, 0xF2),   # Soft green panel tint
+    "bg_red": RGBColor(0xFD, 0xF1, 0xF2),     # Soft red panel tint
+    "border": RGBColor(0xDC, 0xE2, 0xEC),     # Hairline subtle border
+    "row_alt": RGBColor(0xF4, 0xF8, 0xFC),    # Zebra table row
     "white": RGBColor(0xFF, 0xFF, 0xFF),
 }
 
@@ -57,7 +57,7 @@ def _set_run_font(run, size_pt: float, bold: bool = False, italic: bool = False,
 
 
 def set_footer(slide, source_text: str = "", slide_num: Optional[int] = None) -> None:
-    """Populate template footers or add explicit footer boxes when placeholders are stripped."""
+    """Populate template footers or add clean footer textboxes at y=7.06 in."""
     found_footer = False
     found_source = False
     found_num = False
@@ -84,7 +84,7 @@ def set_footer(slide, source_text: str = "", slide_num: Optional[int] = None) ->
             found_num = True
 
     if not found_footer:
-        fb = slide.shapes.add_textbox(Inches(0.65), Inches(7.06), Inches(4.80), Inches(0.28))
+        fb = slide.shapes.add_textbox(Inches(0.65), Inches(7.06), Inches(4.50), Inches(0.28))
         fb.name = "ce340_footer_left"
         ftf = fb.text_frame
         ftf.word_wrap = True
@@ -94,7 +94,7 @@ def set_footer(slide, source_text: str = "", slide_num: Optional[int] = None) ->
         _set_run_font(fr, 10.0, color=PALETTE["muted"])
 
     if not found_source:
-        sb = slide.shapes.add_textbox(Inches(5.55), Inches(7.06), Inches(6.65), Inches(0.28))
+        sb = slide.shapes.add_textbox(Inches(5.25), Inches(7.06), Inches(6.60), Inches(0.28))
         sb.name = "ce340_footer_source"
         stf = sb.text_frame
         stf.word_wrap = True
@@ -106,7 +106,7 @@ def set_footer(slide, source_text: str = "", slide_num: Optional[int] = None) ->
         _set_run_font(sr, 10.0, italic=bool(source_text), color=PALETTE["muted"])
 
     if not found_num and slide_num is not None:
-        nb = slide.shapes.add_textbox(Inches(12.25), Inches(7.06), Inches(0.45), Inches(0.28))
+        nb = slide.shapes.add_textbox(Inches(11.95), Inches(7.06), Inches(0.45), Inches(0.28))
         nb.name = "ce340_footer_num"
         ntf = nb.text_frame
         ntf.margin_left = ntf.margin_right = ntf.margin_top = ntf.margin_bottom = 0
@@ -117,62 +117,53 @@ def set_footer(slide, source_text: str = "", slide_num: Optional[int] = None) ->
         _set_run_font(nr, 10.5, bold=True, color=PALETTE["navy"])
 
 
-def add_slide_title(ctx: SlideContext, title: str, tag: str = "") -> None:
-    """Add single-line title and optional right-aligned section pill clear of UIT top-right mark."""
-    tb = ctx.slide.shapes.add_textbox(Inches(SAFE_X0), Inches(0.26), Inches(9.25), Inches(0.62))
+def add_slide_title(ctx: SlideContext, title: str, subtitle: str = "") -> None:
+    """Add clean single-line academic slide title aligned cleanly with UIT template chrome."""
+    tb = ctx.slide.shapes.add_textbox(Inches(0.85), Inches(0.24), Inches(11.65), Inches(0.48))
     tf = tb.text_frame
     tf.word_wrap = True
     tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
     p = tf.paragraphs[0]
     r = p.add_run()
     r.text = title
-    _set_run_font(r, 22.5, bold=True, color=PALETTE["navy"])
+    _set_run_font(r, 23.0, bold=True, color=PALETTE["navy"])
 
-    if tag:
-        pill = ctx.slide.shapes.add_shape(
-            MSO_SHAPE.ROUNDED_RECTANGLE, Inches(10.05), Inches(0.30), Inches(2.45), Inches(0.46)
-        )
-        pill.fill.solid()
-        pill.fill.fore_color.rgb = PALETTE["bg_blue"]
-        pill.line.color.rgb = PALETTE["blue"]
-        pill.line.width = Pt(1.0)
-        ptf = pill.text_frame
-        ptf.word_wrap = True
-        ptf.vertical_anchor = MSO_ANCHOR.MIDDLE
-        pp = ptf.paragraphs[0]
-        pp.alignment = PP_ALIGN.CENTER
-        pr = pp.add_run()
-        pr.text = tag
-        _set_run_font(pr, 11.5, bold=True, color=PALETTE["navy"])
+    if subtitle:
+        st = ctx.slide.shapes.add_textbox(Inches(0.85), Inches(0.76), Inches(11.65), Inches(0.32))
+        stf = st.text_frame
+        stf.word_wrap = True
+        stf.margin_left = stf.margin_right = stf.margin_top = stf.margin_bottom = 0
+        sp = stf.paragraphs[0]
+        sr = sp.add_run()
+        sr.text = subtitle
+        _set_run_font(sr, 12.5, italic=True, color=PALETTE["muted"])
 
 
-def add_card(ctx: SlideContext, x: float, y: float, w: float, h: float,
-             title: str, items: Sequence[Tuple[str, str]],
-             fill: RGBColor = PALETTE["bg_card"],
-             border: RGBColor = PALETTE["border"],
-             title_color: RGBColor = PALETTE["navy"],
-             font_size: float = 13.0, title_size: float = 15.0,
-             space_after: float = 4.0, animate: bool = True):
-    """Draw a rounded card container with header + bullet list inside a single shape."""
-    card = ctx.slide.shapes.add_shape(
-        MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h)
+def add_panel(ctx: SlideContext, x: float, y: float, w: float, h: float,
+              title: str, items: Sequence[Tuple[str, str]],
+              fill: RGBColor = PALETTE["bg_card"],
+              accent: RGBColor = PALETTE["navy"],
+              title_color: RGBColor = PALETTE["navy"],
+              font_size: float = 13.5, title_size: float = 15.5,
+              space_after: float = 6.0, animate: bool = True):
+    """Draw a square UIT textbook panel (borderless flat fill + crisp left accent bar)."""
+    panel = ctx.slide.shapes.add_shape(
+        MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h)
     )
-    card.adjustments[0] = 0.04
-    card.fill.solid()
-    card.fill.fore_color.rgb = fill
-    card.line.color.rgb = border
-    card.line.width = Pt(1.2)
+    panel.fill.solid()
+    panel.fill.fore_color.rgb = fill
+    panel.line.fill.background()
 
-    tf = card.text_frame
+    tf = panel.text_frame
     tf.word_wrap = True
     tf.vertical_anchor = MSO_ANCHOR.TOP
-    tf.margin_left = Inches(0.20)
+    tf.margin_left = Inches(0.24)
     tf.margin_right = Inches(0.18)
-    tf.margin_top = Inches(0.13)
-    tf.margin_bottom = Inches(0.10)
+    tf.margin_top = Inches(0.14)
+    tf.margin_bottom = Inches(0.12)
 
     p0 = tf.paragraphs[0]
-    p0.space_after = Pt(5.5)
+    p0.space_after = Pt(7.0)
     r0 = p0.add_run()
     r0.text = title
     _set_run_font(r0, title_size, bold=True, color=title_color)
@@ -180,54 +171,62 @@ def add_card(ctx: SlideContext, x: float, y: float, w: float, h: float,
     for lead, body in items:
         p = tf.add_paragraph()
         p.space_after = Pt(space_after)
-        p.line_spacing = 1.14
+        p.line_spacing = 1.18
         if lead:
             rl = p.add_run()
-            rl.text = f"• {lead}: " if body else f"• {lead}"
+            rl.text = f"▪ {lead}: " if body else f"▪ {lead}"
             _set_run_font(rl, font_size, bold=True, color=PALETTE["navy"])
         if body:
             rb = p.add_run()
-            rb.text = body if lead else f"• {body}"
+            rb.text = body if lead else f"▪ {body}"
             _set_run_font(rb, font_size, bold=False, color=PALETTE["slate"])
 
+    bar = ctx.slide.shapes.add_shape(
+        MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(0.06), Inches(h)
+    )
+    bar.name = "ce340_accent_bar"
+    bar.fill.solid()
+    bar.fill.fore_color.rgb = accent
+    bar.line.fill.background()
+
     if animate:
-        ctx.register_anim(card)
-    return card
+        ctx.register_anim(panel)
+        ctx.register_anim(bar)
+    return panel
 
 
 def add_stat_tile(ctx: SlideContext, x: float, y: float, w: float, h: float,
                   value: str, label: str, sub: str = "",
                   accent: RGBColor = PALETTE["blue"],
                   fill: RGBColor = PALETTE["bg_card"], animate: bool = True):
-    """Draw a high-contrast KPI metric tile."""
+    """Draw a square KPI metric block with a top accent stripe (no outer border)."""
     tile = ctx.slide.shapes.add_shape(
-        MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h)
+        MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h)
     )
-    tile.adjustments[0] = 0.06
     tile.fill.solid()
     tile.fill.fore_color.rgb = fill
-    tile.line.color.rgb = accent
-    tile.line.width = Pt(1.5)
+    tile.line.fill.background()
 
     tf = tile.text_frame
     tf.word_wrap = True
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
     tf.margin_left = tf.margin_right = Inches(0.14)
-    tf.margin_top = tf.margin_bottom = Inches(0.08)
+    tf.margin_top = Inches(0.14)
+    tf.margin_bottom = Inches(0.08)
 
     p_val = tf.paragraphs[0]
     p_val.alignment = PP_ALIGN.CENTER
-    p_val.space_after = Pt(2)
+    p_val.space_after = Pt(3)
     rv = p_val.add_run()
     rv.text = value
-    _set_run_font(rv, 19.5, bold=True, color=accent)
+    _set_run_font(rv, 21.0, bold=True, color=accent)
 
     p_lbl = tf.add_paragraph()
     p_lbl.alignment = PP_ALIGN.CENTER
-    p_lbl.space_after = Pt(1)
+    p_lbl.space_after = Pt(2)
     rl = p_lbl.add_run()
     rl.text = label
-    _set_run_font(rl, 12.0, bold=True, color=PALETTE["navy"])
+    _set_run_font(rl, 12.5, bold=True, color=PALETTE["navy"])
 
     if sub:
         p_sub = tf.add_paragraph()
@@ -236,18 +235,85 @@ def add_stat_tile(ctx: SlideContext, x: float, y: float, w: float, h: float,
         rs.text = sub
         _set_run_font(rs, 10.5, color=PALETTE["muted"])
 
+    bar = ctx.slide.shapes.add_shape(
+        MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(0.06)
+    )
+    bar.name = "ce340_accent_bar"
+    bar.fill.solid()
+    bar.fill.fore_color.rgb = accent
+    bar.line.fill.background()
+
     if animate:
         ctx.register_anim(tile)
+        ctx.register_anim(bar)
     return tile
+
+
+def add_flow_box(ctx: SlideContext, x: float, y: float, w: float, h: float,
+                 header: str, body: str,
+                 hdr_bg: RGBColor = PALETTE["navy"],
+                 fill: RGBColor = PALETTE["bg_card"],
+                 font_size: float = 12.0, animate: bool = True):
+    """Draw a square architecture/flowchart block with colored border and crisp header."""
+    box = ctx.slide.shapes.add_shape(
+        MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h)
+    )
+    box.fill.solid()
+    box.fill.fore_color.rgb = fill
+    box.line.color.rgb = hdr_bg
+    box.line.width = Pt(1.0)
+
+    tf = box.text_frame
+    tf.word_wrap = True
+    tf.vertical_anchor = MSO_ANCHOR.TOP
+    tf.margin_left = tf.margin_right = Inches(0.12)
+    tf.margin_top = Inches(0.10)
+    tf.margin_bottom = Inches(0.08)
+
+    p0 = tf.paragraphs[0]
+    p0.alignment = PP_ALIGN.CENTER
+    p0.space_after = Pt(5)
+    r0 = p0.add_run()
+    r0.text = header
+    _set_run_font(r0, font_size + 1.0, bold=True, color=hdr_bg)
+
+    if body:
+        for idx_line, line in enumerate(body.split("\n")):
+            p1 = tf.add_paragraph()
+            p1.alignment = PP_ALIGN.CENTER
+            p1.line_spacing = 1.12
+            if idx_line == 0:
+                p1.space_before = Pt(2)
+            r1 = p1.add_run()
+            r1.text = line
+            _set_run_font(r1, font_size, bold=False, color=PALETTE["slate"])
+
+    if animate:
+        ctx.register_anim(box)
+    return box
+
+
+def add_arrow(ctx: SlideContext, x: float, y: float, w: float, h: float,
+              direction: str = "right", color: RGBColor = PALETTE["blue"],
+              animate: bool = True):
+    """Draw a crisp flat directional arrow between flow blocks."""
+    shape_type = MSO_SHAPE.RIGHT_ARROW if direction == "right" else MSO_SHAPE.DOWN_ARROW
+    arr = ctx.slide.shapes.add_shape(shape_type, Inches(x), Inches(y), Inches(w), Inches(h))
+    arr.fill.solid()
+    arr.fill.fore_color.rgb = color
+    arr.line.fill.background()
+    if animate:
+        ctx.register_anim(arr)
+    return arr
 
 
 def add_styled_table(ctx: SlideContext, x: float, y: float, w: float, h: float,
                      headers: Sequence[str], rows: Sequence[Sequence[str]],
                      col_widths: Optional[Sequence[float]] = None,
                      right_align_cols: Iterable[int] = (),
-                     font_size: float = 11.2, head_size: float = 11.8,
+                     font_size: float = 11.5, head_size: float = 12.0,
                      animate: bool = True):
-    """Create a UIT-styled table with Deep Navy header and striped rows."""
+    """Create a square UIT-styled table with Deep Navy header and zebra rows."""
     right_cols = set(right_align_cols)
     tbl_shape = ctx.slide.shapes.add_table(
         len(rows) + 1, len(headers), Inches(x), Inches(y), Inches(w), Inches(h)

@@ -12,8 +12,10 @@ from slide_style import (
     SAFE_X0,
     SlideContext,
     _set_run_font,
-    add_card,
+    add_arrow,
+    add_flow_box,
     add_image_fit,
+    add_panel,
     add_slide_title,
     add_stat_tile,
     add_styled_table,
@@ -71,263 +73,283 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
             _set_run_font(r, 14, bold=True, color=PALETTE["muted"])
     set_speaker_notes(
         s1,
-        "Kính chào Thầy Phan Đình Duy và các bạn. Nhóm 6 xin trình bày đồ án CE340: "
+        "[0:00 - 0:20 | Cẩm & Thanh] Kính chào Thầy Phan Đình Duy và các bạn. Nhóm 6 xin trình bày đồ án CE340: "
         "EdgeGuard NIDS, hệ thống AI biên phát hiện quét cổng mạng cục bộ ngay tại card mạng laptop.",
     )
     register_slide(ctx1)
 
-    # --- Slide 02: Giới Thiệu Nhóm & Mục Lục ---
+    # --- Slide 02: Thành Viên Nhóm & Lộ Trình Trình Bày ---
     s2 = prs.slides.add_slide(layout_inner)
     ctx2 = SlideContext(s2, 2, [])
-    add_slide_title(ctx2, "Giới thiệu Nhóm 6 & Lộ trình 10 phút", "Mở đầu | 30s")
-    set_footer(s2, "Phân vai 50% - 50% (10 phút báo cáo + 5-10 phút Q&A)", slide_num=2)
-    add_card(
-        ctx2, SAFE_X0, 1.15, 5.85, 3.48,
-        "Thành viên thực hiện (Phối hợp 50% - 50%)",
+    add_slide_title(ctx2, "Giới thiệu Nhóm 6 & Nội dung trình bày")
+    set_footer(s2, "Phân công phối hợp 50% - 50%", slide_num=2)
+    add_panel(
+        ctx2, SAFE_X0, 1.18, 5.75, 2.85,
+        "Thành viên (50% - 50%)",
         [
-            ("Đặng Chí Thanh (25730067)", "Kiến trúc 5 tầng, bắt gói Scapy (Npcap/BPF), Tray UI & Video Demo."),
-            ("Bùi Thị Mỷ Cẩm (25730013)", "Dữ liệu CIC-IDS2017, 1D-CNN, lượng tử hóa INT8, Benchmark & Đo xả pin."),
-            ("Phân bổ thời gian", "10 phút trình bày (Thanh 295s + Cẩm 270s + chung 35s) + 5-10p Q&A."),
+            ("Đặng Chí Thanh (25730067)", "Kiến trúc, Scapy (Npcap/BPF), Tray UI & Demo"),
+            ("Bùi Thị Mỷ Cẩm (25730013)", "Dữ liệu, 1D-CNN, INT8 ONNX & Benchmark"),
         ],
-        fill=PALETTE["bg_card"], border=PALETTE["border"], font_size=13.2,
+        fill=PALETTE["bg_card"], accent=PALETTE["navy"], font_size=14.0, space_after=8.0,
     )
-    add_card(
-        ctx2, SAFE_X0, 4.78, 5.85, 2.00,
-        "Thông điệp cốt lõi: Laptop chính là Thiết bị Nhúng",
+    add_panel(
+        ctx2, SAFE_X0, 4.22, 5.75, 2.45,
+        "Ý tưởng cốt lõi: Laptop = Thiết bị Biên",
         [
-            ("Lý do thực tế", "Ở quán cà phê không thể gắn bo mạch rời vào router của quán."),
-            ("Phần cứng tại chỗ", "Card Wi-Fi = Cảm biến, CPU đơn luồng = Xử lý, Tray/Firewall = Chấp hành (0 VNĐ)."),
+            ("Quán cà phê", "Không gắn được phần cứng ngoài vào router"),
+            ("Chi phí 0 VNĐ", "Card Wi-Fi (cảm biến) -> CPU (AI) -> Tray/Firewall"),
         ],
-        fill=PALETTE["bg_blue"], border=PALETTE["blue"], font_size=12.8,
+        fill=PALETTE["bg_blue"], accent=PALETTE["blue"], font_size=13.8, space_after=8.0,
     )
-    add_card(
-        ctx2, 6.78, 1.15, 5.90, 5.63,
-        "Mục lục trình bày (5 phần trong 10 phút)",
+    add_panel(
+        ctx2, 6.72, 1.18, 5.96, 5.49,
+        "Cấu trúc trình bày (5 phần)",
         [
-            ("1. Tổng quan & Mục tiêu (40s)", "Nguy cơ quét cổng trên Wi-Fi công cộng và 4 ràng buộc chung sống."),
-            ("2. Cơ sở lý thuyết & Định vị (40s)", "Luồng 5-tuple, 1D-CNN, INT8 ONNX Runtime và các nghiên cứu liên quan."),
-            ("3. Thiết kế Hệ thống (3p05s)", "Kiến trúc 5 tầng, đường đi gói tin trên 2 máy, chống báo nhầm, INT8."),
-            ("4. Thực nghiệm & Demo (3p35s)", "Độ chính xác 108.611 luồng, hiệu năng thật, xả pin, RTT & Video Demo."),
-            ("5. Tổng kết, Tham khảo & Q&A (1p10s)", "Đối chiếu mục tiêu Đạt/Chưa đạt, bài học nhúng và hướng phát triển."),
+            ("1. Tổng quan", "Nguy cơ Wi-Fi công cộng & 4 KPI ràng buộc"),
+            ("2. Lý thuyết", "Luồng 5-tuple, 1D-CNN, INT8 & Định vị"),
+            ("3. Thiết kế", "5 tầng nhúng, phần cứng, triệt tiêu báo nhầm, INT8"),
+            ("4. Thực nghiệm", "Holdout, 108.611 luồng, hiệu năng & Demo Wi-Fi"),
+            ("5. Tổng kết", "Nghiệm thu, bài học & hướng phát triển"),
         ],
-        fill=PALETTE["white"], border=PALETTE["navy"], font_size=13.3,
+        fill=PALETTE["bg_card"], accent=PALETTE["navy"], font_size=14.2, space_after=12.0,
     )
     set_speaker_notes(
         s2,
-        "Nhóm gồm 2 thành viên chia đều 50%-50%. Điểm xuất phát của đề tài là tại quán cà phê, "
-        "người dùng không thể gắn Raspberry Pi vào router, nên chính laptop phải đóng vai trò thiết bị biên.",
+        "[0:20 - 0:50 | Thanh] Nhóm gồm 2 thành viên chia đều 50%-50%. Điểm xuất phát là ở quán cà phê người dùng không thể "
+        "gắn Raspberry Pi vào router, nên chính laptop phải đóng vai trò hệ thống nhúng với chi phí 0 VNĐ.",
     )
     register_slide(ctx2)
 
     # --- Slide 03: 1. Tổng Quan & Mục Tiêu Ràng Buộc Nhúng ---
     s3 = prs.slides.add_slide(layout_inner)
     ctx3 = SlideContext(s3, 3, [])
-    add_slide_title(ctx3, "1. Tổng quan: Wi-Fi công cộng & Ngân sách chung sống", "Thanh | 40s")
+    add_slide_title(ctx3, "1. Tổng quan: Wi-Fi công cộng & Ràng buộc nhúng")
     set_footer(s3, "Nguồn: docs/academic/1-de-cuong-chi-tiet.md (Mục 1.1 - 1.2)", slide_num=3)
-    add_card(
-        ctx3, SAFE_X0, 1.18, 5.85, 3.85,
-        "Bài toán & Khoảng trống bảo vệ đầu cuối",
+    add_panel(
+        ctx3, SAFE_X0, 1.18, 5.85, 3.30,
+        "Vấn đề & Khoảng trống bảo vệ",
         [
-            ("Quét cổng âm thầm", "Wi-Fi thiếu Client Isolation; nmap -sS/-sT dò SSH, SMB, dev ports trong vài giây."),
-            ("VPN / AdGuard", "Chỉ mã hóa/lọc lưu lượng ra Internet, không giám sát quét cổng nội bộ."),
-            ("Firewall mặc định", "Chặn thụ động theo luật tĩnh, không nhận diện chuỗi thời gian rà quét."),
-            ("Snort / Cloud AI", "NIDS truyền thống nặng cho laptop; Cloud AI lộ gói tin riêng tư và tăng độ trễ."),
+            ("Quét cổng âm thầm", "Wi-Fi thiếu cách ly; nmap quét cổng mở trong vài giây"),
+            ("VPN / Firewall tĩnh", "Không bắt hành vi rà quét nhiều cổng theo chuỗi"),
+            ("Snort / Cloud AI", "Nặng máy cá nhân hoặc lộ lưu lượng ra ngoài"),
         ],
-        fill=PALETTE["bg_red"], border=PALETTE["red"], title_color=PALETTE["red"], font_size=13.0,
+        fill=PALETTE["bg_red"], accent=PALETTE["red"], title_color=PALETTE["red"], font_size=14.0, space_after=10.0,
     )
-    add_card(
-        ctx3, 6.78, 1.18, 5.90, 3.85,
-        "4 Ràng buộc Nhúng trên Thiết bị Dùng chung",
+    add_panel(
+        ctx3, 6.78, 1.18, 5.90, 3.30,
+        "Mục tiêu EdgeGuard NIDS",
         [
-            ("Độ trễ suy luận", "< 2,0 ms mỗi luồng (đề cương đặt < 1,5 ms) để theo kịp tốc độ gói Wi-Fi."),
-            ("RAM lõi AI", "≤ 10,0 MB tăng thêm khi nạp mô hình, nhường bộ nhớ cho trình duyệt/IDE."),
-            ("CPU chạy nền", "< 1,5% khi giám sát liên tục, không gây nóng máy hay tụt pin nhanh."),
-            ("Chất lượng INT8", "Nén trọng số 3 - 4x, suy giảm độ chính xác < 1%, cảnh báo popup < 3,0 s."),
+            ("100% Ngoại tuyến", "Suy luận cục bộ trên CPU laptop, không ra mạng"),
+            ("Phát hiện tức thời", "Nhận diện nmap -sS/-sT, popup cảnh báo < 3,0 s"),
+            ("Chung sống tác vụ", "Nhường RAM, CPU cho công việc hằng ngày"),
         ],
-        fill=PALETTE["bg_green"], border=PALETTE["green"], title_color=PALETTE["green"], font_size=13.0,
+        fill=PALETTE["bg_green"], accent=PALETTE["green"], title_color=PALETTE["green"], font_size=14.0, space_after=10.0,
     )
-    add_stat_tile(ctx3, SAFE_X0, 5.25, 2.80, 1.48, "< 2,0 ms", "Độ trễ suy luận", "Mục tiêu < 1,5 ms", PALETTE["blue"], PALETTE["bg_blue"])
-    add_stat_tile(ctx3, 3.68, 5.25, 2.80, 1.48, "≤ 10 MB", "RAM lõi mô hình", "Không tràn bộ nhớ", PALETTE["green"], PALETTE["bg_green"])
-    add_stat_tile(ctx3, 6.78, 5.25, 2.80, 1.48, "< 1,5%", "Tải CPU chạy nền", "Chung sống tác vụ", PALETTE["amber"], PALETTE["bg_amber"])
-    add_stat_tile(ctx3, 9.88, 5.25, 2.80, 1.48, "100%", "Ngoại tuyến (Offline)", "0 VNĐ phần cứng", PALETTE["navy"], PALETTE["bg_card"])
+    add_stat_tile(ctx3, SAFE_X0, 4.78, 2.82, 1.85, "< 2,0 ms", "Độ trễ suy luận", "Đề cương gốc < 1,5 ms", PALETTE["blue"], PALETTE["bg_card"])
+    add_stat_tile(ctx3, 3.69, 4.78, 2.82, 1.85, "≤ 10 MB", "RAM lõi AI", "Tối ưu cho máy cá nhân", PALETTE["green"], PALETTE["bg_card"])
+    add_stat_tile(ctx3, 6.78, 4.78, 2.82, 1.85, "< 1,5%", "Tải CPU nền", "Không làm chậm máy", PALETTE["amber"], PALETTE["bg_card"])
+    add_stat_tile(ctx3, 9.86, 4.78, 2.82, 1.85, "< 1,0%", "Suy giảm INT8", "Nén trọng số 3 - 4 lần", PALETTE["navy"], PALETTE["bg_card"])
     set_speaker_notes(
         s3,
-        "Khác thiết bị nhúng chuyên dụng, laptop phải chạy đồng thời với trình duyệt và công việc của người dùng. "
-        "Do đó ngân sách chung sống về độ trễ, RAM và CPU là tiêu chí cốt lõi.",
+        "[0:50 - 1:30 | Thanh] Khác thiết bị nhúng chuyên dụng, laptop phải chạy cùng trình duyệt và IDE. "
+        "Do đó 4 chỉ số ngân sách chung sống (< 2 ms, đề cương < 1,5 ms; ≤ 10 MB RAM lõi; < 1,5% CPU; nén 3-4x) là thước đo bắt buộc.",
     )
     register_slide(ctx3)
 
     # --- Slide 04: 2. Cơ Sở Lý Thuyết & Định Vị Nghiên Cứu ---
     s4 = prs.slides.add_slide(layout_inner)
     ctx4 = SlideContext(s4, 4, [])
-    add_slide_title(ctx4, "2. Cơ sở lý thuyết & Định vị nghiên cứu", "Cẩm | 40s")
+    add_slide_title(ctx4, "2. Cơ sở lý thuyết & Định vị nghiên cứu")
     set_footer(s4, "Nguồn: docs/academic/4-bao-cao-do-an.md (Chương 2, Bảng 2.1 & 4.4)", slide_num=4)
-    add_card(
-        ctx4, SAFE_X0, 1.18, 4.75, 5.55,
-        "Nền tảng kỹ thuật áp dụng",
-        [
-            ("Luồng 5-tuple & nmap", "Mỗi lần dò cổng tạo luồng ngắn 2 - 4 gói kết thúc bằng cờ RST hoặc hết hạn."),
-            ("1D-CNN chia sẻ trọng số", "Xem vector đặc trưng luồng là chuỗi 1 kênh; số tham số cực nhỏ, hợp thiết bị biên."),
-            ("Lượng tử hóa INT8", "Ánh xạ trọng số fp32 -> uint8 theo q = round(x/s) + z giúp giảm ~4x dung lượng."),
-            ("ONNX Runtime đơn luồng", "Thiết lập intra_op = 1, inter_op = 1 (tuần tự) để không tranh nhân CPU."),
-        ],
-        fill=PALETTE["bg_card"], border=PALETTE["border"], font_size=13.0,
-    )
+
+    add_flow_box(ctx4, SAFE_X0, 1.18, 3.60, 1.55, "Luồng 5-tuple & Quét cổng", "nmap -sS/-sT tạo luồng ngắn\n2 - 4 gói kết thúc bằng RST", PALETTE["navy"], PALETTE["bg_card"], font_size=12.5)
+    add_arrow(ctx4, 4.35, 1.78, 0.42, 0.34, "right", PALETTE["blue"])
+    add_flow_box(ctx4, 4.86, 1.18, 3.60, 1.55, "Mạng 1D-CNN", "Trượt bộ lọc trên vector 13 chiều\nChia sẻ trọng số, ít tham số", PALETTE["blue"], PALETTE["bg_blue"], font_size=12.5)
+    add_arrow(ctx4, 8.56, 1.78, 0.42, 0.34, "right", PALETTE["blue"])
+    add_flow_box(ctx4, 9.08, 1.18, 3.60, 1.55, "INT8 & ONNX Runtime", "Nén trọng số fp32 -> uint8\nSuy luận đơn luồng (intra_op=1)", PALETTE["green"], PALETTE["bg_green"], font_size=12.5)
+
     add_styled_table(
-        ctx4, 5.65, 1.18, 7.03, 4.10,
-        ["Nghiên cứu", "Nền tảng triển khai", "Mô hình & Dữ liệu", "Kết quả nêu trong bài"],
+        ctx4, SAFE_X0, 3.05, SAFE_W, 3.60,
+        ["Nghiên cứu", "Nền tảng phần cứng", "Mô hình & Dữ liệu", "Kết quả / Định vị"],
         [
-            ["[3] Qazi (2022)", "Không nêu thiết bị biên", "1D-CNN, 4 tấn công (CIC-IDS2017)", "Accuracy 98,96%"],
+            ["[3] Qazi (2022)", "Chưa nêu phần cứng biên", "1D-CNN, 4 tấn công (CIC-IDS2017)", "Accuracy 98,96%"],
             ["[4] Im & Lee (2025)", "Vi điều khiển nRF52840", "CNN nhỏ, mạng CAN ô tô", "20,44 KB flash, 26,44 KB RAM"],
-            ["[5] Realguard (2022)", "Raspberry Pi gateway", "DNN, 10 tấn công IoT", "Acc 99,57%, 10.600 gói/s"],
-            ["EdgeGuard (Đề tài)", "Laptop CPU (không GPU)", "1D-CNN INT8, quét cổng TCP (-sS/-sT)", "Holdout 98,50%; 7.868 B; 20-52 µs"],
+            ["[5] Realguard (2022)", "Raspberry Pi làm gateway", "DNN, 10 tấn công IoT", "Acc 99,57%, 10.600 gói/s"],
+            ["EdgeGuard (Đề tài này)", "Laptop cá nhân (CPU)", "1D-CNN INT8, quét cổng TCP (-sS/-sT)", "Holdout 98,50% | 7.868 B | 20-52 µs"],
         ],
-        col_widths=[1.62, 1.80, 1.93, 1.68], font_size=11.0,
-    )
-    add_card(
-        ctx4, 5.65, 5.45, 7.03, 1.28,
-        "Điểm khác biệt của EdgeGuard NIDS",
-        [
-            ("Chuyển vị trí phòng vệ", "Đặt mô hình từ gateway xuống trực tiếp laptop nạn nhân, đo tài nguyên khi chạy chung tác vụ."),
-        ],
-        fill=PALETTE["bg_blue"], border=PALETTE["blue"], font_size=12.8,
+        col_widths=[2.45, 2.85, 3.45, 3.28], font_size=12.0, head_size=12.5,
     )
     set_speaker_notes(
         s4,
-        "Kế thừa 1D-CNN từ Qazi và hướng triển khai gọn nhẹ của Realguard, nhóm dịch chuyển điểm suy luận "
-        "từ gateway xuống trực tiếp máy cá nhân cần bảo vệ.",
+        "[1:30 - 2:10 | Cẩm] Dựa trên phân tích luồng 5-tuple và 1D-CNN, nhóm áp dụng lượng tử hóa INT8 trên ONNX Runtime "
+        "để đưa phòng vệ từ gateway (như Realguard) xuống trực tiếp laptop của người dùng.",
     )
     register_slide(ctx4)
 
-    # --- Slide 05: 3.1 Kiến Trúc Tổng Thể 5 Tầng ---
+    # --- Slide 05: 3.1 Kiến Trúc Hệ Thống 5 Tầng (Native Diagram) ---
     s5 = prs.slides.add_slide(layout_inner)
     ctx5 = SlideContext(s5, 5, [])
-    add_slide_title(ctx5, "3.1 Kiến trúc 5 tầng theo vòng lặp nhúng", "Thanh | 45s")
-    set_footer(s5, "Nguồn: docs/edge-nids-architecture.md & Hình 3.1", slide_num=5)
-    add_card(
-        ctx5, SAFE_X0, 1.18, 4.95, 5.58,
-        "Cảm biến -> Xử lý -> Chấp hành (Local-First)",
+    add_slide_title(ctx5, "3.1 Kiến trúc 5 tầng theo vòng lặp nhúng", "Dữ liệu đi một chiều, giới hạn bộ nhớ cố định ở mọi tầng")
+    set_footer(s5, "Nguồn: docs/edge-nids-architecture.md", slide_num=5)
+
+    layers = [
+        ("Tầng 1: Cảm biến", "Card Wi-Fi / Ethernet\ncó sẵn trên laptop\n(0 VNĐ phần cứng)", PALETTE["navy"], PALETTE["bg_card"]),
+        ("Tầng 2: Thu nhận", "Scapy AsyncSniffer\nLọc nhân tcp or udp\nHàng đợi 1.000 gói", PALETTE["blue"], PALETTE["bg_blue"]),
+        ("Tầng 3: Đặc trưng", "Bảng luồng 5-tuple\n15 -> 13 đặc trưng\nChuẩn hóa log1p", PALETTE["blue"], PALETTE["bg_card"]),
+        ("Tầng 4: AI Biên", "1D-CNN INT8\nONNX Runtime CPU\n1 luồng, batch 1", PALETTE["green"], PALETTE["bg_green"]),
+        ("Tầng 5: Chấp hành", "Gom ≥ 3 luồng / 3s\nTray PySide6 & chặn IP\n(Whitelist Gateway)", PALETTE["amber"], PALETTE["bg_amber"]),
+    ]
+    bw, gap_w, arr_w = 2.10, 0.08, 0.22
+    cur_x = SAFE_X0
+    for idx_l, (lh, lb, lc, lfill) in enumerate(layers):
+        add_flow_box(ctx5, cur_x, 1.45, bw, 3.05, lh, lb, hdr_bg=lc, fill=lfill, font_size=12.5)
+        cur_x += bw
+        if idx_l < len(layers) - 1:
+            add_arrow(ctx5, cur_x + gap_w / 2.0, 2.80, arr_w, 0.34, "right", PALETTE["navy"])
+            cur_x += gap_w + arr_w
+
+    add_panel(
+        ctx5, SAFE_X0, 4.82, SAFE_W, 1.85,
+        "Nguyên tắc thiết kế chung sống",
         [
-            ("Tầng 1 - Cảm biến", "Card mạng Wi-Fi / Ethernet sẵn có trên laptop (chi phí 0 VNĐ)."),
-            ("Tầng 2 - Thu nhận", "Scapy AsyncSniffer (lọc nhân 'tcp or udp'), hàng đợi vòng 1.000 gói."),
-            ("Tầng 3 - Trích đặc trưng", "Gom luồng 5-tuple, tính 15 đặc trưng, lọc 13 chiều & chuẩn hóa log1p(x)."),
-            ("Tầng 4 - Suy luận AI biên", "Mô hình 1D-CNN INT8 chạy đơn luồng trên ONNX Runtime CPU."),
-            ("Tầng 5 - Quyết định & Chấp hành", "P ≥ 0,70 (≥ 3 luồng / 3 s), Tray PySide6 & FirewallBlocker (--live-firewall)."),
+            ("Không tràn RAM", "Hàng đợi đầy bỏ gói cũ nhất (Drop-Oldest); nhật ký tối đa 500 dòng"),
+            ("Không tự cắt mạng", "Whitelist IP máy, Gateway, DNS; chỉ chặn khi bật --live-firewall"),
         ],
-        fill=PALETTE["bg_card"], border=PALETTE["navy"], font_size=12.4,
-    )
-    add_image_fit(
-        ctx5, fig_dir / "report_architecture.png", 5.82, 1.18, 6.86, 5.58,
-        caption="Hình 3.1: Kiến trúc 5 tầng dữ liệu một chiều trên thiết bị biên",
+        fill=PALETTE["bg_card"], accent=PALETTE["navy"], font_size=13.5, space_after=6.0,
     )
     set_speaker_notes(
         s5,
-        "Hệ thống gồm 5 tầng dữ liệu đi một chiều: từ cảm biến card mạng qua tầng thu nhận giới hạn bộ nhớ, "
-        "trích đặc trưng, suy luận INT8 và tầng quyết định chấp hành cảnh báo hoặc chặn IP.",
+        "[2:10 - 2:55 | Thanh] Dữ liệu đi qua 5 tầng tuần tự: Cảm biến Wi-Fi, Thu nhận với hàng đợi vòng 1.000 gói, "
+        "Trích đặc trưng log1p, Suy luận 1D-CNN INT8 đơn luồng và Quyết định cảnh báo/chặn IP.",
     )
     register_slide(ctx5)
 
     # --- Slide 06: 3.2 Thiết Kế Phần Cứng & Đường Đi Gói Tin ---
     s6 = prs.slides.add_slide(layout_inner)
     ctx6 = SlideContext(s6, 6, [])
-    add_slide_title(ctx6, "3.2 Phần cứng mục tiêu & Đường đi gói tin", "Thanh | 45s")
-    set_footer(s6, "Nguồn: docs/academic/4-bao-cao-do-an.md (Bảng 3.2 & Hình 3.2)", slide_num=6)
+    add_slide_title(ctx6, "3.2 Phần cứng mục tiêu & Đường đi gói tin", "Thực nghiệm trên 2 kiến trúc laptop cá nhân (x86_64 và ARM64)")
+    set_footer(s6, "Nguồn: docs/academic/4-bao-cao-do-an.md (Bảng 3.2)", slide_num=6)
+
     add_styled_table(
-        ctx6, SAFE_X0, 1.15, SAFE_W, 2.05,
-        ["Thành phần", "Máy 1 (Bùi Thị Mỷ Cẩm - x86_64)", "Máy 2 (Đặng Chí Thanh - ARM64)"],
+        ctx6, SAFE_X0, 1.25, SAFE_W, 2.25,
+        ["Thành phần", "Máy 1 (Cẩm - Windows x86_64)", "Máy 2 (Thanh - macOS ARM64)"],
         [
-            ["Thiết bị & CPU", "Lenovo 83LK | Core i5-12450HX (8 nhân/12 luồng)", "MacBook Pro 18,3 | Apple M1 Pro (8 nhân)"],
-            ["Cache & RAM", "L1d 32-48 KB/nhân, L2 7 MB, L3 12 MB | RAM 15,7 GB", "L1d 64-128 KB/nhân, L2 4-24 MB | RAM 16 GB"],
-            ["Cảm biến & OS", "Intel Wi-Fi 6 AX203 | Windows 11 + Npcap", "Wi-Fi 6 (en0) | macOS 26.4.1 + BPF"],
+            ["Laptop & CPU", "Lenovo 83LK | i5-12450HX (8C/12T)", "MacBook Pro 18,3 | Apple M1 Pro (8C)"],
+            ["Cache L1d & RAM", "L1d 32-48 KB | L2 7 MB, L3 12 MB | 15,7 GB", "L1d 64-128 KB | L2 4-24 MB | 16 GB"],
+            ["Wi-Fi & Driver", "Intel AX203 | Windows 11 + Npcap", "Wi-Fi 6 (en0) | macOS 26.4.1 + BPF"],
         ],
-        col_widths=[1.85, 5.10, 5.08], font_size=11.0, head_size=11.5,
+        col_widths=[2.10, 4.96, 4.97], font_size=12.0, head_size=12.5,
     )
-    add_image_fit(
-        ctx6, fig_dir / "report_hardware_path.png", SAFE_X0, 3.30, 8.15, 3.50,
-        caption="Hình 3.2: Đường đi gói tin từ sóng Wi-Fi qua Npcap/BPF vào hàng đợi vòng",
-    )
-    add_card(
-        ctx6, 8.98, 3.30, 3.70, 3.45,
-        "Tối ưu cấp phần cứng",
-        [
-            ("Trọng số lọt L1 Cache", "INT8 chỉ 7.868 B, nhỏ hơn L1d (32-48 KB ở M1; 64-128 KB ở M2)."),
-            ("Lọc nhân sớm", "BPF loại gói nhiễu ở kernel trước khi sao chép lên Python."),
-            ("Chi phí bổ sung", "0 VNĐ (không GPU/NPU/bo mạch rời)."),
-        ],
-        fill=PALETTE["bg_blue"], border=PALETTE["blue"], font_size=12.4,
+
+    hw_steps = [
+        ("Sóng Wi-Fi", "Gói tin LAN\ncùng mạng con", PALETTE["slate"]),
+        ("Card Wi-Fi", "AX203 / en0\n(Cảm biến)", PALETTE["navy"]),
+        ("Nhân OS", "Npcap / BPF\nLọc tcp or udp", PALETTE["blue"]),
+        ("Tiến trình App", "Ring Buffer\nNhịp xử lý 50 ms", PALETTE["blue"]),
+        ("CPU & L1 Cache", "Trọng số 7,9 KB\nLọt gọn L1d", PALETTE["green"]),
+    ]
+    cur_x = SAFE_X0
+    for idx_h, (hh, hb, hc) in enumerate(hw_steps):
+        add_flow_box(ctx6, cur_x, 3.85, 2.10, 1.85, hh, hb, hdr_bg=hc, fill=PALETTE["bg_card"], font_size=12.0)
+        cur_x += 2.10
+        if idx_h < len(hw_steps) - 1:
+            add_arrow(ctx6, cur_x + 0.04, 4.62, 0.22, 0.32, "right", PALETTE["navy"])
+            cur_x += 0.30
+
+    add_panel(
+        ctx6, SAFE_X0, 5.90, SAFE_W, 0.85,
+        "Chi phí phần cứng ngoài: 0 VNĐ - trọng số INT8 (7.868 B) nằm gọn trong L1d của cả 2 máy.",
+        [], fill=PALETTE["bg_blue"], accent=PALETTE["blue"], title_size=13.0,
     )
     set_speaker_notes(
         s6,
-        "Nhóm đo đạc trên 2 kiến trúc laptop thật: Windows x86_64 dùng Npcap và macOS ARM64 dùng BPF. "
-        "Toàn bộ trọng số INT8 dưới 8 KB nên nằm gọn trong L1 Data Cache.",
+        "[2:55 - 3:40 | Thanh] Nhóm đo trên hai laptop thật. Bộ lọc BPF loại gói nhiễu ngay tại nhân hệ điều hành; "
+        "trọng số INT8 chưa tới 8 KB nên nằm gọn trong L1 Data Cache.",
     )
     register_slide(ctx6)
 
-    # --- Slide 07: 3.3 Pipeline Phần Mềm & Triệt Tiêu Báo Nhầm ---
+    # --- Slide 07: 3.3 Chuỗi Xử Lý Luồng & Triệt Tiêu Báo Nhầm ---
     s7 = prs.slides.add_slide(layout_inner)
     ctx7 = SlideContext(s7, 7, [])
-    add_slide_title(ctx7, "3.3 Chuỗi xử lý luồng & Giải pháp triệt tiêu báo nhầm", "Thanh | 45s")
+    add_slide_title(ctx7, "3.3 Chuỗi xử lý luồng & Giải pháp triệt tiêu báo nhầm")
     set_footer(s7, "Nguồn: reports/flow_classification_e2e.json & flow_classification_e2e_before_fix.json", slide_num=7)
+
+    dec_steps = [
+        ("1. Đợi kết thúc luồng", "Chỉ phân loại khi thấy FIN/RST hoặc rảnh > 3 giây", PALETTE["navy"]),
+        ("2. Suy luận 1D-CNN", "Tính P(PortScan) trên vector 13 chiều (ngưỡng ≥ 0,70)", PALETTE["blue"]),
+        ("3. Lọc hướng kết nối", "Chỉ xét luồng khởi tạo từ IP ngoài; bỏ qua outbound", PALETTE["blue"]),
+        ("4. Gom cảnh báo", "Đủ ≥ 3 luồng khác nhau trong 3 s -> Bật INTRUSION ALERT", PALETTE["green"]),
+    ]
+    cur_y = 1.25
+    for idx_d, (dh, db, dc) in enumerate(dec_steps):
+        add_flow_box(ctx7, SAFE_X0, cur_y, 4.85, 1.10, dh, db, hdr_bg=dc, fill=PALETTE["bg_card"], font_size=12.0)
+        cur_y += 1.10
+        if idx_d < len(dec_steps) - 1:
+            add_arrow(ctx7, 2.85, cur_y + 0.04, 0.36, 0.22, "down", PALETTE["navy"])
+            cur_y += 0.30
+
     add_image_fit(
-        ctx7, fig_dir / "report_flow_decision.png", SAFE_X0, 1.15, 5.75, 4.15,
-        caption="Lưu đồ phân loại khi kết thúc luồng (FIN/RST/Timeout)",
+        ctx7, fig_dir / "report_false_alerts.png", 5.75, 1.22, 6.93, 3.75,
+        caption="Báo nhầm giảm từ 60/70 lần chạy xuống 0/35 cấu hình bình thường",
     )
-    add_image_fit(
-        ctx7, fig_dir / "report_false_alerts.png", 6.65, 1.15, 6.03, 4.15,
-        caption="Tỷ lệ chạy gây báo nhầm trước và sau khi sửa thời điểm phân loại",
-    )
-    add_card(
-        ctx7, SAFE_X0, 5.42, 5.75, 1.38,
-        "Nguyên nhân báo nhầm ở bản cũ",
-        [("Phân loại luồng dở dang", "Kết nối HTTPS mở sẵn mới bắt tay 3 gói giống nmap -sT (gây 60/70 lần báo nhầm).")],
-        fill=PALETTE["bg_amber"], border=PALETTE["amber"], font_size=11.8, title_size=13.8,
-    )
-    add_card(
-        ctx7, 6.65, 5.42, 6.03, 1.38,
-        "Kết quả sau khi sửa (chỉ xét luồng kết thúc từ IP ngoài)",
-        [("Triệt tiêu 100% báo nhầm", "0/35 cấu hình bình thường báo nhầm; bắt 10/10 đợt quét trong ≤ 0,065 s (ở RTT ≤ 5 ms).")],
-        fill=PALETTE["bg_green"], border=PALETTE["green"], font_size=11.8, title_size=13.8,
+    add_panel(
+        ctx7, 5.75, 5.12, 6.93, 1.60,
+        "Bài học sửa lỗi thực tế",
+        [
+            ("Trước sửa", "Phân loại dở dang -> kết nối HTTPS mở sẵn báo nhầm 60/70 lần"),
+            ("Sau sửa", "Đợi FIN/RST + IP ngoài -> 0/35 báo nhầm; bắt 10/10 quét ≤ 0,065 s (RTT ≤ 5 ms)"),
+        ],
+        fill=PALETTE["bg_green"], accent=PALETTE["green"], font_size=11.8, space_after=4.0,
     )
     set_speaker_notes(
         s7,
-        "Khi kiểm thử cả chuỗi xử lý, nhóm phát hiện kết nối trình duyệt mở sẵn từng gây 60/70 lần báo nhầm. "
-        "Chuyển sang phân loại khi luồng kết thúc và chỉ tính luồng từ ngoài đã đưa báo nhầm về 0/35.",
+        "[3:40 - 4:25 | Thanh] Phiên bản cũ phân loại luồng dở dang nên trình duyệt mở sẵn kết nối HTTPS bị nhận nhầm thành nmap -sT. "
+        "Đợi luồng kết thúc và lọc luồng outbound đã đưa báo nhầm về 0/35.",
     )
     register_slide(ctx7)
 
     # --- Slide 08: 3.4 Mô Hình 1D-CNN & Nghịch Lý Tối Ưu INT8 ---
     s8 = prs.slides.add_slide(layout_inner)
     ctx8 = SlideContext(s8, 8, [])
-    add_slide_title(ctx8, "3.4 Mô hình 1D-CNN & Nghịch lý tối ưu INT8", "Cẩm | 50s")
+    add_slide_title(ctx8, "3.4 Mô hình 1D-CNN & Nghịch lý tối ưu INT8")
     set_footer(s8, "Nguồn: reports/phase04_int8_quantization.json & phase03_feature_set_comparison.json", slide_num=8)
     add_styled_table(
-        ctx8, SAFE_X0, 1.18, 5.85, 2.35,
-        ["Lớp mạng (13 đầu vào)", "Đầu ra", "Tham số", "Phép nhân cộng"],
+        ctx8, SAFE_X0, 1.22, 5.75, 2.35,
+        ["Lớp mạng (13 đặc trưng)", "Đầu ra", "Tham số", "MACs"],
         [
             ["Conv1d(1 -> 16, k=3)", "16 x 13", "64", "624"],
             ["Conv1d(16 -> 16, k=3)", "16 x 13", "784", "9.984"],
             ["Linear(208 -> 32 -> 2)", "32 -> 2", "6.754", "6.720"],
             ["Tổng toàn mô hình", "-", "7.602", "17.328"],
         ],
-        col_widths=[2.22, 0.98, 1.07, 1.58], right_align_cols=[2, 3], font_size=11.0, head_size=11.2,
+        col_widths=[2.35, 1.05, 1.15, 1.20], right_align_cols=[2, 3], font_size=11.5, head_size=12.0,
     )
-    add_card(
-        ctx8, SAFE_X0, 3.68, 5.85, 3.08,
-        "Vì sao INT8 động nhỏ hơn 3,86x nhưng chậm hơn 1,7 - 1,9x?",
+    add_panel(
+        ctx8, SAFE_X0, 3.75, 5.75, 2.95,
+        "INT8 nhỏ hơn 3,86x nhưng chậm hơn 1,7 - 1,9x",
         [
-            ("Loại bỏ 2 cột cờ SYN/ACK", "CIC-IDS2017 ghi SYN = 0 ở mọi luồng quét; giữ lại làm giảm F1 khi gặp nmap thật."),
-            ("Nén trọng số đạt chuẩn", "30.408 B -> 7.868 B (3,86x); tệp ONNX 31,66 -> 15,61 KB; đồng thuận nhãn 99,971%."),
-            ("Chi phí đồ thị động", "Dynamic INT8 tăng từ 11 lên 33 nút (DynamicQuantizeLinear, Cast, Mul) nên chậm hơn FP32 trên mô hình siêu nhỏ."),
+            ("Lọc 13 đặc trưng", "Bỏ SYN/ACK vì CIC-IDS2017 ghi SYN=0 ở mọi luồng quét"),
+            ("Nén đạt chuẩn", "Trọng số 30,4 KB -> 7,87 KB (3,86x); file ONNX 31,66 -> 15,61 KB"),
+            ("Chi phí đồ thị động", "Dynamic INT8 thêm 22 nút runtime nên chậm hơn FP32 trên mạng nhỏ"),
         ],
-        fill=PALETTE["bg_amber"], border=PALETTE["amber"], font_size=11.8, title_size=14.2,
+        fill=PALETTE["bg_amber"], accent=PALETTE["amber"], font_size=12.5, space_after=6.0,
     )
     add_image_fit(
-        ctx8, fig_dir / "report_model_size.png", 6.72, 1.25, 5.96, 5.45,
-        caption="So sánh dung lượng tệp ONNX và độ trễ 3 phương án lượng tử hóa",
+        ctx8, fig_dir / "report_model_size.png", 6.62, 1.22, 6.06, 2.95,
+        caption="Dung lượng ONNX và độ trễ 3 phương án lượng tử hóa",
+    )
+    add_panel(
+        ctx8, 6.62, 4.35, 6.06, 2.35,
+        "Đối chứng cấu trúc đồ thị ONNX & Đồng thuận",
+        [
+            ("Số nút đồ thị", "FP32: 11 nút  ->  Dynamic INT8: 33 nút (+22 nút scale động)"),
+            ("Độ đồng thuận nhãn", "99,971% trên Holdout & tập mở rộng 108.611 luồng"),
+        ],
+        fill=PALETTE["bg_blue"], accent=PALETTE["blue"], font_size=12.5, space_after=6.0,
     )
     set_speaker_notes(
         s8,
-        "Đây là bài học nhúng quan trọng: với mô hình chỉ 17 nghìn phép nhân cộng, lượng tử hóa động nén trọng số 3,86 lần "
+        "[4:25 - 5:15 | Cẩm] Với mô hình chỉ 17 nghìn phép nhân cộng, lượng tử hóa động nén trọng số 3,86 lần "
         "nhưng thêm 22 nút tính scale lúc chạy nên chậm hơn FP32 khoảng 1,7 đến 1,9 lần.",
     )
     register_slide(ctx8)
@@ -335,30 +357,35 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     # --- Slide 09: 4.1 Độ Chính Xác & Kiểm Định Tập Mở Rộng ---
     s9 = prs.slides.add_slide(layout_inner)
     ctx9 = SlideContext(s9, 9, [])
-    add_slide_title(ctx9, "4.1 Độ chính xác Holdout & 108.611 luồng (argmax)", "Cẩm | 40s")
-    set_footer(s9, "Nguồn: reports/phase07_extended_evaluation.json (argmax & ngưỡng 0,70)", slide_num=9)
+    add_slide_title(ctx9, "4.1 Độ chính xác Holdout & 108.611 luồng mở rộng")
+    set_footer(s9, "Nguồn: reports/phase07_extended_evaluation.json", slide_num=9)
     add_styled_table(
-        ctx9, SAFE_X0, 1.15, SAFE_W, 2.25,
+        ctx9, SAFE_X0, 1.18, SAFE_W, 2.02,
         ["Mô hình (luật argmax)", "Holdout Acc (400)", "Recall mở rộng (922)", "Báo nhầm (107.689)", "F1 mở rộng"],
         [
             ["1D-CNN FP32", "98,50% [96,77; 99,31]", "98,70% [97,74; 99,25]", "1,03% [0,97; 1,10]", "0,6180"],
-            ["1D-CNN INT8 (ngưỡng 0,70: FPR 0,85%)", "98,50% [96,77; 99,31]", "98,70% [97,74; 99,25]", "1,03% [0,98; 1,10]", "0,6178"],
+            ["1D-CNN INT8", "98,50% [96,77; 99,31]", "98,70% [97,74; 99,25]", "1,03% [0,98; 1,10]", "0,6178"],
             ["Cây quyết định (depth=3)", "97,75% [95,78; 98,81]", "97,29% [96,03; 98,16]", "3,45% [3,34; 3,56]", "0,3245"],
             ["Ngưỡng 1 đặc trưng", "91,00% [87,79; 93,43]", "94,25% [92,56; 95,58]", "10,05% [9,87; 10,23]", "0,1378"],
         ],
-        col_widths=[3.15, 2.25, 2.25, 2.68, 1.70], right_align_cols=[1, 2, 3, 4], font_size=10.6,
+        col_widths=[2.75, 2.38, 2.38, 2.79, 1.73], right_align_cols=[1, 2, 3, 4], font_size=11.0,
+    )
+    add_panel(
+        ctx9, SAFE_X0, 3.26, SAFE_W, 0.42,
+        "Ngưỡng triển khai P ≥ 0,70: INT8 giảm báo nhầm còn 0,85% & gom ≥ 3 luồng/3s (tỉ lệ nền 117:1).",
+        [], fill=PALETTE["bg_green"], accent=PALETTE["green"], title_color=PALETTE["green"], title_size=11.5, animate=False,
     )
     add_image_fit(
-        ctx9, fig_dir / "phase03_training_and_confusion.png", SAFE_X0, 3.52, 6.25, 3.25,
+        ctx9, fig_dir / "phase03_training_and_confusion.png", SAFE_X0, 3.78, 6.25, 3.00,
         caption="Loss huấn luyện 150 epoch & Ma trận nhầm lẫn Holdout (400 mẫu)",
     )
     add_image_fit(
-        ctx9, fig_dir / "phase07_extended_accuracy_ci.png", 7.10, 3.52, 5.58, 3.25,
-        caption="Wilson 95% CI trên 108.611 luồng (báo nhầm giảm 3,3x vs Tree)",
+        ctx9, fig_dir / "phase07_extended_accuracy_ci.png", 7.10, 3.78, 5.58, 3.00,
+        caption="Wilson 95% CI trên 108.611 luồng (báo nhầm giảm 3,3x vs Cây quyết định)",
     )
     set_speaker_notes(
         s9,
-        "INT8 chỉ giảm 0,02 điểm phần trăm F1 trên 108.611 luồng (Holdout không đổi) và giảm báo nhầm 3,3 lần so với cây quyết định. "
-        "Ở ngưỡng triển khai 0,70, báo nhầm giảm tiếp còn 0,85%; hệ thống gom ≥ 3 luồng/3 giây do mất cân bằng 117:1.",
+        "[5:15 - 5:55 | Cẩm] INT8 giữ nguyên Holdout 98,50%, F1 mở rộng chỉ giảm 0,02 điểm phần trăm và ít báo nhầm hơn Cây quyết định 3,3 lần. "
+        "Ở ngưỡng triển khai 0,70 báo nhầm giảm còn 0,85%.",
     )
     register_slide(ctx9)

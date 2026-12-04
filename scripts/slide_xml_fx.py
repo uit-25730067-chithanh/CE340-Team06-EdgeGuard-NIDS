@@ -39,7 +39,7 @@ def _build_timing_xml(shape_ids: Sequence[int]) -> etree._Element:
     bld_xml = []
     node_id = 4
     for idx, spid in enumerate(shape_ids):
-        delay = idx * 180
+        delay = idx * 90
         node_type = "withEffect" if idx == 0 else "afterEffect"
         children_xml.append(
             f'<p:par><p:cTn id="{node_id}" fill="hold">'
@@ -52,7 +52,7 @@ def _build_timing_xml(shape_ids: Sequence[int]) -> etree._Element:
             f'<p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl>'
             f'<p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr>'
             f'<p:to><p:strVal val="visible"/></p:to></p:set>'
-            f'<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="{node_id+3}" dur="400"/>'
+            f'<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="{node_id+3}" dur="260"/>'
             f'<p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl></p:cBhvr></p:animEffect>'
             f'</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>'
         )
@@ -170,7 +170,8 @@ def verify_pptx(pptx_path: Path, expected_slides: int = 18) -> List[str]:
                     errors.append(
                         f"Slide {idx}: out-of-bounds box ({x:.2f},{y:.2f},{w:.2f}x{h:.2f}) '{full_txt[:25]}'"
                     )
-                boxes.append((x, y, x + w, y + h, full_txt[:25] or sp.tag.split("}")[-1]))
+                if sp_name != "ce340_accent_bar":
+                    boxes.append((x, y, x + w, y + h, full_txt[:25] or sp.tag.split("}")[-1]))
 
             for i in range(len(boxes)):
                 x1, y1, r1, b1, l1 = boxes[i]
