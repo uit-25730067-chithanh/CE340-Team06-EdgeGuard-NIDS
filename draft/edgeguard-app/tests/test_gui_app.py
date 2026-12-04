@@ -269,6 +269,7 @@ def test_blocked_ips_view_history_and_unblock():
     settings.hide()
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows cannot send SIGINT to a child process (Popen.send_signal accepts only SIGTERM, CTRL_C_EVENT, CTRL_BREAK_EVENT)")
 def test_gui_exits_cleanly_on_sigint():
     """Verify Ctrl+C (SIGINT) terminates main.py --gui cleanly with exit code 0."""
     import signal, subprocess
