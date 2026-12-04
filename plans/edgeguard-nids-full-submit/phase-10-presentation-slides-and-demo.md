@@ -47,7 +47,7 @@ Theo quy chuẩn ThS. Phan Đình Duy nêu ở buổi 3 (`plans/edgeguard-nids-a
 ```text
 draft/edgeguard-app/
 ├── slides/
-│   └── README.md                        # Hướng dẫn sinh bộ slide (python-pptx điền biểu mẫu giảng viên, xuất docs/CE340_Slide_bao_cao.pptx)
+│   └── README.md                        # Hướng dẫn sinh bộ slide (python-pptx điền biểu mẫu giảng viên, xuất draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx)
 └── reports/
     ├── demo_script_5min.md              # Kịch bản chi tiết video demo 5 phút
     └── video/                           # Thư mục lưu video demo nghiệm thu
@@ -59,7 +59,7 @@ draft/edgeguard-app/
 ## 4. CÁC BƯỚC TRIỂN KHAI & COMMAND LINE (IMPLEMENTATION STEPS)
 
 ### Bước 1: Điền Biểu Mẫu Slide Của Giảng Viên (python-pptx)
-Dùng `python-pptx` điền biểu mẫu `docs/templates/5_mau_slide_bao_cao.pptx` từ nguồn `docs/academic/5-slide-bao-cao.md` theo kiến trúc `plans/20261204-presentation-slides-architecture/plan.md`, xuất `docs/CE340_Slide_bao_cao.pptx`. Script sinh slide đã hoàn thiện tại `scripts/generate_slides_pptx.py` (kèm 4 module phụ trợ và `tests/test_slides_pptx.py`); hướng PptxGenJS ghi trước đây không được triển khai.
+Dùng `python-pptx` điền biểu mẫu `docs/templates/5_mau_slide_bao_cao.pptx` từ nguồn `docs/academic/5-slide-bao-cao.md` theo kiến trúc `plans/20261204-presentation-slides-architecture/plan.md`, xuất `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx`. Script sinh slide đã hoàn thiện tại `scripts/generate_slides_pptx.py` (kèm 4 module phụ trợ và `tests/test_slides_pptx.py`); hướng PptxGenJS ghi trước đây không được triển khai.
 
 ### Bước 2: Soạn Thảo Kịch Bản Video Demo Chia Đôi Màn Hình
 Kiểm tra kịch bản demo tại `draft/edgeguard-app/reports/demo_script_5min.md`:
@@ -81,7 +81,7 @@ head -n 25 draft/edgeguard-app/reports/demo_script_5min.md 2>/dev/null || echo "
 
 ### B. Phân hệ Bộ Slide Thuyết trình 16:9 (Bùi Thị Mỷ Cẩm & Đặng Chí Thanh - 50% - Hoàn thiện bản PPTX ✅)
 - [x] Lập dàn ý chi tiết bộ slide thuyết trình bảo vệ đồ án CE340 (`plans/20261204-presentation-slides-architecture/plan.md`, chốt 10 phút báo cáo: `15` slide chính + `3` Phụ lục Q&A).
-- [x] Biên soạn SSOT Markdown (`docs/academic/5-slide-bao-cao.md`) và script `scripts/generate_slides_pptx.py` (kèm OpenXML transition + entrance animations) xuất `docs/CE340_Slide_bao_cao.pptx`.
+- [x] Biên soạn SSOT Markdown (`docs/academic/5-slide-bao-cao.md`) và script `scripts/generate_slides_pptx.py` (kèm OpenXML transition + entrance animations) xuất `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx`.
 - [x] Nhúng bảng đối chứng benchmark (`FP32` vs `INT8`), biểu đồ ablation, ảnh chụp thực địa và poster + hyperlink Video Demo tại Slide 12.
 
 ---
