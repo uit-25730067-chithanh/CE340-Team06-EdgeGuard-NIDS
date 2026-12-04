@@ -3,7 +3,7 @@
 - **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340.G12.LT.TTNT), GVHD ThS. Phan Đình Duy
 - **Nhóm:** Đặng Chí Thanh (25730067), Bùi Thị Mỷ Cẩm (25730013)
 - **Hạn:** hoàn tất mọi sản phẩm trước 08/12/2026; báo cáo trước lớp đợt 1 ngày 09/12/2026
-- **Lập ngày:** 01/12/2026, cập nhật 04/12/2026. **Trạng thái:** đang thực hiện; bản nháp Markdown của báo cáo đã hợp nhất (PR #43); kế hoạch & bộ slide 10 phút bản 1 đã xuất tại `docs/CE340_Slide_bao_cao.pptx` (PR #48).
+- **Lập ngày:** 01/12/2026, cập nhật 04/12/2026. **Trạng thái:** đang thực hiện; bản nháp Markdown của báo cáo đã hợp nhất (PR #43); kế hoạch & bộ slide 10 phút bản 1 đã xuất tại `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` (PR #48).
 - **Thay thế:** phân công, dung lượng, phân chương và tệp đầu ra của `plans/edgeguard-nids-full-submit/phase-09-academic-report-documentation.md` và `plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-03-final-thesis-report-uit.md` (khung chương khác biểu mẫu). Kế hoạch này theo đúng biểu mẫu của giảng viên, mức 30 - 70 trang và phân công Tuần 7 trong kế hoạch thực hiện đã nộp (`docs/academic/2-ke-hoach-thuc-hien.md`: Cẩm báo cáo Word và slide, Thanh benchmark và đóng gói); hai tệp trên và `plans/edgeguard-nids-full-submit/phase-10-presentation-slides-and-demo.md` đã được sửa theo.
 
 ---
@@ -97,14 +97,14 @@ Thời lượng theo quy chuẩn giảng viên nêu ở buổi 3 (`plans/edgegua
 
 - Bản nguồn Markdown `docs/academic/4-bao-cao-do-an.md`; script `scripts/generate_report_docx.py` điền vào biểu mẫu Word của giảng viên (giữ kiểu Heading, Caption, mục lục tự động), xuất `docs/CE340_Bao_cao_do_an.docx` (khớp `build_submit_package.py`), kiểm tra mọi dòng Markdown có trong file Word như script báo cáo tuần.
 - Hình: `draft/edgeguard-app/scripts/make_report_figures.py` sinh từ JSON vào `reports/figures/`.
-- Slide: điền vào biểu mẫu `.pptx` của giảng viên bằng `python-pptx` (thêm vào `draft/edgeguard-app/requirements-dev.txt`), xuất `docs/CE340_Slide_bao_cao.pptx`.
+- Slide: điền vào biểu mẫu `.pptx` của giảng viên bằng `python-pptx` (thêm vào `draft/edgeguard-app/requirements-dev.txt`), xuất `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx`.
 - Xuất PDF và tải lên Google Drive Nhóm 6: Cẩm thực hiện trên Microsoft Word, không chạy công cụ chuyển PDF tự động.
 
 ## 7. Lịch thực hiện
 
 - 01/12 (đã làm): thí nghiệm tăng cường RTT (PR #40); script hình và sơ đồ, bản nháp đủ 5 chương (PR #43).
 - 02/12 - 03/12: chốt số liệu của bản nháp sau khi PR #38 và PR #40 hợp nhất (sinh lại hình từ JSON trên nhánh chính); viết `scripts/generate_report_docx.py`, sinh Word bản 1.
-- 04/12: anh Thanh review phần sniffer, giao diện, đóng gói (thông số máy Mac đã bổ sung ngày 02/12); hoàn thiện kế hoạch 5 phase & sinh bộ slide bản 1 (`docs/academic/5-slide-bao-cao.md`, `scripts/generate_slides_pptx.py` -> `docs/CE340_Slide_bao_cao.pptx`, 15 slide chính + 3 phụ lục).
+- 04/12: anh Thanh review phần sniffer, giao diện, đóng gói (thông số máy Mac đã bổ sung ngày 02/12); hoàn thiện kế hoạch 5 phase & sinh bộ slide bản 1 (`docs/academic/5-slide-bao-cao.md`, `scripts/generate_slides_pptx.py` -> `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx`, 15 slide chính + 3 phụ lục).
 - 05/12: nộp báo cáo tuần 6; đã thử `nmap` thật qua Wi-Fi và `--live-firewall` trên macOS (bộ 15 ảnh chụp thật tiếng Anh `01..15` trong `docs/screenshots/`, đo RTT tới router `192.168.1.1` = 4,14 ms), đã có bản nháp video demo chưa lồng tiếng (`demo/Link_video_demo.txt`); bổ sung đo CPU khi bắt gói thật qua Npcap và hoàn thiện lồng tiếng video demo.
 - 06/12: Word và slide bản cuối, tập thuyết trình theo phân vai.
 - 07/12: Cẩm xuất PDF, kiểm tra; anh Thanh đóng gói hồ sơ nộp bài (Phase 11).
