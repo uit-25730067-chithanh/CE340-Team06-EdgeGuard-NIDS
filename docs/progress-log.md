@@ -12,6 +12,25 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 04/12/2026: PR #48 - Build 10-Minute Defense Slide Deck With Empirical Evidence and OOXML Animations
+* **Mã PR & Issue:** PR #48 (nhánh `feat/phase-10-presentation-slides`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Phase 10 - Bộ Slide Thuyết trình 16:9 chuẩn UIT (10 phút báo cáo + 5-10 phút Q&A)
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067) & Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013), Đặng Chí Thanh (MSSV: 25730067) & Gemini PR Code Reviewer
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Rà soát code mới nhất trên `main` cho thấy quy chuẩn thời lượng báo cáo đã thống nhất ở mức **10 phút báo cáo + 5-10 phút hỏi đáp** (thay cho bản nháp 15 phút / 22 slide trước đó).
+  - Lập kế hoạch 5 phase phân rã từng màn hình tại `plans/20261204-presentation-slides-architecture/` xoay quanh thông điệp "Laptop chính là thiết bị nhúng, card Wi-Fi là cảm biến, chi phí phần cứng 0 VNĐ", tích hợp các trang khung bắt buộc, ảnh chụp thật, biểu đồ 300 DPI và Slide 12 kẹp Video Demo gần cuối.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Biên soạn nguồn chân lý `docs/academic/5-slide-bao-cao.md` và bộ sinh `python-pptx` tách module (`scripts/slide_style.py`, `scripts/slide_xml_fx.py`, `scripts/slides_part_a.py`, `scripts/slides_part_b.py`, `scripts/generate_slides_pptx.py`) kế thừa biểu mẫu `docs/templates/5_mau_slide_bao_cao.pptx` kèm hiệu ứng chuyển trang `<p:transition>` và animation `<p:timing>` có `<p:bldLst>`.
+  - Kiểm toán đối chứng qua hai luồng phản biện độc lập: khắc phục việc `python-pptx` lược bỏ placeholder footer mặc định (thay bằng footer explicit kèm nguồn JSON trên Slides 02-18), sửa tràn chữ tiêu đề Slide 01 (`34pt/22pt` hai đoạn `<a:p>`), đồng bộ thứ tự 5 tầng với `report_architecture.png`, chuẩn hóa `137 luồng PortScan`, `3p35s`, đơn vị `µs`, mở rộng cột bảng Slides 08/16/18, tách 13 tài liệu tham khảo IEEE [1]-[13], và gắn hyperlink cho Slide 12 và Slide 15.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Kế hoạch & SSOT: `plans/20261204-presentation-slides-architecture/plan.md` (`phase-01`..`phase-05`), `docs/academic/5-slide-bao-cao.md`, `draft/edgeguard-app/slides/README.md`, `draft/edgeguard-app/requirements-dev.txt`.
+  - Công cụ & Slide đầu ra: `scripts/generate_slides_pptx.py`, `scripts/slide_style.py`, `scripts/slide_xml_fx.py`, `scripts/slides_part_a.py`, `scripts/slides_part_b.py`, `docs/CE340_Slide_bao_cao.pptx` (`4.33 MB`, 15 slide chính + 3 phụ lục Q&A).
+  - Kiểm thử & đồng bộ: `draft/edgeguard-app/tests/test_slides_pptx.py` (3 tests), `README.md`, `docs/progress-log.md`, `plans/20261201-cam-report-and-slides/plan.md`, `plans/edgeguard-nids-full-submit/phase-10-presentation-slides-and-demo.md`, `plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-04-presentation-slides-and-demo-video.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `python3 scripts/generate_slides_pptx.py` đạt `Verification PASSED: 18 slides clean` (0 overlap, 0 tràn lề, 0 em-dash, 0 raw LaTeX, 100% ảnh giữ nguyên tỷ lệ tự nhiên).
+  - `pytest draft/edgeguard-app/tests -rs` đạt `270 passed, 2 skipped, 1 xfailed` (273 mục); `verify_final.py` đạt `7/7` tầng PASSED (`5.54 MB` ZIP); `doc_scout.py --dry-run` đạt PASSED (0 cảnh báo).
+
 ### 🟢 Ngày 03/12/2026: PR #46 - Measure Battery Drain With and Without EdgeGuard on Machine 1
 * **Mã PR & Issue:** PR #46 (nhánh `feat/phase-07-cam-battery-drain`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phase 07, đo năng lượng (quyết định của nhóm ngày 02/12/2026 thay đại lượng thay thế là thời gian CPU)
