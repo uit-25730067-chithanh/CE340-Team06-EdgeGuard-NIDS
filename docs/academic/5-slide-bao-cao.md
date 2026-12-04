@@ -5,7 +5,7 @@
 - **Nhóm 6 (50% - 50%):** Đặng Chí Thanh (`25730067`) & Bùi Thị Mỷ Cẩm (`25730013`)
 - **Thời lượng báo cáo:** `10 phút` (`600 giây`: Thanh `265s` + lồng tiếng Video Demo `~70s`; Cẩm `265s`) + `5 - 10 phút` hỏi đáp
 - **Kịch bản lời thoại chi tiết:** [`draft/edgeguard-app/slides/script.md`](../../draft/edgeguard-app/slides/script.md)
-- **Tệp đích:** `docs/CE340_Slide_bao_cao.pptx` (16:9, `13.333 × 7.5 in`, phong cách khối vuông UIT sinh từ `docs/templates/5_mau_slide_bao_cao.pptx`)
+- **Tệp đích:** [`draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx`](../../draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx) (16:9, `13.333 × 7.5 in`, phong cách khối vuông UIT sinh từ `docs/templates/5_mau_slide_bao_cao.pptx`)
 
 ---
 
