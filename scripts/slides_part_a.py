@@ -73,8 +73,8 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
             _set_run_font(r, 14, bold=True, color=PALETTE["muted"])
     set_speaker_notes(
         s1,
-        "[0:00 - 0:20 | Cẩm & Thanh] Kính chào Thầy Phan Đình Duy và các bạn. Nhóm 6 xin trình bày đồ án CE340: "
-        "EdgeGuard NIDS, hệ thống AI biên phát hiện quét cổng mạng cục bộ ngay tại card mạng laptop.",
+        "[0:00 - 0:20 | Thanh] Em chào Thầy Duy và các bạn! Em là Chí Thanh, cùng bạn Bùi Thị Mỷ Cẩm đại diện Nhóm 6 "
+        "xin trình bày đồ án: EdgeGuard NIDS - hệ thống AI biên phát hiện quét cổng mạng cục bộ ngay tại card mạng laptop.",
     )
     register_slide(ctx1)
 
@@ -115,8 +115,9 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     set_speaker_notes(
         s2,
-        "[0:20 - 0:50 | Thanh] Nhóm gồm 2 thành viên chia đều 50%-50%. Điểm xuất phát là ở quán cà phê người dùng không thể "
-        "gắn Raspberry Pi vào router, nên chính laptop phải đóng vai trò hệ thống nhúng với chi phí 0 VNĐ.",
+        "[0:20 - 0:50 | Thanh] Nhóm tụi em chia đều 50-50 giữa phần hệ thống và phần mô hình AI. "
+        "Ý tưởng xuất phát từ thực tế đi quán cà phê không thể gắn mạch nhúng vào router, nên chính laptop phải là "
+        "thiết bị biên 0 đồng: dùng Wi-Fi thu gói, CPU chạy AI và chặn ngay trên máy. Bài gồm 5 phần như trên slide.",
     )
     register_slide(ctx2)
 
@@ -151,8 +152,9 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     add_stat_tile(ctx3, 9.86, 4.78, 2.82, 1.85, "< 1,0%", "Suy giảm INT8", "Nén trọng số 3 - 4 lần", PALETTE["navy"], PALETTE["bg_card"])
     set_speaker_notes(
         s3,
-        "[0:50 - 1:30 | Thanh] Khác thiết bị nhúng chuyên dụng, laptop phải chạy cùng trình duyệt và IDE. "
-        "Do đó 4 chỉ số ngân sách chung sống (< 2 ms, đề cương < 1,5 ms; ≤ 10 MB RAM lõi; < 1,5% CPU; nén 3-4x) là thước đo bắt buộc.",
+        "[0:50 - 1:30 | Thanh] Trên Wi-Fi công cộng thiếu cách ly, kẻ xấu chỉ mất vài giây để dò cổng mở. Tường lửa tĩnh "
+        "hay VPN không bắt được kiểu quét chuỗi cổng, còn đẩy dữ liệu lên mạng lại chậm và lộ dữ liệu riêng tư. "
+        "Nên nhóm đặt mục tiêu chạy ngoại tuyến 100%, cảnh báo dưới 3 giây và giữ 4 ngưỡng nhường tài nguyên cho công việc hằng ngày như 4 ô bên dưới.",
     )
     register_slide(ctx3)
 
@@ -181,8 +183,9 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     set_speaker_notes(
         s4,
-        "[1:30 - 2:10 | Cẩm] Dựa trên phân tích luồng 5-tuple và 1D-CNN, nhóm áp dụng lượng tử hóa INT8 trên ONNX Runtime "
-        "để đưa phòng vệ từ gateway (như Realguard) xuống trực tiếp laptop của người dùng.",
+        "[1:30 - 2:10 | Thanh] Nhìn vào 3 khối trên slide: hành vi quét cổng luôn tạo ra các luồng rất ngắn chỉ vài gói rồi ngắt. "
+        "Nhóm chọn mạng tích chập 1 chiều gọn nhẹ, nén sang 8-bit để suy luận một luồng ngay trên CPU. "
+        "So với 3 nghiên cứu trước thường đặt trên router hoặc vi điều khiển rời ở bảng dưới, nhóm đưa thẳng AI vào laptop cá nhân mà vẫn đạt độ chính xác 98,5%.",
     )
     register_slide(ctx4)
 
@@ -219,8 +222,9 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     set_speaker_notes(
         s5,
-        "[2:10 - 2:55 | Thanh] Dữ liệu đi qua 5 tầng tuần tự: Cảm biến Wi-Fi, Thu nhận với hàng đợi vòng 1.000 gói, "
-        "Trích đặc trưng log1p, Suy luận 1D-CNN INT8 đơn luồng và Quyết định cảnh báo/chặn IP.",
+        "[2:10 - 2:55 | Thanh] Như sơ đồ 5 tầng một chiều trên slide: gói tin đi từ card Wi-Fi có sẵn, qua bộ lọc ở nhân hệ điều hành, "
+        "rút gọn còn 13 đặc trưng, vào mô hình 8-bit rồi gom đủ ngưỡng mới bật cảnh báo hoặc chặn IP. "
+        "Để chạy êm khi người dùng làm việc hằng ngày, bộ đệm giữ giới hạn cố định, đầy thì tự bỏ gói cũ tránh tràn RAM và luôn bảo vệ sẵn IP máy, router.",
     )
     register_slide(ctx5)
 
@@ -263,8 +267,9 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     set_speaker_notes(
         s6,
-        "[2:55 - 3:40 | Thanh] Nhóm đo trên hai laptop thật. Bộ lọc BPF loại gói nhiễu ngay tại nhân hệ điều hành; "
-        "trọng số INT8 chưa tới 8 KB nên nằm gọn trong L1 Data Cache.",
+        "[2:55 - 3:40 | Thanh] Nhóm đo thực nghiệm trực tiếp trên 2 chiếc laptop phổ thông dùng Windows và MacBook như bảng cấu hình ở trên. "
+        "Theo chuỗi đường đi bên dưới, gói mạng nội bộ đi qua card Wi-Fi, được lọc bớt ở nhân hệ điều hành trước khi vào ứng dụng. "
+        "Vì toàn bộ trọng số sau nén chưa tới 8 KB nên nó nằm lọt trong bộ nhớ đệm L1 nhanh nhất của CPU cả hai máy, không tốn thêm phần cứng.",
     )
     register_slide(ctx6)
 
@@ -303,8 +308,10 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     set_speaker_notes(
         s7,
-        "[3:40 - 4:25 | Thanh] Phiên bản cũ phân loại luồng dở dang nên trình duyệt mở sẵn kết nối HTTPS bị nhận nhầm thành nmap -sT. "
-        "Đợi luồng kết thúc và lọc luồng outbound đã đưa báo nhầm về 0/35.",
+        "[3:40 - 4:25 | Thanh] Lúc đầu thử nghiệm cả chuỗi, app phân loại quá sớm khi kết nối vừa mở nên app nhận nhầm kết nối trình duyệt tới 60 trên 70 lần chạy. "
+        "Nhóm sửa theo 4 bước bên trái: đợi luồng kết thúc hẳn, chỉ tính kết nối từ ngoài vào và gom đủ 3 luồng quét mới cảnh báo. "
+        "Biểu đồ bên phải cho thấy báo nhầm giảm hẳn từ 60/70 về 0 trên 35 cấu hình bình thường. "
+        "[Chuyển lượt sang Cẩm]: Phần mô hình AI và kết quả đo đạc sau đây mời bạn Cẩm tiếp tục.",
     )
     register_slide(ctx7)
 
@@ -349,8 +356,9 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     set_speaker_notes(
         s8,
-        "[4:25 - 5:15 | Cẩm] Với mô hình chỉ 17 nghìn phép nhân cộng, lượng tử hóa động nén trọng số 3,86 lần "
-        "nhưng thêm 22 nút tính scale lúc chạy nên chậm hơn FP32 khoảng 1,7 đến 1,9 lần.",
+        "[4:25 - 5:15 | Cẩm] Em cảm ơn anh Thanh. Em chào Thầy và các bạn, em là Mỷ Cẩm, xin trình bày tiếp phần mô hình và thực nghiệm. "
+        "Từ 15 đặc trưng, nhóm bỏ 2 cột cờ hay bị lệch nhãn trong dữ liệu mẫu để giữ 13 đặc trưng ổn định cho mạng tích chập 1 chiều, hơn 7.600 tham số. "
+        "Nén 8-bit giúp gọn gần 4 lần và vẫn giữ đúng nhãn 99,97%. Nhưng ở biểu đồ phải, bản 8-bit lại chậm hơn bản gốc gần gấp đôi vì nén động tự thêm các nút tính tỉ lệ lúc chạy trên một mạng vốn quá nhỏ.",
     )
     register_slide(ctx8)
 
@@ -385,7 +393,7 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     set_speaker_notes(
         s9,
-        "[5:15 - 5:55 | Cẩm] INT8 giữ nguyên Holdout 98,50%, F1 mở rộng chỉ giảm 0,02 điểm phần trăm và ít báo nhầm hơn Cây quyết định 3,3 lần. "
-        "Ở ngưỡng triển khai 0,70 báo nhầm giảm còn 0,85%.",
+        "[5:15 - 5:55 | Cẩm] Nhìn bảng và hai biểu đồ đánh giá: trên tập kiểm thử cân bằng lẫn hơn 108 nghìn luồng rất lệch ngoài thực tế, "
+        "mô hình giữ độ chính xác 98,5% và hầu như không hao hụt sau nén. So với cây quyết định, mô hình giảm báo nhầm hơn 3 lần, và khi nâng ngưỡng tin cậy lên 0,70, tỷ lệ báo nhầm tiếp tục giảm dưới 1%.",
     )
     register_slide(ctx9)

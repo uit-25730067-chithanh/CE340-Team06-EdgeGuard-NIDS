@@ -61,8 +61,9 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
     add_stat_tile(ctx10, 10.00, 4.10, 2.68, 2.63, "+1,2% .. +4,7%", "Mức xả pin tăng", "+94,2 .. +387,6 mW (44p)", PALETTE["navy"], PALETTE["bg_card"])
     set_speaker_notes(
         s10,
-        "[5:55 - 6:40 | Cẩm] Độ trễ INT8 chỉ chiếm 1-3% ngân sách 2 ms. Trên 4 lượt đo xả pin 44 phút trên Máy 1, "
-        "EdgeGuard chỉ làm tăng 1,21-4,67% công suất xả; tuy nhiên CPU theo 1 luồng đơn đạt 2,35% và RSS toàn tiến trình là 86,3 MB.",
+        "[5:55 - 6:40 | Cẩm] Trên 2 máy thật ở 4 ô bên phải, độ trễ suy luận chỉ vài chục micro-giây nên rất nhẹ so với ngưỡng 2 mili-giây. "
+        "RAM lõi AI giữ dưới 10 MB, tải dồn dập không tràn bộ nhớ và đo xả pin thực tế chỉ tốn thêm 1 đến 5%. "
+        "Bên cạnh đó, nhóm ghi nhận thẳng 2 điểm còn cao do chạy trên Python là CPU 1 luồng đơn và RAM cả tiến trình.",
     )
     register_slide(ctx10)
 
@@ -98,8 +99,9 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     set_speaker_notes(
         s11,
-        "[6:40 - 7:20 | Cẩm] Chuỗi 4 ảnh chụp trực tiếp trên macOS cho thấy 3 trạng thái radar (Xanh -> Cam -> Đỏ) "
-        "và nút Block IP Now cô lập tức thời IP tấn công trong thử nghiệm Wi-Fi thật với 137 luồng PortScan và 24/24 cổng filtered.",
+        "[6:40 - 7:20 | Cẩm] Đây là 4 màn hình giao diện app chạy thật qua Wi-Fi khi quét thử từ Windows sang MacBook: "
+        "từ bình thường (xanh), đang theo dõi (cam), bật báo động đỏ giữ nút chặn 30 giây cho tới lúc cô lập xong IP. "
+        "Kết quả kiểm thử ngoài thực tế cho thấy app bắt trọn đợt quét và khóa khiến máy tấn công thấy cả 24 cổng đều bị lọc.",
     )
     register_slide(ctx11)
 
@@ -159,8 +161,9 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     set_speaker_notes(
         s12,
-        "[7:20 - 8:50 | Thanh] (Phát video demo) Video đối chứng trực tiếp giữa Windows 11 và macOS qua Wi-Fi. "
-        "Khi Win 11 quét 24 cổng, EdgeGuard bật cảnh báo tức thời và chặn IP khiến cả 24 cổng chuyển sang filtered.",
+        "[7:20 - 8:50 | Cẩm mở/chốt + Clip Thanh lồng tiếng] Trước clip (~10s): Mời Thầy và các bạn xem đoạn video demo đã có sẵn lời thoại "
+        "minh họa quá trình quét và chặn thật qua Wi-Fi. [Phát Video Demo ~70s]. "
+        "Sau clip (~10s): Như mọi người vừa thấy, toàn bộ 24 cổng phía máy quét đều bị lọc và IP đã vào danh sách chặn.",
     )
     register_slide(ctx12)
 
@@ -212,8 +215,9 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     set_speaker_notes(
         s13,
-        "[8:50 - 9:30 | Cẩm] Đồ án chứng minh laptop có thể tự phòng vệ AI ngoại tuyến với chi phí 0 đồng, "
-        "đồng thời chỉ rõ giới hạn của lớp Python và độ trễ RTT cùng hướng khắc phục bằng C++ và Static INT8.",
+        "[8:50 - 9:30 | Cẩm] Tổng hợp lại như 4 ô trên slide: đồ án đã chứng minh laptop có thể tự phòng vệ mạng cục bộ bằng AI ngoại tuyến 0 đồng, "
+        "đạt độ chính xác, tốc độ lõi và hiệu quả chặn thực tế. Bước tiếp theo, nhóm sẽ viết lại phần xử lý bằng C++ hoặc Rust giảm RAM xuống dưới 10 MB, "
+        "dùng nén tĩnh và thu thêm dữ liệu Wi-Fi độ trễ cao.",
     )
     register_slide(ctx13)
 
@@ -251,7 +255,10 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
             r.text = ref
             _set_run_font(r, 11.0, color=PALETTE["slate"])
         ctx14.register_anim(tb)
-    set_speaker_notes(s14, "[9:30 - 9:45 | Cẩm] Đây là 13 nguồn tài liệu tham khảo chuẩn IEEE của đồ án.")
+    set_speaker_notes(
+        s14,
+        "[9:30 - 9:45 | Cẩm] Trên slide là 13 tài liệu tham khảo chuẩn IEEE làm cơ sở cho dữ liệu, mô hình đối chiếu và công cụ đo đạc của nhóm.",
+    )
     register_slide(ctx14)
 
     # --- Slide 15: Cảm Ơn Thầy Cô & Các Bạn - Hỏi Đáp (Q&A) ---
@@ -271,7 +278,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
     hp1 = htf.add_paragraph()
     hp1.alignment = PP_ALIGN.CENTER
     hr1 = hp1.add_run()
-    hr1.text = "Kính mời Thầy và các bạn đặt câu hỏi thảo luận (Q&A)"
+    hr1.text = "Mời Thầy và các bạn đặt câu hỏi thảo luận (Q&A)"
     _set_run_font(hr1, 19, bold=True, color=PALETTE["blue"])
     ctx15.register_anim(hero)
 
@@ -321,7 +328,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
 
     set_speaker_notes(
         s15,
-        "[9:45 - 10:00 | Thanh & Cẩm] Phần trình bày của Nhóm 6 đến đây là kết thúc. Xin cảm ơn Thầy và các bạn.",
+        "[9:45 - 10:00 | Cẩm] Phần trình bày của Nhóm 6 đến đây là hết. Link GitHub và Demo gắn sẵn trên slide. Em cảm ơn Thầy Duy và các bạn đã lắng nghe, mời mọi người đặt câu hỏi ạ.",
     )
     register_slide(ctx15)
 
