@@ -61,7 +61,7 @@ Mục tiêu khoảng 40 - 45 trang (giới hạn 30 - 70). Phần trước Chư�
   - kiểm thử luồng phân loại đầu cuối: phát hiện quét, cảnh báo nhầm trước và sau khi sửa;
   - giới hạn RTT và thí nghiệm bổ sung tăng cường RTT (`draft/edgeguard-app/reports/rtt_augmentation_experiment.json`, 3 cấu hình x 5 seed), không thay mô hình triển khai. Kết quả cần nêu: bản gốc seed 42 trùng mô hình đang triển khai (911 báo nhầm, 909 phát hiện đúng); chỉ đổi seed huấn luyện, tỷ lệ báo nhầm trên tập mở rộng đã dao động 0,81% - 1,68%; tăng cường giúp phát hiện dò cổng đóng ở RTT lớn ở đa số seed nhưng không ổn định và tăng báo nhầm; nguyên nhân chưa xác định, không phải do cờ SYN vì mô hình 13 đặc trưng đã bỏ hai đặc trưng đếm cờ (Phase 03); gói dò tổng hợp 1 gói mỗi chiều nằm ở vùng ít mẫu của dữ liệu quét cổng;
   - năng lượng: đã bổ sung kết quả đo mức xả pin trên máy 1 (`draft/edgeguard-app/reports/phase07_battery_drain.json`) cùng đại lượng thay thế thời gian CPU vào mục 4.3.5;
-  - kiểm thử tự động (270 mục: 267 đạt, 2 bỏ qua, 1 xfail) và bộ kiểm định 7 tầng; so sánh với nghiên cứu liên quan.
+  - kiểm thử tự động (273 mục: 270 đạt, 2 bỏ qua, 1 xfail trên Unix; 269 đạt, 3 bỏ qua, 1 xfail trên Windows) và bộ kiểm định 7 tầng; so sánh với nghiên cứu liên quan.
 
 **Chương 5. Kết luận và hướng phát triển (3 trang)**
 - 5.1 Bảng đối chiếu mục tiêu (đạt, không đạt, lý do); hạn chế.
@@ -89,7 +89,7 @@ Thời lượng theo quy chuẩn giảng viên nêu ở buổi 3 (`plans/edgegua
 10. Độ chính xác: Wilson CI, so với mốc đơn giản (Cẩm).
 11. Hiệu năng trên thiết bị thật: độ trễ, RAM, CPU (Cẩm).
 12. Kiểm thử chuỗi xử lý, giới hạn RTT và thí nghiệm tăng cường (Cẩm).
-13. Demo: phát video khoảng 1 phút (đã có bản nháp quay thực tế chưa lồng tiếng tại `demo/Link_video_demo.txt` / Google Drive); chạy chế độ mô phỏng nếu được hỏi (Thanh).
+13. Demo: phát video khoảng 1 phút (bản tải lên Google Drive 06/12/2026 dài 2:01, link tại `demo/Link_video_demo.txt`, nhúng vào slide 12); chạy chế độ mô phỏng nếu được hỏi (Thanh).
 14. Kết luận: bảng đạt và không đạt, hướng phát triển (Cẩm).
 15. Tài liệu tham khảo. 16. Hỏi và đáp. Phụ lục: số liệu chi tiết cho câu hỏi.
 
@@ -118,7 +118,7 @@ Thời lượng theo quy chuẩn giảng viên nêu ở buổi 3 (`plans/edgegua
 - Thời lượng thuyết trình & phân vai Slide (chốt ngày 02/12 và xác nhận 04/12): **10 phút báo cáo và 5 - 10 phút hỏi đáp** theo quy chuẩn giảng viên ở buổi 3 (`plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-04-presentation-slides-and-demo-video.md`) và đề cương đã nộp (`docs/academic/1-de-cuong-chi-tiet.md`). Đã thống nhất chia **Thanh 6 slide** (Tổng quan, Kiến trúc, Phần cứng, Phần mềm, Môi trường, Demo) - **Cẩm 6 slide** (Dữ liệu, 1D-CNN, INT8, Đánh giá/Benchmark, Giới hạn RTT/Năng lượng, Kết luận).
 - Thông số máy Mac của anh Thanh: đã điền ở Bảng 3.2 của bản nháp (PR #43).
 - Năng lượng (chốt ngày 02/12/2026): đã đo mức xả pin của máy 1 khi chạy và không chạy ứng dụng (`phase07_battery_drain.json`) và cập nhật vào mục 4.3.5.
-- Demo trên lớp (chốt ngày 02/12/2026): phát video demo là chính (bản nháp quay thật chưa lồng tiếng tại `demo/Link_video_demo.txt` -> `https://aceteam-uit.vercel.app/l/u4a0B4`); nếu được hỏi thì chạy trực tiếp chế độ mô phỏng (`--simulate`), không phụ thuộc mạng lớp học. Lý do: Wi-Fi lớp học không kiểm soát được RTT, và ở RTT từ 10 ms máy chỉ mở 1 đến 2 cổng có thể không bật cảnh báo (mục 4.3.4 của bản nháp).
+- Demo trên lớp (chốt ngày 02/12/2026): phát video demo là chính (bản quay thật tải lên Drive 06/12/2026, dài 2:01, tại `demo/Link_video_demo.txt` -> `https://aceteam-uit.vercel.app/l/u4a0B4`); nếu được hỏi thì chạy trực tiếp chế độ mô phỏng (`--simulate`), không phụ thuộc mạng lớp học. Lý do: Wi-Fi lớp học không kiểm soát được RTT, và ở RTT từ 10 ms máy chỉ mở 1 đến 2 cổng có thể không bật cảnh báo (mục 4.3.4 của bản nháp).
 - Bìa biểu mẫu (chốt ngày 02/12/2026): dòng ngành ghi "CỬ NHÂN NGÀNH KỸ THUẬT MÁY TÍNH"; dòng "TRUNG TÂM PHÁT TRIỂN CÔNG NGHỆ THÔNG TIN" là phần in sẵn của biểu mẫu giảng viên nên giữ nguyên.
 
 Cập nhật ảnh thực địa & RTT (04/12/2026): đã thay toàn bộ ảnh dựng/dark-theme cũ bằng 15 ảnh chụp thật đồng nhất trên giao diện tiếng Anh `docs/screenshots/01..15` (giao diện 3 màu radar + Paused, Preferences, terminal Windows `nmap -sT -Pn`, cảnh báo giữ 30s nút `Block IP Now`, nút `IP Isolated (Blocked)`, thẻ `Blocked IPs` khi chặn & sau `Unblock`, và thẻ `Forensic Logs` lọc 41 luồng `PortScan` từ `192.168.1.136`), tích hợp vào `docs/academic/4-bao-cao-do-an.md` mục 4.2 & 4.3.4, kèm RTT đo tới router Wi-Fi `192.168.1.1` (trung bình `4,135 ms`).

@@ -45,7 +45,7 @@ Nhằm loại bỏ hoàn toàn các lỗi ngớ ngẩn (như quên đặt MSSV, 
 
 ### 2.2. Mục tiêu kỹ thuật
 - Tỷ lệ vượt qua của toàn bộ 7 tầng: **100% Passed**.
-- Tỷ lệ vượt qua của bộ test suite (Python 3.12): **267 unit tests passed, 2 skipped, 1 xfailed** trên **270 mục kiểm thử** qua **30 module** (cập nhật sau PR #44 và PR #46; 2 test skipped là 2 test chỉ chạy trên Unix; 1 xfailed là giới hạn RTT của mô hình trong `test_flow_classification_e2e.py`, đánh dấu `strict`). Mốc nghiệm thu PR #33: 183 passed, 1 skipped trên 184 mục.
+- Tỷ lệ vượt qua của bộ test suite (Python 3.12): **270 unit tests passed, 2 skipped, 1 xfailed** trên **273 mục kiểm thử** qua **31 module** trên Unix (cập nhật sau PR #48; trên Windows 269 passed, 3 skipped, 1 xfailed vì thêm 1 test SIGINT GUI bị bỏ qua theo PR #49; 2 test skipped là 2 test chỉ chạy trên Unix; 1 xfailed là giới hạn RTT của mô hình trong `test_flow_classification_e2e.py`, đánh dấu `strict`). Mốc nghiệm thu PR #33: 183 passed, 1 skipped trên 184 mục.
 
 ---
 
@@ -133,7 +133,7 @@ python3 verify_final.py
 | **Layer 2: Required Files** | 45 tệp tài liệu, code, model, demo, benchmark | 100% tồn tại | ✅ PASSED |
 | **Layer 3: Student IDs & Team** | MSSV 25730067, 25730013, GV Duy | Xuất hiện trên 6 tệp chính + progress log | ✅ PASSED |
 | **Layer 4: Markdown Links** | Liên kết nội bộ tương đối | 0 broken link (404) | ✅ PASSED |
-| **Layer 5: Test Suite (Pytest)** | Unit tests tự động (Python 3.12) | 267 passed, 2 skipped, 1 xfailed trên 270 mục (30 module), exit code 0; mốc PR #33: 183 passed, 1 skipped | ✅ PASSED (Phân hệ Thanh & Cẩm) |
+| **Layer 5: Test Suite (Pytest)** | Unit tests tự động (Python 3.12) | 270 passed, 2 skipped, 1 xfailed trên 273 mục (31 module, Unix; Windows 269 / 3 / 1), exit code 0; mốc PR #33: 183 passed, 1 skipped | ✅ PASSED (Phân hệ Thanh & Cẩm) |
 | **Layer 6: Package Integrity** | Đóng gói zip root `25730067_25730013/` | Bao gồm báo cáo tuần thật, dọn sạch sau test | ✅ PASSED |
 | **Layer 7: Milestone SSOT** | Đối soát tiến độ và cú pháp Mermaid Gantt | 7/7 milestone đã đóng khớp đĩa thực tế | ✅ PASSED |
 

@@ -55,7 +55,7 @@ python3 scripts/run_feature_ablation.py
 ```bash
 python3 -m pytest tests -rs
 ```
-Runs the full verification suite on Python 3.12 (267 passed, 2 skipped, 1 xfailed across 270 collected items in 30 test modules - 100% pass rate of runnable tests covering engine, sniffer, network resilience watcher, flow buffer, 15-dim feature extractor, firewall blocker, PySide6 Qt GUI widgets, notification, demo replay, extended evaluation, RTT experiment, battery drain, and packaging).
+Runs the full verification suite on Python 3.12 (273 collected items in 31 test modules: 270 passed, 2 skipped, 1 xfailed on Unix; 269 passed, 3 skipped, 1 xfailed on Windows - 100% pass rate of runnable tests covering engine, sniffer, network resilience watcher, flow buffer, 15-dim feature extractor, firewall blocker, PySide6 Qt GUI widgets, notification, demo replay, extended evaluation, RTT experiment, battery drain, and packaging).
 
 ---
 

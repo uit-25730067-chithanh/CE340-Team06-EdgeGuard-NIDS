@@ -6,4 +6,5 @@ https://aceteam-uit.vercel.app/l/u4a0B4
 
 Trang thai:
 - Ban quay demo thuc te qua Wi-Fi (Windows 11 quet nmap -> macOS EdgeGuard NIDS phat hien, chan IP bang --live-firewall va quan ly tai the Blocked IPs).
-- Hien la ban nhap chua long tieng; lien ket se duoc cap nhat lai neu nhom xuat ban long tieng hoan chinh.
+- Ban tai len Google Drive ngay 06/12/2026 (tep "CE340 - Demo - Nhom 6.mp4", dai 2:01, 2210x1440, co am thanh).
+- Slide 12 cua CE340_Slide_bao_cao.pptx nhung ban nen 1658x1080, 30 fps cua video nay; link tren dung khi can xem ban goc.
