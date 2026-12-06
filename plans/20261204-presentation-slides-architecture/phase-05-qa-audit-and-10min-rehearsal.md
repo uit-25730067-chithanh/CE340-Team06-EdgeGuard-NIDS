@@ -45,5 +45,5 @@ owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
 - [x] 100% số liệu trên slide khớp tuyệt đối với báo cáo đồ án `4-bao-cao-do-an.md` và tệp JSON (kiểm toán bởi 2 subagent độc lập).
 - [x] Vượt qua kiểm tra không chồng đè khung (overlap) và không tràn lề trên cả 18 slide (`scripts/generate_slides_pptx.py` & `tests/test_slides_pptx.py`).
 - [ ] Duyệt trực quan toàn bộ 18 slide trên PowerPoint/Keynote và xác nhận Video Demo phát được (Thanh review trên máy trình chiếu).
-- [ ] Diễn tập bấm giờ tổng Slides 01-15 nằm trong khoảng `9:30 - 10:00` (Thanh & Cẩm thực hiện trước buổi bảo vệ).
+- [ ] Diễn tập bấm giờ tổng Slides 01-15 nằm trong khoảng `9:30 - 10:00` (Thanh & Cẩm thực hiện trước buổi bảo vệ); từ 07/12/2026 giữ nguyên video 2:01 nên mốc mới là khoảng `10:51`.
 - [ ] Mở PR và đồng bộ con trỏ submodule sau khi PR được merge.

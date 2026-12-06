@@ -90,7 +90,7 @@ head -n 25 draft/edgeguard-app/reports/demo_script_5min.md 2>/dev/null || echo "
 
 | Tiêu chí | Ngưỡng cam kết | Kết quả dự kiến | Đánh giá |
 | :--- | :---: | :---: | :---: |
-| **Quy mô bộ Slide** | `15` slide chính (`10 phút`) | `15` slide chính + `3` phụ lục Q&A (`18` slide) | ✅ PASS |
+| **Quy mô bộ Slide** | `15` slide chính (`10 phút`) | `15` slide chính + `3` phụ lục Q&A (`18` slide); thời lượng khoảng `10:51` vì giữ nguyên video 2:01 (chốt 07/12/2026), vượt mốc 10 phút | ⚠️ Số slide đạt, thời lượng vượt 51s |
 | **Tỷ lệ khung hình** | Chuẩn 16:9 Widescreen | `13.333 × 7.5` inches (`5_mau_slide_bao_cao.pptx`) | ✅ PASS |
 | **Thời lượng video demo** | 4:30 - 5:30 phút | ~5:00 phút (đã có bản nháp thực địa, chờ lồng tiếng) | 🔲 PENDING |
 | **Độ phân giải video** | Tối thiểu 1080p Full HD | 1920x1080 @ 60fps | 🔲 PENDING |

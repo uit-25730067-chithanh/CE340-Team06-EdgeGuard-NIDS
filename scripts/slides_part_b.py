@@ -183,7 +183,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     set_speaker_notes(
         s12,
-        "[7:20 - 8:50 | Cẩm mở/chốt + Clip Thanh lồng tiếng] Trước clip (~10s): Mời Thầy và các bạn xem đoạn video demo đã có sẵn lời thoại "
+        "[7:20 - 9:41 | Cẩm mở/chốt + Clip Thanh lồng tiếng] Trước clip (~10s): Mời Thầy và các bạn xem đoạn video demo đã có sẵn lời thoại "
         + ("minh họa quá trình quét và chặn thật qua Wi-Fi. [Bấm vào video trên slide để phát, dài " + DEMO_VIDEO_LEN + "]. "
            if has_video else "minh họa quá trình quét và chặn thật qua Wi-Fi. [Mở link video demo]. ")
         + "Sau clip (~10s): Như mọi người vừa thấy, app bật cảnh báo đúng IP máy quét và IP đó đã vào danh sách chặn.",
@@ -241,7 +241,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     set_speaker_notes(
         s13,
-        "[8:50 - 9:30 | Cẩm] Tổng hợp lại như 4 ô trên slide: đồ án đã chứng minh laptop có thể tự phòng vệ mạng cục bộ bằng AI ngoại tuyến 0 đồng, "
+        "[9:41 - 10:21 | Cẩm] Tổng hợp lại như 4 ô trên slide: đồ án đã chứng minh laptop có thể tự phòng vệ mạng cục bộ bằng AI ngoại tuyến 0 đồng, "
         "đạt độ chính xác, tốc độ lõi và hiệu quả chặn thực tế. Bước tiếp theo, nhóm sẽ viết lại phần xử lý bằng C++ hoặc Rust giảm RAM xuống dưới 10 MB, "
         "dùng nén tĩnh và thu thêm dữ liệu Wi-Fi độ trễ cao.",
     )
@@ -283,7 +283,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
         ctx14.register_anim(tb)
     set_speaker_notes(
         s14,
-        "[9:30 - 9:45 | Cẩm] Trên slide là 13 tài liệu tham khảo chuẩn IEEE làm cơ sở cho dữ liệu, mô hình đối chiếu và công cụ đo đạc của nhóm.",
+        "[10:21 - 10:36 | Cẩm] Trên slide là 13 tài liệu tham khảo chuẩn IEEE làm cơ sở cho dữ liệu, mô hình đối chiếu và công cụ đo đạc của nhóm.",
     )
     register_slide(ctx14)
 
@@ -354,7 +354,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
 
     set_speaker_notes(
         s15,
-        "[9:45 - 10:00 | Cẩm] Phần trình bày của Nhóm 6 đến đây là hết. Link GitHub và Demo gắn sẵn trên slide. Em cảm ơn Thầy Duy và các bạn đã lắng nghe, mời mọi người đặt câu hỏi ạ.",
+        "[10:36 - 10:51 | Cẩm] Phần trình bày của Nhóm 6 đến đây là hết. Link GitHub và Demo gắn sẵn trên slide. Em cảm ơn Thầy Duy và các bạn đã lắng nghe, mời mọi người đặt câu hỏi ạ.",
     )
     register_slide(ctx15)
 

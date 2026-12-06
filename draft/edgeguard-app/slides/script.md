@@ -7,16 +7,16 @@
 - **Nhóm 6 (50% - 50%):** Đặng Chí Thanh (`25730067`) & Bùi Thị Mỷ Cẩm (`25730013`)
 - **Tệp trình chiếu:** [`./CE340_Slide_bao_cao.pptx`](./CE340_Slide_bao_cao.pptx) (MS Teams / Trực tiếp)
 - **Link Video Demo (đã lồng tiếng):** `https://aceteam-uit.vercel.app/l/u4a0B4`
-- **Thời lượng:** `10 phút (600s)` trình bày (`Thanh 265s + Demo lồng tiếng ~70s`, `Cẩm 265s`) + `5 - 10 phút` hỏi đáp
+- **Thời lượng:** `10:51 (651s)` trình bày (`Thanh 265s + Video Demo lồng tiếng 121s`, `Cẩm 265s`) + `5 - 10 phút` hỏi đáp; nhóm giữ nguyên video 2:01 (chốt 07/12/2026) nên vượt mốc 10 phút khoảng 51s
 
 ---
 
 ## Phần 1: Phân vai liền mạch (Không đảo lượt nhiều lần)
 
-- **Phần đầu - Đặng Chí Thanh (Slide `01 - 07` liên tục, `265s` + lồng tiếng Video Demo `~70s`):**
+- **Phần đầu - Đặng Chí Thanh (Slide `01 - 07` liên tục, `265s` + lồng tiếng Video Demo `121s`):**
   - *Vai trò:* Mở đầu, giới thiệu ý tưởng laptop làm thiết bị biên `0 đồng`, bài toán Wi-Fi công cộng, kiến trúc 5 tầng, phần cứng 2 máy và cách xử lý chống báo nhầm.
   - *Phong cách:* Văn nói tự nhiên, đi thẳng vào ý chính, không đọc lại từng dòng trên bảng hay sơ đồ.
-- **Phần sau - Bùi Thị Mỷ Cẩm (Slide `08 - 15` liên tục, `265s` nói trực tiếp + `~70s` phát Video Demo):**
+- **Phần sau - Bùi Thị Mỷ Cẩm (Slide `08 - 15` liên tục, `265s` nói trực tiếp + `121s` phát Video Demo):**
   - *Vai trò:* Nhận lượt một lần duy nhất từ Slide 08, trình bày mô hình 1D-CNN & nghịch lý INT8, độ chính xác, hiệu năng/năng lượng thực tế, ảnh vận hành qua Wi-Fi, bật/chốt Video Demo, tổng kết và mời Q&A.
 
 ---
@@ -36,11 +36,11 @@
 | **09** | Độ chính xác trên Holdout & 108 nghìn luồng | Cẩm | ~70 | **40s** | `5:15 - 5:55` |
 | **10** | Hiệu năng trên 2 laptop & Đo xả pin | Cẩm | ~84 | **45s** | `5:55 - 6:40` |
 | **11** | Ảnh chạy thật qua Wi-Fi (`4 trạng thái`) | Cẩm | ~74 | **40s** | `6:40 - 7:20` |
-| **12** | Giới thiệu Video Demo (`~10s`) -> Phát clip (`~70s`) -> Chốt (`~10s`) | Cẩm (Clip: Thanh) | ~45 (+clip) | **90s** | `7:20 - 8:50` |
-| **13** | Tổng kết Đạt / Hạn chế & Hướng phát triển | Cẩm | ~73 | **40s** | `8:50 - 9:30` |
-| **14** | Tài liệu tham khảo IEEE | Cẩm | ~27 | **15s** | `9:30 - 9:45` |
-| **15** | Cảm ơn & Mời đặt câu hỏi Q&A | Cẩm | ~33 | **15s** | `9:45 - 10:00` |
-| **Tổng** | **Thanh (`01-07` + lồng tiếng clip) \| Cẩm (`08-15`)** | **2 lượt nối** | **~1.019** (+clip) | **600s** | **10:00** |
+| **12** | Giới thiệu Video Demo (`~10s`) -> Phát clip (`2:01`) -> Chốt (`~10s`) | Cẩm (Clip: Thanh) | ~45 (+clip) | **141s** | `7:20 - 9:41` |
+| **13** | Tổng kết Đạt / Hạn chế & Hướng phát triển | Cẩm | ~73 | **40s** | `9:41 - 10:21` |
+| **14** | Tài liệu tham khảo IEEE | Cẩm | ~27 | **15s** | `10:21 - 10:36` |
+| **15** | Cảm ơn & Mời đặt câu hỏi Q&A | Cẩm | ~33 | **15s** | `10:36 - 10:51` |
+| **Tổng** | **Thanh (`01-07` + lồng tiếng clip) \| Cẩm (`08-15`)** | **2 lượt nối** | **~1.019** (+clip) | **651s** | **10:51** |
 
 ---
 
@@ -91,19 +91,19 @@ Bên cạnh đó, nhóm ghi nhận thẳng 2 điểm còn cao do chạy trên Py
 Đây là 4 màn hình giao diện app chạy thật qua Wi-Fi khi quét thử từ Windows sang MacBook: từ bình thường (xanh), đang theo dõi (cam), bật báo động đỏ giữ nút chặn 30 giây cho tới lúc cô lập xong IP (ảnh chụp ở các đợt quét khác nhau nên IP máy tấn công khác nhau).
 Kết quả kiểm thử ngoài thực tế cho thấy app bắt trọn đợt quét và khóa khiến máy tấn công thấy cả 24 cổng đều bị lọc.
 
-### SLIDE 12 | 4.4 Video Demo Qua Wi-Fi (`7:20 - 8:50` | `90s` | **Cẩm giới thiệu & chốt + Clip Thanh lồng tiếng**)
+### SLIDE 12 | 4.4 Video Demo Qua Wi-Fi (`7:20 - 9:41` | `141s` | **Cẩm giới thiệu & chốt + Clip Thanh lồng tiếng**)
 - **Trước khi phát clip (`~10s` - Cẩm):** Mời Thầy và các bạn xem đoạn video demo đã có sẵn lời thoại minh họa quá trình quét và chặn thật qua Wi-Fi.
-- **`[Phát Video Demo (~70s): giữ nguyên âm thanh lồng tiếng sẵn trong clip]`**
-- **Sau khi clip xong (`~10s` - Cẩm):** Như mọi người vừa thấy, toàn bộ 24 cổng phía máy quét đều bị lọc và IP đã vào danh sách chặn.
+- **`[Bấm vào video nhúng trên slide (2:01): giữ nguyên âm thanh lồng tiếng sẵn trong clip]`**
+- **Sau khi clip xong (`~10s` - Cẩm):** Như mọi người vừa thấy, app bật cảnh báo đúng IP máy quét và IP đó đã vào danh sách chặn.
 
-### SLIDE 13 | 5. Tổng Kết & Hướng Phát Triển (`8:50 - 9:30` | `40s` | **Cẩm**)
+### SLIDE 13 | 5. Tổng Kết & Hướng Phát Triển (`9:41 - 10:21` | `40s` | **Cẩm**)
 Tổng hợp lại như 4 ô trên slide: đồ án đã chứng minh laptop có thể tự phòng vệ mạng cục bộ bằng AI ngoại tuyến 0 đồng, đạt độ chính xác, tốc độ lõi và hiệu quả chặn thực tế.
 Bước tiếp theo, nhóm sẽ viết lại phần xử lý bằng C++ hoặc Rust giảm RAM xuống dưới 10 MB, dùng nén tĩnh và thu thêm dữ liệu Wi-Fi độ trễ cao.
 
-### SLIDE 14 | Tài Liệu Tham Khảo (`9:30 - 9:45` | `15s` | **Cẩm**)
+### SLIDE 14 | Tài Liệu Tham Khảo (`10:21 - 10:36` | `15s` | **Cẩm**)
 Trên slide là 13 tài liệu tham khảo chuẩn IEEE làm cơ sở cho dữ liệu, mô hình đối chiếu và công cụ đo đạc của nhóm.
 
-### SLIDE 15 | Cảm Ơn & Mời Hỏi Đáp (`9:45 - 10:00` | `15s` | **Cẩm**)
+### SLIDE 15 | Cảm Ơn & Mời Hỏi Đáp (`10:36 - 10:51` | `15s` | **Cẩm**)
 Phần trình bày của Nhóm 6 đến đây là hết. Link GitHub và Demo gắn sẵn trên slide. Em cảm ơn Thầy Duy và các bạn đã lắng nghe, mời mọi người đặt câu hỏi ạ.
 
 ---

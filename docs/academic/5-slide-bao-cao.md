@@ -3,7 +3,7 @@
 - **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (`CE340.G12.LT.TTNT`) - UIT ĐHQG-HCM
 - **Giảng viên hướng dẫn:** ThS. Phan Đình Duy
 - **Nhóm 6 (50% - 50%):** Đặng Chí Thanh (`25730067`) & Bùi Thị Mỷ Cẩm (`25730013`)
-- **Thời lượng báo cáo:** `10 phút` (`600 giây`: Thanh `265s` + lồng tiếng Video Demo `~70s`; Cẩm `265s`) + `5 - 10 phút` hỏi đáp
+- **Thời lượng báo cáo:** `10:51` (`651 giây`: Thanh `265s` + lồng tiếng Video Demo `121s`; Cẩm `265s`; nhóm giữ nguyên video 2:01, chốt 07/12/2026) + `5 - 10 phút` hỏi đáp
 - **Kịch bản lời thoại chi tiết:** [`draft/edgeguard-app/slides/script.md`](../../draft/edgeguard-app/slides/script.md)
 - **Tệp đích:** [`draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx`](../../draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx) (16:9, `13.333 × 7.5 in`, phong cách khối vuông UIT sinh từ `docs/templates/5_mau_slide_bao_cao.pptx`)
 
@@ -108,7 +108,7 @@
 ---
 
 ## Slide 12 | 4.4 Video Demo: Phát Hiện & Cô Lập Nmap Qua Wi-Fi
-- **Thời lượng:** 90s (7:20 - 8:50) | **Người nói:** Cẩm mở/chốt + Clip Thanh lồng tiếng sẵn | **Layout:** Video nhúng (khi có tệp cục bộ, xem `scripts/slides_part_b.py`; link Drive nằm ở Slide 15) + Kịch bản 3 bước; không có video thì 2 ảnh đối chứng (`08`, `12`) + Nút link Video + Dự phòng
+- **Thời lượng:** 141s (7:20 - 9:41) | **Người nói:** Cẩm mở/chốt + Clip Thanh lồng tiếng sẵn | **Layout:** Video nhúng (khi có tệp cục bộ, xem `scripts/slides_part_b.py`; link Drive nằm ở Slide 15) + Kịch bản 3 bước; không có video thì 2 ảnh đối chứng (`08`, `12`) + Nút link Video + Dự phòng
 - **Tiêu đề:** 4.4 Video Demo: Phát hiện & Cô lập nmap qua Wi-Fi
 - **Nội dung:** Video `CE340 - Demo - Nhóm 6.mp4` (2:01) nén về `draft/edgeguard-app/reports/video/EdgeGuard_Demo_1080p.mp4` (không commit) và nhúng vào slide; không có tệp thì dùng `08_windows_nmap_filtered_terminal.png` + `12_live_blocked_ips_active.png`; Hyperlink `https://aceteam-uit.vercel.app/l/u4a0B4` và Dự phòng `python main.py --cli --simulate --mode int8` (chỉ ở bố cục không có video); Kịch bản 3 bước (`NETWORK SECURE` -> `nmap -sT` `INTRUSION ALERT!` -> `Block IP Now` -> IP vào thẻ `Blocked IPs`).
 - **Nguồn chân trang:** `Nguồn: demo/Link_video_demo.txt (video 2:01 trên Drive)` (không có video: `Nguồn: demo/Link_video_demo.txt & docs/screenshots/{08,12}`)
@@ -117,7 +117,7 @@
 ---
 
 ## Slide 13 | 5. Tổng Kết Nghiệm Thu & Hướng Phát Triển
-- **Thời lượng:** 40s (8:50 - 9:30) | **Người nói:** Cẩm | **Layout:** Lưới 2×2 vuông (`Đạt` / `Hạn chế` / `3 Bài học` / `4 Hướng phát triển`)
+- **Thời lượng:** 40s (9:41 - 10:21) | **Người nói:** Cẩm | **Layout:** Lưới 2×2 vuông (`Đạt` / `Hạn chế` / `3 Bài học` / `4 Hướng phát triển`)
 - **Tiêu đề:** 5. Tổng kết nghiệm thu & Hướng phát triển
 - **Nội dung:** Đạt (`98,50%`, `3,86x`, `20 - 52 µs`, RAM lõi `5,6 - 6,5 MB`, chặn `24/24`, pin `+1,2..+4,7%`); Hạn chế (CPU 1 luồng `2,35%`, RSS `86,3 MB`, INT8 động, `RTT ≥ 6 ms`); 3 bài học & 4 hướng phát triển (C++/Rust, Static INT8/NPU, Wi-Fi RTT thật, Null/FIN/UDP/MCU).
 - **Nguồn chân trang:** `Nguồn: docs/academic/4-bao-cao-do-an.md (Bảng 5.1 & Mục 5.2)`
@@ -126,13 +126,13 @@
 ---
 
 ## Slide 14 | Tài Liệu Tham Khảo (Chuẩn IEEE)
-- **Thời lượng:** 15s (9:30 - 9:45) | **Người nói:** Cẩm | **Layout:** 2 cột chuẩn IEEE (`[1]-[6]` & `[7]-[13]`)
+- **Thời lượng:** 15s (10:21 - 10:36) | **Người nói:** Cẩm | **Layout:** 2 cột chuẩn IEEE (`[1]-[6]` & `[7]-[13]`)
 - **Speaker Notes:** Trên slide là 13 tài liệu tham khảo chuẩn IEEE làm cơ sở cho dữ liệu, mô hình đối chiếu và công cụ đo đạc của nhóm.
 
 ---
 
 ## Slide 15 | Cảm Ơn & Hỏi Đáp (Q&A)
-- **Thời lượng:** 15s (9:45 - 10:00) | **Người nói:** Cẩm | **Layout:** Trang kết vuông tối giản + Hyperlink GitHub & Video Demo `https://aceteam-uit.vercel.app/l/u4a0B4`
+- **Thời lượng:** 15s (10:36 - 10:51) | **Người nói:** Cẩm | **Layout:** Trang kết vuông tối giản + Hyperlink GitHub & Video Demo `https://aceteam-uit.vercel.app/l/u4a0B4`
 - **Speaker Notes:** Phần trình bày của Nhóm 6 đến đây là hết. Link GitHub và Demo gắn sẵn trên slide. Em cảm ơn Thầy Duy và các bạn đã lắng nghe, mời mọi người đặt câu hỏi ạ.
 
 ---
