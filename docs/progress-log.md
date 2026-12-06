@@ -23,7 +23,7 @@
   - Video demo `CE340 - Demo - Nhóm 6.mp4` (2:01) đã tải lên Drive 06/12 nhưng `demo/Link_video_demo.txt` vẫn ghi bản nháp chưa lồng tiếng; nhóm muốn phát video ngay trên slide.
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
   - Chờ review của Đặng Chí Thanh.
-  - Giữ 137: 10 mục thừa trong tệp JSON là mục nhật ký do `_on_tray_alert` (`app_controller.py`) ghi thêm cho mỗi cảnh báo (`src_port` 0); ghi rõ cách đếm ở báo cáo và `reports/README.md`.
+  - Giữ 137: 10 mục thừa trong tệp JSON là mục nhật ký do `_on_tray_alert` (`app_controller.py`) ghi thêm cho mỗi cảnh báo (`src_port` 0); ghi rõ cách đếm ở báo cáo và `draft/edgeguard-app/reports/README.md`.
   - Nhóm chốt giữ nguyên video 2:01 (không cắt), nên thời lượng trình bày thành khoảng 10:51.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
   - `scripts/slides_part_b.py`: Slide 12 nhúng bản nén 1658x1080, 30 fps của video khi có tệp cục bộ (`*.mp4` không commit), không có thì dùng 2 ảnh kèm link; bỏ số RTT router; ghi chú ảnh Slide 11; số test Unix và Windows ở Slide 18; mốc thời gian Slide 12 - 15.
