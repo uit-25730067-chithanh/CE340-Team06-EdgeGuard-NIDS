@@ -70,7 +70,7 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
             ph.left, ph.top, ph.width, ph.height = Inches(3.16), Inches(5.65), Inches(7.0), Inches(0.45)
             r = p.add_run()
             r.text = "Nhóm 6  |  Báo cáo Đồ án Cuối kỳ  |  12/2026"
-            _set_run_font(r, 14, bold=True, color=PALETTE["muted"])
+            _set_run_font(r, 14, bold=True, color=PALETTE["white"])
     set_speaker_notes(
         s1,
         "[0:00 - 0:20 | Thanh] Em chào Thầy Duy và các bạn! Em là Chí Thanh, cùng bạn Bùi Thị Mỷ Cẩm đại diện Nhóm 6 "

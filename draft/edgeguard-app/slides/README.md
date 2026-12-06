@@ -11,6 +11,12 @@ Bộ slide bảo vệ được biên dịch tự động từ nguồn chân lý 
 3. **Script sinh & kiểm định:** [`../../../scripts/generate_slides_pptx.py`](../../../scripts/generate_slides_pptx.py) (cùng module [`../../../scripts/slide_style.py`](../../../scripts/slide_style.py), [`../../../scripts/slide_xml_fx.py`](../../../scripts/slide_xml_fx.py), [`../../../scripts/slides_part_a.py`](../../../scripts/slides_part_a.py), [`../../../scripts/slides_part_b.py`](../../../scripts/slides_part_b.py)).
 4. **Tệp slide xuất xưởng (Output):** [`./CE340_Slide_bao_cao.pptx`](./CE340_Slide_bao_cao.pptx) (`18` slide: `15` slide trình bày chính đúng `10 phút` + `3` slide Phụ lục Q&A).
 5. **Tài nguyên minh chứng:** Ảnh chụp kiểm định tại [`../../../docs/screenshots/`](../../../docs/screenshots/), biểu đồ 300 DPI tại [`../reports/figures/`](../reports/figures/) và video demo tại [`../../../demo/Link_video_demo.txt`](../../../demo/Link_video_demo.txt).
+6. **Nhúng video demo vào Slide 12:** tải `CE340 - Demo - Nhóm 6.mp4` từ link trên, nén và đặt vào `../reports/video/` (thư mục này bỏ qua `*.mp4` khỏi Git), rồi chạy lại script sinh slide. Có video thì `.pptx` khoảng 20,5 MB; không có thì Slide 12 dùng 2 ảnh chụp kèm link (khoảng 3,1 MB).
+
+```bash
+ffmpeg -i "CE340 - Demo - Nhóm 6.mp4" -vf "scale=-2:1080,fps=30" -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart draft/edgeguard-app/reports/video/EdgeGuard_Demo_1080p.mp4
+ffmpeg -ss 72 -i draft/edgeguard-app/reports/video/EdgeGuard_Demo_1080p.mp4 -frames:v 1 draft/edgeguard-app/reports/video/EdgeGuard_Demo_poster.png
+```
 
 ## 🚀 Lệnh Chạy & Kiểm Định
 

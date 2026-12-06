@@ -81,7 +81,7 @@ owner: "Bùi Thị Mỷ Cẩm & Đặng Chí Thanh"
 - **Layout:** Luồng 4 ảnh chụp thật nối mũi tên (`01 -> 02 -> 09 -> 11`) + Dải kiểm chứng Wi-Fi dưới.
 - **Thông điệp 10 giây:** Giao diện Tray 3 trạng thái phát hiện và cô lập đủ 24/24 cổng `nmap` qua Wi-Fi thật.
 - **Hình ảnh đính kèm:** `docs/screenshots/01_popup_network_secure.png`, `02_popup_monitoring_flows.png`, `09_live_nmap_alert_block_button.png` và `11_live_popup_ip_isolated_blocked.png` (`report_rtt_sweep.png` chuyển sang Slide 17 Phụ lục B).
-- **Nội dung:** Thử nghiệm Win11 -> macOS `en0` (`137` luồng, `10` cảnh báo, `24/24` cổng `filtered`, RTT router `4,14 ms`).
+- **Nội dung:** Thử nghiệm Win11 -> macOS `en0` (`137` luồng, `10` cảnh báo, `24/24` cổng `filtered`; bỏ số RTT router vì chưa có tệp nguồn).
 
 ### Slide 12 - 4.4 Video Demo Thực Nghiệm (Kẹp Gần Cuối)
 - **Người nói & Thời lượng:** Thanh | `90s` (`7:20 - 8:50`).

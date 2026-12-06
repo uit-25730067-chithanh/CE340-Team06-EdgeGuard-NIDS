@@ -77,15 +77,22 @@ def _build_timing_xml(shape_ids: Sequence[int]) -> etree._Element:
 def apply_transition_and_animation(slide, slide_num: int, anim_shape_ids: Sequence[int]) -> None:
     """Attach transition and staggered fade-in timing in OOXML schema order."""
     sld_el = slide._element
-    for tag in ("transition", "timing"):
-        for old in sld_el.findall(f"{{{NS['p']}}}{tag}"):
-            sld_el.remove(old)
+    for old in sld_el.findall(f"{{{NS['p']}}}transition"):
+        sld_el.remove(old)
+    # Keep an existing <p:timing> (e.g. the media play command written by add_movie)
+    # unless this slide gets its own entrance animations.
+    existing_timing = sld_el.find(f"{{{NS['p']}}}timing")
+    if anim_shape_ids and existing_timing is not None:
+        sld_el.remove(existing_timing)
+        existing_timing = None
 
     trans_xml = TRANSITIONS.get(slide_num, DEFAULT_TRANSITION)
     trans_el = etree.fromstring(trans_xml.encode("utf-8"))
 
     ext_lst = sld_el.find(f"{{{NS['p']}}}extLst")
-    if ext_lst is not None:
+    if existing_timing is not None:
+        existing_timing.addprevious(trans_el)
+    elif ext_lst is not None:
         ext_lst.addprevious(trans_el)
     else:
         sld_el.append(trans_el)

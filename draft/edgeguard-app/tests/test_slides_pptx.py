@@ -28,9 +28,11 @@ def test_slide_deck_transitions_timings_and_demo_link():
     prs = Presentation(str(DEFAULT_OUTPUT))
     assert len(prs.slides) == 18
 
-    # Slide 12 must expose clickable hyperlink to demo video
+    # Slide 12 must expose clickable hyperlink to demo video (on a shape or on a text run)
     slide_12_links = []
     for sh in prs.slides[11].shapes:
+        if sh.click_action.hyperlink.address:
+            slide_12_links.append(sh.click_action.hyperlink.address)
         if sh.has_text_frame:
             for p in sh.text_frame.paragraphs:
                 for r in p.runs:

@@ -20,7 +20,7 @@ owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
   - `reports/phase07_latency_memory.json` (`31,07 µs`, `51,76 µs`).
   - `reports/phase07_extended_evaluation.json` (`98,50%`, `0,6180`, `0,6178`, `108.611` luồng).
   - `reports/phase07_battery_drain.json` (`+94,2` đến `+387,6 mW`, `+1,21%` đến `+4,67%`).
-  - `reports/real_nmap_test_macos.json` (`137` luồng, `24/24` cổng `filtered`, `10` cảnh báo, RTT router `4,135 ms`).
+  - `reports/real_nmap_test_macos.json` (`137` luồng, `24/24` cổng `filtered`, `10` cảnh báo; số RTT router `4,135 ms` chỉ có trong báo cáo, không có tệp nguồn nên không đưa lên slide).
 - Viết kiểm tra tự động (trong `scripts/generate_slides_pptx.py --verify` hoặc test nhỏ) xác nhận:
   - Không có bounding box nào vượt lề `0.3 in` tới cạnh slide `13.333 × 7.5 in`.
   - Không có hai shape nội dung nào chồng đè lên nhau (overlap check).

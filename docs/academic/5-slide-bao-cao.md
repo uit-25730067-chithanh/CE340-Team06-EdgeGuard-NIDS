@@ -101,18 +101,18 @@
 ## Slide 11 | 4.3 Triển Khai Thực Địa: Luồng Vận Hành Qua Wi-Fi
 - **Thời lượng:** 40s (6:40 - 7:20) | **Người nói:** Cẩm | **Layout:** Luồng 4 ảnh chụp thật + mũi tên (`01 -> 02 -> 09 -> 11`) + Dải kết quả Wi-Fi
 - **Tiêu đề:** 4.3 Triển khai thực địa: Luồng vận hành qua Wi-Fi
-- **Nội dung:** `01_popup_network_secure.png` -> `02_popup_monitoring_flows.png` -> `09_live_nmap_alert_block_button.png` -> `11_live_popup_ip_isolated_blocked.png`; Bắt `137` luồng PortScan (`44 - 47` luồng/đợt), `10` cảnh báo đúng IP kẻ tấn công, cô lập `24/24` cổng `filtered`, RTT router `4,14 ms`.
+- **Nội dung:** `01_popup_network_secure.png` -> `02_popup_monitoring_flows.png` -> `09_live_nmap_alert_block_button.png` -> `11_live_popup_ip_isolated_blocked.png`; Bắt `137` luồng PortScan (`44 - 47` luồng/đợt), `10` cảnh báo đúng IP kẻ tấn công, cô lập `24/24` cổng `filtered`. Ảnh 09 và 11 chụp ở các đợt quét khác nhau (IP máy tấn công `192.168.1.136` và `192.168.1.189`), còn số liệu `137` luồng, `10` cảnh báo là của đợt 02/12 (`192.168.1.132`); tệp JSON liệt kê `147` mục vì mỗi cảnh báo ghi thêm 1 mục nhật ký (`src_port` 0) ngoài `137` luồng thật.
 - **Nguồn chân trang:** `Nguồn: docs/screenshots/{01,02,09,11} & real_nmap_test_macos.json`
-- **Speaker Notes:** Đây là 4 màn hình giao diện app chạy thật qua Wi-Fi khi quét thử từ Windows sang MacBook: từ bình thường (xanh), đang theo dõi (cam), bật báo động đỏ giữ nút chặn 30 giây cho tới lúc cô lập xong IP. Kết quả kiểm thử ngoài thực tế cho thấy app bắt trọn đợt quét và khóa khiến máy tấn công thấy cả 24 cổng đều bị lọc.
+- **Speaker Notes:** Đây là 4 màn hình giao diện app chạy thật qua Wi-Fi khi quét thử từ Windows sang MacBook: từ bình thường (xanh), đang theo dõi (cam), bật báo động đỏ giữ nút chặn 30 giây cho tới lúc cô lập xong IP (ảnh chụp ở các đợt quét khác nhau nên IP máy tấn công khác nhau). Kết quả kiểm thử ngoài thực tế cho thấy app bắt trọn đợt quét và khóa khiến máy tấn công thấy cả 24 cổng đều bị lọc.
 
 ---
 
 ## Slide 12 | 4.4 Video Demo: Phát Hiện & Cô Lập Nmap Qua Wi-Fi
-- **Thời lượng:** 90s (7:20 - 8:50) | **Người nói:** Cẩm mở/chốt + Clip Thanh lồng tiếng sẵn | **Layout:** 2 ảnh đối chứng (`08`, `12`) + Nút link Video + Kịch bản 3 bước
+- **Thời lượng:** 90s (7:20 - 8:50) | **Người nói:** Cẩm mở/chốt + Clip Thanh lồng tiếng sẵn | **Layout:** Video nhúng (khi có tệp cục bộ, xem `scripts/slides_part_b.py`) hoặc 2 ảnh đối chứng (`08`, `12`) + Nút link Video + Kịch bản 3 bước
 - **Tiêu đề:** 4.4 Video Demo: Phát hiện & Cô lập nmap qua Wi-Fi
-- **Nội dung:** `08_windows_nmap_filtered_terminal.png` + `12_live_blocked_ips_active.png`; Hyperlink `https://aceteam-uit.vercel.app/l/u4a0B4`; Dự phòng `python main.py --cli --simulate --mode int8`; Kịch bản 3 bước (`NETWORK SECURE` -> `nmap -sT` `INTRUSION ALERT!` -> `Block IP Now` -> `24/24` `filtered`).
-- **Nguồn chân trang:** `Nguồn: demo/Link_video_demo.txt & docs/screenshots/{08,12}`
-- **Speaker Notes:** Trước clip (~10s): Mời Thầy và các bạn xem đoạn video demo đã có sẵn lời thoại minh họa quá trình quét và chặn thật qua Wi-Fi. [Phát Video Demo ~70s]. Sau clip (~10s): Như mọi người vừa thấy, toàn bộ 24 cổng phía máy quét đều bị lọc và IP đã vào danh sách chặn.
+- **Nội dung:** Video `CE340 - Demo - Nhóm 6.mp4` (2:01) nén về `draft/edgeguard-app/reports/video/EdgeGuard_Demo_1080p.mp4` (không commit) và nhúng vào slide; không có tệp thì dùng `08_windows_nmap_filtered_terminal.png` + `12_live_blocked_ips_active.png`; Hyperlink `https://aceteam-uit.vercel.app/l/u4a0B4`; Dự phòng `python main.py --cli --simulate --mode int8`; Kịch bản 3 bước (`NETWORK SECURE` -> `nmap -sT` `INTRUSION ALERT!` -> `Block IP Now` -> IP vào thẻ `Blocked IPs`).
+- **Nguồn chân trang:** `Nguồn: demo/Link_video_demo.txt (video 2:01 trên Drive)` (không có video: `Nguồn: demo/Link_video_demo.txt & docs/screenshots/{08,12}`)
+- **Speaker Notes:** Trước clip (~10s): Mời Thầy và các bạn xem đoạn video demo đã có sẵn lời thoại minh họa quá trình quét và chặn thật qua Wi-Fi. [Bấm vào video trên slide để phát, dài 2:01]. Sau clip (~10s): Như mọi người vừa thấy, app bật cảnh báo đúng IP máy quét và IP đó đã vào danh sách chặn.
 
 ---
 
@@ -147,5 +147,5 @@
 - **Speaker Notes:** Phụ lục B trình bày đồ thị suy giảm xác suất theo RTT, kết quả tăng cường qua 5 seed và kiểm định McNemar.
 
 ## Slide 18 | Phụ Lục C: Đo Xả Pin Thực Nghiệm & Kiểm Định 7 Tầng
-- **Thời lượng:** Backup Q&A | **Layout:** Bảng đo xả pin 4×44 phút trên Máy 1 (`+94,2` / `+206,8` / `+387,6 mW`) + `273` mục pytest (`270` đạt, `2` skip, `1` xfail) & `7/7` tầng `verify_final.py`
+- **Thời lượng:** Backup Q&A | **Layout:** Bảng đo xả pin 4×44 phút trên Máy 1 (`+94,2` / `+206,8` / `+387,6 mW`) + `273` mục pytest (Unix: `270` đạt, `2` skip, `1` xfail; Windows: `269` đạt, `3` skip, `1` xfail) & `7/7` tầng `verify_final.py`
 - **Speaker Notes:** Phụ lục C cung cấp số đo chi tiết công suất xả pin trên Windows 11 cùng 7 tầng kiểm định tự động.

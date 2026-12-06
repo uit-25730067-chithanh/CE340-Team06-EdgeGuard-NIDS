@@ -88,7 +88,7 @@ Trên 2 máy thật ở 4 ô bên phải, độ trễ suy luận chỉ vài ch�
 Bên cạnh đó, nhóm ghi nhận thẳng 2 điểm còn cao do chạy trên Python là CPU 1 luồng đơn và RAM cả tiến trình.
 
 ### SLIDE 11 | 4.3 Kết Quả Thực Địa Qua Wi-Fi (`6:40 - 7:20` | `40s` | **Cẩm**)
-Đây là 4 màn hình giao diện app chạy thật qua Wi-Fi khi quét thử từ Windows sang MacBook: từ bình thường (xanh), đang theo dõi (cam), bật báo động đỏ giữ nút chặn 30 giây cho tới lúc cô lập xong IP.
+Đây là 4 màn hình giao diện app chạy thật qua Wi-Fi khi quét thử từ Windows sang MacBook: từ bình thường (xanh), đang theo dõi (cam), bật báo động đỏ giữ nút chặn 30 giây cho tới lúc cô lập xong IP (ảnh chụp ở các đợt quét khác nhau nên IP máy tấn công khác nhau).
 Kết quả kiểm thử ngoài thực tế cho thấy app bắt trọn đợt quét và khóa khiến máy tấn công thấy cả 24 cổng đều bị lọc.
 
 ### SLIDE 12 | 4.4 Video Demo Qua Wi-Fi (`7:20 - 8:50` | `90s` | **Cẩm giới thiệu & chốt + Clip Thanh lồng tiếng**)
@@ -111,4 +111,4 @@ Phần trình bày của Nhóm 6 đến đây là hết. Link GitHub và Demo g�
 ## Phần 4: Gợi ý nhanh Slide Phụ Lục `16 - 18` (Backup khi Hỏi đáp)
 - **Slide 16 - Phụ lục A:** Giải thích vì sao rút từ 78 xuống 15 rồi 13 đặc trưng (tránh phụ thuộc 2 cột cờ dễ tụt F1 khi đổi kiểu quét `-sS` và giảm chi phí tính toán).
 - **Slide 17 - Phụ lục B:** Đồ thị giới hạn ở độ trễ mạng `RTT ≥ 6 ms` và bảng thử tăng cường 5 seed (giữ bản gốc để không tăng báo nhầm lên `1,77%`), kèm kiểm định McNemar.
-- **Slide 18 - Phụ lục C:** Chi tiết điều kiện đo xả pin 4 lượt 44 phút trên Windows và kết quả `273` test tự động cùng kiểm định 7 tầng.
+- **Slide 18 - Phụ lục C:** Chi tiết điều kiện đo xả pin 4 lượt 44 phút trên Windows và kết quả `273` mục test tự động (Unix `270` đạt, Windows `269` đạt) cùng kiểm định 7 tầng.
