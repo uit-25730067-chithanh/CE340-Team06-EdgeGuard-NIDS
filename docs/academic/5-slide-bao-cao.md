@@ -108,9 +108,9 @@
 ---
 
 ## Slide 12 | 4.4 Video Demo: Phát Hiện & Cô Lập Nmap Qua Wi-Fi
-- **Thời lượng:** 90s (7:20 - 8:50) | **Người nói:** Cẩm mở/chốt + Clip Thanh lồng tiếng sẵn | **Layout:** Video nhúng (khi có tệp cục bộ, xem `scripts/slides_part_b.py`) hoặc 2 ảnh đối chứng (`08`, `12`) + Nút link Video + Kịch bản 3 bước
+- **Thời lượng:** 90s (7:20 - 8:50) | **Người nói:** Cẩm mở/chốt + Clip Thanh lồng tiếng sẵn | **Layout:** Video nhúng (khi có tệp cục bộ, xem `scripts/slides_part_b.py`; link Drive nằm ở Slide 15) + Kịch bản 3 bước; không có video thì 2 ảnh đối chứng (`08`, `12`) + Nút link Video + Dự phòng
 - **Tiêu đề:** 4.4 Video Demo: Phát hiện & Cô lập nmap qua Wi-Fi
-- **Nội dung:** Video `CE340 - Demo - Nhóm 6.mp4` (2:01) nén về `draft/edgeguard-app/reports/video/EdgeGuard_Demo_1080p.mp4` (không commit) và nhúng vào slide; không có tệp thì dùng `08_windows_nmap_filtered_terminal.png` + `12_live_blocked_ips_active.png`; Hyperlink `https://aceteam-uit.vercel.app/l/u4a0B4`; Dự phòng `python main.py --cli --simulate --mode int8`; Kịch bản 3 bước (`NETWORK SECURE` -> `nmap -sT` `INTRUSION ALERT!` -> `Block IP Now` -> IP vào thẻ `Blocked IPs`).
+- **Nội dung:** Video `CE340 - Demo - Nhóm 6.mp4` (2:01) nén về `draft/edgeguard-app/reports/video/EdgeGuard_Demo_1080p.mp4` (không commit) và nhúng vào slide; không có tệp thì dùng `08_windows_nmap_filtered_terminal.png` + `12_live_blocked_ips_active.png`; Hyperlink `https://aceteam-uit.vercel.app/l/u4a0B4` và Dự phòng `python main.py --cli --simulate --mode int8` (chỉ ở bố cục không có video); Kịch bản 3 bước (`NETWORK SECURE` -> `nmap -sT` `INTRUSION ALERT!` -> `Block IP Now` -> IP vào thẻ `Blocked IPs`).
 - **Nguồn chân trang:** `Nguồn: demo/Link_video_demo.txt (video 2:01 trên Drive)` (không có video: `Nguồn: demo/Link_video_demo.txt & docs/screenshots/{08,12}`)
 - **Speaker Notes:** Trước clip (~10s): Mời Thầy và các bạn xem đoạn video demo đã có sẵn lời thoại minh họa quá trình quét và chặn thật qua Wi-Fi. [Bấm vào video trên slide để phát, dài 2:01]. Sau clip (~10s): Như mọi người vừa thấy, app bật cảnh báo đúng IP máy quét và IP đó đã vào danh sách chặn.
 

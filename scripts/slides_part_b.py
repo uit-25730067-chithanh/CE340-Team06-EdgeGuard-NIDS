@@ -126,14 +126,14 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
         slide_num=12,
     )
     if has_video:
-        # Embed the compressed demo clip (gitignored, see DEMO_VIDEO_FILE) so it plays offline.
-        vid_h = 4.30
-        vid_w = vid_h * DEMO_VIDEO_ASPECT
+        # Embed the compressed demo clip (gitignored, see DEMO_VIDEO_FILE) so it plays offline;
+        # the Drive link stays on Slide 15.
+        vid_w = 8.10
+        vid_h = vid_w / DEMO_VIDEO_ASPECT
         s12.shapes.add_movie(
-            str(video_file), Inches(SAFE_X0 + (8.10 - vid_w) / 2.0), Inches(1.22),
+            str(video_file), Inches(SAFE_X0), Inches(1.22 + (5.51 - vid_h) / 2.0),
             Inches(vid_w), Inches(vid_h), poster_frame_image=str(poster_file), mime_type="video/mp4",
         )
-        btn_y, btn_h = 5.66, 1.07
     else:
         add_image_fit(
             ctx12, shot_dir / "08_windows_nmap_filtered_terminal.png", SAFE_X0, 1.22, 4.25, 3.15,
@@ -143,39 +143,29 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
             ctx12, shot_dir / "12_live_blocked_ips_active.png", 5.05, 1.22, 3.70, 3.15,
             caption="macOS: IP bị cô lập tại thẻ Blocked IPs",
         )
-        btn_y, btn_h = 4.52, 1.08
-
-    btn = s12.shapes.add_shape(
-        MSO_SHAPE.RECTANGLE, Inches(SAFE_X0), Inches(btn_y), Inches(8.10), Inches(btn_h)
-    )
-    btn.fill.solid()
-    btn.fill.fore_color.rgb = PALETTE["navy"]
-    btn.line.fill.background()
-    btf = btn.text_frame
-    btf.word_wrap = True
-    btf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    bp0 = btf.paragraphs[0]
-    bp0.alignment = PP_ALIGN.CENTER
-    bp0.space_after = Pt(4)
-    br0 = bp0.add_run()
-    br0.text = (
-        f"▶  MỞ VIDEO TRÊN DRIVE ({DEMO_VIDEO_LEN}) NẾU VIDEO NHÚNG KHÔNG PHÁT" if has_video
-        else "▶  XEM VIDEO DEMO THỰC NGHIỆM (1080p - NHẤN ĐỂ MỞ)"
-    )
-    _set_run_font(br0, 16.0, bold=True, color=PALETTE["white"])
-    bp1 = btf.add_paragraph()
-    bp1.alignment = PP_ALIGN.CENTER
-    br1 = bp1.add_run()
-    br1.text = (
-        f"{DEMO_VIDEO_URL}  |  Dự phòng: python main.py --cli --simulate --mode int8" if has_video
-        else f"Bản quay thực địa qua Wi-Fi  |  {DEMO_VIDEO_URL}"
-    )
-    _set_run_font(br1, 11.5, italic=True, color=PALETTE["bg_blue"])
-    # Link on the whole button keeps the text white (run hyperlinks take the theme link color).
-    btn.click_action.hyperlink.address = DEMO_VIDEO_URL
-    ctx12.register_anim(btn)
-
-    if not has_video:
+        btn = s12.shapes.add_shape(
+            MSO_SHAPE.RECTANGLE, Inches(SAFE_X0), Inches(4.52), Inches(8.10), Inches(1.08)
+        )
+        btn.fill.solid()
+        btn.fill.fore_color.rgb = PALETTE["navy"]
+        btn.line.fill.background()
+        btf = btn.text_frame
+        btf.word_wrap = True
+        btf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        bp0 = btf.paragraphs[0]
+        bp0.alignment = PP_ALIGN.CENTER
+        bp0.space_after = Pt(4)
+        br0 = bp0.add_run()
+        br0.text = "▶  XEM VIDEO DEMO THỰC NGHIỆM (1080p - NHẤN ĐỂ MỞ)"
+        _set_run_font(br0, 16.0, bold=True, color=PALETTE["white"])
+        bp1 = btf.add_paragraph()
+        bp1.alignment = PP_ALIGN.CENTER
+        br1 = bp1.add_run()
+        br1.text = f"Bản quay thực địa qua Wi-Fi  |  {DEMO_VIDEO_URL}"
+        _set_run_font(br1, 11.5, italic=True, color=PALETTE["bg_blue"])
+        # Link on the whole button keeps the text white (run hyperlinks take the theme link color).
+        btn.click_action.hyperlink.address = DEMO_VIDEO_URL
+        ctx12.register_anim(btn)
         add_panel(
             ctx12, SAFE_X0, 5.75, 8.10, 0.98,
             "Phương án dự phòng: python main.py --cli --simulate --mode int8",

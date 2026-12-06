@@ -28,17 +28,27 @@ def test_slide_deck_transitions_timings_and_demo_link():
     prs = Presentation(str(DEFAULT_OUTPUT))
     assert len(prs.slides) == 18
 
-    # Slide 12 must expose clickable hyperlink to demo video (on a shape or on a text run)
-    slide_12_links = []
-    for sh in prs.slides[11].shapes:
-        if sh.click_action.hyperlink.address:
-            slide_12_links.append(sh.click_action.hyperlink.address)
-        if sh.has_text_frame:
-            for p in sh.text_frame.paragraphs:
-                for r in p.runs:
-                    if r.hyperlink and r.hyperlink.address:
-                        slide_12_links.append(r.hyperlink.address)
-    assert "https://aceteam-uit.vercel.app/l/u4a0B4" in slide_12_links
+    # Slide 12 must either embed the demo video or expose a clickable link to it,
+    # and the Drive link must stay reachable from the deck (Slide 15 contact panel).
+    demo_url = "https://aceteam-uit.vercel.app/l/u4a0B4"
+
+    def slide_links(slide):
+        links = []
+        for sh in slide.shapes:
+            if sh.click_action.hyperlink.address:
+                links.append(sh.click_action.hyperlink.address)
+            if sh.has_text_frame:
+                for p in sh.text_frame.paragraphs:
+                    for r in p.runs:
+                        if r.hyperlink and r.hyperlink.address:
+                            links.append(r.hyperlink.address)
+        return links
+
+    with zipfile.ZipFile(DEFAULT_OUTPUT, "r") as zf:
+        slide_12_rels = zf.read("ppt/slides/_rels/slide12.xml.rels").decode("utf-8")
+    slide_12_has_video = ".mp4" in slide_12_rels
+    assert slide_12_has_video or demo_url in slide_links(prs.slides[11])
+    assert demo_url in slide_links(prs.slides[14])
 
     # Main slides 1..15 must have speaker notes
     for idx in range(15):
