@@ -24,6 +24,12 @@ from slide_style import (
 )
 
 DEMO_VIDEO_URL = "https://aceteam-uit.vercel.app/l/u4a0B4"
+# Local 2K copy of "CE340 - Demo - Nhóm 6.mp4" (2210x1440, 60 fps, 2:01);
+# *.mp4 is gitignored, so without it Slide 12 falls back to screenshots + link.
+DEMO_VIDEO_FILE = Path("draft/edgeguard-app/reports/video/EdgeGuard_Demo_1080p.mp4")
+DEMO_POSTER_FILE = Path("draft/edgeguard-app/reports/video/EdgeGuard_Demo_poster.png")
+DEMO_VIDEO_ASPECT = 2210 / 1440
+DEMO_VIDEO_LEN = "2:01"
 REPO_URL = "https://github.com/uit-25730067-chithanh/CE340-Team06-EdgeGuard-NIDS"
 
 
@@ -51,7 +57,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
         "Chịu tải 10.000 gói/s & Điểm trung thực",
         [
             ("Độ bền hàng đợi", "Đạt 7.329 gói/s, Drop-Oldest (62,54%), RAM +0,08 MB"),
-            ("RSS & Ngoại lệ", "RSS Python 86,3 MB; 2/59 lần test CI Linux chạm 10,55 - 10,68 MB"),
+            ("RSS & Ngoại lệ", "RSS Python 86,3 MB; 2/59 lần test CI Linux vượt 10 MB (cao nhất 10,68 MB)"),
         ],
         fill=PALETTE["bg_card"], accent=PALETTE["navy"], font_size=12.0, space_after=5.0,
     )
@@ -82,25 +88,26 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
     sw, arr_w = 2.74, 0.22
     cur_x = SAFE_X0
     for idx_s, (fname, cap) in enumerate(shot_flow):
-        add_image_fit(ctx11, shot_dir / fname, cur_x, 1.22, sw, 4.05, caption=cap)
+        add_image_fit(ctx11, shot_dir / fname, cur_x, 1.22, sw, 3.85, caption=cap)
         cur_x += sw
         if idx_s < len(shot_flow) - 1:
-            add_arrow(ctx11, cur_x + 0.05, 3.00, arr_w, 0.30, "right", PALETTE["navy"])
+            add_arrow(ctx11, cur_x + 0.05, 2.90, arr_w, 0.30, "right", PALETTE["navy"])
             cur_x += arr_w + 0.12
 
     add_panel(
-        ctx11, SAFE_X0, 5.42, SAFE_W, 1.32,
+        ctx11, SAFE_X0, 5.20, SAFE_W, 1.58,
         "Kiểm chứng quét nmap thật qua Wi-Fi (Windows 11 -> MacBook Pro en0)",
         [
-            ("Phát hiện chính xác", "137 luồng PortScan (44-47 luồng/đợt), 10 cảnh báo đúng IP, RTT router 4,14 ms"),
+            ("Phát hiện chính xác", "137 luồng PortScan (44-47 luồng/đợt), 10 cảnh báo đúng IP kẻ tấn công (đợt 02/12)"),
             ("Chặn & Giao diện", "Chế độ --live-firewall chạy route blackhole cô lập 24/24 cổng filtered; giữ nút 30 s"),
+            ("Lưu ý ảnh", "Ảnh 3 và 4 chụp ở các đợt quét khác nhau (IP máy tấn công 192.168.1.136 và 192.168.1.189)"),
         ],
-        fill=PALETTE["bg_green"], accent=PALETTE["green"], font_size=12.4, space_after=4.0,
+        fill=PALETTE["bg_green"], accent=PALETTE["green"], font_size=12.0, space_after=3.0,
     )
     set_speaker_notes(
         s11,
         "[6:40 - 7:20 | Cẩm] Đây là 4 màn hình giao diện app chạy thật qua Wi-Fi khi quét thử từ Windows sang MacBook: "
-        "từ bình thường (xanh), đang theo dõi (cam), bật báo động đỏ giữ nút chặn 30 giây cho tới lúc cô lập xong IP. "
+        "từ bình thường (xanh), đang theo dõi (cam), bật báo động đỏ giữ nút chặn 30 giây cho tới lúc cô lập xong IP (ảnh chụp ở các đợt quét khác nhau nên IP máy tấn công khác nhau). "
         "Kết quả kiểm thử ngoài thực tế cho thấy app bắt trọn đợt quét và khóa khiến máy tấn công thấy cả 24 cổng đều bị lọc.",
     )
     register_slide(ctx11)
@@ -109,62 +116,81 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
     s12 = prs.slides.add_slide(layout_inner)
     ctx12 = SlideContext(s12, 12, [])
     add_slide_title(ctx12, "4.4 Video Demo: Phát hiện & Cô lập nmap qua Wi-Fi")
-    set_footer(s12, "Nguồn: demo/Link_video_demo.txt & docs/screenshots/{08,12}", slide_num=12)
-
-    add_image_fit(
-        ctx12, shot_dir / "08_windows_nmap_filtered_terminal.png", SAFE_X0, 1.22, 4.25, 3.15,
-        caption="Win 11: 24/24 cổng chuyển sang filtered",
+    video_file = root / DEMO_VIDEO_FILE
+    poster_file = root / DEMO_POSTER_FILE
+    has_video = video_file.is_file() and poster_file.is_file()
+    set_footer(
+        s12,
+        f"Nguồn: demo/Link_video_demo.txt (video {DEMO_VIDEO_LEN} trên Drive)" if has_video
+        else "Nguồn: demo/Link_video_demo.txt & docs/screenshots/{08,12}",
+        slide_num=12,
     )
-    add_image_fit(
-        ctx12, shot_dir / "12_live_blocked_ips_active.png", 5.05, 1.22, 3.70, 3.15,
-        caption="macOS: IP bị cô lập tại thẻ Blocked IPs",
-    )
-
-    btn = s12.shapes.add_shape(
-        MSO_SHAPE.RECTANGLE, Inches(SAFE_X0), Inches(4.52), Inches(8.10), Inches(1.08)
-    )
-    btn.fill.solid()
-    btn.fill.fore_color.rgb = PALETTE["navy"]
-    btn.line.fill.background()
-    btf = btn.text_frame
-    btf.word_wrap = True
-    btf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    bp0 = btf.paragraphs[0]
-    bp0.alignment = PP_ALIGN.CENTER
-    bp0.space_after = Pt(4)
-    br0 = bp0.add_run()
-    br0.text = "▶  XEM VIDEO DEMO THỰC NGHIỆM (1080p - NHẤN ĐỂ MỞ)"
-    br0.hyperlink.address = DEMO_VIDEO_URL
-    _set_run_font(br0, 16.0, bold=True, color=PALETTE["white"])
-    bp1 = btf.add_paragraph()
-    bp1.alignment = PP_ALIGN.CENTER
-    br1 = bp1.add_run()
-    br1.text = f"Bản quay thực địa qua Wi-Fi  |  {DEMO_VIDEO_URL}"
-    br1.hyperlink.address = DEMO_VIDEO_URL
-    _set_run_font(br1, 11.5, italic=True, color=PALETTE["bg_blue"])
-    ctx12.register_anim(btn)
-
-    add_panel(
-        ctx12, SAFE_X0, 5.75, 8.10, 0.98,
-        "Phương án dự phòng: python main.py --cli --simulate --mode int8",
-        [], fill=PALETTE["bg_card"], accent=PALETTE["blue"], title_size=13.0,
-    )
+    if has_video:
+        # Embed the local demo clip (gitignored, see DEMO_VIDEO_FILE) so it plays offline;
+        # the Drive link stays on Slide 15.
+        vid_h = 4.983
+        vid_w = round(vid_h * DEMO_VIDEO_ASPECT, 3)
+        s12.shapes.add_movie(
+            str(video_file), Inches(SAFE_X0), Inches(1.22),
+            Inches(vid_w), Inches(vid_h), poster_frame_image=str(poster_file), mime_type="video/mp4",
+        )
+    else:
+        add_image_fit(
+            ctx12, shot_dir / "08_windows_nmap_filtered_terminal.png", SAFE_X0, 1.22, 4.25, 3.15,
+            caption="Win 11: 24/24 cổng chuyển sang filtered",
+        )
+        add_image_fit(
+            ctx12, shot_dir / "12_live_blocked_ips_active.png", 5.05, 1.22, 3.70, 3.15,
+            caption="macOS: IP bị cô lập tại thẻ Blocked IPs",
+        )
+        btn = s12.shapes.add_shape(
+            MSO_SHAPE.RECTANGLE, Inches(SAFE_X0), Inches(4.52), Inches(8.10), Inches(1.08)
+        )
+        btn.fill.solid()
+        btn.fill.fore_color.rgb = PALETTE["navy"]
+        btn.line.fill.background()
+        btf = btn.text_frame
+        btf.word_wrap = True
+        btf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        bp0 = btf.paragraphs[0]
+        bp0.alignment = PP_ALIGN.CENTER
+        bp0.space_after = Pt(4)
+        br0 = bp0.add_run()
+        br0.text = "▶  XEM VIDEO DEMO THỰC NGHIỆM (1080p - NHẤN ĐỂ MỞ)"
+        _set_run_font(br0, 16.0, bold=True, color=PALETTE["white"])
+        bp1 = btf.add_paragraph()
+        bp1.alignment = PP_ALIGN.CENTER
+        br1 = bp1.add_run()
+        br1.text = f"Bản quay thực địa qua Wi-Fi  |  {DEMO_VIDEO_URL}"
+        _set_run_font(br1, 11.5, italic=True, color=PALETTE["bg_blue"])
+        # Link on the whole button keeps the text white (run hyperlinks take the theme link color).
+        btn.click_action.hyperlink.address = DEMO_VIDEO_URL
+        ctx12.register_anim(btn)
+        add_panel(
+            ctx12, SAFE_X0, 5.75, 8.10, 0.98,
+            "Phương án dự phòng: python main.py --cli --simulate --mode int8",
+            [], fill=PALETTE["bg_card"], accent=PALETTE["blue"], title_size=13.0,
+        )
     add_panel(
         ctx12, 8.95, 1.22, 3.73, 5.51,
         "Kịch bản Demo 3 bước",
         [
             ("1. Nền bình thường", "MacBook (en0) chạy --live-firewall: NETWORK SECURE"),
             ("2. Tấn công Wi-Fi", "Win 11 quét nmap -sT 24 cổng -> Popup INTRUSION ALERT!"),
-            ("3. Cô lập IP", "Bấm Block IP Now -> 24/24 cổng chuyển sang filtered"),
+            ("3. Cô lập IP", "Bấm Block IP Now -> IP vào thẻ Blocked IPs (24/24 cổng filtered, slide 11)"),
         ],
         fill=PALETTE["bg_blue"], accent=PALETTE["blue"], font_size=13.2, space_after=12.0,
     )
     set_speaker_notes(
         s12,
-        "[7:20 - 8:50 | Cẩm mở/chốt + Clip Thanh lồng tiếng] Trước clip (~10s): Mời Thầy và các bạn xem đoạn video demo đã có sẵn lời thoại "
-        "minh họa quá trình quét và chặn thật qua Wi-Fi. [Phát Video Demo ~70s]. "
-        "Sau clip (~10s): Như mọi người vừa thấy, toàn bộ 24 cổng phía máy quét đều bị lọc và IP đã vào danh sách chặn.",
+        "[7:20 - 9:41 | Cẩm mở/chốt + Clip Thanh lồng tiếng] Trước clip (~10s): Mời Thầy và các bạn xem đoạn video demo đã có sẵn lời thoại "
+        + ("minh họa quá trình quét và chặn thật qua Wi-Fi. [Bấm vào video trên slide để phát, dài " + DEMO_VIDEO_LEN + "]. "
+           if has_video else "minh họa quá trình quét và chặn thật qua Wi-Fi. [Mở link video demo]. ")
+        + "Sau clip (~10s): Như mọi người vừa thấy, app bật cảnh báo đúng IP máy quét và IP đó đã vào danh sách chặn.",
     )
+    if has_video:
+        # No entrance animations here: keep the media <p:timing> written by add_movie.
+        ctx12.anim_shapes.clear()
     register_slide(ctx12)
 
     # --- Slide 13: 5. Tổng Kết, Đánh Giá Mục Tiêu & Hướng Phát Triển ---
@@ -215,7 +241,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     set_speaker_notes(
         s13,
-        "[8:50 - 9:30 | Cẩm] Tổng hợp lại như 4 ô trên slide: đồ án đã chứng minh laptop có thể tự phòng vệ mạng cục bộ bằng AI ngoại tuyến 0 đồng, "
+        "[9:41 - 10:21 | Cẩm] Tổng hợp lại như 4 ô trên slide: đồ án đã chứng minh laptop có thể tự phòng vệ mạng cục bộ bằng AI ngoại tuyến 0 đồng, "
         "đạt độ chính xác, tốc độ lõi và hiệu quả chặn thực tế. Bước tiếp theo, nhóm sẽ viết lại phần xử lý bằng C++ hoặc Rust giảm RAM xuống dưới 10 MB, "
         "dùng nén tĩnh và thu thêm dữ liệu Wi-Fi độ trễ cao.",
     )
@@ -253,11 +279,11 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
             p.line_spacing = 1.12
             r = p.add_run()
             r.text = ref
-            _set_run_font(r, 11.0, color=PALETTE["slate"])
+            _set_run_font(r, 12.0, color=PALETTE["slate"])
         ctx14.register_anim(tb)
     set_speaker_notes(
         s14,
-        "[9:30 - 9:45 | Cẩm] Trên slide là 13 tài liệu tham khảo chuẩn IEEE làm cơ sở cho dữ liệu, mô hình đối chiếu và công cụ đo đạc của nhóm.",
+        "[10:21 - 10:36 | Cẩm] Trên slide là 13 tài liệu tham khảo chuẩn IEEE làm cơ sở cho dữ liệu, mô hình đối chiếu và công cụ đo đạc của nhóm.",
     )
     register_slide(ctx14)
 
@@ -310,7 +336,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
     contact_rows = [
         ("Thành viên", "Đặng Chí Thanh (25730067)  |  Bùi Thị Mỷ Cẩm (25730013)  |  GVHD: ThS. Phan Đình Duy", None),
         ("GitHub Repo", REPO_URL, REPO_URL),
-        ("Video Demo 1080p", DEMO_VIDEO_URL, DEMO_VIDEO_URL),
+        ("Video Demo 2K", DEMO_VIDEO_URL, DEMO_VIDEO_URL),
     ]
     for lbl, val, url in contact_rows:
         cp = ctf15.add_paragraph()
@@ -328,7 +354,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
 
     set_speaker_notes(
         s15,
-        "[9:45 - 10:00 | Cẩm] Phần trình bày của Nhóm 6 đến đây là hết. Link GitHub và Demo gắn sẵn trên slide. Em cảm ơn Thầy Duy và các bạn đã lắng nghe, mời mọi người đặt câu hỏi ạ.",
+        "[10:36 - 10:51 | Cẩm] Phần trình bày của Nhóm 6 đến đây là hết. Link GitHub và Demo gắn sẵn trên slide. Em cảm ơn Thầy Duy và các bạn đã lắng nghe, mời mọi người đặt câu hỏi ạ.",
     )
     register_slide(ctx15)
 
@@ -346,7 +372,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
             ["Edge-13D-noFlags (CNN)", "13", "0,9940 ± 0,0042", "0,9783 ± 0,0114"],
             ["Minimal-4D", "4", "0,9634 ± 0,0065", "0,9580 ± 0,0080"],
         ],
-        col_widths=[2.15, 0.72, 1.44, 1.44], right_align_cols=[1, 2, 3], font_size=10.5, head_size=11.0,
+        col_widths=[2.15, 0.72, 1.44, 1.44], right_align_cols=[1, 2, 3], font_size=11.5, head_size=12.0,
     )
     add_panel(
         ctx16, SAFE_X0, 3.88, 5.75, 2.85,
@@ -391,7 +417,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
             ["Nhẹ (k=1, 15ms, +686)", "1,24%", "98,50%", "4 / 4 / 4 / 4 / 4 / 3"],
             ["Mạnh (k=3, 40ms, +2.058)", "1,77%", "98,94%", "4 / 4 / 4 / 4 / 4 / 4"],
         ],
-        col_widths=[2.10, 0.85, 0.85, 2.08], right_align_cols=[1, 2, 3], font_size=10.5, head_size=11.0,
+        col_widths=[2.10, 0.85, 0.85, 2.08], right_align_cols=[1, 2, 3], font_size=11.5, head_size=12.0,
     )
     add_panel(
         ctx17, 6.80, 4.10, 5.88, 2.65,
@@ -421,7 +447,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
             ["Sụt dung lượng pin", "8.721,2 mW", "8.928,0 mW", "+206,8 mW (+2,37%)"],
             ["Trung bình tức thời", "8.308,8 mW", "8.696,4 mW", "+387,6 mW (+4,67%)"],
         ],
-        col_widths=[1.85, 1.25, 1.25, 1.85], right_align_cols=[1, 2, 3], font_size=10.5, head_size=11.0,
+        col_widths=[1.85, 1.25, 1.25, 1.85], right_align_cols=[1, 2, 3], font_size=11.5, head_size=12.0,
     )
     add_panel(
         ctx18, SAFE_X0, 4.05, 6.20, 2.70,
@@ -436,7 +462,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
         ctx18, 7.05, 1.22, 5.63, 5.53,
         "Kiểm thử tự động & 7 tầng verify_final.py",
         [
-            ("Pytest Suite", "273 mục (270 đạt, 2 skip OS/CSV gốc, 1 xfail RTT 10 ms)"),
+            ("Pytest Suite", "273 mục (Unix 270 đạt, 2 skip; Windows 269 đạt, 3 skip; 1 xfail RTT 10 ms)"),
             ("Tầng 1 - 3", "Kiểm cấu trúc thư mục, tệp bắt buộc & định danh nhóm"),
             ("Tầng 4 - 5", "100% liên kết Markdown hợp lệ & pytest sạch ResourceWarning"),
             ("Tầng 6 - 7", "Đóng gói ZIP < 50 MB & đối chiếu SSOT trên đĩa"),

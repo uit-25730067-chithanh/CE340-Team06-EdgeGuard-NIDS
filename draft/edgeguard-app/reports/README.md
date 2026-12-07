@@ -20,7 +20,7 @@ Thư mục lưu trữ toàn bộ số liệu đo đạc thực nghiệm, kết q
 - **Kiểm thử luồng E2E, RTT & Quét Wi-Fi thật:**
   - [`flow_classification_e2e.json`](./flow_classification_e2e.json) & [`flow_classification_e2e_before_fix.json`](./flow_classification_e2e_before_fix.json): kiểm thử E2E trước và sau khi sửa thời điểm phân loại luồng.
   - [`rtt_augmentation_experiment.json`](./rtt_augmentation_experiment.json) & [`scan_open_ports_rtt.json`](./scan_open_ports_rtt.json): thí nghiệm bổ sung RTT (5 seed) và quét cổng mở theo RTT.
-  - [`real_nmap_test_macos.json`](./real_nmap_test_macos.json): log kiểm thử quét `nmap` thật qua Wi-Fi từ Windows 11 (`192.168.1.132`) sang macOS (`192.168.1.164`, `en0`, 137 luồng PortScan, 24/24 cổng, 10 cảnh báo).
+  - [`real_nmap_test_macos.json`](./real_nmap_test_macos.json): log kiểm thử quét `nmap` thật qua Wi-Fi từ Windows 11 (`192.168.1.132`) sang macOS (`192.168.1.164`, `en0`, 137 luồng PortScan, 24/24 cổng, 10 cảnh báo). Trường `summary.portscan_flows_from_attacker` ghi 147 vì mỗi cảnh báo được ghi thêm 1 mục nhật ký (`src_port` 0, không có khóa `outbound`; xem `_on_tray_alert` trong `src/ui/gui/app_controller.py`); 137 là số mục có `outbound = false`, tức luồng thật.
 - **Kịch bản & Hướng dẫn quay Demo:**
   - [`demo_script_5min.md`](./demo_script_5min.md) và [`video/README.md`](./video/README.md).
 

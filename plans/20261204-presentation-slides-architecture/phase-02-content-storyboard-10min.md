@@ -10,7 +10,7 @@ owner: "Bùi Thị Mỷ Cẩm & Đặng Chí Thanh"
 
 ## 1. Nguyên Tắc Phân Bổ Thời Gian (Đúng 10 Phút = 600 Giây)
 
-- **Tổng thời lượng trình bày:** `10:00` (600 giây): **Thanh `295s` + Cẩm `270s` + chung `35s`** (Slide 01 và Slide 15).
+- **Tổng thời lượng trình bày:** `10:00` (600 giây): **Thanh `295s` + Cẩm `270s` + chung `35s`** (Slide 01 và Slide 15). Cập nhật 07/12/2026: nhóm giữ nguyên video demo 2:01 nên tổng thực tế là `10:51` (651 giây), xem `draft/edgeguard-app/slides/script.md`.
 - **Layout nền:** Toàn bộ slide nội dung dùng nền `Trang trong 1` (`layout[11]`) nhưng thay đổi bố cục thẻ/bảng/ảnh đa dạng qua từng màn hình (không lặp kiểu bố cục ở 3 slide liên tiếp).
 - **Số slide trình chiếu chính:** **15 slide** (Slide 01 -> Slide 15), tránh nhồi nhét 20-22 slide gây cháy giờ.
 - **Quy tắc mật độ chữ (Telegraphic Style):** Tối đa 1 câu dẫn ngắn + 3-5 cụm từ khóa/bullet ngắn trên mỗi khung, ưu tiên biểu đồ và ảnh chụp thực nghiệm.
@@ -81,10 +81,10 @@ owner: "Bùi Thị Mỷ Cẩm & Đặng Chí Thanh"
 - **Layout:** Luồng 4 ảnh chụp thật nối mũi tên (`01 -> 02 -> 09 -> 11`) + Dải kiểm chứng Wi-Fi dưới.
 - **Thông điệp 10 giây:** Giao diện Tray 3 trạng thái phát hiện và cô lập đủ 24/24 cổng `nmap` qua Wi-Fi thật.
 - **Hình ảnh đính kèm:** `docs/screenshots/01_popup_network_secure.png`, `02_popup_monitoring_flows.png`, `09_live_nmap_alert_block_button.png` và `11_live_popup_ip_isolated_blocked.png` (`report_rtt_sweep.png` chuyển sang Slide 17 Phụ lục B).
-- **Nội dung:** Thử nghiệm Win11 -> macOS `en0` (`137` luồng, `10` cảnh báo, `24/24` cổng `filtered`, RTT router `4,14 ms`).
+- **Nội dung:** Thử nghiệm Win11 -> macOS `en0` (`137` luồng, `10` cảnh báo, `24/24` cổng `filtered`; bỏ số RTT router vì chưa có tệp nguồn).
 
 ### Slide 12 - 4.4 Video Demo Thực Nghiệm (Kẹp Gần Cuối)
-- **Người nói & Thời lượng:** Thanh | `90s` (`7:20 - 8:50`).
+- **Người nói & Thời lượng:** Thanh | `141s` (`7:20 - 9:41`, video 2:01).
 - **Layout:** Hai ảnh đối chứng thực địa + Nút mở Video Demo + Kịch bản 3 bước bên phải.
 - **Thông điệp 10 giây:** Trực quan hóa toàn bộ chuỗi phát hiện thời gian thực và chặn IP qua Wi-Fi giữa Windows 11 và macOS (`--live-firewall`).
 - **Cấu trúc màn hình Demo:**

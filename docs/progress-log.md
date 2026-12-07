@@ -12,6 +12,28 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 07/12/2026: PR #50 - Embed the Demo Video in Slide 12 and Ground Slide Figures in Source Files
+* **Mã PR & Issue:** PR #50 (nhánh `fix/cam-slide-number-sync`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Phase 10, rà soát bộ slide sau PR #48
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Đối chiếu số trên 18 slide với `draft/edgeguard-app/reports/*.json`: khoảng 40 số khớp; 3 chỗ không có tệp nguồn hoặc lệch nguồn (RTT router 4,14 ms; RSS CI 10,55 MB; số test 270 đạt trên Windows).
+  - Slide 11 ghi 137 luồng trong khi `real_nmap_test_macos.json` ghi `portscan_flows_from_attacker = 147`; hai ảnh popup cuối hiện hai IP máy tấn công khác nhau.
+  - Video demo `CE340 - Demo - Nhóm 6.mp4` (2:01) đã tải lên Drive 06/12 nhưng `demo/Link_video_demo.txt` vẫn ghi bản nháp chưa lồng tiếng; nhóm muốn phát video ngay trên slide.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Đặng Chí Thanh rà soát PR #50: đính chính Slide 12 dùng bản gốc 2K (2210x1440, 60 fps, không nén) khi trình chiếu trực tiếp trên máy (không đẩy video nặng lên GitHub); chuyển `demo/Link_video_demo.txt` sang tiếng Việt có dấu và bổ sung `demo/demo_script_short.md` (kịch bản lồng tiếng 02:00).
+  - Giữ 137: 10 mục thừa trong tệp JSON là mục nhật ký do `_on_tray_alert` (`app_controller.py`) ghi thêm cho mỗi cảnh báo (`src_port` 0); ghi rõ cách đếm ở báo cáo và `draft/edgeguard-app/reports/README.md`.
+  - Nhóm chốt giữ nguyên video 2:01 (không cắt), nên thời lượng trình bày thành khoảng 10:51.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `scripts/slides_part_b.py`: Slide 12 hỗ trợ nhúng video khi có tệp cục bộ (`*.mp4` không commit; trình chiếu trực tiếp trên máy dùng bản gốc 2K 60 fps không nén), không có thì dùng 2 ảnh kèm link; bỏ số RTT router; ghi chú ảnh Slide 11; số test Unix và Windows ở Slide 18; mốc thời gian Slide 12 - 15.
+  - `scripts/slide_xml_fx.py`: giữ `<p:timing>` phát video của `add_movie`; `scripts/slide_style.py`, `scripts/slides_part_a.py`: chữ dải Slide 1 màu trắng, chú thích, bảng và tài liệu tham khảo 11,5 - 12 pt.
+  - `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` (20,52 MB, có video), `draft/edgeguard-app/tests/test_slides_pptx.py`, `.gitignore`.
+  - Đồng bộ `README.md`, `docs/academic/4-bao-cao-do-an.md`, `docs/academic/5-slide-bao-cao.md`, `draft/edgeguard-app/slides/script.md`, `draft/edgeguard-app/slides/README.md`, `demo/Link_video_demo.txt`, `demo/demo_script_short.md` và các tệp kế hoạch liên quan.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `python scripts/generate_slides_pptx.py`: `Verification PASSED: 18 slides clean`, có và không có video; `test_slides_pptx.py` 3/3 ở cả hai trường hợp.
+  - `verify_final.py` trên Windows 11, Python 3.12.10: 7/7 tầng, 269 passed, 3 skipped, 1 xfailed (273 mục); ZIP nộp bài 21,74 MB, 85 tệp.
+
 ### 🟢 Ngày 04/12/2026: PR #48 - Build 10-Minute Defense Slide Deck With Empirical Evidence and OOXML Animations
 * **Mã PR & Issue:** PR #48 (nhánh `feat/phase-10-presentation-slides`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phase 10 - Bộ Slide Thuyết trình 16:9 chuẩn UIT (10 phút báo cáo + 5-10 phút Q&A)

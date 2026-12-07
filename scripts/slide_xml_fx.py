@@ -13,13 +13,44 @@ NS = {
 }
 EMU_PER_INCH = 914400
 
+_PUSH_UP = '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="slow"><p:push dir="u"/></p:transition>'
+_PRISM_2S = (
+    '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+    'xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" '
+    'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
+    'spd="slow" p14:dur="2000"><p14:prism isContent="1"/></p:transition>'
+)
+
 TRANSITIONS: Dict[int, str] = {
     1: '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="med"><p:fade/></p:transition>',
-    2: '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="med"><p:push dir="r"/></p:transition>',
-    12: '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="med"><p:cover dir="l"/></p:transition>',
-    15: '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="med"><p:fade/></p:transition>',
+    2: _PUSH_UP,
+    3: _PRISM_2S,
+    4: _PRISM_2S,
+    5: _PRISM_2S,
+    6: _PRISM_2S,
+    7: _PRISM_2S,
+    8: _PUSH_UP,
+    9: _PUSH_UP,
+    10: _PUSH_UP,
+    11: _PUSH_UP,
+    12: (
+        '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+        'xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" '
+        'xmlns:p15="http://schemas.microsoft.com/office/powerpoint/2012/main" '
+        'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
+        'spd="slow" p14:dur="1250"><p15:prstTrans prst="peelOff"/></p:transition>'
+    ),
+    13: _PUSH_UP,
+    14: _PUSH_UP,
+    15: (
+        '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+        'xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" '
+        'xmlns:p15="http://schemas.microsoft.com/office/powerpoint/2012/main" '
+        'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
+        'spd="slow" p14:dur="1250"><p15:prstTrans prst="airplane"/></p:transition>'
+    ),
 }
-DEFAULT_TRANSITION = '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="fast"><p:wipe dir="r"/></p:transition>'
+DEFAULT_TRANSITION = '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:wipe dir="r"/></p:transition>'
 
 
 def clear_starter_slides(prs) -> None:
@@ -77,15 +108,22 @@ def _build_timing_xml(shape_ids: Sequence[int]) -> etree._Element:
 def apply_transition_and_animation(slide, slide_num: int, anim_shape_ids: Sequence[int]) -> None:
     """Attach transition and staggered fade-in timing in OOXML schema order."""
     sld_el = slide._element
-    for tag in ("transition", "timing"):
-        for old in sld_el.findall(f"{{{NS['p']}}}{tag}"):
-            sld_el.remove(old)
+    for old in sld_el.findall(f"{{{NS['p']}}}transition"):
+        sld_el.remove(old)
+    # Keep an existing <p:timing> (e.g. the media play command written by add_movie)
+    # unless this slide gets its own entrance animations.
+    existing_timing = sld_el.find(f"{{{NS['p']}}}timing")
+    if anim_shape_ids and existing_timing is not None:
+        sld_el.remove(existing_timing)
+        existing_timing = None
 
     trans_xml = TRANSITIONS.get(slide_num, DEFAULT_TRANSITION)
     trans_el = etree.fromstring(trans_xml.encode("utf-8"))
 
     ext_lst = sld_el.find(f"{{{NS['p']}}}extLst")
-    if ext_lst is not None:
+    if existing_timing is not None:
+        existing_timing.addprevious(trans_el)
+    elif ext_lst is not None:
         ext_lst.addprevious(trans_el)
     else:
         sld_el.append(trans_el)

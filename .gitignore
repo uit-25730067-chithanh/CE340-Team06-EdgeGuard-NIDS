@@ -62,6 +62,7 @@ submit/*.zip
 *.mkv
 *.avi
 draft/edgeguard-app/reports/video/*.mp4
+draft/edgeguard-app/reports/video/EdgeGuard_Demo_poster.png
 draft/edgeguard-app/reports/video/*.mov
 
 # Local Agent Configuration & Skills (Never commit to Git)

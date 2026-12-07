@@ -233,7 +233,7 @@ def add_stat_tile(ctx: SlideContext, x: float, y: float, w: float, h: float,
         p_sub.alignment = PP_ALIGN.CENTER
         rs = p_sub.add_run()
         rs.text = sub
-        _set_run_font(rs, 10.5, color=PALETTE["muted"])
+        _set_run_font(rs, 12.0, color=PALETTE["muted"])
 
     bar = ctx.slide.shapes.add_shape(
         MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(0.06)
@@ -253,7 +253,8 @@ def add_flow_box(ctx: SlideContext, x: float, y: float, w: float, h: float,
                  header: str, body: str,
                  hdr_bg: RGBColor = PALETTE["navy"],
                  fill: RGBColor = PALETTE["bg_card"],
-                 font_size: float = 12.0, animate: bool = True):
+                 font_size: float = 12.0, animate: bool = True,
+                 vertical_anchor: MSO_ANCHOR = MSO_ANCHOR.TOP):
     """Draw a square architecture/flowchart block with colored border and crisp header."""
     box = ctx.slide.shapes.add_shape(
         MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h)
@@ -265,7 +266,7 @@ def add_flow_box(ctx: SlideContext, x: float, y: float, w: float, h: float,
 
     tf = box.text_frame
     tf.word_wrap = True
-    tf.vertical_anchor = MSO_ANCHOR.TOP
+    tf.vertical_anchor = vertical_anchor
     tf.margin_left = tf.margin_right = Inches(0.12)
     tf.margin_top = Inches(0.10)
     tf.margin_bottom = Inches(0.08)
@@ -387,7 +388,7 @@ def add_image_fit(ctx: SlideContext, img_path: Path, x: float, y: float,
         cp.alignment = PP_ALIGN.CENTER
         cr = cp.add_run()
         cr.text = caption
-        _set_run_font(cr, 10.5, italic=True, color=PALETTE["muted"])
+        _set_run_font(cr, 12.0, italic=True, color=PALETTE["muted"])
         if animate:
             ctx.register_anim(cap_box)
     return pic

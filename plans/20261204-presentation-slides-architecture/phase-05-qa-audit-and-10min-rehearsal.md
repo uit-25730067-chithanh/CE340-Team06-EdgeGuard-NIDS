@@ -20,7 +20,7 @@ owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
   - `reports/phase07_latency_memory.json` (`31,07 µs`, `51,76 µs`).
   - `reports/phase07_extended_evaluation.json` (`98,50%`, `0,6180`, `0,6178`, `108.611` luồng).
   - `reports/phase07_battery_drain.json` (`+94,2` đến `+387,6 mW`, `+1,21%` đến `+4,67%`).
-  - `reports/real_nmap_test_macos.json` (`137` luồng, `24/24` cổng `filtered`, `10` cảnh báo, RTT router `4,135 ms`).
+  - `reports/real_nmap_test_macos.json` (`137` luồng, `24/24` cổng `filtered`, `10` cảnh báo; số RTT router `4,135 ms` chỉ có trong báo cáo, không có tệp nguồn nên không đưa lên slide).
 - Viết kiểm tra tự động (trong `scripts/generate_slides_pptx.py --verify` hoặc test nhỏ) xác nhận:
   - Không có bounding box nào vượt lề `0.3 in` tới cạnh slide `13.333 × 7.5 in`.
   - Không có hai shape nội dung nào chồng đè lên nhau (overlap check).
@@ -45,5 +45,5 @@ owner: "Đặng Chí Thanh & Bùi Thị Mỷ Cẩm"
 - [x] 100% số liệu trên slide khớp tuyệt đối với báo cáo đồ án `4-bao-cao-do-an.md` và tệp JSON (kiểm toán bởi 2 subagent độc lập).
 - [x] Vượt qua kiểm tra không chồng đè khung (overlap) và không tràn lề trên cả 18 slide (`scripts/generate_slides_pptx.py` & `tests/test_slides_pptx.py`).
 - [ ] Duyệt trực quan toàn bộ 18 slide trên PowerPoint/Keynote và xác nhận Video Demo phát được (Thanh review trên máy trình chiếu).
-- [ ] Diễn tập bấm giờ tổng Slides 01-15 nằm trong khoảng `9:30 - 10:00` (Thanh & Cẩm thực hiện trước buổi bảo vệ).
+- [ ] Diễn tập bấm giờ tổng Slides 01-15 nằm trong khoảng `9:30 - 10:00` (Thanh & Cẩm thực hiện trước buổi bảo vệ); từ 07/12/2026 giữ nguyên video 2:01 nên mốc mới là khoảng `10:51`.
 - [ ] Mở PR và đồng bộ con trỏ submodule sau khi PR được merge.
