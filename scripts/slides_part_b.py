@@ -336,7 +336,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
     contact_rows = [
         ("Thành viên", "Đặng Chí Thanh (25730067)  |  Bùi Thị Mỷ Cẩm (25730013)  |  GVHD: ThS. Phan Đình Duy", None),
         ("GitHub Repo", REPO_URL, REPO_URL),
-        ("Video Demo 1080p", DEMO_VIDEO_URL, DEMO_VIDEO_URL),
+        ("Video Demo 2K", DEMO_VIDEO_URL, DEMO_VIDEO_URL),
     ]
     for lbl, val, url in contact_rows:
         cp = ctf15.add_paragraph()

@@ -85,7 +85,7 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     set_footer(s2, "Phân công phối hợp 50% - 50%", slide_num=2)
     add_panel(
         ctx2, SAFE_X0, 1.18, 5.75, 2.85,
-        "Thành viên (50% - 50%)",
+        "Thành viên",
         [
             ("Đặng Chí Thanh (25730067)", "Kiến trúc, Scapy (Npcap/BPF), Tray UI & Demo"),
             ("Bùi Thị Mỷ Cẩm (25730013)", "Dữ liệu, 1D-CNN, INT8 ONNX & Benchmark"),
