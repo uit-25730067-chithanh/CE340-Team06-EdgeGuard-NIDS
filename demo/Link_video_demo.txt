@@ -7,4 +7,4 @@ https://aceteam-uit.vercel.app/l/u4a0B4
 Trạng thái:
 - Bản quay demo thực tế qua Wi-Fi (Windows 11 quét nmap -> macOS EdgeGuard NIDS phát hiện, chặn IP bằng --live-firewall và quản lý tại thẻ Blocked IPs).
 - Bản tải lên Google Drive ngày 06/12/2026 (tệp "CE340 - Demo - Nhóm 6.mp4", dài 2:01, 2210x1440, có âm thanh).
-- Slide 12 của CE340_Slide_bao_cao.pptx nhúng bản nén 1658x1080, 30 fps của video này; link trên dùng khi cần xem bản gốc.
+- Slide 12 khi trình chiếu trực tiếp trên máy nhúng bản gốc 2K (2210x1440, 60 fps, không nén) để đảm bảo độ nét; trên GitHub không đẩy tệp video nặng kèm slide, dùng link trên khi cần xem trực tuyến.
