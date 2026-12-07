@@ -191,7 +191,7 @@ Gói nghiệm thu chính thức của nhóm được đóng gói tự động th
 * 📄 **`docs/`:** Biểu mẫu học vụ CITD (`CE340_De_cuong_chi_tiet.docx`, `CE340_Ke_hoach_thuc_hien.xlsx`, `CE340_Bao_cao_do_an.docx/.pdf`, `CE340_Slide_bao_cao.pptx/.pdf`) và tiến độ tuần trong `bao_cao_tuan/`.
 * 💻 **`release/`:** Hướng dẫn cài đặt (`release/Install_Guide.txt`) và liên kết tải bộ cài đặt độc lập đa nền tảng từ [GitHub Releases](https://github.com/uit-25730067-chithanh/CE340-Team06-EdgeGuard-NIDS/releases) (`EdgeGuard-macOS.dmg`, `EdgeGuard-Windows.exe`).
 * 🧠 **`code/`:** Mô hình AI tối ưu INT8 ONNX (`edgeguard_int8.onnx`), baseline FP32, mã nguồn thực thi `src/` và `requirements.txt`.
-* 🎥 **`demo/`:** Liên kết video minh chứng thực nghiệm (`Link_video_demo.txt`).
+* 🎥 **`demo/`:** Liên kết video minh chứng thực nghiệm (`Link_video_demo.txt`) và kịch bản thuyết minh ngắn (`demo_script_short.md`).
 * 📋 **`SUBMIT.md`:** Hồ sơ tổng quan nghiệm thu đề tài.
 
 **Quy tắc Git Clean:** Thư mục `submit/` trên Git **CHỈ ĐƯỢC CHỨA DUY NHẤT** [`submit/README.md`](./submit/README.md). Tệp nén `.zip` được sinh on-demand qua `build_submit_package.py`, script chỉ copy tệp thật khi tồn tại, tuyệt đối không sinh file dummy/stub rác.
