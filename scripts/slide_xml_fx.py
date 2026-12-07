@@ -13,13 +13,44 @@ NS = {
 }
 EMU_PER_INCH = 914400
 
+_PUSH_UP = '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="slow"><p:push dir="u"/></p:transition>'
+_PRISM_2S = (
+    '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+    'xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" '
+    'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
+    'spd="slow" p14:dur="2000"><p14:prism isContent="1"/></p:transition>'
+)
+
 TRANSITIONS: Dict[int, str] = {
     1: '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="med"><p:fade/></p:transition>',
-    2: '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="med"><p:push dir="r"/></p:transition>',
-    12: '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="med"><p:cover dir="l"/></p:transition>',
-    15: '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="med"><p:fade/></p:transition>',
+    2: _PUSH_UP,
+    3: _PRISM_2S,
+    4: _PRISM_2S,
+    5: _PRISM_2S,
+    6: _PRISM_2S,
+    7: _PRISM_2S,
+    8: _PUSH_UP,
+    9: _PUSH_UP,
+    10: _PUSH_UP,
+    11: _PUSH_UP,
+    12: (
+        '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+        'xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" '
+        'xmlns:p15="http://schemas.microsoft.com/office/powerpoint/2012/main" '
+        'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
+        'spd="slow" p14:dur="1250"><p15:prstTrans prst="peelOff"/></p:transition>'
+    ),
+    13: _PUSH_UP,
+    14: _PUSH_UP,
+    15: (
+        '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+        'xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" '
+        'xmlns:p15="http://schemas.microsoft.com/office/powerpoint/2012/main" '
+        'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
+        'spd="slow" p14:dur="1250"><p15:prstTrans prst="airplane"/></p:transition>'
+    ),
 }
-DEFAULT_TRANSITION = '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="fast"><p:wipe dir="r"/></p:transition>'
+DEFAULT_TRANSITION = '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:wipe dir="r"/></p:transition>'
 
 
 def clear_starter_slides(prs) -> None:

@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Callable
 
-from pptx.enum.text import PP_ALIGN
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
 from slide_style import (
@@ -205,7 +205,10 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     bw, gap_w, arr_w = 2.10, 0.08, 0.22
     cur_x = SAFE_X0
     for idx_l, (lh, lb, lc, lfill) in enumerate(layers):
-        add_flow_box(ctx5, cur_x, 1.45, bw, 3.05, lh, lb, hdr_bg=lc, fill=lfill, font_size=12.5)
+        add_flow_box(
+            ctx5, cur_x, 1.45, bw, 3.05, lh, lb,
+            hdr_bg=lc, fill=lfill, font_size=12.5, vertical_anchor=MSO_ANCHOR.MIDDLE,
+        )
         cur_x += bw
         if idx_l < len(layers) - 1:
             add_arrow(ctx5, cur_x + gap_w / 2.0, 2.80, arr_w, 0.34, "right", PALETTE["navy"])
@@ -239,7 +242,7 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
         ["Thành phần", "Máy 1 (Cẩm - Windows x86_64)", "Máy 2 (Thanh - macOS ARM64)"],
         [
             ["Laptop & CPU", "Lenovo 83LK | i5-12450HX (8C/12T)", "MacBook Pro 18,3 | Apple M1 Pro (8C)"],
-            ["Cache L1d & RAM", "L1d 32-48 KB | L2 7 MB, L3 12 MB | 15,7 GB", "L1d 64-128 KB | L2 4-24 MB | 16 GB"],
+            ["Cache L1d & RAM", "L1d 32-48 KB | L2 7 MB, L3 12 MB | 16 GB", "L1d 64-128 KB | L2 4-24 MB | 16 GB"],
             ["Wi-Fi & Driver", "Intel AX203 | Windows 11 + Npcap", "Wi-Fi 6 (en0) | macOS 26.4.1 + BPF"],
         ],
         col_widths=[2.10, 4.96, 4.97], font_size=12.0, head_size=12.5,
@@ -254,7 +257,10 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     ]
     cur_x = SAFE_X0
     for idx_h, (hh, hb, hc) in enumerate(hw_steps):
-        add_flow_box(ctx6, cur_x, 3.85, 2.10, 1.85, hh, hb, hdr_bg=hc, fill=PALETTE["bg_card"], font_size=12.0)
+        add_flow_box(
+            ctx6, cur_x, 3.85, 2.10, 1.85, hh, hb,
+            hdr_bg=hc, fill=PALETTE["bg_card"], font_size=12.0, vertical_anchor=MSO_ANCHOR.MIDDLE,
+        )
         cur_x += 2.10
         if idx_h < len(hw_steps) - 1:
             add_arrow(ctx6, cur_x + 0.04, 4.62, 0.22, 0.32, "right", PALETTE["navy"])
@@ -287,7 +293,10 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     ]
     cur_y = 1.25
     for idx_d, (dh, db, dc) in enumerate(dec_steps):
-        add_flow_box(ctx7, SAFE_X0, cur_y, 4.85, 1.10, dh, db, hdr_bg=dc, fill=PALETTE["bg_card"], font_size=12.0)
+        add_flow_box(
+            ctx7, SAFE_X0, cur_y, 4.85, 1.10, dh, db,
+            hdr_bg=dc, fill=PALETTE["bg_card"], font_size=12.0, vertical_anchor=MSO_ANCHOR.MIDDLE,
+        )
         cur_y += 1.10
         if idx_d < len(dec_steps) - 1:
             add_arrow(ctx7, 2.85, cur_y + 0.04, 0.36, 0.22, "down", PALETTE["navy"])

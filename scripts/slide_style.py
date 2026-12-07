@@ -253,7 +253,8 @@ def add_flow_box(ctx: SlideContext, x: float, y: float, w: float, h: float,
                  header: str, body: str,
                  hdr_bg: RGBColor = PALETTE["navy"],
                  fill: RGBColor = PALETTE["bg_card"],
-                 font_size: float = 12.0, animate: bool = True):
+                 font_size: float = 12.0, animate: bool = True,
+                 vertical_anchor: MSO_ANCHOR = MSO_ANCHOR.TOP):
     """Draw a square architecture/flowchart block with colored border and crisp header."""
     box = ctx.slide.shapes.add_shape(
         MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h)
@@ -265,7 +266,7 @@ def add_flow_box(ctx: SlideContext, x: float, y: float, w: float, h: float,
 
     tf = box.text_frame
     tf.word_wrap = True
-    tf.vertical_anchor = MSO_ANCHOR.TOP
+    tf.vertical_anchor = vertical_anchor
     tf.margin_left = tf.margin_right = Inches(0.12)
     tf.margin_top = Inches(0.10)
     tf.margin_bottom = Inches(0.08)

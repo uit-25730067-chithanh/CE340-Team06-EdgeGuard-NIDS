@@ -24,11 +24,11 @@ from slide_style import (
 )
 
 DEMO_VIDEO_URL = "https://aceteam-uit.vercel.app/l/u4a0B4"
-# Local compressed copy of "CE340 - Demo - Nhóm 6.mp4" from Drive (1658x1080, 30 fps, 2:01);
+# Local 2K copy of "CE340 - Demo - Nhóm 6.mp4" (2210x1440, 60 fps, 2:01);
 # *.mp4 is gitignored, so without it Slide 12 falls back to screenshots + link.
 DEMO_VIDEO_FILE = Path("draft/edgeguard-app/reports/video/EdgeGuard_Demo_1080p.mp4")
 DEMO_POSTER_FILE = Path("draft/edgeguard-app/reports/video/EdgeGuard_Demo_poster.png")
-DEMO_VIDEO_ASPECT = 1658 / 1080
+DEMO_VIDEO_ASPECT = 2210 / 1440
 DEMO_VIDEO_LEN = "2:01"
 REPO_URL = "https://github.com/uit-25730067-chithanh/CE340-Team06-EdgeGuard-NIDS"
 
@@ -126,12 +126,12 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
         slide_num=12,
     )
     if has_video:
-        # Embed the compressed demo clip (gitignored, see DEMO_VIDEO_FILE) so it plays offline;
+        # Embed the local demo clip (gitignored, see DEMO_VIDEO_FILE) so it plays offline;
         # the Drive link stays on Slide 15.
-        vid_w = 8.10
-        vid_h = vid_w / DEMO_VIDEO_ASPECT
+        vid_h = 4.983
+        vid_w = round(vid_h * DEMO_VIDEO_ASPECT, 3)
         s12.shapes.add_movie(
-            str(video_file), Inches(SAFE_X0), Inches(1.22 + (5.51 - vid_h) / 2.0),
+            str(video_file), Inches(SAFE_X0), Inches(1.22),
             Inches(vid_w), Inches(vid_h), poster_frame_image=str(poster_file), mime_type="video/mp4",
         )
     else:
