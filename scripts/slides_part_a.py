@@ -153,8 +153,8 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     set_speaker_notes(
         s3,
         "[0:50 - 1:30 | Thanh] Trên Wi-Fi công cộng thiếu cách ly, kẻ xấu chỉ mất vài giây để dò cổng mở. Tường lửa tĩnh "
-        "hay VPN không bắt được kiểu quét chuỗi cổng, còn đẩy dữ liệu lên mạng lại chậm và lộ dữ liệu riêng tư. "
-        "Nên nhóm đặt mục tiêu chạy ngoại tuyến 100%, cảnh báo dưới 3 giây và giữ 4 ngưỡng nhường tài nguyên cho công việc hằng ngày như 4 ô bên dưới.",
+        "hay VPN không bắt được kiểu quét chuỗi cổng, còn đẩy gói tin lên cloud thì vừa trễ vừa lộ thông tin riêng tư. "
+        "Vì vậy, nhóm đặt mục tiêu chạy ngoại tuyến 100%, cảnh báo dưới 3 giây và giữ gọn 4 ngưỡng ở dưới: độ trễ, RAM lõi, tải CPU và mức suy giảm sau nén.",
     )
     register_slide(ctx3)
 
@@ -183,9 +183,9 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     set_speaker_notes(
         s4,
-        "[1:30 - 2:10 | Thanh] Nhìn vào 3 khối trên slide: hành vi quét cổng luôn tạo ra các luồng rất ngắn chỉ vài gói rồi ngắt. "
+        "[1:30 - 2:10 | Thanh] Nhìn vào 3 khối trên slide: hành vi quét cổng luôn tạo ra các luồng rất ngắn, chỉ vài gói rồi ngắt. "
         "Nhóm chọn mạng tích chập 1 chiều gọn nhẹ, nén sang 8-bit để suy luận một luồng ngay trên CPU. "
-        "So với 3 nghiên cứu trước thường đặt trên router hoặc vi điều khiển rời ở bảng dưới, nhóm đưa thẳng AI vào laptop cá nhân mà vẫn đạt độ chính xác 98,5%.",
+        "So với 3 nghiên cứu trước thường đặt trên gateway hoặc vi điều khiển rời ở bảng dưới, nhóm đưa thẳng AI vào laptop cá nhân mà vẫn đạt độ chính xác 98,5%.",
     )
     register_slide(ctx4)
 
@@ -317,9 +317,10 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     set_speaker_notes(
         s7,
-        "[3:40 - 4:25 | Thanh] Lúc đầu thử nghiệm cả chuỗi, app phân loại quá sớm khi kết nối vừa mở, nên kịch bản trình duyệt mở sẵn nhiều kết nối bị báo nhầm tới 60 trên 70 lần chạy. "
-        "Nhóm sửa theo 4 bước bên trái: đợi luồng kết thúc hẳn, chỉ tính kết nối từ ngoài vào và gom đủ 3 luồng quét mới cảnh báo. "
-        "Sau sửa, cả 35 cấu hình lưu lượng bình thường không còn báo nhầm nào, như biểu đồ bên phải. "
+        "[3:40 - 4:25 | Thanh] Lúc đầu khi tụi em test cả chuỗi, app phân loại quá sớm ngay lúc kết nối vừa mở. "
+        "Kết quả là với kịch bản trình duyệt mở sẵn nhiều kết nối, app báo nhầm tới 60 trên 70 lần chạy. "
+        "Nhóm sửa theo 4 bước bên trái: đợi luồng kết thúc hẳn, chỉ xét kết nối từ ngoài vào và gom đủ 3 luồng quét mới cảnh báo. "
+        "Sau sửa, cả 35 cấu hình bình thường không còn báo nhầm như biểu đồ bên phải, mà vẫn bắt trọn 10/10 lần quét dưới 65 mili-giây. "
         "[Chuyển lượt sang Cẩm]: Phần mô hình AI và kết quả đo đạc sau đây mời bạn Cẩm tiếp tục.",
     )
     register_slide(ctx7)
@@ -403,6 +404,6 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     set_speaker_notes(
         s9,
         "[5:15 - 5:55 | Cẩm] Nhìn bảng và hai biểu đồ: trên 400 mẫu holdout cân bằng, mô hình đạt độ chính xác 98,5% và nén 8-bit không đổi nhãn nào. "
-        "Trên hơn 108 nghìn luồng rất lệch ngoài thực tế, thu hồi 98,7% nhưng báo nhầm 1%, nên nhóm gom cảnh báo theo IP. So với cây quyết định, báo nhầm giảm hơn 3 lần, và ở ngưỡng 0,70 còn 0,85%.",
+        "Trên hơn 108 nghìn luồng rất lệch ngoài thực tế, thu hồi 98,7% nhưng báo nhầm khoảng 1%, nên nhóm gom cảnh báo theo IP. So với cây quyết định, báo nhầm giảm hơn 3 lần, và ở ngưỡng 0,70 còn 0,85%.",
     )
     register_slide(ctx9)

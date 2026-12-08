@@ -210,7 +210,7 @@ Bảng 3.2: Phần cứng thực nghiệm
 | Máy | Lenovo 83LK | MacBook Pro (`MacBookPro18,3`) |
 | CPU | Intel Core i5-12450HX, 8 nhân, 12 luồng | Apple M1 Pro, 8 nhân (6 nhân hiệu năng + 2 nhân tiết kiệm điện) |
 | Bộ nhớ đệm | L1 dữ liệu 48 KB (nhân P) và 32 KB (nhân E) mỗi nhân; L2 tổng 7 MB; L3 12 MB | Nhân hiệu năng: L1 lệnh 192 KB, L1 dữ liệu 128 KB, L2 dùng chung 24 MB; nhân tiết kiệm điện: L1 lệnh 128 KB, L1 dữ liệu 64 KB, L2 dùng chung 4 MB (thông số dòng M1 Pro [13]) |
-| RAM | 15,7 GB | 16 GB |
+| RAM | 16 GB | 16 GB |
 | Card mạng (cảm biến) | Intel Wi-Fi 6 AX203 | Wi-Fi 6 (802.11 a/b/g/n/ac/ax) |
 | Hệ điều hành, bắt gói | Windows 11, Npcap | macOS 26.4.1, BPF |
 
