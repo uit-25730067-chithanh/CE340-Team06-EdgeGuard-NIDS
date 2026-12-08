@@ -70,8 +70,8 @@ Nhóm đo thực nghiệm trực tiếp trên 2 chiếc laptop phổ thông dùn
 Theo chuỗi đường đi bên dưới, gói mạng nội bộ đi qua card Wi-Fi, được lọc bớt ở nhân hệ điều hành trước khi vào ứng dụng. Vì toàn bộ trọng số sau nén chưa tới 8 KB nên nó nằm lọt trong bộ nhớ đệm L1 nhanh nhất của CPU cả hai máy, không tốn thêm phần cứng.
 
 ### SLIDE 07 | 3.3 Chuỗi Xử Lý & Triệt Tiêu Báo Nhầm (`3:40 - 4:25` | `45s` | **Thanh**)
-Lúc đầu thử nghiệm cả chuỗi, app phân loại quá sớm khi kết nối vừa mở nên app nhận nhầm kết nối trình duyệt tới 60 trên 70 lần chạy.
-Nhóm sửa theo 4 bước bên trái: đợi luồng kết thúc hẳn, chỉ tính kết nối từ ngoài vào và gom đủ 3 luồng quét mới cảnh báo. Biểu đồ bên phải cho thấy báo nhầm giảm hẳn từ 60/70 về 0 trên 35 cấu hình bình thường.
+Lúc đầu thử nghiệm cả chuỗi, app phân loại quá sớm khi kết nối vừa mở, nên kịch bản trình duyệt mở sẵn nhiều kết nối bị báo nhầm tới 60 trên 70 lần chạy.
+Nhóm sửa theo 4 bước bên trái: đợi luồng kết thúc hẳn, chỉ tính kết nối từ ngoài vào và gom đủ 3 luồng quét mới cảnh báo. Sau sửa, cả 35 cấu hình lưu lượng bình thường không còn báo nhầm nào, như biểu đồ bên phải.
 > **[Chuyển lượt sang Cẩm]:** Phần mô hình AI và kết quả đo đạc sau đây mời bạn Cẩm tiếp tục.
 
 ### SLIDE 08 | 3.4 Mô Hình 1D-CNN & Nghịch Lý INT8 (`4:25 - 5:15` | `50s` | **Cẩm**)
@@ -80,8 +80,8 @@ Từ 15 đặc trưng, nhóm bỏ 2 cột cờ hay bị lệch nhãn trong dữ 
 Nén 8-bit giúp gọn gần 4 lần và vẫn giữ đúng nhãn 99,97%. Nhưng ở biểu đồ phải, bản 8-bit lại chậm hơn bản gốc gần gấp đôi vì nén động tự thêm các nút tính tỉ lệ lúc chạy trên một mạng vốn quá nhỏ.
 
 ### SLIDE 09 | 4.1 Độ Chính Xác Trên 108 Nghìn Luồng (`5:15 - 5:55` | `40s` | **Cẩm**)
-Nhìn bảng và hai biểu đồ đánh giá: trên tập kiểm thử cân bằng lẫn hơn 108 nghìn luồng rất lệch ngoài thực tế, mô hình giữ độ chính xác 98,5% và hầu như không hao hụt sau nén.
-So với cây quyết định, mô hình giảm báo nhầm hơn 3 lần, và khi nâng ngưỡng tin cậy lên 0,70, tỷ lệ báo nhầm tiếp tục giảm dưới 1%.
+Nhìn bảng và hai biểu đồ: trên 400 mẫu holdout cân bằng, mô hình đạt độ chính xác 98,5% và nén 8-bit không đổi nhãn nào.
+Trên hơn 108 nghìn luồng rất lệch ngoài thực tế, thu hồi 98,7% nhưng báo nhầm 1%, nên nhóm gom cảnh báo theo IP. So với cây quyết định, báo nhầm giảm hơn 3 lần, và ở ngưỡng 0,70 còn 0,85%.
 
 ### SLIDE 10 | 4.2 Hiệu Năng Thiết Bị Thật & Pin (`5:55 - 6:40` | `45s` | **Cẩm**)
 Trên 2 máy thật ở 4 ô bên phải, độ trễ suy luận chỉ vài chục micro-giây nên rất nhẹ so với ngưỡng 2 mili-giây. RAM lõi AI giữ dưới 10 MB, tải dồn dập không tràn bộ nhớ và đo xả pin thực tế chỉ tốn thêm 1 đến 5%.

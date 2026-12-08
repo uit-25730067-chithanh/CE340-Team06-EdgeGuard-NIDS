@@ -304,7 +304,7 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
 
     add_image_fit(
         ctx7, fig_dir / "report_false_alerts.png", 5.75, 1.22, 6.93, 3.75,
-        caption="Báo nhầm giảm từ 60/70 lần chạy xuống 0/35 cấu hình bình thường",
+        caption="Trình duyệt mở sẵn: báo nhầm 60/70 lần trước sửa; sau sửa 0 báo nhầm trên 35 cấu hình",
     )
     add_panel(
         ctx7, 5.75, 5.12, 6.93, 1.60,
@@ -317,9 +317,9 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     set_speaker_notes(
         s7,
-        "[3:40 - 4:25 | Thanh] Lúc đầu thử nghiệm cả chuỗi, app phân loại quá sớm khi kết nối vừa mở nên app nhận nhầm kết nối trình duyệt tới 60 trên 70 lần chạy. "
+        "[3:40 - 4:25 | Thanh] Lúc đầu thử nghiệm cả chuỗi, app phân loại quá sớm khi kết nối vừa mở, nên kịch bản trình duyệt mở sẵn nhiều kết nối bị báo nhầm tới 60 trên 70 lần chạy. "
         "Nhóm sửa theo 4 bước bên trái: đợi luồng kết thúc hẳn, chỉ tính kết nối từ ngoài vào và gom đủ 3 luồng quét mới cảnh báo. "
-        "Biểu đồ bên phải cho thấy báo nhầm giảm hẳn từ 60/70 về 0 trên 35 cấu hình bình thường. "
+        "Sau sửa, cả 35 cấu hình lưu lượng bình thường không còn báo nhầm nào, như biểu đồ bên phải. "
         "[Chuyển lượt sang Cẩm]: Phần mô hình AI và kết quả đo đạc sau đây mời bạn Cẩm tiếp tục.",
     )
     register_slide(ctx7)
@@ -402,7 +402,7 @@ def build_slides_part_a(prs, root: Path, register_slide: Callable[[SlideContext]
     )
     set_speaker_notes(
         s9,
-        "[5:15 - 5:55 | Cẩm] Nhìn bảng và hai biểu đồ đánh giá: trên tập kiểm thử cân bằng lẫn hơn 108 nghìn luồng rất lệch ngoài thực tế, "
-        "mô hình giữ độ chính xác 98,5% và hầu như không hao hụt sau nén. So với cây quyết định, mô hình giảm báo nhầm hơn 3 lần, và khi nâng ngưỡng tin cậy lên 0,70, tỷ lệ báo nhầm tiếp tục giảm dưới 1%.",
+        "[5:15 - 5:55 | Cẩm] Nhìn bảng và hai biểu đồ: trên 400 mẫu holdout cân bằng, mô hình đạt độ chính xác 98,5% và nén 8-bit không đổi nhãn nào. "
+        "Trên hơn 108 nghìn luồng rất lệch ngoài thực tế, thu hồi 98,7% nhưng báo nhầm 1%, nên nhóm gom cảnh báo theo IP. So với cây quyết định, báo nhầm giảm hơn 3 lần, và ở ngưỡng 0,70 còn 0,85%.",
     )
     register_slide(ctx9)

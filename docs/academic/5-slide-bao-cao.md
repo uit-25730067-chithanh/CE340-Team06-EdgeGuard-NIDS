@@ -67,7 +67,7 @@
 - **Tiêu đề:** 3.3 Chuỗi xử lý luồng & Giải pháp triệt tiêu báo nhầm
 - **Nội dung:** 4 bước xử lý (`Đợi FIN/RST hoặc rảnh > 3s` -> `1D-CNN P ≥ 0,70` -> `Chỉ xét IP ngoài` -> `Gom ≥ 3 luồng/3s`); Biểu đồ `report_false_alerts.png` (`60/70 -> 0/35`, phát hiện `10/10` trong `≤ 0,065 s` ở `RTT ≤ 5 ms`).
 - **Nguồn chân trang:** `Nguồn: reports/flow_classification_e2e.json & flow_classification_e2e_before_fix.json`
-- **Speaker Notes:** Lúc đầu thử nghiệm cả chuỗi, app phân loại quá sớm khi kết nối vừa mở nên app nhận nhầm kết nối trình duyệt tới 60 trên 70 lần chạy. Nhóm sửa theo 4 bước bên trái: đợi luồng kết thúc hẳn, chỉ tính kết nối từ ngoài vào và gom đủ 3 luồng quét mới cảnh báo. Biểu đồ bên phải cho thấy báo nhầm giảm hẳn từ 60/70 về 0 trên 35 cấu hình bình thường. [Chuyển lượt sang Cẩm]: Phần mô hình AI và kết quả đo đạc sau đây mời bạn Cẩm tiếp tục.
+- **Speaker Notes:** Lúc đầu thử nghiệm cả chuỗi, app phân loại quá sớm khi kết nối vừa mở, nên kịch bản trình duyệt mở sẵn nhiều kết nối bị báo nhầm tới 60 trên 70 lần chạy. Nhóm sửa theo 4 bước bên trái: đợi luồng kết thúc hẳn, chỉ tính kết nối từ ngoài vào và gom đủ 3 luồng quét mới cảnh báo. Sau sửa, cả 35 cấu hình lưu lượng bình thường không còn báo nhầm nào, như biểu đồ bên phải. [Chuyển lượt sang Cẩm]: Phần mô hình AI và kết quả đo đạc sau đây mời bạn Cẩm tiếp tục.
 
 ---
 
@@ -85,7 +85,7 @@
 - **Tiêu đề:** 4.1 Độ chính xác Holdout & 108.611 luồng mở rộng
 - **Nội dung:** `1D-CNN FP32` (`98,50%` Holdout, `0,6180` F1), `1D-CNN INT8` (`98,50%`, `0,6178` F1, `1,03%` FPR argmax / `0,85%` ở ngưỡng `0,70`), giảm báo nhầm `3,3x` so với Cây quyết định (`3,45%`).
 - **Nguồn chân trang:** `Nguồn: reports/phase07_extended_evaluation.json`
-- **Speaker Notes:** Nhìn bảng và hai biểu đồ đánh giá: trên tập kiểm thử cân bằng lẫn hơn 108 nghìn luồng rất lệch ngoài thực tế, mô hình giữ độ chính xác 98,5% và hầu như không hao hụt sau nén. So với cây quyết định, mô hình giảm báo nhầm hơn 3 lần, và khi nâng ngưỡng tin cậy lên 0,70, tỷ lệ báo nhầm tiếp tục giảm dưới 1%.
+- **Speaker Notes:** Nhìn bảng và hai biểu đồ: trên 400 mẫu holdout cân bằng, mô hình đạt độ chính xác 98,5% và nén 8-bit không đổi nhãn nào. Trên hơn 108 nghìn luồng rất lệch ngoài thực tế, thu hồi 98,7% nhưng báo nhầm 1%, nên nhóm gom cảnh báo theo IP. So với cây quyết định, báo nhầm giảm hơn 3 lần, và ở ngưỡng 0,70 còn 0,85%.
 
 ---
 
