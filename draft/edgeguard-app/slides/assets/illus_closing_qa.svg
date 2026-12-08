@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 660" width="1600" height="1320">
+
+  <defs>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="forestGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#065F46"/>
+      <stop offset="100%" stop-color="#064E3B"/>
+    </linearGradient>
+    <linearGradient id="screenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F3F4F6"/>
+    </linearGradient>
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F87171"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0F172A" flood-opacity="0.10"/>
+    </filter>
+    <filter id="shieldGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#10B981" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <!-- Transparent background -->
+
+  <!-- Soft mint editorial blob -->
+  <path d="M128,176 C204,64 410,48 564,108 C692,158 732,294 690,420 C648,546 476,598 312,566 C158,536 68,426 82,298 C88,242 104,212 128,176 Z" fill="#ECFDF5"/>
+  <circle cx="658" cy="146" r="12" fill="#10B981" opacity="0.25"/>
+  <circle cx="104" cy="242" r="10" fill="#F59E0B" opacity="0.35"/>
+
+  <!-- Floating Minimalist Q&A Speech Bubbles -->
+  <g filter="url(#softShadow)">
+    <!-- Left emerald bubble -->
+    <rect x="136" y="120" width="176" height="92" rx="22" fill="#10B981"/>
+    <polygon points="184,210 212,210 186,238" fill="#10B981"/>
+    <rect x="164" y="148" width="112" height="10" rx="5" fill="#FFFFFF" opacity="0.9"/>
+    <rect x="164" y="170" width="84" height="10" rx="5" fill="#D1FAE5"/>
+
+    <!-- Right clean white bubble -->
+    <rect x="478" y="102" width="190" height="96" rx="22" fill="#FFFFFF" stroke="#D1FAE5" stroke-width="3"/>
+    <polygon points="578,196 606,196 608,224" fill="#FFFFFF"/>
+    <circle cx="516" cy="150" r="14" fill="#ECFDF5"/>
+    <path d="M510,150 L515,155 L523,145" fill="none" stroke="#10B981" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="542" y="138" width="98" height="10" rx="5" fill="#111827" opacity="0.8"/>
+    <rect x="542" y="158" width="76" height="10" rx="5" fill="#9CA3AF"/>
+  </g>
+
+  <!-- Central Sleek Laptop with EdgeGuard Shield -->
+  <g transform="translate(216, 260)" filter="url(#softShadow)">
+    <rect x="28" y="0" width="312" height="214" rx="16" fill="#111827"/>
+    <rect x="42" y="14" width="284" height="186" rx="8" fill="#FFFFFF"/>
+    <!-- Big Emerald Shield inside screen -->
+    <g transform="translate(132, 34)">
+      <path d="M52,6 L98,24 L98,64 C98,96 78,118 52,130 C26,118 6,96 6,64 L6,24 Z" fill="url(#emeraldGrad)"/>
+      <path d="M34,68 L47,81 L73,51" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <!-- Laptop base -->
+    <path d="M0,214 L368,214 L350,242 L18,242 Z" fill="#374151"/>
+    <rect x="148" y="214" width="72" height="5" rx="2.5" fill="#9CA3AF"/>
+  </g>
+
+  <!-- Two Minimal Geometric Person Silhouettes (Team 6: Thanh & Cẩm) resting flush on desk -->
+  <g transform="translate(110, 362)">
+    <circle cx="48" cy="36" r="26" fill="#111827"/>
+    <path d="M10,140 C10,94 26,74 48,74 C70,74 86,94 86,140 Z" fill="#065F46"/>
+    <circle cx="48" cy="100" r="7" fill="#34D399"/>
+  </g>
+  <g transform="translate(596, 362)">
+    <circle cx="48" cy="36" r="26" fill="#374151"/>
+    <path d="M10,140 C10,94 26,74 48,74 C70,74 86,94 86,140 Z" fill="#10B981"/>
+    <circle cx="48" cy="100" r="7" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Ground line -->
+  <rect x="82" y="502" width="636" height="10" rx="5" fill="#E5E7EB"/>
+</svg>
