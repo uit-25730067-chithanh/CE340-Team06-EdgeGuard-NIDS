@@ -69,7 +69,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
         s10,
         "[5:55 - 6:40 | Cẩm] Trên 2 máy thật ở 4 ô bên phải, độ trễ suy luận chỉ vài chục micro-giây nên rất nhẹ so với ngưỡng 2 mili-giây. "
         "RAM lõi AI giữ dưới 10 MB, tải dồn dập không tràn bộ nhớ và đo xả pin thực tế chỉ tốn thêm 1 đến 5%. "
-        "Bên cạnh đó, nhóm ghi nhận thẳng 2 điểm còn cao do chạy trên Python là CPU 1 luồng đơn và RAM cả tiến trình.",
+        "Bên cạnh đó, nhóm ghi nhận thẳng 2 điểm còn cao do chạy trên Python là CPU 1 luồng và RAM cả tiến trình.",
     )
     register_slide(ctx10)
 
@@ -107,7 +107,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
     set_speaker_notes(
         s11,
         "[6:40 - 7:20 | Cẩm] Đây là 4 màn hình giao diện app chạy thật qua Wi-Fi khi quét thử từ Windows sang MacBook: "
-        "từ bình thường (xanh), đang theo dõi (cam), bật báo động đỏ giữ nút chặn 30 giây cho tới lúc cô lập xong IP (ảnh chụp ở các đợt quét khác nhau nên IP máy tấn công khác nhau). "
+        "từ bình thường (xanh), đang theo dõi (cam), bật báo động đỏ giữ hiện nút chặn 30 giây cho tới lúc cô lập xong IP (ảnh chụp ở các đợt quét khác nhau nên IP máy tấn công khác nhau). "
         "Kết quả kiểm thử ngoài thực tế cho thấy app bắt trọn đợt quét và khóa khiến máy tấn công thấy cả 24 cổng đều bị lọc.",
     )
     register_slide(ctx11)
@@ -186,7 +186,7 @@ def build_slides_part_b(prs, root: Path, register_slide: Callable[[SlideContext]
         "[7:20 - 9:41 | Cẩm mở/chốt + Clip Thanh lồng tiếng] Trước clip (~10s): Mời Thầy và các bạn xem đoạn video demo đã có sẵn lời thoại "
         + ("minh họa quá trình quét và chặn thật qua Wi-Fi. [Bấm vào video trên slide để phát, dài " + DEMO_VIDEO_LEN + "]. "
            if has_video else "minh họa quá trình quét và chặn thật qua Wi-Fi. [Mở link video demo]. ")
-        + "Sau clip (~10s): Như mọi người vừa thấy, app bật cảnh báo đúng IP máy quét và IP đó đã vào danh sách chặn.",
+        + "Sau clip (~10s): Như mọi người vừa thấy, app bật cảnh báo đúng IP máy quét và IP đó đã vào danh sách chặn trước khi gỡ thử.",
     )
     if has_video:
         # No entrance animations here: keep the media <p:timing> written by add_movie.

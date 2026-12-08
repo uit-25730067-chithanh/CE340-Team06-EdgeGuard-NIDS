@@ -31,7 +31,7 @@
 - **Tiêu đề:** 1. Tổng quan: Wi-Fi công cộng & Ràng buộc nhúng
 - **Nội dung:** Wi-Fi thiếu cách ly, `nmap` quét cổng trong vài giây; VPN/Firewall tĩnh/Cloud AI không phù hợp; 4 KPI ràng buộc (`< 2,0 ms`, `≤ 10 MB`, `< 1,5% CPU`, `< 1,0%` suy giảm INT8).
 - **Nguồn chân trang:** `Nguồn: docs/academic/1-de-cuong-chi-tiet.md (Mục 1.1 - 1.2)`
-- **Speaker Notes:** Trên Wi-Fi công cộng thiếu cách ly, kẻ xấu chỉ mất vài giây để dò cổng mở. Tường lửa tĩnh hay VPN không bắt được kiểu quét chuỗi cổng, còn đẩy dữ liệu lên mạng lại chậm và lộ dữ liệu riêng tư. Nên nhóm đặt mục tiêu chạy ngoại tuyến 100%, cảnh báo dưới 3 giây và giữ 4 ngưỡng nhường tài nguyên cho công việc hằng ngày như 4 ô bên dưới.
+- **Speaker Notes:** Trên Wi-Fi công cộng thiếu cách ly, kẻ xấu chỉ mất vài giây để dò cổng mở. Tường lửa tĩnh hay VPN không bắt được kiểu quét chuỗi cổng, còn đẩy gói tin lên cloud thì vừa trễ vừa lộ thông tin riêng tư. Vì vậy, nhóm đặt mục tiêu chạy ngoại tuyến 100%, cảnh báo dưới 3 giây và giữ gọn 4 ngưỡng ở dưới: độ trễ, RAM lõi, tải CPU và mức suy giảm sau nén.
 
 ---
 
@@ -40,7 +40,7 @@
 - **Tiêu đề:** 2. Cơ sở lý thuyết & Định vị nghiên cứu
 - **Nội dung:** Luồng 5-tuple (`2 - 4` gói `RST`), `1D-CNN` trên vector `13` chiều, nén trọng số INT8 + ONNX Runtime (`intra_op = 1`); Bảng định vị Qazi [3], Im & Lee [4], Realguard [5], **EdgeGuard** (`98,50%`, `7.868 B`, `20 - 52 µs`).
 - **Nguồn chân trang:** `Nguồn: docs/academic/4-bao-cao-do-an.md (Chương 2, Bảng 2.1 & 4.4)`
-- **Speaker Notes:** Nhìn vào 3 khối trên slide: hành vi quét cổng luôn tạo ra các luồng rất ngắn chỉ vài gói rồi ngắt. Nhóm chọn mạng tích chập 1 chiều gọn nhẹ, nén sang 8-bit để suy luận một luồng ngay trên CPU. So với 3 nghiên cứu trước thường đặt trên router hoặc vi điều khiển rời ở bảng dưới, nhóm đưa thẳng AI vào laptop cá nhân mà vẫn đạt độ chính xác 98,5%.
+- **Speaker Notes:** Nhìn vào 3 khối trên slide: hành vi quét cổng luôn tạo ra các luồng rất ngắn, chỉ vài gói rồi ngắt. Nhóm chọn mạng tích chập 1 chiều gọn nhẹ, nén sang 8-bit để suy luận một luồng ngay trên CPU. So với 3 nghiên cứu trước thường đặt trên gateway hoặc vi điều khiển rời ở bảng dưới, nhóm đưa thẳng AI vào laptop cá nhân mà vẫn đạt độ chính xác 98,5%.
 
 ---
 
@@ -67,7 +67,7 @@
 - **Tiêu đề:** 3.3 Chuỗi xử lý luồng & Giải pháp triệt tiêu báo nhầm
 - **Nội dung:** 4 bước xử lý (`Đợi FIN/RST hoặc rảnh > 3s` -> `1D-CNN P ≥ 0,70` -> `Chỉ xét IP ngoài` -> `Gom ≥ 3 luồng/3s`); Biểu đồ `report_false_alerts.png` (`60/70 -> 0/35`, phát hiện `10/10` trong `≤ 0,065 s` ở `RTT ≤ 5 ms`).
 - **Nguồn chân trang:** `Nguồn: reports/flow_classification_e2e.json & flow_classification_e2e_before_fix.json`
-- **Speaker Notes:** Lúc đầu thử nghiệm cả chuỗi, app phân loại quá sớm khi kết nối vừa mở nên app nhận nhầm kết nối trình duyệt tới 60 trên 70 lần chạy. Nhóm sửa theo 4 bước bên trái: đợi luồng kết thúc hẳn, chỉ tính kết nối từ ngoài vào và gom đủ 3 luồng quét mới cảnh báo. Biểu đồ bên phải cho thấy báo nhầm giảm hẳn từ 60/70 về 0 trên 35 cấu hình bình thường. [Chuyển lượt sang Cẩm]: Phần mô hình AI và kết quả đo đạc sau đây mời bạn Cẩm tiếp tục.
+- **Speaker Notes:** Lúc đầu khi tụi em test cả chuỗi, app phân loại quá sớm ngay lúc kết nối vừa mở. Kết quả là với kịch bản trình duyệt mở sẵn nhiều kết nối, app báo nhầm tới 60 trên 70 lần chạy. Nhóm sửa theo 4 bước bên trái: đợi luồng kết thúc hẳn, chỉ xét kết nối từ ngoài vào và gom đủ 3 luồng quét mới cảnh báo. Sau sửa, cả 35 cấu hình bình thường không còn báo nhầm như biểu đồ bên phải, mà vẫn bắt trọn 10/10 lần quét dưới 65 mili-giây. [Chuyển lượt sang Cẩm]: Phần mô hình AI và kết quả đo đạc sau đây mời bạn Cẩm tiếp tục.
 
 ---
 
@@ -85,7 +85,7 @@
 - **Tiêu đề:** 4.1 Độ chính xác Holdout & 108.611 luồng mở rộng
 - **Nội dung:** `1D-CNN FP32` (`98,50%` Holdout, `0,6180` F1), `1D-CNN INT8` (`98,50%`, `0,6178` F1, `1,03%` FPR argmax / `0,85%` ở ngưỡng `0,70`), giảm báo nhầm `3,3x` so với Cây quyết định (`3,45%`).
 - **Nguồn chân trang:** `Nguồn: reports/phase07_extended_evaluation.json`
-- **Speaker Notes:** Nhìn bảng và hai biểu đồ đánh giá: trên tập kiểm thử cân bằng lẫn hơn 108 nghìn luồng rất lệch ngoài thực tế, mô hình giữ độ chính xác 98,5% và hầu như không hao hụt sau nén. So với cây quyết định, mô hình giảm báo nhầm hơn 3 lần, và khi nâng ngưỡng tin cậy lên 0,70, tỷ lệ báo nhầm tiếp tục giảm dưới 1%.
+- **Speaker Notes:** Nhìn bảng và hai biểu đồ: trên 400 mẫu holdout cân bằng, mô hình đạt độ chính xác 98,5% và nén 8-bit không đổi nhãn nào. Trên hơn 108 nghìn luồng rất lệch ngoài thực tế, thu hồi 98,7% nhưng báo nhầm khoảng 1%, nên nhóm gom cảnh báo theo IP. So với cây quyết định, báo nhầm giảm hơn 3 lần, và ở ngưỡng 0,70 còn 0,85%.
 
 ---
 
@@ -94,7 +94,7 @@
 - **Tiêu đề:** 4.2 Hiệu năng thiết bị thật & Tiêu thụ năng lượng
 - **Nội dung:** Latency `20,4 µs` (M2) / `51,8 µs` (M1, max `626 µs`), RAM lõi `5,6 - 6,5 MB`, CPU `2,35%` 1 luồng / `0,20%` toàn máy, RSS Python `86,3 MB`, chịu tải `7.329 gói/s` (`+0,08 MB`), xả pin `+94,2 .. +387,6 mW` (`+1,2% .. +4,7%`).
 - **Nguồn chân trang:** `Nguồn: empirical_benchmark_metrics.json & phase07_{latency,cpu,battery}.json`
-- **Speaker Notes:** Trên 2 máy thật ở 4 ô bên phải, độ trễ suy luận chỉ vài chục micro-giây nên rất nhẹ so với ngưỡng 2 mili-giây. RAM lõi AI giữ dưới 10 MB, tải dồn dập không tràn bộ nhớ và đo xả pin thực tế chỉ tốn thêm 1 đến 5%. Bên cạnh đó, nhóm ghi nhận thẳng 2 điểm còn cao do chạy trên Python là CPU 1 luồng đơn và RAM cả tiến trình.
+- **Speaker Notes:** Trên 2 máy thật ở 4 ô bên phải, độ trễ suy luận chỉ vài chục micro-giây nên rất nhẹ so với ngưỡng 2 mili-giây. RAM lõi AI giữ dưới 10 MB, tải dồn dập không tràn bộ nhớ và đo xả pin thực tế chỉ tốn thêm 1 đến 5%. Bên cạnh đó, nhóm ghi nhận thẳng 2 điểm còn cao do chạy trên Python là CPU 1 luồng và RAM cả tiến trình.
 
 ---
 
@@ -103,7 +103,7 @@
 - **Tiêu đề:** 4.3 Triển khai thực địa: Luồng vận hành qua Wi-Fi
 - **Nội dung:** `01_popup_network_secure.png` -> `02_popup_monitoring_flows.png` -> `09_live_nmap_alert_block_button.png` -> `11_live_popup_ip_isolated_blocked.png`; Bắt `137` luồng PortScan (`44 - 47` luồng/đợt), `10` cảnh báo đúng IP kẻ tấn công, cô lập `24/24` cổng `filtered`. Ảnh 09 và 11 chụp ở các đợt quét khác nhau (IP máy tấn công `192.168.1.136` và `192.168.1.189`), còn số liệu `137` luồng, `10` cảnh báo là của đợt 02/12 (`192.168.1.132`); tệp JSON liệt kê `147` mục vì mỗi cảnh báo ghi thêm 1 mục nhật ký (`src_port` 0) ngoài `137` luồng thật.
 - **Nguồn chân trang:** `Nguồn: docs/screenshots/{01,02,09,11} & real_nmap_test_macos.json`
-- **Speaker Notes:** Đây là 4 màn hình giao diện app chạy thật qua Wi-Fi khi quét thử từ Windows sang MacBook: từ bình thường (xanh), đang theo dõi (cam), bật báo động đỏ giữ nút chặn 30 giây cho tới lúc cô lập xong IP (ảnh chụp ở các đợt quét khác nhau nên IP máy tấn công khác nhau). Kết quả kiểm thử ngoài thực tế cho thấy app bắt trọn đợt quét và khóa khiến máy tấn công thấy cả 24 cổng đều bị lọc.
+- **Speaker Notes:** Đây là 4 màn hình giao diện app chạy thật qua Wi-Fi khi quét thử từ Windows sang MacBook: từ bình thường (xanh), đang theo dõi (cam), bật báo động đỏ giữ hiện nút chặn 30 giây cho tới lúc cô lập xong IP (ảnh chụp ở các đợt quét khác nhau nên IP máy tấn công khác nhau). Kết quả kiểm thử ngoài thực tế cho thấy app bắt trọn đợt quét và khóa khiến máy tấn công thấy cả 24 cổng đều bị lọc.
 
 ---
 
@@ -112,7 +112,7 @@
 - **Tiêu đề:** 4.4 Video Demo: Phát hiện & Cô lập nmap qua Wi-Fi
 - **Nội dung:** Video `CE340 - Demo - Nhóm 6.mp4` (2:01) nén về `draft/edgeguard-app/reports/video/EdgeGuard_Demo_1080p.mp4` (không commit) và nhúng vào slide; không có tệp thì dùng `08_windows_nmap_filtered_terminal.png` + `12_live_blocked_ips_active.png`; Hyperlink `https://aceteam-uit.vercel.app/l/u4a0B4` và Dự phòng `python main.py --cli --simulate --mode int8` (chỉ ở bố cục không có video); Kịch bản 3 bước (`NETWORK SECURE` -> `nmap -sT` `INTRUSION ALERT!` -> `Block IP Now` -> IP vào thẻ `Blocked IPs`).
 - **Nguồn chân trang:** `Nguồn: demo/Link_video_demo.txt (video 2:01 trên Drive)` (không có video: `Nguồn: demo/Link_video_demo.txt & docs/screenshots/{08,12}`)
-- **Speaker Notes:** Trước clip (~10s): Mời Thầy và các bạn xem đoạn video demo đã có sẵn lời thoại minh họa quá trình quét và chặn thật qua Wi-Fi. [Bấm vào video trên slide để phát, dài 2:01]. Sau clip (~10s): Như mọi người vừa thấy, app bật cảnh báo đúng IP máy quét và IP đó đã vào danh sách chặn.
+- **Speaker Notes:** Trước clip (~10s): Mời Thầy và các bạn xem đoạn video demo đã có sẵn lời thoại minh họa quá trình quét và chặn thật qua Wi-Fi. [Bấm vào video trên slide để phát, dài 2:01]. Sau clip (~10s): Như mọi người vừa thấy, app bật cảnh báo đúng IP máy quét và IP đó đã vào danh sách chặn trước khi gỡ thử.
 
 ---
 
