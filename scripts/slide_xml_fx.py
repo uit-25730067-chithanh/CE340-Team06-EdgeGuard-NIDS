@@ -1,4 +1,4 @@
-"""OpenXML slide cleanup, smooth transitions, entrance animations, and PPTX audit."""
+"""OpenXML slide cleanup, fast 300ms transitions (zero click-lock animations), and PPTX audit."""
 
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
@@ -13,44 +13,14 @@ NS = {
 }
 EMU_PER_INCH = 914400
 
-_PUSH_UP = '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="slow"><p:push dir="u"/></p:transition>'
-_PRISM_2S = (
+_FAST_FADE = (
     '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
     'xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" '
-    'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
-    'spd="slow" p14:dur="2000"><p14:prism isContent="1"/></p:transition>'
+    'spd="fast" p14:dur="300"><p:fade/></p:transition>'
 )
 
-TRANSITIONS: Dict[int, str] = {
-    1: '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="med"><p:fade/></p:transition>',
-    2: _PUSH_UP,
-    3: _PRISM_2S,
-    4: _PRISM_2S,
-    5: _PRISM_2S,
-    6: _PRISM_2S,
-    7: _PRISM_2S,
-    8: _PUSH_UP,
-    9: _PUSH_UP,
-    10: _PUSH_UP,
-    11: _PUSH_UP,
-    12: (
-        '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
-        'xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" '
-        'xmlns:p15="http://schemas.microsoft.com/office/powerpoint/2012/main" '
-        'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
-        'spd="slow" p14:dur="1250"><p15:prstTrans prst="peelOff"/></p:transition>'
-    ),
-    13: _PUSH_UP,
-    14: _PUSH_UP,
-    15: (
-        '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
-        'xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" '
-        'xmlns:p15="http://schemas.microsoft.com/office/powerpoint/2012/main" '
-        'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
-        'spd="slow" p14:dur="1250"><p15:prstTrans prst="airplane"/></p:transition>'
-    ),
-}
-DEFAULT_TRANSITION = '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:wipe dir="r"/></p:transition>'
+TRANSITIONS: Dict[int, str] = {i: _FAST_FADE for i in range(1, 19)}
+DEFAULT_TRANSITION = _FAST_FADE
 
 
 def clear_starter_slides(prs) -> None:
@@ -63,77 +33,23 @@ def clear_starter_slides(prs) -> None:
         sld_id_lst.remove(sld_id)
 
 
-def _build_timing_xml(shape_ids: Sequence[int]) -> etree._Element:
-    """Build valid OOXML staggered entrance fade-in animation (<p:timing> + <p:bldLst>)."""
-    p_ns = NS["p"]
-    children_xml = []
-    bld_xml = []
-    node_id = 4
-    for idx, spid in enumerate(shape_ids):
-        delay = idx * 90
-        node_type = "withEffect" if idx == 0 else "afterEffect"
-        children_xml.append(
-            f'<p:par><p:cTn id="{node_id}" fill="hold">'
-            f'<p:stCondLst><p:cond delay="{delay}"/></p:stCondLst>'
-            f'<p:childTnLst><p:par><p:cTn id="{node_id+1}" presetID="10" presetClass="entr" '
-            f'presetSubtype="0" grpId="0" nodeType="{node_type}" fill="hold">'
-            f'<p:stCondLst><p:cond delay="0"/></p:stCondLst>'
-            f'<p:childTnLst>'
-            f'<p:set><p:cBhvr><p:cTn id="{node_id+2}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn>'
-            f'<p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl>'
-            f'<p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr>'
-            f'<p:to><p:strVal val="visible"/></p:to></p:set>'
-            f'<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="{node_id+3}" dur="260"/>'
-            f'<p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl></p:cBhvr></p:animEffect>'
-            f'</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>'
-        )
-        bld_xml.append(f'<p:bldP spid="{spid}" grpId="0"/>')
-        node_id += 4
-
-    xml = (
-        f'<p:timing xmlns:p="{p_ns}"><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot">'
-        f'<p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq">'
-        f'<p:childTnLst><p:par><p:cTn id="3" fill="hold">'
-        f'<p:stCondLst><p:cond delay="0"/></p:stCondLst>'
-        f'<p:childTnLst>{"".join(children_xml)}</p:childTnLst>'
-        f'</p:cTn></p:par></p:childTnLst></p:cTn>'
-        f'<p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst>'
-        f'<p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst>'
-        f'</p:seq></p:childTnLst></p:cTn></p:par></p:tnLst>'
-        f'<p:bldLst>{"".join(bld_xml)}</p:bldLst></p:timing>'
-    )
-    return etree.fromstring(xml.encode("utf-8"))
-
-
 def apply_transition_and_animation(slide, slide_num: int, anim_shape_ids: Sequence[int]) -> None:
-    """Attach transition and staggered fade-in timing in OOXML schema order."""
+    """Attach fast 300ms fade transition and strip any click-trapping <p:timing> elements."""
+    _ = anim_shape_ids
     sld_el = slide._element
     for old in sld_el.findall(f"{{{NS['p']}}}transition"):
         sld_el.remove(old)
-    # Keep an existing <p:timing> (e.g. the media play command written by add_movie)
-    # unless this slide gets its own entrance animations.
-    existing_timing = sld_el.find(f"{{{NS['p']}}}timing")
-    if anim_shape_ids and existing_timing is not None:
-        sld_el.remove(existing_timing)
-        existing_timing = None
+    for old_timing in sld_el.findall(f"{{{NS['p']}}}timing"):
+        sld_el.remove(old_timing)
 
     trans_xml = TRANSITIONS.get(slide_num, DEFAULT_TRANSITION)
     trans_el = etree.fromstring(trans_xml.encode("utf-8"))
 
     ext_lst = sld_el.find(f"{{{NS['p']}}}extLst")
-    if existing_timing is not None:
-        existing_timing.addprevious(trans_el)
-    elif ext_lst is not None:
+    if ext_lst is not None:
         ext_lst.addprevious(trans_el)
     else:
         sld_el.append(trans_el)
-
-    if anim_shape_ids:
-        timing_el = _build_timing_xml(anim_shape_ids)
-        if ext_lst is not None:
-            ext_lst.addprevious(timing_el)
-        else:
-            sld_el.append(timing_el)
 
 
 def verify_pptx(pptx_path: Path, expected_slides: int = 18) -> List[str]:
@@ -159,10 +75,9 @@ def verify_pptx(pptx_path: Path, expected_slides: int = 18) -> List[str]:
             tags = [c.tag.split("}")[-1] for c in root]
             if "transition" not in tags:
                 errors.append(f"Slide {idx}: missing <p:transition>")
-            if "timing" in tags and "transition" in tags and tags.index("transition") > tags.index("timing"):
-                errors.append(f"Slide {idx}: invalid OOXML order (<p:timing> before <p:transition>)")
+            if "timing" in tags:
+                errors.append(f"Slide {idx}: unexpected <p:timing> click-animation element found")
 
-            # Verify footer presence on slides 2..18
             all_text = "".join(t.text or "" for t in root.iterfind(".//a:t", NS))
             if idx >= 2 and "CE340" not in all_text:
                 errors.append(f"Slide {idx}: missing CE340 footer")
@@ -186,8 +101,9 @@ def verify_pptx(pptx_path: Path, expected_slides: int = 18) -> List[str]:
                     if sz and int(sz) < 1000:
                         errors.append(f"Slide {idx}: font < 10pt ({int(sz)/100:.1f}pt) in '{full_txt[:30]}'")
 
-                if is_ph:
+                if is_ph or sp_name == "ce340_bg_canvas" or sp_name.startswith("ce340_chrome"):
                     continue
+
                 xfrm = sp.find("./p:spPr/a:xfrm", NS)
                 if xfrm is None:
                     xfrm = sp.find("./p:xfrm", NS)
@@ -203,13 +119,22 @@ def verify_pptx(pptx_path: Path, expected_slides: int = 18) -> List[str]:
                 h = int(ext.get("cy", "0")) / EMU_PER_INCH
 
                 is_footer_box = sp_name.startswith("ce340_footer_")
-                max_bottom = 7.42 if is_footer_box else 7.05
+                max_bottom = 7.42 if is_footer_box else 6.98
                 if x < 0.35 or y < 0.15 or x + w > 12.98 or y + h > max_bottom:
                     errors.append(
                         f"Slide {idx}: out-of-bounds box ({x:.2f},{y:.2f},{w:.2f}x{h:.2f}) '{full_txt[:25]}'"
                     )
-                if sp_name != "ce340_accent_bar":
-                    boxes.append((x, y, x + w, y + h, full_txt[:25] or sp.tag.split("}")[-1]))
+
+                # Ignore purely decorative offset shadows, thin accent caps/rules, and inner framed images
+                if sp_name in (
+                    "ce340_accent_bar",
+                    "ce340_shadow",
+                    "ce340_framed_img",
+                    "ce340_img_caption",
+                ):
+                    continue
+                label = full_txt[:25] or sp_name or sp.tag.split("}")[-1]
+                boxes.append((x, y, x + w, y + h, label))
 
             for i in range(len(boxes)):
                 x1, y1, r1, b1, l1 = boxes[i]

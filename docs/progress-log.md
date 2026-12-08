@@ -12,6 +12,42 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 09/12/2026: PR #52 - Refine All 18 Defense Slides With Slidesgo Emerald Frames, Single-Card Shadows, and Checkpoints
+* **Mã PR & Issue:** PR #52 (nhánh `feat/slide-overhaul-slidesgo-emerald`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Phase 10, đại tu toàn bộ bộ slide và kịch bản thuyết trình chuẩn bị bảo vệ ngày 09/12/2026
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013) & Gemini Code Review (`gemini-3.5-flash-lite`)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Tổng duyệt thực tế (`48m37s`) cho thấy hiệu ứng click-to-reveal `<p:timing>` gây kẹt phím `Back`, Slide 12 nhúng MP4 hiện khung trắng xóa trên macOS, mật độ chữ trên slide còn dày và các thẻ nội dung cũ dùng hai hình chữ nhật xếp chồng tạo cảm giác gượng ép.
+  - Cần đồng bộ kịch bản nói `10:21` không sáo rỗng cùng hệ thống slide sử dụng bảng màu gốc của ứng dụng (`#10B981`, `#065F46`, `#18181B`, `#F5F6F7`).
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Thiết kế 4 hoạt cảnh vector nền trong suốt (`slide_illus_gen.py`) và 6 biến thể khung kiến trúc Slidesgo `A-F` (`slide_bg_gen.py`) với lề an toàn tách biệt tiêu đề, nội dung và chân trang.
+  - Đổi phông chữ sang `Aptos`, gỡ bỏ hoàn toàn `<p:timing>` để giữ chuyển cảnh mờ `300 ms`, hợp nhất mỗi thẻ thành một hình khối bo góc duy nhất kèm bóng đổ mềm OpenXML `<a:outerShdw>` và rút gọn nội dung 18 slide thành checkpoint dễ quét mắt; xử lý gợi ý từ Gemini Code Review về đường dẫn tương đối tới `draft/edgeguard-app/slides/assets/` và phương án liên kết Video 2K ở Slide 12.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `draft/edgeguard-app/slides/script.md`, `docs/academic/5-slide-bao-cao.md`, `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` (`1,74 MB`, 18 slide).
+  - `scripts/slide_bg_gen.py`, `scripts/slide_illus_gen.py`, `scripts/slide_style.py`, `scripts/slide_xml_fx.py`, `scripts/slides_part_a.py`, `scripts/slides_part_b.py`, `scripts/generate_slides_pptx.py` và `draft/edgeguard-app/slides/assets/`.
+  - `README.md` và `docs/progress-log.md` đồng bộ các mốc PR #51 và PR #52.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `python3 scripts/generate_slides_pptx.py`: `Verification PASSED: 18 slides clean` (`1,74 MB`).
+  - `python3 -m pytest draft/edgeguard-app/tests/test_slides_pptx.py -v`: `3 passed`.
+  - `python3 verify_final.py`: đạt `7/7` tầng (`270 passed, 2 skipped, 1 xfailed`, `217` liên kết hợp lệ, gói ZIP `2,96 MB` / `85` tệp).
+
+### 🟢 Ngày 08/12/2026: PR #51 - Clarify Holdout vs Extended Accuracy and False Alert Wording in Slides 07 and 09
+* **Mã PR & Issue:** PR #51 (nhánh `fix/cam-slide-07-09-wording`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Phase 10, chuẩn hóa thuật ngữ thực nghiệm trên Slide 07 và Slide 09
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Lời thuyết trình Slide 09 gộp chung hai tập đánh giá (`400` mẫu holdout và `108.611` luồng mở rộng) khiến dễ hiểu nhầm `98,5%` là accuracy trên `108.611` luồng.
+  - Slide 07 đặt cạnh `60/70` (một kịch bản chờ `0,5 s`) với `0/35` (toàn bộ `35` cấu hình) cần tách rõ phép đo.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Tác giả Bùi Thị Mỷ Cẩm tách rõ số liệu holdout (`394/400`) với recall mở rộng (`910/922`) và báo nhầm (`1.113/107.689`); ghi rõ bối cảnh kịch bản trình duyệt mở sẵn ở Slide 07.
+  - Đặng Chí Thanh tinh chỉnh câu chữ Speaker Notes, đồng bộ cấu hình RAM `16 GB` và vá trực tiếp 3 phần XML trong tệp `.pptx` đã commit.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `docs/academic/5-slide-bao-cao.md`, `draft/edgeguard-app/slides/script.md`, `scripts/slides_part_a.py`, `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `pytest draft/edgeguard-app/tests/test_slides_pptx.py`: `3 passed`; `verify_final.py` trên Windows 11 đạt `7/7` tầng (`269 passed, 3 skipped, 1 xfailed`); `scripts/verify_progress_log.py` đạt `PASSED`.
+
 ### 🟢 Ngày 07/12/2026: PR #50 - Embed the Demo Video in Slide 12 and Ground Slide Figures in Source Files
 * **Mã PR & Issue:** PR #50 (nhánh `fix/cam-slide-number-sync`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phase 10, rà soát bộ slide sau PR #48

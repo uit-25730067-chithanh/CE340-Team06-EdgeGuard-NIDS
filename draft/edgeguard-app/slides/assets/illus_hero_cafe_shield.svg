@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 660" width="1600" height="1320">
+
+  <defs>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="forestGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#065F46"/>
+      <stop offset="100%" stop-color="#064E3B"/>
+    </linearGradient>
+    <linearGradient id="screenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F3F4F6"/>
+    </linearGradient>
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F87171"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0F172A" flood-opacity="0.10"/>
+    </filter>
+    <filter id="shieldGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#10B981" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <!-- Transparent background so illustration blends seamlessly over any slide canvas -->
+
+  <!-- Organic Canva/Slidesgo soft-mint background blob -->
+  <path d="M135,190 C185,78 365,44 510,92 C648,138 725,248 698,382 C672,510 545,586 385,576 C215,565 78,472 78,342 C78,274 102,235 135,190 Z" fill="#ECFDF5"/>
+  <path d="M210,150 C295,95 455,105 560,178 C648,238 666,358 612,448 C556,540 408,554 282,520 C172,490 128,392 146,294 C156,236 172,175 210,150 Z" fill="#D1FAE5" opacity="0.55"/>
+
+  <!-- Decorative subtle geometric sparkles & dots -->
+  <circle cx="132" cy="148" r="8" fill="#10B981" opacity="0.28"/>
+  <circle cx="672" cy="142" r="11" fill="#10B981" opacity="0.22"/>
+  <circle cx="696" cy="482" r="7" fill="#065F46" opacity="0.20"/>
+  <path d="M620,96 L626,110 L640,116 L626,122 L620,136 L614,122 L600,116 L614,110 Z" fill="#10B981" opacity="0.65"/>
+  <path d="M118,452 L122,462 L132,466 L122,470 L118,480 L114,470 L104,466 L114,462 Z" fill="#F59E0B" opacity="0.75"/>
+
+  <!-- Minimalist Cafe Desk Surface -->
+  <rect x="86" y="484" width="628" height="18" rx="9" fill="#E5E7EB"/>
+  <rect x="128" y="502" width="544" height="6" rx="3" fill="#D1D5DB" opacity="0.6"/>
+
+  <!-- Cozy Potted Plant (right side of cafe desk) -->
+  <g transform="translate(592, 368)">
+    <path d="M36,74 C14,46 10,16 32,4 C48,18 48,48 40,74 Z" fill="#059669"/>
+    <path d="M44,74 C44,38 58,8 82,12 C86,34 68,58 48,74 Z" fill="#10B981"/>
+    <path d="M40,74 C24,56 4,46 6,28 C24,32 36,52 40,74 Z" fill="#34D399"/>
+    <path d="M16,74 L68,74 L60,116 L24,116 Z" fill="#1F2937"/>
+    <rect x="12" y="68" width="60" height="10" rx="5" fill="#374151"/>
+  </g>
+
+  <!-- Minimalist Coffee Mug with soft steam (left side of cafe desk) -->
+  <g transform="translate(122, 392)">
+    <path d="M22,22 C18,12 28,6 24,-4" fill="none" stroke="#9CA3AF" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M38,20 C34,8 44,2 40,-8" fill="none" stroke="#9CA3AF" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M62,48 C80,48 82,74 62,74" fill="none" stroke="#111827" stroke-width="6" stroke-linecap="round"/>
+    <path d="M10,34 L64,34 L60,86 C59,90 55,92 50,92 L24,92 C19,92 15,90 14,86 Z" fill="#FFFFFF" stroke="#111827" stroke-width="4"/>
+    <rect x="14" y="48" width="46" height="16" fill="#10B981" opacity="0.22"/>
+    <rect x="6" y="30" width="62" height="8" rx="4" fill="#111827"/>
+  </g>
+
+  <!-- Sleek Modern Laptop (Centerpiece) -->
+  <g filter="url(#softShadow)">
+    <!-- Laptop Lid -->
+    <rect x="218" y="218" width="356" height="236" rx="16" fill="#111827"/>
+    <!-- Screen Inside -->
+    <rect x="232" y="232" width="328" height="208" rx="8" fill="url(#screenGrad)"/>
+    <!-- Camera dot -->
+    <circle cx="396" cy="225" r="2.8" fill="#4B5563"/>
+
+    <!-- Minimal EdgeGuard UI inside laptop screen -->
+    <rect x="248" y="246" width="296" height="24" rx="6" fill="#F3F4F6"/>
+    <circle cx="262" cy="258" r="4" fill="#EF4444"/>
+    <circle cx="276" cy="258" r="4" fill="#F59E0B"/>
+    <circle cx="290" cy="258" r="4" fill="#10B981"/>
+
+    <!-- Concentric Radar Orb inside laptop screen (exact match to EdgeGuard app!) -->
+    <circle cx="396" cy="342" r="52" fill="#10B981" opacity="0.10" stroke="#10B981" stroke-opacity="0.30" stroke-width="2"/>
+    <circle cx="396" cy="342" r="34" fill="#10B981" opacity="0.18"/>
+    <circle cx="396" cy="342" r="18" fill="#10B981"/>
+    <!-- Minimal checkmark in orb -->
+    <path d="M388,342 L394,348 L405,336" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Minimalist UI stat bars at bottom of screen -->
+    <rect x="272" y="408" width="76" height="12" rx="6" fill="#D1FAE5"/>
+    <rect x="358" y="408" width="76" height="12" rx="6" fill="#E5E7EB"/>
+    <rect x="444" y="408" width="76" height="12" rx="6" fill="#E5E7EB"/>
+
+    <!-- Laptop Base / Keyboard Deck -->
+    <path d="M188,454 L604,454 L588,484 L204,484 Z" fill="#374151"/>
+    <rect x="188" y="454" width="416" height="10" rx="4" fill="#4B5563"/>
+    <rect x="356" y="454" width="80" height="5" rx="2.5" fill="#9CA3AF"/>
+  </g>
+
+  <!-- Floating Emerald Wi-Fi Signal Waves above Laptop -->
+  <g transform="translate(396, 178)" fill="none" stroke-linecap="round">
+    <path d="M-46,-14 A62,62 0 0,1 46,-14" stroke="#10B981" stroke-width="6" opacity="0.35"/>
+    <path d="M-31,0 A42,42 0 0,1 31,0" stroke="#10B981" stroke-width="6" opacity="0.65"/>
+    <path d="M-16,14 A22,22 0 0,1 16,14" stroke="#059669" stroke-width="6"/>
+    <circle cx="0" cy="24" r="5" fill="#059669"/>
+  </g>
+
+  <!-- Protective Emerald Shield Badge Floating on Upper-Right -->
+  <g transform="translate(516, 140)" filter="url(#shieldGlow)">
+    <path d="M64,6 L118,28 L118,74 C118,112 94,140 64,154 C34,140 10,112 10,74 L10,28 Z" fill="url(#emeraldGrad)" stroke="#FFFFFF" stroke-width="6"/>
+    <path d="M64,22 L104,38 L104,74 C104,104 86,126 64,138 C42,126 24,104 24,74 L24,38 Z" fill="#059669" opacity="0.35"/>
+    <path d="M43,78 L58,93 L88,59" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Deflected Coral-Red PortScan Probes on Left Side (Blocked by Invisible Barrier) -->
+  <g>
+    <!-- Shield arc barrier on left -->
+    <path d="M188,186 C158,246 158,334 188,384" fill="none" stroke="#10B981" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round"/>
+    <!-- Incoming red scan pulses -->
+    <line x1="78" y1="226" x2="152" y2="254" stroke="#EF4444" stroke-width="4.5" stroke-dasharray="8 7" stroke-linecap="round"/>
+    <polygon points="156,256 142,244 146,260" fill="#EF4444"/>
+    <line x1="66" y1="292" x2="148" y2="292" stroke="#EF4444" stroke-width="4.5" stroke-dasharray="8 7" stroke-linecap="round"/>
+    <polygon points="154,292 140,284 140,300" fill="#EF4444"/>
+    <line x1="86" y1="356" x2="154" y2="328" stroke="#EF4444" stroke-width="4.5" stroke-dasharray="8 7" stroke-linecap="round"/>
+    <polygon points="158,326 143,324 148,339" fill="#EF4444"/>
+    <!-- Small blocked X badge -->
+    <circle cx="164" cy="292" r="16" fill="#FEF2F2" stroke="#EF4444" stroke-width="3"/>
+    <path d="M158,286 L170,298 M170,286 L158,298" stroke="#EF4444" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>
