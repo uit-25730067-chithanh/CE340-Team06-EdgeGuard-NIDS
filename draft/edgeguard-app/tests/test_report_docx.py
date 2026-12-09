@@ -1,0 +1,121 @@
+"""Verification tests for CE340 final academic report Word deliverable."""
+
+from __future__ import annotations
+
+import re
+import sys
+import zipfile
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+REPORT_DOCX = REPO_ROOT / "docs" / "CE340_Bao_cao_do_an.docx"
+TEMPLATE_DOCX = REPO_ROOT / "docs" / "templates" / "4_mau_bao_cao_do_an.docx"
+REPORT_MD = REPO_ROOT / "docs" / "academic" / "4-bao-cao-do-an.md"
+SCRIPTS_DIR = REPO_ROOT / "scripts"
+W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+NS = {"w": W_NS}
+
+
+def _load_xml(docx_path: Path, member: str) -> ET.Element:
+    with zipfile.ZipFile(docx_path, "r") as z:
+        return ET.fromstring(z.read(member))
+
+
+def test_final_report_docx_exists_and_preserves_template_structure():
+    assert REPORT_DOCX.is_file(), f"Missing compiled report: {REPORT_DOCX}"
+    doc_root = _load_xml(REPORT_DOCX, "word/document.xml")
+    tpl_root = _load_xml(TEMPLATE_DOCX, "word/document.xml")
+
+    sect_prs = doc_root.findall(".//w:sectPr", NS)
+    tpl_sects = tpl_root.findall(".//w:sectPr", NS)
+    assert len(sect_prs) == len(tpl_sects) == 10
+    assert sect_prs[0].find("w:pgBorders", NS) is not None
+    assert sect_prs[1].find("w:pgBorders", NS) is not None
+
+    # Normal style must be justified (both) and settings.xml must trigger updateFields
+    styles_root = _load_xml(REPORT_DOCX, "word/styles.xml")
+    normal_st = next(
+        s for s in styles_root.findall("w:style", NS)
+        if s.attrib.get(f"{{{W_NS}}}styleId") == "Normal"
+    )
+    jc = normal_st.find("w:pPr/w:jc", NS)
+    assert jc is not None and jc.attrib.get(f"{{{W_NS}}}val") == "both"
+
+    settings_root = _load_xml(REPORT_DOCX, "word/settings.xml")
+    uf = settings_root.find("w:updateFields", NS)
+    assert uf is not None and uf.attrib.get(f"{{{W_NS}}}val") == "true"
+
+
+def test_final_report_cover_fields_and_no_leaked_placeholders():
+    doc_root = _load_xml(REPORT_DOCX, "word/document.xml")
+    full_text = "".join(t.text or "" for t in doc_root.findall(".//w:t", NS))
+
+    for required in (
+        "KHOA KHOA HỌC MÁY TÍNH",
+        "CỬ NHÂN NGÀNH TRÍ TUỆ NHÂN TẠO",
+        "ĐẶNG CHÍ THANH",
+        "BÙI THỊ MỶ CẨM",
+        "25730067",
+        "25730013",
+        "ThS. PHAN ĐÌNH DUY",
+        "Tỷ lệ đóng góp của các thành viên",
+        "LỜI CẢM ƠN",
+    ):
+        assert required in full_text, f"Missing expected content: {required}"
+
+    for forbidden in (
+        "<TÊN SINH VIÊN>",
+        "<TÊN ĐỒ ÁN",
+        "<Tên Tiếng Anh>",
+        "<TÊN NGÀNH>",
+        "Tại sao smarthome",
+        "Chủ đề cấp độ 3",
+        "Tên hình 1",
+        "Tên bảng 1",
+        "chưa lồng tiếng",
+    ):
+        assert forbidden not in full_text, f"Leaked template/stale text found: {forbidden}"
+
+    # Verify headings are not double-numbered (auto numbering handles Chương n / n.m)
+    for p in doc_root.findall(".//w:body/w:p", NS):
+        ps = p.find("w:pPr/w:pStyle", NS)
+        if ps is None:
+            continue
+        st = ps.attrib.get(f"{{{W_NS}}}val", "")
+        txt = "".join(t.text or "" for t in p.findall(".//w:t", NS)).strip()
+        if st == "Heading1":
+            assert not re.match(r"^Chương\s+\d+", txt), f"Double-numbered H1: {txt}"
+        elif st in ("Heading2", "Heading3", "Heading4"):
+            assert not re.match(r"^\d+\.\d+", txt), f"Double-numbered {st}: {txt}"
+
+
+def test_final_report_dynamic_fields_citations_tables_and_coverage():
+    doc_root = _load_xml(REPORT_DOCX, "word/document.xml")
+    instrs = [el.text.strip() for el in doc_root.findall(".//w:instrText", NS) if el.text]
+
+    assert any('TOC \\o "1-4"' in x for x in instrs)
+    assert any('TOC \\h \\z \\c "Hình"' in x for x in instrs)
+    assert any('TOC \\h \\z \\c "Bảng"' in x for x in instrs)
+    assert sum(1 for x in instrs if "SEQ Hình" in x) == 20
+    assert sum(1 for x in instrs if "SEQ Bảng" in x) == 12
+    assert sum(1 for x in instrs if x.startswith("CITATION ")) >= 13
+
+    with zipfile.ZipFile(REPORT_DOCX, "r") as z:
+        bib_xml = z.read("customXml/item1.xml").decode("utf-8")
+    assert "IEEE" in bib_xml
+    assert bib_xml.count("<b:Source>") == 13
+
+    tables = doc_root.findall(".//w:tbl", NS)
+    assert len(tables) == 13  # 1 acronym table + 12 numbered tables
+    for tbl in tables:
+        rows = tbl.findall("w:tr", NS)
+        assert rows[0].find("w:trPr/w:tblHeader", NS) is not None
+        assert all(r.find("w:trPr/w:cantSplit", NS) is not None for r in rows)
+
+    sys.path.insert(0, str(SCRIPTS_DIR))
+    from report_docx_blocks import verify_docx_coverage
+    missing = verify_docx_coverage(REPORT_DOCX, REPORT_MD.read_text(encoding="utf-8"))
+    assert missing == [], f"Markdown content missing from DOCX: {missing[:5]}"
