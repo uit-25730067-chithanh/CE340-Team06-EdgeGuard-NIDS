@@ -1,10 +1,11 @@
 """Hàm dùng chung cho scripts/generate_weekly_docx.py.
 
-Gồm: tạo run OOXML từ markdown nội tuyến (**đậm**, `mã`, *nghiêng*), đọc cấu trúc file markdown báo cáo tuần
-và kiểm tra file Word có đủ mọi dòng của markdown.
+Gồm: tạo run OOXML từ markdown nội tuyến (**đậm**, `mã`, *nghiêng*), đọc cấu trúc file markdown báo cáo tuần,
+phân tích dòng ảnh/bảng và kiểm tra file Word có đủ mọi dòng lẫn số hình của markdown.
 """
 import re
 import sys
+from pathlib import Path
 
 try:
     from docx import Document
@@ -15,6 +16,8 @@ except ImportError:
 
 BASE_PT = 13.0
 TOKEN = re.compile(r"(\*\*.+?\*\*|`[^`]+`|\*[^*\n]+\*)")
+IMG_MD_RE = re.compile(r"^!\[(.*?)\]\((.+?)\)\s*$")
+IMG_BRACKET_RE = re.compile(r"^\[\[Hình\s+(\d+(?:\.\d+)?)\s*:\s*(.+?)\s*\|\s*(.+?)\]\]\s*$")
 REQUIRED_META = {"Học phần", "Giảng viên hướng dẫn"}
 PROJECT_NAME_KEYS = ("Tên đồ án", "Tên đề tài")
 
@@ -73,15 +76,61 @@ def parse_markdown(lines):
     return meta, members, start, end
 
 
+def parse_image_line(line: str):
+    """Trả về (caption, rel_path) nếu dòng là cú pháp chèn ảnh markdown hoặc [[Hình ... | path]]."""
+    s = line.strip()
+    if m := IMG_MD_RE.match(s):
+        return m.group(1).strip(), m.group(2).strip()
+    if m := IMG_BRACKET_RE.match(s):
+        return f"Hình {m.group(1)}: {m.group(2).strip()}", m.group(3).strip()
+    return None
+
+
+def resolve_image_path(rel_path: str, root: Path, md_dir: Path) -> Path:
+    """Tìm tệp ảnh theo đường dẫn tương đối từ repo root, thư mục chứa markdown hoặc app."""
+    for base in (root, md_dir, root / "draft" / "edgeguard-app"):
+        cand = (base / rel_path).resolve()
+        if cand.is_file():
+            return cand
+    sys.exit(f"[ERROR] Không tìm thấy tệp ảnh: {rel_path}")
+
+
+def table_col_widths(rows: list[list[str]], total_cm: float) -> list[float]:
+    """Tính độ rộng cột (cm) theo số cột và độ dài nội dung thực tế."""
+    ncols = len(rows[0])
+    if ncols == 1:
+        return [total_cm]
+    if ncols == 2:
+        return [total_cm * 0.46, total_cm * 0.54]
+    if ncols == 3:
+        return [total_cm * 0.42, total_cm * 0.40, total_cm * 0.18]
+    strip = lambda s: re.sub(r"\*\*|`|(?<!\*)\*(?!\*)", "", s).strip()
+    weights = [
+        min(42, max(10, max(len(strip(r[ci])) for r in rows if ci < len(r))))
+        for ci in range(ncols)
+    ]
+    total_w = sum(weights) or ncols
+    widths = [max(2.0, total_cm * (w / total_w)) for w in weights]
+    scale = total_cm / sum(widths)
+    return [w * scale for w in widths]
+
+
 def verify(out_path, md_lines):
-    """Danh sách dòng markdown không có trong file Word (rỗng nếu đầy đủ)."""
+    """Danh sách dòng markdown hoặc hình ảnh không có trong file Word (rỗng nếu đầy đủ)."""
     d = Document(str(out_path))
     blob = "\n".join([p.text for p in d.paragraphs] + [c.text for t in d.tables for r in t.rows for c in r.cells])
     strip = lambda s: re.sub(r"\*\*|`|(?<!\*)\*(?!\*)", "", s).strip()
     missing = []
+    expected_imgs = 0
     for ln in md_lines:
         s = ln.strip()
         if not s or s == "---":
+            continue
+        if img := parse_image_line(s):
+            expected_imgs += 1
+            cap = strip(img[0])
+            if cap and cap not in blob:
+                missing.append(cap[:70])
             continue
         parts = s.strip("|").split("|") if s.startswith("|") else [re.sub(r"^(#+ |- )", "", s)]
         for c in parts:
@@ -89,4 +138,7 @@ def verify(out_path, md_lines):
             c = strip(c)
             if c and not re.fullmatch(r":?-+:?", c) and c not in blob:
                 missing.append(c[:70])
+    actual_imgs = len(d.inline_shapes)
+    if actual_imgs != expected_imgs:
+        missing.append(f"[IMAGES] expected={expected_imgs}, actual={actual_imgs}")
     return missing

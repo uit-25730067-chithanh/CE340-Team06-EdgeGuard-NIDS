@@ -18,8 +18,17 @@ import re
 import sys
 from pathlib import Path
 
-from weekly_docx_lib import BASE_PT, parse_markdown, runs, verify  # kiểm tra python-docx ở đây
+from weekly_docx_lib import (  # kiểm tra python-docx ở đây
+    BASE_PT,
+    parse_image_line,
+    parse_markdown,
+    resolve_image_path,
+    runs,
+    table_col_widths,
+    verify,
+)
 
+from PIL import Image
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -31,6 +40,41 @@ from docx.text.paragraph import Paragraph
 
 ROOT = Path(__file__).resolve().parents[1]
 TEXT_CM = 16.5
+MAX_IMG_W_CM = 14.5
+MAX_IMG_H_CM = 10.0
+
+
+def _table_align(spec: str) -> str:
+    if spec.startswith(":") and spec.endswith(":"):
+        return "center"
+    if spec.endswith(":"):
+        return "right"
+    return "left"
+
+
+def _add_image(doc: Document, par_fn, keep_fn, img_path: Path, caption: str) -> None:
+    with Image.open(img_path) as im:
+        w_px, h_px = im.size
+    ratio = h_px / max(1, w_px)
+    w_cm = MAX_IMG_W_CM
+    h_cm = w_cm * ratio
+    if h_cm > MAX_IMG_H_CM:
+        h_cm = MAX_IMG_H_CM
+        w_cm = h_cm / max(0.01, ratio)
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(2)
+    p.paragraph_format.keep_with_next = True
+    p.add_run().add_picture(str(img_path), width=Cm(w_cm))
+    if caption:
+        cap_el = par_fn("plain", caption, italic=True, size=11.5)
+        cap_p = Paragraph(cap_el, None)
+        cap_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        cap_p.paragraph_format.space_before = Pt(0)
+        cap_p.paragraph_format.space_after = Pt(6)
+    else:
+        keep_fn(p._p)
 
 
 def build(template, md_path, out_path):
@@ -61,7 +105,12 @@ def build(template, md_path, out_path):
         for child in [x for x in p._p if x.tag != qn("w:pPr")]:
             p._p.remove(child)
         p._p.extend(runs(text, size, bold))
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER if align == "center" else WD_ALIGN_PARAGRAPH.LEFT
+        if align == "center":
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        elif align == "right":
+            p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        else:
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
         p.paragraph_format.space_before = p.paragraph_format.space_after = Pt(2)
 
     def row_flags(row, header=False):
@@ -101,13 +150,19 @@ def build(template, md_path, out_path):
                 ppr = last.find(qn("w:pPr"))
                 ppr.find(qn("w:numPr")).find(qn("w:ilvl")).set(qn("w:val"), "1")
                 ppr.find(qn("w:ind")).set(qn("w:left"), "1701")
+        elif img := parse_image_line(s):
+            caption, rel_path = img
+            img_path = resolve_image_path(rel_path, ROOT, md_path.parent)
+            _add_image(doc, par, keep, img_path, caption)
+            last = None
         elif s.startswith("|"):
             block = []
             while i < end and lines[i].strip().startswith("|"):
                 block.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
                 i += 1
-            aligns = ["center" if c.startswith(":") and c.endswith(":") else "left" for c in block[1]]
+            aligns = [_table_align(c) for c in block[1]]
             rows = [block[0]] + block[2:]
+            col_widths = table_col_widths(rows, TEXT_CM)
             if last is not None:
                 keep(last)
             tbl = doc.add_table(rows=len(rows), cols=len(rows[0]), style="Table Grid")
@@ -116,7 +171,7 @@ def build(template, md_path, out_path):
                 row_flags(tbl.rows[ri], ri == 0)
                 for ci, text in enumerate(row):
                     c = tbl.rows[ri].cells[ci]
-                    c.width = Cm(TEXT_CM * (0.46 if ci == 0 else 0.54 / (len(row) - 1)))
+                    c.width = Cm(col_widths[ci])
                     cell(c, text, "center" if ri == 0 else aligns[ci], ri == 0)
                     if ri == 0:
                         shd = OxmlElement("w:shd")
@@ -127,7 +182,7 @@ def build(template, md_path, out_path):
             last = None
             continue
         else:
-            sys.exit(f"[ERROR] Dòng markdown chưa hỗ trợ (dòng {i + 1}): {ln!r}")
+            last = par("plain", s)
         i += 1
 
     date = par("plain", lines[end].strip("*").strip(), italic=True)
