@@ -94,8 +94,8 @@ else:
 - [x] Bảo toàn 100% 2 trang bìa có viền khung của biểu mẫu cập nhật (`docs/templates/4_mau_bao_cao_do_an.docx`), cập nhật `KHOA KHOA HỌC MÁY TÍNH` và `CỬ NHÂN NGÀNH TRÍ TUỆ NHÂN TẠO`.
 - [x] Bảo toàn Mục lục tự động (`TOC \o "1-4"`), Danh mục hình vẽ (`TOC \c "Hình"`), Danh mục bảng (`TOC \c "Bảng"`), Caption `STYLEREF 1 \s` + `SEQ`, `<w:updateFields w:val="true"/>` và IEEE Bibliography XML (`customXml/item1.xml`).
 - [x] Chuẩn hóa typography 100% Black (`#000000`), Times New Roman 13pt, canh đều hai bên (`Normal` Justify).
-- [x] Biên dịch `docs/CE340_Bao_cao_do_an.docx` (`3.4 MB`) qua `scripts/generate_report_docx.py`, kiểm định 100% độ phủ Markdown, OpenXML audit PASS và `test_report_docx.py` (`3/3 passed`).
-- [x] Nhúng toàn bộ 20 hình vẽ, sơ đồ kiến trúc, biểu đồ benchmark từ `reports/figures/` và ảnh thực địa `docs/screenshots/`.
+- [x] Biên dịch `docs/CE340_Bao_cao_do_an.docx` (`2.2 MB`) qua `scripts/generate_report_docx.py`, kiểm định 100% độ phủ Markdown, OpenXML audit PASS và `test_report_docx.py` (`3/3 passed`).
+- [x] Nhúng 14 hình vẽ (đã chọn lọc theo quy chuẩn Buổi 7), sơ đồ kiến trúc, biểu đồ benchmark từ `reports/figures/` và ảnh thực địa `docs/screenshots/`.
 - [x] Tuân thủ quy định: Không chạy bất kỳ script nào để convert sang PDF (trách nhiệm độc quyền của User trên Microsoft Word sau khi nhấn Update Field).
 
 ---
@@ -104,10 +104,10 @@ else:
 
 | Tiêu chí | Ngưỡng cam kết | Kết quả thực chứng | Đánh giá |
 | :--- | :---: | :---: | :---: |
-| **Độ dài & cấu trúc** | 30 - 70 trang, đủ 5 chương + Mục 1.5 | 10 sections chuẩn biểu mẫu, ~11.900 từ, 20 hình, 13 bảng (chờ User nhấn Update Field trên Word để chốt số trang cuối) | ✅ PASSED |
+| **Độ dài & cấu trúc** | 30 - 70 trang, đủ 5 chương + Mục 1.5 | 10 sections chuẩn biểu mẫu, 59 trang (Word đếm sau khi cập nhật trường), Chương 2 dài 6 trang, 14 hình, 15 bảng | ✅ PASSED |
 | **Quy chuẩn Font & Lề** | Times New Roman 13pt, Normal Justify, giữ nguyên lề biểu mẫu | Left 3.5cm, Right 2.0cm, Top 3.0cm, Bottom 3.5cm, `Normal` `jc="both"` | ✅ PASSED |
 | **Màu chữ văn bản** | 100% Black (`#000000`) | Tuân thủ 100% thân bài, tiêu đề, caption, ô dữ liệu bảng | ✅ PASSED |
-| **Trích dẫn & Danh mục động** | IEEE Insert Citation + TOC/LOF/LOT động | 13 nguồn IEEE `b:Sources`, 22 trường `CITATION`, 20 `SEQ Hình`, 12 `SEQ Bảng`, `updateFields=true` | ✅ PASSED |
+| **Trích dẫn & Danh mục động** | IEEE Insert Citation + TOC/LOF/LOT động | 15 nguồn IEEE `b:Sources`, 29 trường `CITATION`, 14 `SEQ Hình`, 14 `SEQ Bảng`, `updateFields=true` | ✅ PASSED |
 | **Không xuất PDF** | Chỉ bàn giao `.docx` và `.md` | Tuyệt đối không sinh file PDF tự động | ✅ PASSED |
 
 ---

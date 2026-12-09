@@ -22,15 +22,16 @@
   - Cần xây dựng bộ biên dịch Template-First độc lập để sinh `docs/CE340_Bao_cao_do_an.docx` từ `docs/academic/4-bao-cao-do-an.md` với độ phủ nội dung 100%, không tự động xuất PDF (bàn giao User mở Word nhấn Update Field và xuất PDF).
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
   - Cập nhật `docs/templates/4_mau_bao_cao_do_an.docx`, thêm Mục `1.5. Tỷ lệ đóng góp của các thành viên` (Bảng 1.2 phân công 50% - 50% khớp 52 PRs), cập nhật bìa `KHOA KHOA HỌC MÁY TÍNH` và `CỬ NHÂN NGÀNH TRÍ TUỆ NHÂN TẠO`, đồng bộ trạng thái video demo 2:01 và số liệu test mới vào `docs/academic/4-bao-cao-do-an.md`.
-  - Xây dựng bộ 3 module độc lập (`scripts/report_docx_xml.py`, `scripts/report_docx_blocks.py`, `scripts/generate_report_docx.py`) bảo toàn 10 sections, viền bìa `thinThickSmallGap`, tự cắt số tay trên Heading tránh trùng `numbering.xml`, sinh `Caption` động `STYLEREF 1 \s` + `SEQ Hình`/`SEQ Bảng`, bật `updateFields=true` và nhúng 13 nguồn IEEE vào `customXml/item1.xml` cùng trường `CITATION`.
+  - Ghép phần rà soát theo quy chuẩn Buổi 7 của Cẩm: Mục 2.4 phương pháp đánh giá (Wilson, McNemar, tài liệu [14], [15]), đoạn mô tả Hình 3.1 và sơ đồ kiến trúc hai giai đoạn, Chương 4 viết lại (Bảng 4.1 cấu hình huấn luyện/kiểm thử, Bảng 4.4 so sánh trước/sau tối ưu, chọn lọc còn 14 hình), Chương 5 đối chiếu kế hoạch và hạn chế.
+  - Xây dựng bộ 3 module độc lập (`scripts/report_docx_xml.py`, `scripts/report_docx_blocks.py`, `scripts/generate_report_docx.py`) bảo toàn 10 sections, viền bìa `thinThickSmallGap`, tự cắt số tay trên Heading tránh trùng `numbering.xml`, sinh `Caption` động `STYLEREF 1 \s` + `SEQ Hình`/`SEQ Bảng`, bật `updateFields=true` và nhúng 15 nguồn IEEE vào `customXml/item1.xml` cùng trường `CITATION`.
   - Cập nhật `verify_final.py` (Layer 7 trỏ Phase 09 tới `docs/academic/4-bao-cao-do-an.md`), `plans/edgeguard-nids-full-submit/` và `README.md`.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
-  - `docs/templates/4_mau_bao_cao_do_an.docx`, `docs/academic/4-bao-cao-do-an.md`, `docs/academic/4-bao-cao-meta.yaml`, `docs/CE340_Bao_cao_do_an.docx` (`3,4 MB`).
+  - `docs/templates/4_mau_bao_cao_do_an.docx`, `docs/academic/4-bao-cao-do-an.md`, `docs/academic/4-bao-cao-meta.yaml`, `docs/CE340_Bao_cao_do_an.docx` (`2,2 MB`, 59 trang).
   - `scripts/report_docx_xml.py`, `scripts/report_docx_blocks.py`, `scripts/generate_report_docx.py`, `draft/edgeguard-app/tests/test_report_docx.py`.
   - `verify_final.py`, `plans/edgeguard-nids-full-submit/plan.md`, `plans/edgeguard-nids-full-submit/phase-09-academic-report-documentation.md`, `README.md`, `docs/progress-log.md`.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
-  - `python3 scripts/generate_report_docx.py`: sinh `docs/CE340_Bao_cao_do_an.docx` (`images=20`, `tables=13`, `refs=13`, `bib_xml=True`, 0 dòng Markdown thất lạc).
-  - `audit_docx_xml.py --template docs/templates/4_mau_bao_cao_do_an.docx`: trạng thái `PASS` (0 cảnh báo, 10 sections, 3 trường TOC/LOF/LOT, 20 `SEQ Hình`, 12 `SEQ Bảng`, 22 trường `CITATION`, 0 placeholder sót).
+  - `python3 scripts/generate_report_docx.py`: sinh `docs/CE340_Bao_cao_do_an.docx` (`images=14`, `tables=15`, `refs=15`, `bib_xml=True`, 0 dòng Markdown thất lạc); Word đếm 59 trang (Chương 2 từ trang 20 đến 25).
+  - `audit_docx_xml.py --template docs/templates/4_mau_bao_cao_do_an.docx`: trạng thái `PASS` trên bản dựng trước khi ghép Chương 4 (20 `SEQ Hình`, 12 `SEQ Bảng`, 22 `CITATION`); bản dựng sau khi ghép có 14 `SEQ Hình`, 14 `SEQ Bảng`, 29 `CITATION` (đếm lại bằng `test_report_docx.py`, chưa chạy lại `audit_docx_xml.py` vì công cụ không nằm trong repo).
   - `python3 -m pytest draft/edgeguard-app/tests/test_report_docx.py -v`: `3 passed`; `python3 verify_final.py` đạt `7/7` tầng.
 
 ### 🟢 Ngày 09/12/2026: PR #52 - Refine All 18 Defense Slides With Slidesgo Emerald Frames, Single-Card Shadows, and Checkpoints
