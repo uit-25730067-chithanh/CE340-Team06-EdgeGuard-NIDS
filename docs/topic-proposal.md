@@ -56,7 +56,7 @@ Hệ thống NIDS truyền thống thường phụ thuộc vào việc chuyển 
 2. **Mô hình cơ sở (Baseline FP32):** Huấn luyện mạng nơ-ron 1D-CNN / MLP 3 lớp đạt Accuracy ≥ 98% trên tập kiểm thử phân loại tấn công quét cổng.
 3. **Tối ưu hóa mô hình biên (Quantization INT8):**
    - Áp dụng kỹ thuật lượng tử hóa động sau huấn luyện (Post-Training Dynamic Quantization INT8) trên định dạng mở ONNX.
-   - Giảm dung lượng trọng số mô hình từ 35.66 KB (FP32, 8.626 tham số) xuống ~9 - 12 KB (INT8) (nén ~3-4x).
+   - Giảm dung lượng trọng số mô hình từ 35.66 KB (FP32, 8.626 tham số) xuống ~9 - 12 KB (INT8) (nén ~3-4x). *(Ghi chú đối chiếu lịch sử: đây là thông số dự kiến tại mốc đề xuất Tuần 3 với 15 đặc trưng; từ Phase 03/04 nhóm bỏ 2 cột cờ SYN/ACK bị lệch nhãn nên mô hình triển khai cuối dùng 13 đặc trưng, `7.602` tham số: `edgeguard_fp32.onnx` `31,66 KB` / trọng số `30.408 B`, và `edgeguard_int8.onnx` `15,61 KB` / trọng số `7.868 B`, nén trọng số `3,86x`.)*
    - Suy giảm độ chính xác kiểm chứng (Accuracy Degradation) kiểm soát dưới 1.0%.
 4. **Hiệu năng thực thi biên (Edge Performance Targets):**
    - Độ trễ suy luận trung bình (Mean Latency): < 2.0 ms trên CPU thông thường.
