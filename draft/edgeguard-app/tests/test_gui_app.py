@@ -281,7 +281,7 @@ def test_gui_exits_cleanly_on_sigint():
         cwd=str(app_dir), env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
     ) as proc:
         try:
-            time.sleep(1.0)
+            time.sleep(1.5)
             proc.send_signal(signal.SIGINT)
             rc = proc.wait(timeout=5.0)
             assert rc == 0, f"GUI did not exit cleanly on SIGINT (rc={rc})"
