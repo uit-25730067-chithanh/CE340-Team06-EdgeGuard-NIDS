@@ -21,7 +21,7 @@
   - Kiểm toán toàn bộ báo cáo tuần `3.1` - `3.7` sau khi review PR #54 cho thấy `scripts/generate_weekly_docx.py` chưa hỗ trợ chèn ảnh/đoạn văn thường nên `7/7` báo cáo tuần chưa có hình ảnh minh họa, hạn nộp tuần 4 - 7 trong `phase-02-weekly-progress-reports.md` bị lệch sang Chủ nhật, và `docs/academic/2-ke-hoach-thuc-hien.md`/`.xlsx` vẫn đóng băng tại `11/11/2026`.
   - Xử lý lỗi flaky cold-start ở `test_gui_exits_cleanly_on_sigint` khi chạy nối tiếp cuối bộ `verify_final.py`.
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
-  - Mở rộng `scripts/weekly_docx_lib.py` và `scripts/generate_weekly_docx.py` hỗ trợ chèn ảnh Markdown (`![chú thích](đường_dẫn)` / `[[Hình ... | đường_dẫn]]`), đoạn văn thường, căn phải cột số, kiểm tra khớp `inline_shapes` và thêm `tests/test_weekly_docx.py` (`2 passed`).
+  - Mở rộng `scripts/weekly_docx_lib.py` và `scripts/generate_weekly_docx.py` hỗ trợ chèn ảnh Markdown (`[[Hình ... | đường_dẫn]]` và cú pháp ảnh chuẩn), đoạn văn thường, căn phải cột số, kiểm tra khớp `inline_shapes` và thêm `tests/test_weekly_docx.py` (`2 passed`).
   - Đồng bộ hạn nộp thứ Bảy (`14/11`, `21/11`, `28/11`, `05/12`), cập nhật tiến độ `2-ke-hoach-thuc-hien.md`/`.xlsx` đến `09/12/2026`, bổ sung bảng Ablation và biểu đồ tương ứng vào Tuần `3.3` - `3.6`, đồng thời đăng ký `SIGINT`/`SIGTERM` sớm trong `draft/edgeguard-app/main.py`.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
   - `scripts/weekly_docx_lib.py`, `scripts/generate_weekly_docx.py`, `draft/edgeguard-app/tests/test_weekly_docx.py`.
