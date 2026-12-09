@@ -12,6 +12,27 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 09/12/2026: PR #53 - Compile Final Academic Report Word Document From Updated Buoi 7 Template
+* **Mã PR & Issue:** PR #53 (nhánh `feat/phase-09-final-report-docx`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Phase 09, hoàn thiện nguồn Markdown báo cáo cuối kỳ theo dặn dò Buổi 7 và biên dịch tệp Word chuẩn biểu mẫu ThS. Phan Đình Duy
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Sau buổi bảo vệ đợt 1 ngày `09/12/2026`, giảng viên cập nhật biểu mẫu `docs/templates/4_mau_bao_cao_do_an.docx` (đổi đơn vị sang `KHOA KHOA HỌC MÁY TÍNH`, bổ sung Mục `1.5 Tỷ lệ đóng góp của các thành viên`), yêu cầu dùng trực tiếp file mẫu giữ nguyên style, lề, khung bìa, Mục lục/Danh mục tự động, `Normal` canh đều hai bên và trích dẫn IEEE chuẩn Word.
+  - Cần xây dựng bộ biên dịch Template-First độc lập để sinh `docs/CE340_Bao_cao_do_an.docx` từ `docs/academic/4-bao-cao-do-an.md` với độ phủ nội dung 100%, không tự động xuất PDF (bàn giao User mở Word nhấn Update Field và xuất PDF).
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Cập nhật `docs/templates/4_mau_bao_cao_do_an.docx`, thêm Mục `1.5. Tỷ lệ đóng góp của các thành viên` (Bảng 1.2 phân công 50% - 50% khớp 52 PRs), cập nhật bìa `KHOA KHOA HỌC MÁY TÍNH` và `CỬ NHÂN NGÀNH TRÍ TUỆ NHÂN TẠO`, đồng bộ trạng thái video demo 2:01 và số liệu test mới vào `docs/academic/4-bao-cao-do-an.md`.
+  - Xây dựng bộ 3 module độc lập (`scripts/report_docx_xml.py`, `scripts/report_docx_blocks.py`, `scripts/generate_report_docx.py`) bảo toàn 10 sections, viền bìa `thinThickSmallGap`, tự cắt số tay trên Heading tránh trùng `numbering.xml`, sinh `Caption` động `STYLEREF 1 \s` + `SEQ Hình`/`SEQ Bảng`, bật `updateFields=true` và nhúng 13 nguồn IEEE vào `customXml/item1.xml` cùng trường `CITATION`.
+  - Cập nhật `verify_final.py` (Layer 7 trỏ Phase 09 tới `docs/academic/4-bao-cao-do-an.md`), `plans/edgeguard-nids-full-submit/` và `README.md`.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `docs/templates/4_mau_bao_cao_do_an.docx`, `docs/academic/4-bao-cao-do-an.md`, `docs/academic/4-bao-cao-meta.yaml`, `docs/CE340_Bao_cao_do_an.docx` (`3,4 MB`).
+  - `scripts/report_docx_xml.py`, `scripts/report_docx_blocks.py`, `scripts/generate_report_docx.py`, `draft/edgeguard-app/tests/test_report_docx.py`.
+  - `verify_final.py`, `plans/edgeguard-nids-full-submit/plan.md`, `plans/edgeguard-nids-full-submit/phase-09-academic-report-documentation.md`, `README.md`, `docs/progress-log.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `python3 scripts/generate_report_docx.py`: sinh `docs/CE340_Bao_cao_do_an.docx` (`images=20`, `tables=13`, `refs=13`, `bib_xml=True`, 0 dòng Markdown thất lạc).
+  - `audit_docx_xml.py --template docs/templates/4_mau_bao_cao_do_an.docx`: trạng thái `PASS` (0 cảnh báo, 10 sections, 3 trường TOC/LOF/LOT, 20 `SEQ Hình`, 12 `SEQ Bảng`, 22 trường `CITATION`, 0 placeholder sót).
+  - `python3 -m pytest draft/edgeguard-app/tests/test_report_docx.py -v`: `3 passed`; `python3 verify_final.py` đạt `7/7` tầng.
+
 ### 🟢 Ngày 09/12/2026: PR #52 - Refine All 18 Defense Slides With Slidesgo Emerald Frames, Single-Card Shadows, and Checkpoints
 * **Mã PR & Issue:** PR #52 (nhánh `feat/slide-overhaul-slidesgo-emerald`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phase 10, đại tu toàn bộ bộ slide và kịch bản thuyết trình chuẩn bị bảo vệ ngày 09/12/2026

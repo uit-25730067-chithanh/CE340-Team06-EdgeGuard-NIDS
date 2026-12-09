@@ -373,7 +373,7 @@ def check_layer_7_milestones_and_artifacts():
                 "draft/edgeguard-app/tests/test_packaging_cli.py",
                 "draft/edgeguard-app/tests/test_benchmark_stress.py",
             ],
-            9: ["docs/CE340_Bao_cao_do_an.docx", "draft/edgeguard-app/reports/report_source.md"],
+            9: ["docs/CE340_Bao_cao_do_an.docx", "docs/academic/4-bao-cao-do-an.md"],
             10: [
                 "draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx",
                 "draft/edgeguard-app/scripts/run_demo_recording_scenario.py",

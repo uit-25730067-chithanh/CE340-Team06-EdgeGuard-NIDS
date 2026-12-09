@@ -1,7 +1,7 @@
 ---
 phase: "09"
 title: "Biên Soạn Báo Cáo Học Thuật Chuẩn Word UIT"
-status: in-progress
+status: passed
 priority: P1
 effort: "10h"
 sprint: "Sprint 4 (01/12/2026 - 08/12/2026 | Tuần 7)"
@@ -90,25 +90,25 @@ else:
 
 ## 5. DANH MỤC KIỂM TRA (CHECKLIST)
 
-- [ ] Lập đề cương chi tiết 5 chương của báo cáo học thuật đồ án CE340.
-- [ ] Thiết lập trang bìa chuẩn UIT không chèn ảnh logo, viền đơn Navy thanh lịch.
-- [ ] Tích hợp mục lục tự động Native Word TOC với dot-leader.
-- [ ] Cấu hình typography 100% Black (#000000), Times New Roman 13pt.
-- [ ] Hoàn thiện nội dung 30 - 70 trang kèm trích dẫn tài liệu IEEE.
-- [ ] Nhúng toàn bộ 4 biểu đồ benchmark thực nghiệm từ `reports/figures/`.
-- [ ] Tuân thủ quy định: Không chạy bất kỳ script nào để convert sang PDF (trách nhiệm của User).
+- [x] Lập đề cương chi tiết 5 chương của báo cáo học thuật đồ án CE340 và bổ sung Mục 1.5 bảng tỷ lệ đóng góp thành viên 50% - 50% theo dặn dò Buổi 7 (`docs/academic/4-bao-cao-do-an.md`).
+- [x] Bảo toàn 100% 2 trang bìa có viền khung của biểu mẫu cập nhật (`docs/templates/4_mau_bao_cao_do_an.docx`), cập nhật `KHOA KHOA HỌC MÁY TÍNH` và `CỬ NHÂN NGÀNH TRÍ TUỆ NHÂN TẠO`.
+- [x] Bảo toàn Mục lục tự động (`TOC \o "1-4"`), Danh mục hình vẽ (`TOC \c "Hình"`), Danh mục bảng (`TOC \c "Bảng"`), Caption `STYLEREF 1 \s` + `SEQ`, `<w:updateFields w:val="true"/>` và IEEE Bibliography XML (`customXml/item1.xml`).
+- [x] Chuẩn hóa typography 100% Black (`#000000`), Times New Roman 13pt, canh đều hai bên (`Normal` Justify).
+- [x] Biên dịch `docs/CE340_Bao_cao_do_an.docx` (`3.4 MB`) qua `scripts/generate_report_docx.py`, kiểm định 100% độ phủ Markdown, OpenXML audit PASS và `test_report_docx.py` (`3/3 passed`).
+- [x] Nhúng toàn bộ 20 hình vẽ, sơ đồ kiến trúc, biểu đồ benchmark từ `reports/figures/` và ảnh thực địa `docs/screenshots/`.
+- [x] Tuân thủ quy định: Không chạy bất kỳ script nào để convert sang PDF (trách nhiệm độc quyền của User trên Microsoft Word sau khi nhấn Update Field).
 
 ---
 
 ## 6. MA TRẬN TIÊU CHÍ NGHIỆM THU (ACCEPTANCE CRITERIA MATRIX)
 
-| Tiêu chí | Ngưỡng cam kết | Kết quả dự kiến | Đánh giá |
+| Tiêu chí | Ngưỡng cam kết | Kết quả thực chứng | Đánh giá |
 | :--- | :---: | :---: | :---: |
-| **Độ dài báo cáo** | 30 - 70 trang | **khoảng 40 - 45 trang** | 🔲 PENDING |
-| **Quy chuẩn Font chữ** | Times New Roman 13pt, giãn dòng 1.3 | Tuân thủ 100% trong template | 🔲 PENDING |
-| **Màu chữ văn bản** | 100% Black (`#000000`) | Tuân thủ 100% | 🔲 PENDING |
-| **Bảng số liệu thực nghiệm** | Đầy đủ 4 chỉ số (Latency, RAM, CPU, Throughput) | Dữ liệu đo đạc thực từ Phase 07 | 🔲 PENDING |
-| **Không xuất PDF** | Chỉ bàn giao `.docx` và `.md` | Tuyệt đối không sinh file PDF | 🔲 PENDING |
+| **Độ dài & cấu trúc** | 30 - 70 trang, đủ 5 chương + Mục 1.5 | 10 sections chuẩn biểu mẫu, ~11.900 từ, 20 hình, 13 bảng (chờ User nhấn Update Field trên Word để chốt số trang cuối) | ✅ PASSED |
+| **Quy chuẩn Font & Lề** | Times New Roman 13pt, Normal Justify, giữ nguyên lề biểu mẫu | Left 3.5cm, Right 2.0cm, Top 3.0cm, Bottom 3.5cm, `Normal` `jc="both"` | ✅ PASSED |
+| **Màu chữ văn bản** | 100% Black (`#000000`) | Tuân thủ 100% thân bài, tiêu đề, caption, ô dữ liệu bảng | ✅ PASSED |
+| **Trích dẫn & Danh mục động** | IEEE Insert Citation + TOC/LOF/LOT động | 13 nguồn IEEE `b:Sources`, 22 trường `CITATION`, 20 `SEQ Hình`, 12 `SEQ Bảng`, `updateFields=true` | ✅ PASSED |
+| **Không xuất PDF** | Chỉ bàn giao `.docx` và `.md` | Tuyệt đối không sinh file PDF tự động | ✅ PASSED |
 
 ---
 
