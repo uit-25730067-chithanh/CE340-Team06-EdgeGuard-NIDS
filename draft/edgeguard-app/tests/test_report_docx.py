@@ -99,17 +99,17 @@ def test_final_report_dynamic_fields_citations_tables_and_coverage():
     assert any('TOC \\o "1-4"' in x for x in instrs)
     assert any('TOC \\h \\z \\c "Hình"' in x for x in instrs)
     assert any('TOC \\h \\z \\c "Bảng"' in x for x in instrs)
-    assert sum(1 for x in instrs if "SEQ Hình" in x) == 20
-    assert sum(1 for x in instrs if "SEQ Bảng" in x) == 12
-    assert sum(1 for x in instrs if x.startswith("CITATION ")) >= 13
+    assert sum(1 for x in instrs if "SEQ Hình" in x) == 14
+    assert sum(1 for x in instrs if "SEQ Bảng" in x) == 14
+    assert sum(1 for x in instrs if x.startswith("CITATION ")) >= 15
 
     with zipfile.ZipFile(REPORT_DOCX, "r") as z:
         bib_xml = z.read("customXml/item1.xml").decode("utf-8")
     assert "IEEE" in bib_xml
-    assert bib_xml.count("<b:Source>") == 13
+    assert bib_xml.count("<b:Source>") == 15
 
     tables = doc_root.findall(".//w:tbl", NS)
-    assert len(tables) == 13  # 1 acronym table + 12 numbered tables
+    assert len(tables) == 15  # 1 acronym table + 14 numbered tables
     for tbl in tables:
         rows = tbl.findall("w:tr", NS)
         assert rows[0].find("w:trPr/w:tblHeader", NS) is not None
