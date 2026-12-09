@@ -91,7 +91,7 @@ else:
 ## 5. DANH MỤC KIỂM TRA (CHECKLIST)
 
 - [x] Lập đề cương chi tiết 5 chương của báo cáo học thuật đồ án CE340 và bổ sung Mục 1.5 bảng tỷ lệ đóng góp thành viên 50% - 50% theo dặn dò Buổi 7 (`docs/academic/4-bao-cao-do-an.md`).
-- [x] Bảo toàn 100% 2 trang bìa có viền khung của biểu mẫu cập nhật (`docs/templates/4_mau_bao_cao_do_an.docx`), cập nhật `KHOA KHOA HỌC MÁY TÍNH` và `CỬ NHÂN NGÀNH TRÍ TUỆ NHÂN TẠO`.
+- [x] Bảo toàn 100% 2 trang bìa có viền khung của biểu mẫu cập nhật (`docs/templates/4_mau_bao_cao_do_an.docx`), giữ `KHOA KHOA HỌC MÁY TÍNH` và bỏ dòng `CỬ NHÂN NGÀNH ...`.
 - [x] Bảo toàn Mục lục tự động (`TOC \o "1-4"`), Danh mục hình vẽ (`TOC \c "Hình"`), Danh mục bảng (`TOC \c "Bảng"`), Caption `STYLEREF 1 \s` + `SEQ`, `<w:updateFields w:val="true"/>` và IEEE Bibliography XML (`customXml/item1.xml`).
 - [x] Chuẩn hóa typography 100% Black (`#000000`), Times New Roman 13pt, canh đều hai bên (`Normal` Justify).
 - [x] Biên dịch `docs/CE340_Bao_cao_do_an.docx` (`2.2 MB`) qua `scripts/generate_report_docx.py`, kiểm định 100% độ phủ Markdown, OpenXML audit PASS và `test_report_docx.py` (`3/3 passed`).

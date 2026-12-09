@@ -3,7 +3,7 @@ Bản nguồn báo cáo đồ án CE340 (Phase 09). Sinh Word từ biểu mẫu 
 Quy ước: "# Chương n." là Heading 1, "# TIÊU ĐỀ" không có chữ Chương là tiêu đề không đánh số (Title), "## n.m." Heading 2, "### n.m.k." Heading 3; dòng "[[Hình n.k: chú thích | đường dẫn]]"
 là hình; dòng "Bảng n.k: chú thích" ngay trước một bảng Markdown là chú thích bảng. Mọi số liệu lấy từ file JSON trong
 draft/edgeguard-app/reports/ (ghi nguồn ở chú thích). Trạng thái: bản hoàn thiện đầy đủ 5 chương kèm Mục 1.5 tỷ lệ đóng góp thành viên, sẵn sàng biên dịch sang docs/CE340_Bao_cao_do_an.docx.
-Bìa (cập nhật theo dặn dò Buổi 7 ngày 09/12/2026): đơn vị ghi "KHOA KHOA HỌC MÁY TÍNH"; dòng ngành ghi "CỬ NHÂN NGÀNH TRÍ TUỆ NHÂN TẠO".
+Bìa (cập nhật theo dặn dò Buổi 7 ngày 09/12/2026): đơn vị ghi "KHOA KHOA HỌC MÁY TÍNH"; bỏ dòng "CỬ NHÂN NGÀNH ...".
 -->
 
 # LỜI CẢM ƠN
