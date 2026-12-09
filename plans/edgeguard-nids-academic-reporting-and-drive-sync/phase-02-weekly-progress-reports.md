@@ -67,4 +67,5 @@ Quy trình chuẩn hóa gồm 4 bước:
 - [x] Soạn thảo và nộp Báo cáo Tuần 4 (`docs/academic/3.4-bao-cao-tuan-4.md` & `docs/weekly-reports/3.4-bao-cao-tuan-4.docx`) + Cập nhật Excel.
 - [x] Soạn thảo và nộp Báo cáo Tuần 5 (`docs/academic/3.5-bao-cao-tuan-5.md` & `docs/weekly-reports/3.5-bao-cao-tuan-5.docx`) + Cập nhật Excel.
 - [x] Soạn thảo và nộp Báo cáo Tuần 6 (`docs/academic/3.6-bao-cao-tuan-6.md` & `docs/weekly-reports/3.6-bao-cao-tuan-6.docx`).
-- [ ] Soạn thảo và nộp Báo cáo Tuần 7 + Cập nhật Excel.
+- [x] Soạn thảo Báo cáo Tuần 7 (`docs/academic/3.7-bao-cao-tuan-7.md` & `docs/weekly-reports/3.7-bao-cao-tuan-7.docx`, PR #54).
+- [ ] Nộp Báo cáo Tuần 7 + Cập nhật Excel.
