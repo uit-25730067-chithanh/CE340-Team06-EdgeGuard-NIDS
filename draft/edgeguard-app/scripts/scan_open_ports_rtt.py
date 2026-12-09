@@ -1,5 +1,5 @@
 """
-Cảnh báo theo số cổng mở và RTT (báo cáo đồ án, mục 4.3.4).
+Cảnh báo theo số cổng mở và RTT (báo cáo đồ án, mục 4.3.6).
 
 Từng lần dò cổng mở được phát hiện tới RTT 30 ms (`-sS`), nhưng cảnh báo chỉ bật khi có ít nhất 3 luồng bị gắn nhãn
 PortScan trong cửa sổ 3 s của cùng IP nguồn. Script phát lại một đợt quét `nmap -sS` 100 cổng qua `TrayApp` thật
