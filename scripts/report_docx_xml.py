@@ -140,6 +140,13 @@ def configure_template_defaults(doc) -> None:
         uf.set(qn("w:val"), "true")
 
 
+def _split_authors(authors_raw: str) -> list[str]:
+    s = re.sub(r",?\s*\bet\s+al\b\.?", "", authors_raw, flags=re.I)
+    s = re.sub(r",?\s*\bEd\b\.?", "", s)
+    s = re.sub(r"\band\b", ",", s)
+    return [n.strip() for n in s.split(",") if n.strip()] or ["Anonymous"]
+
+
 def parse_ieee_references(lines: list[str]) -> list[dict]:
     refs: list[dict] = []
     for raw in lines:
@@ -157,7 +164,8 @@ def parse_ieee_references(lines: list[str]) -> list[dict]:
             authors, title, rest = clean(parts[0]), clean(parts[1] if len(parts) > 1 else body), ""
         um = re.search(r"(https?://\S+)", body)
         url = um.group(1).rstrip(".,)") if um else ""
-        key = re.sub(r"[^A-Za-z0-9]", "", authors.split(",")[0].split()[-1]) or f"Src{num}"
+        first_author = _split_authors(authors)[0]
+        key = re.sub(r"[^A-Za-z0-9]", "", first_author.split()[-1]) or f"Src{num}"
         stype = "InternetSite" if url and not any(k in rest.lower() for k in ("proc.", "vol.", "ieee")) else (
             "ConferenceProceedings" if "proc." in rest.lower() else "JournalArticle"
         )
@@ -171,8 +179,7 @@ def inject_bibliography_xml(docx_path: str, refs: list[dict]) -> bool:
         return False
     items = []
     for r in refs:
-        names = [n.strip() for n in re.sub(r"\band\b", ",", r["authors"]).split(",")
-                 if n.strip() and n.strip().lower() not in ("et al.", "ed.")] or ["Anonymous"]
+        names = _split_authors(r["authors"])
         persons = "".join(
             f"<b:Person><b:Last>{escape(n.split()[-1])}</b:Last>"
             + (f"<b:First>{escape(' '.join(n.split()[:-1]))}</b:First>" if len(n.split()) > 1 else "")

@@ -77,7 +77,10 @@ def _fill_covers(body: OxmlElement, meta: dict) -> None:
             elif "<Tên Tiếng Anh>" in txt:
                 _replace_para_text(child, meta["title_en"])
             elif "CỬ NHÂN NGÀNH" in txt:
-                _replace_para_text(child, meta["major"])
+                if meta.get("major"):
+                    _replace_para_text(child, meta["major"])
+                elif child.find(f"{qn('w:pPr')}/{qn('w:sectPr')}") is None:
+                    body.remove(child)
             elif txt == "PHAN ĐÌNH DUY":
                 _replace_para_text(child, meta["instructor"])
             elif txt.startswith("TP. HỒ CHÍ MINH"):

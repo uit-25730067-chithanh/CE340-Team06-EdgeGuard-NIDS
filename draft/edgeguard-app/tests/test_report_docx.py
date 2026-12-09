@@ -55,7 +55,6 @@ def test_final_report_cover_fields_and_no_leaked_placeholders():
 
     for required in (
         "KHOA KHOA HỌC MÁY TÍNH",
-        "CỬ NHÂN NGÀNH TRÍ TUỆ NHÂN TẠO",
         "ĐẶNG CHÍ THANH",
         "BÙI THỊ MỶ CẨM",
         "25730067",
@@ -71,6 +70,7 @@ def test_final_report_cover_fields_and_no_leaked_placeholders():
         "<TÊN ĐỒ ÁN",
         "<Tên Tiếng Anh>",
         "<TÊN NGÀNH>",
+        "CỬ NHÂN NGÀNH",
         "Tại sao smarthome",
         "Chủ đề cấp độ 3",
         "Tên hình 1",
@@ -107,6 +107,10 @@ def test_final_report_dynamic_fields_citations_tables_and_coverage():
         bib_xml = z.read("customXml/item1.xml").decode("utf-8")
     assert "IEEE" in bib_xml
     assert bib_xml.count("<b:Source>") == 15
+    assert "<b:Last>al.</b:Last>" not in bib_xml
+    assert "Ref7_Eddy2022" in bib_xml
+    assert "Ref9_Jacob2018" in bib_xml
+    assert "Ref10_Paszke2019" in bib_xml
 
     tables = doc_root.findall(".//w:tbl", NS)
     assert len(tables) == 15  # 1 acronym table + 14 numbered tables
