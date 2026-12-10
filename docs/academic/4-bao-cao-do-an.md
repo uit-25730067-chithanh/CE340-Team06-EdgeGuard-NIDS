@@ -546,11 +546,11 @@ Ngoài các chỉ số, đồ án rút ra ba bài học cho AI trên thiết b�
 - **Phải kiểm thử cả chuỗi, không chỉ mô hình.** Mô hình đạt độ chính xác cao trên tập dữ liệu, nhưng thời điểm gọi mô hình trong ứng dụng từng gây báo động nhầm ở 60/70 lần chạy với kết nối mở sẵn của trình duyệt; lỗi này chỉ lộ ra khi phát lại gói tin qua đúng chuỗi xử lý của ứng dụng.
 - **Dữ liệu huấn luyện phải khớp điều kiện triển khai.** Hai phần ba luồng quét trong tập dữ liệu có thời lượng dưới 1 ms (trung vị 0,69 ms); khi chạy trên Wi-Fi với RTT vài mili giây, mô hình bỏ sót dò cổng đóng.
 
-**Điểm khác đề cương:**
+**Điều chỉnh kỹ thuật trong quá trình thực hiện:**
 
-- Ngưỡng cảnh báo là 3 luồng khác nhau trong 3 s theo IP nguồn thay vì 10 luồng như đề cương, vì cảnh báo cần bật kịp trong đợt quét ngắn; gom theo IP giữ cho luồng nhận nhầm đơn lẻ không bật báo động.
-- Đề cương không dự kiến chặn gói; ứng dụng có thêm chức năng chặn IP kẻ tấn công, mặc định chỉ mô phỏng, chỉ chặn thật khi chạy với `--live-firewall` và có quyền quản trị; gateway, DNS và địa chỉ của chính máy không bao giờ bị chặn để tránh tự cô lập mạng (mục 3.3.3).
-- Đề cương xếp cả quét TCP Null và FIN vào phạm vi; nhóm mới kiểm thử quét SYN và quét kết nối.
+- Từ ngưỡng thiết kế ban đầu 10 luồng, hệ thống tinh chỉnh ngưỡng cảnh báo xuống 3 luồng khác nhau trong 3 s theo IP nguồn để bật kịp trong đợt quét ngắn, đồng thời gom theo IP để một kết nối nhận nhầm đơn lẻ không kích hoạt báo động.
+- Bổ sung chức năng chặn IP kẻ tấn công qua tường lửa (mục 3.3.3), mặc định chỉ mô phỏng, chỉ chặn thật khi chạy với `--live-firewall` và có quyền quản trị; luôn loại trừ gateway, DNS và địa chỉ của chính máy để tránh tự cô lập mạng.
+- Tập trung kiểm thử thực nghiệm chính vào quét TCP SYN và TCP Connect; các kiểu quét TCP Null, FIN và UDP được chuyển sang hướng phát triển ở mục 5.3.
 
 **Đối chiếu với kế hoạch thực hiện 7 tuần (21/10 - 08/12/2026):** các tuần 1 - 4 (khảo sát, dữ liệu, đặc trưng, mô hình FP32) hoàn thành đúng kế hoạch. Lượng tử hóa INT8 của tuần 5 xong ngày 18/11. Bắt gói và ứng dụng khay hệ thống của tuần 6 làm sớm, xong ngày 10/11 và 19/11. Đo đạc thực nghiệm và kiểm thử tự động của tuần 7 bắt đầu sớm từ tuần 6. Hai việc chưa xong đúng hạn 08/12: tiêu chí CPU của Phase 07 vẫn chưa đạt, và bản Word của báo cáo này hoàn thiện sau mốc nộp do chỉnh theo quy chuẩn cập nhật ngày 09/12.
 
