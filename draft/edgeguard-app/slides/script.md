@@ -69,6 +69,11 @@ Bài thuyết trình đi theo mạch nhân quả liên hoàn, không đọc lạ
 
 ## Phần 4: Lời Thoại Văn Nói Theo Từng Slide
 
+### SLIDE 00 | Lời Rào Trước Khi Bắt Đầu (`~25s` | **Thanh** - đọc tự nhiên trước khi nối vào Slide 01)
+Dạ em chào Thầy Duy và cả lớp ạ! Trước khi bắt đầu, nhóm em xin phép thưa nhanh với Thầy một xíu thôi ạ. Vì Nhóm 6 tụi em nhận báo cáo **đầu tiên** hôm nay, nên tụi em cũng đã cố gắng chuẩn bị chỉn chu nhất theo những hướng dẫn trước đó của Thầy rồi. Hôm nay nghe thêm dặn dò chi tiết mới của Thầy về trọng tâm báo cáo và slide, chắc các nhóm báo cáo sau sẽ có thêm thời gian căn chỉnh kỹ hơn; nên nếu phần trình bày tới đây của nhóm em còn sót ý nào chưa khớp hết với dặn dò mới vừa rồi của Thầy, tụi em rất mong lát nữa Thầy góp ý thêm để nhóm hoàn thiện luôn vào bản nộp cuối kỳ ạ.
+
+Riêng phần slide, ban đầu tụi em cũng thử điền đúng theo biểu mẫu Thầy gửi, nhưng vì đồ án có nhiều bảng số liệu đo thực nghiệm và sơ đồ nhiều tầng nên đưa vào khung cũ hơi chật. Nhóm xin phép giữ bố cục thoáng và phối lại theo **bộ màu thật của phần mềm** tụi em luôn để Thầy dễ đối chiếu khi xem demo ạ. *(Nếu cần rút ngắn, chỉ đọc câu: "Vì Nhóm 6 báo cáo mở màn đầu tiên, hôm nay mới nghe thêm dặn dò mới của Thầy nên có gì thiếu sót lát nữa nhờ Thầy góp ý giúp để nhóm hoàn thiện cho bản nộp cuối ạ.")*
+
 ### SLIDE 01 | Trang Bìa (`0:00 - 0:15` | `15s` | **Thanh**)
 Em chào Thầy Duy và các bạn! Em là Chí Thanh, cùng bạn Bùi Thị Mỷ Cẩm đại diện Nhóm 6 xin trình bày đồ án: **EdgeGuard NIDS** - hệ thống AI biên phát hiện quét cổng mạng cục bộ ngay tại card mạng laptop.
 
