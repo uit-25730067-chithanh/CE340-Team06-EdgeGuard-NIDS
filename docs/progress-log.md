@@ -29,7 +29,8 @@
   - `docs/academic/README.md`, `docs/academic/1-de-cuong-chi-tiet.md`, `docs/academic/1_de_cuong_chi_tiet.docx`, `docs/academic/2-ke-hoach-thuc-hien.md`, `docs/academic/2-ke-hoach-thuc-hien.xlsx`, `docs/academic/3.1..3.7-bao-cao-tuan-*.md`, `docs/weekly-reports/3.1..3.7-bao-cao-tuan-*.docx`, `docs/topic-proposal.md`, `docs/academic/5-slide-bao-cao.md`, và `plans/`.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
   - `python3 scripts/generate_de_cuong_docx.py` (`968,8 KB`, bảo toàn 3 chữ ký gốc) và `python3 scripts/generate_weekly_docx.py 1` đến `7`: `[OK]`, khớp `.md`.
-  - `pytest -q draft/edgeguard-app/tests/test_weekly_docx.py`: `3 passed`; `scripts/doc_scout.py` & `scripts/verify_progress_log.py`: `PASSED`.
+  - `pytest -q draft/edgeguard-app/tests/test_weekly_docx.py`: `3 passed`; `scripts/doc_scout.py` (`73` tệp) & `scripts/verify_progress_log.py` (`52` PRs): `PASSED`.
+  - `QT_QPA_PLATFORM=offscreen python3 verify_final.py`: đạt `7/7` tầng `PASSED` (`273 passed, 2 skipped, 1 xfailed` trong `44.77s`; `232/232` liên kết hợp lệ; gói ZIP `5,08 MB, 86` tệp).
 
 ### 🟢 Ngày 10/12/2026: PR #54 - Add Week 7 Progress Report
 * **Mã PR & Issue:** PR #54 (nhánh `docs/cam-weekly-report-week-07`), không có Issue liên kết
