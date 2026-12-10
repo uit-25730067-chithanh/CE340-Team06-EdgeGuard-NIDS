@@ -28,7 +28,7 @@
   - `draft/edgeguard-app/main.py`, `draft/edgeguard-app/tests/test_gui_app.py`.
   - `docs/academic/README.md`, `docs/academic/1-de-cuong-chi-tiet.md`, `docs/academic/1_de_cuong_chi_tiet.docx`, `docs/academic/2-ke-hoach-thuc-hien.md`, `docs/academic/2-ke-hoach-thuc-hien.xlsx`, `docs/academic/3.1..3.6-bao-cao-tuan-*.md`, `docs/weekly-reports/3.1..3.6-bao-cao-tuan-*.docx`, `docs/topic-proposal.md`, `docs/academic/5-slide-bao-cao.md`, và `plans/`.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
-  - `python3 scripts/generate_de_cuong_docx.py` và `python3 scripts/generate_weekly_docx.py 1` đến `6`: `[OK]`, khớp `.md` và đủ `inline_shapes`.
+  - `python3 scripts/generate_de_cuong_docx.py` (`968,4 KB`, bảo toàn 3 chữ ký gốc) và `python3 scripts/generate_weekly_docx.py 1` đến `6`: `[OK]`, khớp `.md`.
   - `python3 scripts/doc_scout.py`: `DOC SCOUT QUALITY GATE: PASSED` (`72` tệp, `0` cảnh báo).
   - `QT_QPA_PLATFORM=offscreen python3 verify_final.py`: đạt `7/7` tầng `PASSED` (`273 passed, 2 skipped, 1 xfailed` trong `39.18s`; `222/222` liên kết hợp lệ; gói ZIP `3,18 MB, 85` tệp).
 

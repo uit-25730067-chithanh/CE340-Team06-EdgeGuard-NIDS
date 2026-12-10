@@ -75,13 +75,14 @@ def test_existing_weekly_reports_compile_with_media(tmp_path):
         assert verify(out_path, md_lines) == []
 
 
-def test_de_cuong_docx_compiles_with_diagram_and_plan_table(tmp_path):
-    tpl = ROOT / "docs/templates/1_mau_de_cuong_chi_tiet.docx"
+def test_de_cuong_docx_compiles_with_signatures_and_plan_table(tmp_path):
+    base = ROOT / "docs/academic/1_de_cuong_chi_tiet.docx"
     md_path = ROOT / "docs/academic/1-de-cuong-chi-tiet.md"
     out_path = tmp_path / "de_cuong.docx"
-    imgs = build_de_cuong(tpl, md_path, out_path)
-    missing = verify_de_cuong(out_path, md_path.read_text(encoding="utf-8").splitlines(), imgs)
+    build_de_cuong(base, md_path, out_path)
+    missing = verify_de_cuong(out_path, md_path.read_text(encoding="utf-8").splitlines(), require_anchors=3)
     assert missing == []
     doc = Document(str(out_path))
-    assert len(doc.inline_shapes) == 1
     assert len(doc.tables) == 2
+    anchors = doc.tables[1].rows[7]._tr.xpath('.//*[local-name()="anchor"]')
+    assert len(anchors) == 3
