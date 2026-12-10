@@ -115,6 +115,31 @@ def table_col_widths(rows: list[list[str]], total_cm: float) -> list[float]:
     return [w * scale for w in widths]
 
 
+def set_cell_shading(cell, fill_hex: str) -> None:
+    """Tô màu nền ô bảng OpenXML an toàn (xóa w:shd cũ nếu có)."""
+    tcPr = cell._tc.get_or_add_tcPr()
+    for old in tcPr.findall(qn("w:shd")):
+        tcPr.remove(old)
+    shd = OxmlElement("w:shd")
+    for k, v in (("val", "clear"), ("color", "auto"), ("fill", fill_hex)):
+        shd.set(qn(f"w:{k}"), v)
+    tcPr.append(shd)
+
+
+def set_table_cell_margins(tbl, top: int = 80, bottom: int = 80, left: int = 110, right: int = 110) -> None:
+    """Đặt khoảng đệm bên trong ô bảng (đơn vị dxa, 20 dxa = 1 pt) giúp chữ không dính viền."""
+    tblPr = tbl._tbl.tblPr
+    for old in tblPr.findall(qn("w:tblCellMar")):
+        tblPr.remove(old)
+    mar = OxmlElement("w:tblCellMar")
+    for side, val in (("top", top), ("left", left), ("bottom", bottom), ("right", right)):
+        el = OxmlElement(f"w:{side}")
+        el.set(qn("w:w"), str(val))
+        el.set(qn("w:type"), "dxa")
+        mar.append(el)
+    tblPr.append(mar)
+
+
 def verify(out_path, md_lines):
     """Danh sách dòng markdown hoặc hình ảnh không có trong file Word (rỗng nếu đầy đủ)."""
     d = Document(str(out_path))

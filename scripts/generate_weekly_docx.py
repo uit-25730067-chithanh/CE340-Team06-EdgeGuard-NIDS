@@ -24,6 +24,8 @@ from weekly_docx_lib import (  # kiểm tra python-docx ở đây
     parse_markdown,
     resolve_image_path,
     runs,
+    set_cell_shading,
+    set_table_cell_margins,
     table_col_widths,
     verify,
 )
@@ -89,18 +91,27 @@ def build(template, md_path, out_path):
     for el in list(body)[:-1]:
         body.remove(el)
 
-    def par(kind, text, bold=False, italic=False, size=BASE_PT):
+    def par(kind, text, bold=False, italic=False, size=BASE_PT, sb=None, sa=None, line_sp=1.28):
         el = copy.deepcopy(tpl[kind])
         for child in [c for c in el if c.tag != qn("w:pPr")]:
             el.remove(child)
         el.extend(runs(text, size, bold, italic))
         sect.addprevious(el)
+        if text:
+            fmt = Paragraph(el, None).paragraph_format
+            fmt.line_spacing = line_sp
+            if sb is not None:
+                fmt.space_before = Pt(sb)
+            if sa is not None:
+                fmt.space_after = Pt(sa)
+            elif kind in ("plain", "bullet"):
+                fmt.space_after = Pt(4)
         return el
 
     def keep(el):
         Paragraph(el, None).paragraph_format.keep_with_next = True
 
-    def cell(c, text, align="left", bold=False, size=12.0):
+    def cell(c, text, align="left", bold=False, size=12.0, line_sp=1.2):
         p = c.paragraphs[0]
         for child in [x for x in p._p if x.tag != qn("w:pPr")]:
             p._p.remove(child)
@@ -111,6 +122,7 @@ def build(template, md_path, out_path):
             p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
         else:
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        p.paragraph_format.line_spacing = line_sp
         p.paragraph_format.space_before = p.paragraph_format.space_after = Pt(2)
 
     def row_flags(row, header=False):
@@ -119,19 +131,25 @@ def build(template, md_path, out_path):
         if header:
             pr.append(OxmlElement("w:tblHeader"))
 
-    par("title", lines[0].lstrip("# ").strip(), bold=True)
-    par("title", lines[1].lstrip("# ").strip(), bold=True)
-    par("plain", f"Học phần: {meta['Học phần']}")
-    par("plain", f"Giảng viên hướng dẫn: {meta['Giảng viên hướng dẫn']}")
+    par("title", lines[0].lstrip("# ").strip(), bold=True, line_sp=1.2, sb=0, sa=3)
+    par("title", lines[1].lstrip("# ").strip(), bold=True, line_sp=1.2, sb=0, sa=6)
+    par("plain", f"Học phần: {meta['Học phần']}", sa=3)
+    par("plain", f"Giảng viên hướng dẫn: {meta['Giảng viên hướng dẫn']}", sa=3)
     project_name = meta.get("Tên đồ án") or meta["Tên đề tài"]
-    par("plain", f"Tên đồ án: {project_name}")
-    keep(par("plain", "Thành viên thực hiện:"))
+    par("plain", f"Tên đồ án: {project_name}", sa=4)
+    keep(par("plain", "Thành viên thực hiện:", sb=2, sa=3))
     sect.addprevious(mtable._tbl)
+    set_table_cell_margins(mtable, top=75, bottom=75, left=100, right=100)
     for ci, text in enumerate(("STT", "HỌ VÀ TÊN", "MSSV", "ĐIỆN THOẠI", "EMAIL")):
-        cell(mtable.rows[0].cells[ci], text, "center", True, BASE_PT)
+        c = mtable.rows[0].cells[ci]
+        cell(c, text, "center", True, BASE_PT)
+        set_cell_shading(c, "E2E8F0")
     for ri, (stt, name, mssv, email) in enumerate(members, 1):
+        bg = "F8FAFC" if ri % 2 == 1 else "FFFFFF"
         for ci, text in enumerate((stt, name, mssv, "", email)):
-            cell(mtable.rows[ri].cells[ci], text, "center", False, BASE_PT)
+            c = mtable.rows[ri].cells[ci]
+            cell(c, text, "center", False, BASE_PT)
+            set_cell_shading(c, bg)
     sect.addprevious(copy.deepcopy(tpl["empty"]))
 
     i, last = start, None
@@ -141,11 +159,11 @@ def build(template, md_path, out_path):
             i += 1
             continue
         if ln.startswith("## "):
-            keep(last := par("head", re.sub(r"^\d+\.\s*", "", ln[3:].strip()), bold=True))
+            keep(last := par("head", re.sub(r"^\d+\.\s*", "", ln[3:].strip()), bold=True, sb=10, sa=4, line_sp=1.25))
         elif ln.startswith("### "):
-            keep(last := par("plain", ln[4:].strip(), bold=True))
+            keep(last := par("plain", ln[4:].strip(), bold=True, sb=7, sa=3, line_sp=1.25))
         elif re.match(r"^\s*- ", ln):
-            last = par("bullet", re.sub(r"^\s*- ", "", ln))
+            last = par("bullet", re.sub(r"^\s*- ", "", ln), sa=3.5, line_sp=1.28)
             if (len(ln) - len(ln.lstrip())) // 2 >= 1:
                 ppr = last.find(qn("w:pPr"))
                 ppr.find(qn("w:numPr")).find(qn("w:ilvl")).set(qn("w:val"), "1")
@@ -167,18 +185,16 @@ def build(template, md_path, out_path):
                 keep(last)
             tbl = doc.add_table(rows=len(rows), cols=len(rows[0]), style="Table Grid")
             tbl.alignment, tbl.autofit = WD_TABLE_ALIGNMENT.CENTER, False
+            set_table_cell_margins(tbl, top=75, bottom=75, left=100, right=100)
             for ri, row in enumerate(rows):
                 row_flags(tbl.rows[ri], ri == 0)
+                bg = "E2E8F0" if ri == 0 else ("F8FAFC" if ri % 2 == 1 else "FFFFFF")
                 for ci, text in enumerate(row):
                     c = tbl.rows[ri].cells[ci]
                     c.width = Cm(col_widths[ci])
                     cell(c, text, "center" if ri == 0 else aligns[ci], ri == 0)
-                    if ri == 0:
-                        shd = OxmlElement("w:shd")
-                        for k, v in (("val", "clear"), ("color", "auto"), ("fill", "D9D9D9")):
-                            shd.set(qn(f"w:{k}"), v)
-                        c._tc.get_or_add_tcPr().append(shd)
-            par("plain", "", size=6)
+                    set_cell_shading(c, bg)
+            par("plain", "", size=6, sa=2)
             last = None
             continue
         else:

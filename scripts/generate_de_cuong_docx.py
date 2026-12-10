@@ -14,7 +14,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 
-from weekly_docx_lib import BASE_PT, runs
+from weekly_docx_lib import BASE_PT, runs, set_cell_shading, set_table_cell_margins
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MD = ROOT / "docs" / "academic" / "1-de-cuong-chi-tiet.md"
@@ -38,8 +38,8 @@ def _set_run_black(r) -> None:
 
 def _add_p(container, text: str, size: float = BASE_PT, bold: bool = False,
            italic: bool = False, align=WD_ALIGN_PARAGRAPH.JUSTIFY,
-           sb_pt: float = 0.0, sa_pt: float = 2.0, left_cm: float = 0.0,
-           font_mono: bool = False, insert_before=None):
+           sb_pt: float = 0.0, sa_pt: float = 4.0, line_sp: float = 1.25,
+           left_cm: float = 0.0, font_mono: bool = False, insert_before=None):
     p = container.add_paragraph()
     if insert_before is not None:
         insert_before._tbl.addprevious(p._p)
@@ -47,6 +47,7 @@ def _add_p(container, text: str, size: float = BASE_PT, bold: bool = False,
     fmt = p.paragraph_format
     fmt.space_before = Pt(sb_pt)
     fmt.space_after = Pt(sa_pt)
+    fmt.line_spacing = 1.0 if font_mono else line_sp
     if left_cm > 0:
         fmt.left_indent = Cm(left_cm)
     if text:
@@ -97,13 +98,13 @@ def _render_md_blocks(cell, md_lines: list[str], insert_before=None) -> None:
             continue
         if s.startswith("#### "):
             p = _add_p(cell, _strip_heading_prefix(s), size=BASE_PT, bold=True,
-                       sb_pt=6.0, sa_pt=3.0, insert_before=insert_before)
+                       sb_pt=8.0, sa_pt=4.0, insert_before=insert_before)
             p.paragraph_format.keep_with_next = True
             i += 1
             continue
         if s.startswith("##### "):
             p = _add_p(cell, _strip_heading_prefix(s), size=BASE_PT, bold=True, italic=True,
-                       sb_pt=4.0, sa_pt=2.0, insert_before=insert_before)
+                       sb_pt=6.0, sa_pt=3.0, insert_before=insert_before)
             p.paragraph_format.keep_with_next = True
             i += 1
             continue
@@ -121,15 +122,16 @@ def _render_md_blocks(cell, md_lines: list[str], insert_before=None) -> None:
                     i += 1
                 else:
                     break
-            _add_p(cell, " ".join(parts), size=BASE_PT, sa_pt=2.0,
+            _add_p(cell, " ".join(parts), size=BASE_PT, sa_pt=4.0,
                    left_cm=0.35 * indent, insert_before=insert_before)
             i += 1
             continue
-        _add_p(cell, s, size=BASE_PT, sa_pt=2.5, insert_before=insert_before)
+        _add_p(cell, s, size=BASE_PT, sa_pt=4.5, insert_before=insert_before)
         i += 1
 
 
 def _fill_schedule_table(tbl, plan_lines: list[str]) -> None:
+    set_table_cell_margins(tbl, top=75, bottom=75, left=100, right=100)
     md_rows = []
     for ln in plan_lines:
         if ln.strip().startswith("|"):
@@ -145,11 +147,15 @@ def _fill_schedule_table(tbl, plan_lines: list[str]) -> None:
         (hdr[3], True, WD_ALIGN_PARAGRAPH.LEFT, 10.5),
     ]
     for ci, (txt, bld, align, sz) in enumerate(hdr_vals):
-        p = tbl.rows[0].cells[ci].paragraphs[0]
+        cell = tbl.rows[0].cells[ci]
+        set_cell_shading(cell, "E2E8F0")
+        p = cell.paragraphs[0]
         for ch in list(p._p):
             if ch.tag != qn("w:pPr"):
                 p._p.remove(ch)
         p.alignment = align
+        p.paragraph_format.line_spacing = 1.2
+        p.paragraph_format.space_after = Pt(2)
         for r in runs(txt, size=sz, bold=bld):
             _set_run_black(r)
             p._p.append(r)
@@ -170,13 +176,17 @@ def _fill_schedule_table(tbl, plan_lines: list[str]) -> None:
             (owner, False, WD_ALIGN_PARAGRAPH.CENTER, 10.5),
             (out, False, WD_ALIGN_PARAGRAPH.JUSTIFY, 10.5),
         ]
+        bg = "F8FAFC" if ri % 2 == 1 else "FFFFFF"
         for ci, (txt, bld, align, sz) in enumerate(col_vals):
             cell = tr.cells[ci]
+            set_cell_shading(cell, bg)
             p = cell.paragraphs[0]
             for ch in list(p._p):
                 if ch.tag != qn("w:pPr"):
                     p._p.remove(ch)
             p.alignment = align
+            p.paragraph_format.line_spacing = 1.2
+            p.paragraph_format.space_after = Pt(2)
             for r in runs(txt, size=sz, bold=bld):
                 _set_run_black(r)
                 p._p.append(r)
@@ -201,6 +211,7 @@ def build(base_docx: Path, md_path: Path, out_path: Path) -> None:
     info, sec1_6, sec71, sec72 = _parse_md(lines)
     doc = Document(str(base_docx))
     t1 = doc.tables[1]
+    set_table_cell_margins(t1, top=100, bottom=100, left=140, right=140)
 
     # Cập nhật metadata hàng 0..4, giữ font Times New Roman 13pt
     for ri, txt in (
@@ -210,12 +221,13 @@ def build(base_docx: Path, md_path: Path, out_path: Path) -> None:
         (3, f"**Thời gian thực hiện:** {info['Thời gian thực hiện']}"),
     ):
         _clear_cell_paragraphs(t1.rows[ri].cells[0])
-        _add_p(t1.rows[ri].cells[0], txt, size=BASE_PT, sa_pt=2.0)
+        _add_p(t1.rows[ri].cells[0], txt, size=BASE_PT, sa_pt=2.5)
+    set_cell_shading(t1.rows[0].cells[0], "F1F5F9")
 
     _clear_cell_paragraphs(t1.rows[4].cells[0])
-    _add_p(t1.rows[4].cells[0], "**Sinh viên thực hiện:**", size=BASE_PT, sa_pt=2.0)
+    _add_p(t1.rows[4].cells[0], "**Sinh viên thực hiện:**", size=BASE_PT, sa_pt=3.0)
     for sv in info["Sinh viên thực hiện"].split("<br>"):
-        _add_p(t1.rows[4].cells[0], sv.strip(), size=BASE_PT, sa_pt=2.0)
+        _add_p(t1.rows[4].cells[0], sv.strip(), size=BASE_PT, sa_pt=3.0)
 
     # Cập nhật Nội dung đề tài (r5)
     c5 = t1.rows[5].cells[0]
