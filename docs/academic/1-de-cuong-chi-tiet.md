@@ -79,22 +79,22 @@ Sơ đồ tổng quan 5 tầng của hệ thống EdgeGuard NIDS:
 
 ```text
 +-----------------------------------------------------------------------------------+
-|                        SƠ ĐỒ TỔNG QUAN HỆ THỐNG EDGEGUARD NIDS                    |
+|                      SƠ ĐỒ TỔNG QUAN HỆ THỐNG EDGEGUARD NIDS                      |
 +-----------------------------------------------------------------------------------+
 |  [Tầng 1: Card Mạng Cục Bộ]  Giao diện mạng Wi-Fi (en0/wlan0) hoặc Ethernet       |
-|             │ (Thu nhận khung tin mạng thô từ môi trường Wi-Fi công cộng)         |
-|             ▼                                                                     |
+|             | (Thu nhận khung tin mạng thô từ môi trường Wi-Fi công cộng)         |
+|             v                                                                     |
 |  [Tầng 2: Thu Nhận Gói Tin]  Scapy AsyncSniffer + Non-blocking Ring Buffer (1.000)|
-|             │ (Lọc BPF tcp/udp, trích xuất Header: IP nguồn/đích, Port, TCP Flags)|
-|             ▼                                                                     |
+|             | (Lọc BPF tcp/udp, trích xuất Header: IP nguồn/đích, Port, TCP Flags)|
+|             v                                                                     |
 |  [Tầng 3: Trích Xuất Luồng]  Flow Extractor (Bảng băm 5-tuple + 15 Đặc trưng +    |
-|             │                 Chuẩn hóa log1p On-Device, lọc Vector [1, 13])      |
-|             ▼                                                                     |
+|             |                Chuẩn hóa log1p On-Device, lọc Vector [1, 13])       |
+|             v                                                                     |
 |  [Tầng 4: Suy Luận AI Biên]  ONNX Runtime CPU Engine (EdgeCNN 7.602 tham số,      |
-|             │                INT8 15,61 KB / trọng số 7.868 B, BENIGN vs PORTSCAN)|
-|             ▼                                                                     |
+|             |                INT8 15,61 KB / trọng số 7.868 B, BENIGN vs PORTSCAN)|
+|             v                                                                     |
 |  [Tầng 5: Cảnh Báo & UI]     Threat Decider, Tray UI & FirewallBlocker            |
-|                              (🟢 An toàn | 🟡 Giám sát | 🔴 Cảnh báo & Chặn IP)   |
+|                              ([Xanh] An toàn | [Vàng] Giám sát | [Đỏ] Chặn IP)    |
 +-----------------------------------------------------------------------------------+
 ```
 
