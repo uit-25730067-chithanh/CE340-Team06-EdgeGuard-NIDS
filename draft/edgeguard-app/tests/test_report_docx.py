@@ -61,7 +61,7 @@ def test_final_report_cover_fields_and_no_leaked_placeholders():
         "25730013",
         "ThS. PHAN ĐÌNH DUY",
         "Tỷ lệ đóng góp của các thành viên",
-        "LỜI CẢM ƠN",
+        "PHỤ LỤC",
     ):
         assert required in full_text, f"Missing expected content: {required}"
 
@@ -71,13 +71,19 @@ def test_final_report_cover_fields_and_no_leaked_placeholders():
         "<Tên Tiếng Anh>",
         "<TÊN NGÀNH>",
         "CỬ NHÂN NGÀNH",
+        "LỜI CẢM ƠN",
         "Tại sao smarthome",
         "Chủ đề cấp độ 3",
         "Tên hình 1",
         "Tên bảng 1",
         "chưa lồng tiếng",
+        "Nhấn chuột phải -> Update Field",
+        "PR #33",
+        "45943564450",
+        "46699091342",
+        "hoàn thiện sau mốc nộp",
     ):
-        assert forbidden not in full_text, f"Leaked template/stale text found: {forbidden}"
+        assert forbidden not in full_text, f"Leaked template/stale/internal text found: {forbidden}"
 
     # Verify headings are not double-numbered (auto numbering handles Chương n / n.m)
     for p in doc_root.findall(".//w:body/w:p", NS):
@@ -100,20 +106,28 @@ def test_final_report_dynamic_fields_citations_tables_and_coverage():
     assert any('TOC \\h \\z \\c "Hình"' in x for x in instrs)
     assert any('TOC \\h \\z \\c "Bảng"' in x for x in instrs)
     assert sum(1 for x in instrs if "SEQ Hình" in x) == 14
-    assert sum(1 for x in instrs if "SEQ Bảng" in x) == 14
+    assert sum(1 for x in instrs if "SEQ Bảng" in x) == 15
     assert sum(1 for x in instrs if x.startswith("CITATION ")) >= 15
+
+    # Verify strict sequential IEEE citation order in Markdown body ([1], [2], ..., [15])
+    md_body = REPORT_MD.read_text(encoding="utf-8").split("# TÀI LIỆU THAM KHẢO")[0]
+    first_order = list(dict.fromkeys(int(x) for x in re.findall(r"\[(\d+)\]", md_body)))
+    assert first_order == list(range(1, 16)), f"IEEE citations out of order: {first_order}"
 
     with zipfile.ZipFile(REPORT_DOCX, "r") as z:
         bib_xml = z.read("customXml/item1.xml").decode("utf-8")
     assert "IEEE" in bib_xml
     assert bib_xml.count("<b:Source>") == 15
     assert "<b:Last>al.</b:Last>" not in bib_xml
-    assert "Ref7_Eddy2022" in bib_xml
+    assert "<b:Last>developers</b:Last>" not in bib_xml
+    assert "<b:Corporate>ONNX Runtime developers</b:Corporate>" in bib_xml
+    assert "Ref8_Eddy2022" in bib_xml
     assert "Ref9_Jacob2018" in bib_xml
     assert "Ref10_Paszke2019" in bib_xml
+    assert "Ref12_Biondi2024" in bib_xml
 
     tables = doc_root.findall(".//w:tbl", NS)
-    assert len(tables) == 15  # 1 acronym table + 14 numbered tables
+    assert len(tables) == 17  # 1 acronym table + 15 numbered tables + 1 appendix table
     for tbl in tables:
         rows = tbl.findall("w:tr", NS)
         assert rows[0].find("w:trPr/w:tblHeader", NS) is not None
