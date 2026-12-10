@@ -104,10 +104,10 @@ else:
 
 | Tiêu chí | Ngưỡng cam kết | Kết quả thực chứng | Đánh giá |
 | :--- | :---: | :---: | :---: |
-| **Độ dài & cấu trúc** | 30 - 70 trang, đủ 5 chương + Mục 1.5 | 10 sections chuẩn biểu mẫu, 59 trang (Word đếm sau khi cập nhật trường), Chương 2 dài 6 trang, 14 hình, 15 bảng | ✅ PASSED |
+| **Độ dài & cấu trúc** | 30 - 70 trang, đủ 5 chương + Mục 1.5 | 10 sections chuẩn biểu mẫu (không có `LỜI CẢM ƠN`), kèm `Bảng 3.3` (15 đặc trưng) và `Phụ lục A`, 14 hình, 17 bảng (`1` viết tắt + `15` đánh số + `1` phụ lục), Chương 2 ~6-7 trang | ✅ PASSED |
 | **Quy chuẩn Font & Lề** | Times New Roman 13pt, Normal Justify, giữ nguyên lề biểu mẫu | Left 3.5cm, Right 2.0cm, Top 3.0cm, Bottom 3.5cm, `Normal` `jc="both"` | ✅ PASSED |
 | **Màu chữ văn bản** | 100% Black (`#000000`) | Tuân thủ 100% thân bài, tiêu đề, caption, ô dữ liệu bảng | ✅ PASSED |
-| **Trích dẫn & Danh mục động** | IEEE Insert Citation + TOC/LOF/LOT động | 15 nguồn IEEE `b:Sources`, 29 trường `CITATION`, 14 `SEQ Hình`, 14 `SEQ Bảng`, `updateFields=true` | ✅ PASSED |
+| **Trích dẫn & Danh mục động** | IEEE Insert Citation + TOC/LOF/LOT động | 15 nguồn IEEE đúng thứ tự `[1]..[15]` (`<b:Corporate>` chuẩn OOXML), 32 trường `CITATION`, 14 `SEQ Hình`, 15 `SEQ Bảng`, danh mục cached sẵn trong `TOC`/`LOF`/`LOT`, `updateFields=true` | ✅ PASSED |
 | **Không xuất PDF** | Chỉ bàn giao `.docx` và `.md` | Tuyệt đối không sinh file PDF tự động | ✅ PASSED |
 
 ---
