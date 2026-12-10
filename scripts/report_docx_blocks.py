@@ -74,8 +74,16 @@ def _build_table(header: list[str], rows: list[list[str]], col_aligns: list[str]
         if c == 0 and header[0].strip().upper() in ("STT", "#"):
             sc = 6.0
         scores.append(sc)
-    widths = [max(700, int(round(total_twips * sc / (sum(scores) or 1.0)))) for sc in scores]
-    widths[-1] += total_twips - sum(widths)
+    min_w = 1000 if ncols <= 6 else 740
+    min_widths = [650 if (c == 0 and header[0].strip().upper() in ("STT", "#")) else min_w for c in range(ncols)]
+    if sum(min_widths) > total_twips:
+        min_widths = [total_twips // ncols] * ncols
+    extra = total_twips - sum(min_widths)
+    w_scores = [max(0.0, sc - (4.0 if c == 0 and header[0].strip().upper() in ("STT", "#") else 7.0)) for c, sc in enumerate(scores)]
+    s_tot = sum(w_scores) or 1.0
+    widths = [min_widths[c] + int(round(extra * w_scores[c] / s_tot)) for c in range(ncols)]
+    widest = max(range(ncols), key=widths.__getitem__)
+    widths[widest] += total_twips - sum(widths)
 
     aligns = []
     for c in range(ncols):

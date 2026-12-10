@@ -66,7 +66,25 @@ def _fill_covers(body: OxmlElement, meta: dict) -> None:
             continue
         txt = "".join(t.text or "" for t in child.findall(f".//{qn('w:t')}")).strip()
         if sect_idx < 2:
+            ppr = child.find(qn("w:pPr"))
+            if txt and ppr is not None:
+                ind = ppr.find(qn("w:ind"))
+                if ind is None:
+                    ind = OxmlElement("w:ind")
+                    ppr.append(ind)
+                ind.set(qn("w:firstLine"), "0")
+                ind.set(qn("w:left"), "0")
+                ind.set(qn("w:right"), "0")
             if txt in ("KHOA KHOA HỌC MÁY TÍNH", "TRUNG TÂM PHÁT TRIỂN CÔNG NGHỆ THÔNG TIN"):
+                if ppr is not None:
+                    tabs = ppr.find(qn("w:tabs"))
+                    if tabs is not None:
+                        ppr.remove(tabs)
+                    jc = ppr.find(qn("w:jc"))
+                    if jc is None:
+                        jc = OxmlElement("w:jc")
+                        ppr.append(jc)
+                    jc.set(qn("w:val"), "center")
                 _replace_para_text(child, meta["faculty"])
             elif "<TÊN SINH VIÊN>" in txt and "<MÃ SINH VIÊN>" not in txt:
                 _replace_para_text(child, outer)
