@@ -24,10 +24,10 @@ from docx.oxml.ns import qn
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
-from report_docx_blocks import HEADING_NUM_PREFIX, make_styled_paragraph, render_blocks, split_top_sections, verify_docx_coverage
+from report_docx_blocks import HEADING_NUM_PREFIX, collect_toc_metadata, make_styled_paragraph, render_blocks, split_top_sections, verify_docx_coverage
 from report_docx_xml import (
-    configure_template_defaults, inject_bibliography_xml, make_text_run,
-    make_toc_field, parse_ieee_references, parse_inline_runs,
+    configure_template_defaults, inject_bibliography_xml, make_populated_toc_paragraphs,
+    make_text_run, make_toc_field, parse_ieee_references, parse_inline_runs,
 )
 
 ROOT = SCRIPT_DIR.parent
@@ -56,16 +56,43 @@ def _replace_para_text(p_el: OxmlElement, new_text: str) -> None:
         p_el.append(r)
 
 
+def _trim_cover_blanks(sec_paras: list[OxmlElement], body: OxmlElement, target_remove: int) -> None:
+    """Drop excess empty paragraphs in cover sections so multi-line titles keep 1 page per cover."""
+    blank_runs: list[list[OxmlElement]] = []
+    cur: list[OxmlElement] = []
+    for p in sec_paras:
+        if p.find(f"{qn('w:pPr')}/{qn('w:sectPr')}") is not None:
+            continue
+        txt = "".join(t.text or "" for t in p.findall(f".//{qn('w:t')}")).strip()
+        if not txt:
+            cur.append(p)
+        else:
+            if cur:
+                blank_runs.append(cur)
+                cur = []
+    if cur:
+        blank_runs.append(cur)
+    removed = 0
+    # Trim largest blank gap first (above city_year), preserving at least 1 blank line per gap
+    for run in sorted(blank_runs, key=len, reverse=True):
+        while len(run) > 1 and removed < target_remove:
+            victim = run.pop()
+            body.remove(victim)
+            removed += 1
+
+
 def _fill_covers(body: OxmlElement, meta: dict) -> None:
     students = meta.get("students", [])
     outer = "\n".join(s["name"].upper() for s in students)
     inner = "\n".join(f"{s['name'].upper()} - {s['id']}" for s in students)
     sect_idx = 0
+    sec_paras: list[list[OxmlElement]] = [[], []]
     for child in list(body):
         if child.tag != qn("w:p"):
             continue
         txt = "".join(t.text or "" for t in child.findall(f".//{qn('w:t')}")).strip()
         if sect_idx < 2:
+            sec_paras[sect_idx].append(child)
             ppr = child.find(qn("w:pPr"))
             if txt and ppr is not None:
                 ind = ppr.find(qn("w:ind"))
@@ -75,7 +102,9 @@ def _fill_covers(body: OxmlElement, meta: dict) -> None:
                 ind.set(qn("w:firstLine"), "0")
                 ind.set(qn("w:left"), "0")
                 ind.set(qn("w:right"), "0")
-            if txt in ("KHOA KHOA HỌC MÁY TÍNH", "TRUNG TÂM PHÁT TRIỂN CÔNG NGHỆ THÔNG TIN"):
+            if txt.startswith("ĐẠI HỌC QUỐC GIA"):
+                _replace_para_text(child, txt)
+            elif txt in ("KHOA KHOA HỌC MÁY TÍNH", "TRUNG TÂM PHÁT TRIỂN CÔNG NGHỆ THÔNG TIN"):
                 if ppr is not None:
                     tabs = ppr.find(qn("w:tabs"))
                     if tabs is not None:
@@ -98,6 +127,7 @@ def _fill_covers(body: OxmlElement, meta: dict) -> None:
                 if meta.get("major"):
                     _replace_para_text(child, meta["major"])
                 elif child.find(f"{qn('w:pPr')}/{qn('w:sectPr')}") is None:
+                    sec_paras[sect_idx].pop()
                     body.remove(child)
             elif txt == "PHAN ĐÌNH DUY":
                 _replace_para_text(child, meta["instructor"])
@@ -107,6 +137,8 @@ def _fill_covers(body: OxmlElement, meta: dict) -> None:
             sect_idx += 1
             if sect_idx >= 2:
                 break
+    _trim_cover_blanks(sec_paras[0], body, target_remove=7)
+    _trim_cover_blanks(sec_paras[1], body, target_remove=6)
 
 
 def _clear_slot(body: OxmlElement, prev_a: OxmlElement, end_a: OxmlElement) -> None:
@@ -146,25 +178,31 @@ def build_report(template: Path = DEFAULT_TEMPLATE, md_path: Path = DEFAULT_MD,
         for el in elems:
             slot_end.addprevious(el)
 
+    toc_entries, fig_entries, tbl_entries = collect_toc_metadata(md_text)
+
     _clear_slot(body, anchors[1], anchors[2])
-    sec3 = []
-    if "LỜI CẢM ƠN" in by_key:
-        sec3.append(make_styled_paragraph("LỜI CẢM ƠN", "Title", align="center", first_indent=0, bold=True, size_pt=14.0))
-        sec3.extend(render_blocks(doc, by_key["LỜI CẢM ƠN"][1], ROOT)[0])
-    sec3.append(make_styled_paragraph("MỤC LỤC", "Title", align="center", first_indent=0, page_break=("LỜI CẢM ƠN" in by_key), bold=True, size_pt=14.0))
-    sec3.append(make_toc_field('TOC \\o "1-4" \\h \\z \\u', "TOC1", "Nhấn chuột phải -> Update Field -> Update entire table để cập nhật Mục lục tự động."))
+    sec3 = [make_styled_paragraph("MỤC LỤC", "Title", align="center", first_indent=0, bold=True, size_pt=14.0)]
+    sec3.extend(make_populated_toc_paragraphs(
+        'TOC \\o "1-4" \\h \\z \\u', toc_entries, "TOC1",
+        "Nhấn chuột phải -> Update Field -> Update entire table để cập nhật Mục lục tự động.",
+    ))
     _put(anchors[2], sec3)
 
     _clear_slot(body, anchors[2], anchors[3])
-    _put(anchors[3], [
-        make_styled_paragraph("DANH MỤC HÌNH VẼ", "Title", align="center", first_indent=0, bold=True, size_pt=14.0),
-        make_toc_field('TOC \\h \\z \\c "Hình"', "TableofFigures", "Nhấn chuột phải -> Update Field để cập nhật Danh mục hình vẽ tự động."),
-    ])
+    sec4 = [make_styled_paragraph("DANH MỤC HÌNH VẼ", "Title", align="center", first_indent=0, bold=True, size_pt=14.0)]
+    sec4.extend(make_populated_toc_paragraphs(
+        'TOC \\h \\z \\c "Hình"', fig_entries, "TableofFigures",
+        "Nhấn chuột phải -> Update Field để cập nhật Danh mục hình vẽ tự động.",
+    ))
+    _put(anchors[3], sec4)
+
     _clear_slot(body, anchors[3], anchors[4])
-    _put(anchors[4], [
-        make_styled_paragraph("DANH MỤC BẢNG", "Title", align="center", first_indent=0, bold=True, size_pt=14.0),
-        make_toc_field('TOC \\h \\z \\c "Bảng"', "TableofFigures", "Nhấn chuột phải -> Update Field để cập nhật Danh mục bảng tự động."),
-    ])
+    sec5 = [make_styled_paragraph("DANH MỤC BẢNG", "Title", align="center", first_indent=0, bold=True, size_pt=14.0)]
+    sec5.extend(make_populated_toc_paragraphs(
+        'TOC \\h \\z \\c "Bảng"', tbl_entries, "TableofFigures",
+        "Nhấn chuột phải -> Update Field để cập nhật Danh mục bảng tự động.",
+    ))
+    _put(anchors[4], sec5)
 
     imgs = tbls = 0
     _clear_slot(body, anchors[4], anchors[5])
@@ -203,6 +241,10 @@ def build_report(template: Path = DEFAULT_TEMPLATE, md_path: Path = DEFAULT_MD,
     for ref in refs:
         runs = [make_text_run(f"[{ref['num']}] ", 13.0, bold=True)] + parse_inline_runs(ref["raw_text"], 13.0)
         sec10.append(make_styled_paragraph("", align="both", left_indent=420, hanging=420, raw_runs=runs))
+    if "PHỤ LỤC" in by_key:
+        sec10.append(make_styled_paragraph("PHỤ LỤC", "Title", align="center", first_indent=0, page_break=True, bold=True, size_pt=14.0))
+        el, ni, nt = render_blocks(doc, by_key["PHỤ LỤC"][1], ROOT, unnumbered_headings=True)
+        sec10.extend(el); imgs += ni; tbls += nt
     _put(anchors[9], sec10)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)

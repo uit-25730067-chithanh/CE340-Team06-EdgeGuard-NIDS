@@ -171,12 +171,47 @@ def _image_para(doc, img_path: Path, max_w: float = 14.5, max_h: float = 11.0) -
     return el
 
 
+def collect_toc_metadata(md_text: str) -> tuple[list[tuple[str, str, str]], list[tuple[str, str, str]], list[tuple[str, str, str]]]:
+    """Collect TOC, List of Figures, and List of Tables entries directly from Markdown source."""
+    toc_entries: list[tuple[str, str, str]] = []
+    fig_entries: list[tuple[str, str, str]] = []
+    tbl_entries: list[tuple[str, str, str]] = []
+    strip_md = lambda s: re.sub(r"\*\*|`|(?<!\*)\*(?!\*)", "", s).strip()
+    in_chapter = False
+    for title, lines in split_top_sections(md_text):
+        if m := re.match(r"^Chương\s+(\d+)\.\s*(.+)$", title, re.I):
+            in_chapter = True
+            toc_entries.append(("TOC1", f"Chương {m.group(1)}.\t{m.group(2).strip()}", "..."))
+        else:
+            in_chapter = False
+        for raw in lines:
+            s = raw.strip()
+            if not s:
+                continue
+            if in_chapter and s.startswith("## "):
+                toc_entries.append(("TOC2", strip_md(s[3:]), "..."))
+            elif in_chapter and s.startswith("### "):
+                toc_entries.append(("TOC3", strip_md(s[4:]), "..."))
+            elif m := IMG_MARKER_RE.match(s):
+                fig_entries.append(("TableofFigures", f"Hình {m.group(1)}.{m.group(2)}: {strip_md(m.group(3))}", "..."))
+            elif m := TBL_CAPTION_RE.match(s):
+                tbl_entries.append(("TableofFigures", f"Bảng {m.group(1)}.{m.group(2)}: {strip_md(m.group(3))}", "..."))
+    return toc_entries, fig_entries, tbl_entries
+
+
 def render_blocks(doc, lines: list[str], root: Path, ch_num: int = 0,
-                  citation_map: dict[int, str] | None = None) -> tuple[list[OxmlElement], int, int]:
+                  citation_map: dict[int, str] | None = None,
+                  unnumbered_headings: bool = False) -> tuple[list[OxmlElement], int, int]:
     elems, imgs, tbls, i = [], 0, 0, 0
     while i < len(lines):
         s = lines[i].strip()
         if not s or s == "---":
+            i += 1; continue
+        if unnumbered_headings and (s.startswith("## ") or s.startswith("### ") or s.startswith("#### ")):
+            htxt = re.sub(r"^#+\s*", "", s).strip()
+            p = make_styled_paragraph(htxt, align="left", first_indent=0, keep_next=True, size_pt=13.0, bold=True)
+            p.find(qn("w:pPr")).append(parse_xml(f'<w:spacing {nsdecls("w")} w:before="140" w:after="60"/>'))
+            elems.append(p)
             i += 1; continue
         for prefix, st in (("#### ", "Heading4"), ("### ", "Heading3"), ("## ", "Heading2")):
             if s.startswith(prefix):

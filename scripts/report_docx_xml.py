@@ -126,6 +126,62 @@ def make_toc_field(instr: str, style_id: str, hint: str) -> OxmlElement:
     return p
 
 
+def make_populated_toc_paragraphs(
+    instr: str,
+    entries: list[tuple[str, str, str]],
+    fallback_style: str,
+    fallback_hint: str,
+    size_pt: float = 12.0,
+) -> list[OxmlElement]:
+    """Create a multi-paragraph native Word TOC/LOF/LOT field pre-populated with cached entries."""
+    if not entries:
+        return [make_toc_field(instr, fallback_style, fallback_hint)]
+    out: list[OxmlElement] = []
+    indent_map = {"TOC1": 0, "TOC2": 360, "TOC3": 720, "TableofFigures": 0}
+    for idx, (style_id, left_text, right_text) in enumerate(entries):
+        p, ppr = OxmlElement("w:p"), OxmlElement("w:pPr")
+        ppr.append(parse_xml(f'<w:pStyle {nsdecls("w")} w:val="{style_id}"/>'))
+        left_ind = indent_map.get(style_id, 0)
+        ppr.append(parse_xml(f'<w:ind {nsdecls("w")} w:left="{left_ind}" w:firstLine="0"/>'))
+        ppr.append(parse_xml(f'<w:tabs {nsdecls("w")}><w:tab w:val="right" w:leader="dot" w:pos="8777"/></w:tabs>'))
+        p.append(ppr)
+        if idx == 0:
+            for fc_type, is_dirty in (("begin", True),):
+                r, fc = OxmlElement("w:r"), OxmlElement("w:fldChar")
+                r.append(make_rpr(size_pt))
+                fc.set(qn("w:fldCharType"), fc_type)
+                if is_dirty:
+                    fc.set(qn("w:dirty"), "true")
+                r.append(fc)
+                p.append(r)
+            r_ins, it = OxmlElement("w:r"), OxmlElement("w:instrText")
+            r_ins.append(make_rpr(size_pt))
+            it.set(qn("xml:space"), "preserve")
+            it.text = f" {instr.strip()} "
+            r_ins.append(it)
+            p.append(r_ins)
+            r_sep, fc_sep = OxmlElement("w:r"), OxmlElement("w:fldChar")
+            r_sep.append(make_rpr(size_pt))
+            fc_sep.set(qn("w:fldCharType"), "separate")
+            r_sep.append(fc_sep)
+            p.append(r_sep)
+        is_bold = style_id == "TOC1"
+        p.append(make_text_run(left_text, size_pt, bold=is_bold))
+        r_tab = OxmlElement("w:r")
+        r_tab.append(make_rpr(size_pt))
+        r_tab.append(OxmlElement("w:tab"))
+        p.append(r_tab)
+        p.append(make_text_run(right_text, size_pt, bold=is_bold))
+        if idx == len(entries) - 1:
+            r_end, fc_end = OxmlElement("w:r"), OxmlElement("w:fldChar")
+            r_end.append(make_rpr(size_pt))
+            fc_end.set(qn("w:fldCharType"), "end")
+            r_end.append(fc_end)
+            p.append(r_end)
+        out.append(p)
+    return out
+
+
 def configure_template_defaults(doc) -> None:
     ppr = doc.styles["Normal"]._element.get_or_add_pPr()
     jc = ppr.find(qn("w:jc")) or OxmlElement("w:jc")
@@ -140,11 +196,24 @@ def configure_template_defaults(doc) -> None:
         uf.set(qn("w:val"), "true")
 
 
-def _split_authors(authors_raw: str) -> list[str]:
+_CORP_HINT_RE = re.compile(r"\b(?:developers|community|project|team|consortium|foundation|group)\b", re.I)
+
+
+def _split_authors(authors_raw: str) -> tuple[list[str], str]:
     s = re.sub(r",?\s*\bet\s+al\b\.?", "", authors_raw, flags=re.I)
     s = re.sub(r",?\s*\bEd\b\.?", "", s)
     s = re.sub(r"\band\b", ",", s)
-    return [n.strip() for n in s.split(",") if n.strip()] or ["Anonymous"]
+    persons, corps = [], []
+    for part in (p.strip() for p in s.split(",") if p.strip()):
+        cleaned = re.sub(r"^the\s+", "", part, flags=re.I).strip()
+        if _CORP_HINT_RE.search(cleaned):
+            corps.append(cleaned)
+        else:
+            persons.append(part)
+    corp = ", ".join(corps)
+    if not persons and not corp:
+        corp = "Anonymous"
+    return persons, corp
 
 
 def parse_ieee_references(lines: list[str]) -> list[dict]:
@@ -164,8 +233,9 @@ def parse_ieee_references(lines: list[str]) -> list[dict]:
             authors, title, rest = clean(parts[0]), clean(parts[1] if len(parts) > 1 else body), ""
         um = re.search(r"(https?://\S+)", body)
         url = um.group(1).rstrip(".,)") if um else ""
-        first_author = _split_authors(authors)[0]
-        key = re.sub(r"[^A-Za-z0-9]", "", first_author.split()[-1]) or f"Src{num}"
+        persons, corp = _split_authors(authors)
+        lead = persons[0].split()[-1] if persons else corp.replace(" ", "")[:14]
+        key = re.sub(r"[^A-Za-z0-9]", "", lead) or f"Src{num}"
         stype = "InternetSite" if url and not any(k in rest.lower() for k in ("proc.", "vol.", "ieee")) else (
             "ConferenceProceedings" if "proc." in rest.lower() else "JournalArticle"
         )
@@ -179,12 +249,16 @@ def inject_bibliography_xml(docx_path: str, refs: list[dict]) -> bool:
         return False
     items = []
     for r in refs:
-        names = _split_authors(r["authors"])
-        persons = "".join(
-            f"<b:Person><b:Last>{escape(n.split()[-1])}</b:Last>"
-            + (f"<b:First>{escape(' '.join(n.split()[:-1]))}</b:First>" if len(n.split()) > 1 else "")
-            + "</b:Person>" for n in names
-        )
+        persons, corp = _split_authors(r["authors"])
+        if persons:
+            plist = "".join(
+                f"<b:Person><b:Last>{escape(n.split()[-1])}</b:Last>"
+                + (f"<b:First>{escape(' '.join(n.split()[:-1]))}</b:First>" if len(n.split()) > 1 else "")
+                + "</b:Person>" for n in persons
+            )
+            author_inner = f"<b:NameList>{plist}</b:NameList>"
+        else:
+            author_inner = f"<b:Corporate>{escape(corp)}</b:Corporate>"
         vtag = "ConferenceName" if r["source_type"] == "ConferenceProceedings" else (
             "InternetSiteTitle" if r["source_type"] == "InternetSite" else "JournalName"
         )
@@ -193,7 +267,7 @@ def inject_bibliography_xml(docx_path: str, refs: list[dict]) -> bool:
         items.append(
             f"<b:Source><b:Tag>{escape(r['tag'])}</b:Tag><b:SourceType>{r['source_type']}</b:SourceType>"
             f"<b:Guid>{{CE340-REF-{r['num']:04d}-0000-000000000000}}</b:Guid>"
-            f"<b:Author><b:Author><b:NameList>{persons}</b:NameList></b:Author></b:Author>"
+            f"<b:Author><b:Author>{author_inner}</b:Author></b:Author>"
             f"<b:Title>{escape(r['title'])}</b:Title><b:Year>{escape(r['year'])}</b:Year>{vxml}{uxml}</b:Source>"
         )
     xml_bytes = (
