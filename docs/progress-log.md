@@ -21,16 +21,16 @@
   - Kiểm toán toàn bộ báo cáo tuần `3.1` - `3.7` sau khi review PR #54 cho thấy `scripts/generate_weekly_docx.py` chưa hỗ trợ chèn ảnh/đoạn văn thường nên `7/7` báo cáo tuần chưa có hình ảnh minh họa, hạn nộp tuần 4 - 7 trong `phase-02-weekly-progress-reports.md` bị lệch sang Chủ nhật, và `docs/academic/2-ke-hoach-thuc-hien.md`/`.xlsx` vẫn đóng băng tại `11/11/2026`.
   - Xử lý lỗi flaky cold-start ở `test_gui_exits_cleanly_on_sigint` khi chạy nối tiếp cuối bộ `verify_final.py`.
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
-  - Mở rộng `scripts/weekly_docx_lib.py` và `scripts/generate_weekly_docx.py` hỗ trợ chèn ảnh Markdown (`[[Hình ... | đường_dẫn]]` và cú pháp ảnh chuẩn), đoạn văn thường, căn phải cột số, kiểm tra khớp `inline_shapes` và thêm `tests/test_weekly_docx.py` (`2 passed`).
-  - Đồng bộ hạn nộp thứ Bảy (`14/11`, `21/11`, `28/11`, `05/12`), cập nhật tiến độ `2-ke-hoach-thuc-hien.md`/`.xlsx` đến `09/12/2026`, bổ sung bảng Ablation và biểu đồ tương ứng vào Tuần `3.3` - `3.6`, đồng thời đăng ký `SIGINT`/`SIGTERM` sớm trong `draft/edgeguard-app/main.py`.
+  - Mở rộng `scripts/weekly_docx_lib.py` và `scripts/generate_weekly_docx.py` hỗ trợ chèn ảnh Markdown (`[[Hình ... | đường_dẫn]]` và cú pháp ảnh chuẩn), đoạn văn thường, căn phải cột số, kiểm tra khớp `inline_shapes` và thêm `tests/test_weekly_docx.py` (`3 passed`).
+  - Đồng bộ hạn nộp thứ Bảy (`14/11`, `21/11`, `28/11`, `05/12`), cập nhật tiến độ `2-ke-hoach-thuc-hien.md`/`.xlsx` đến `09/12/2026`, bổ sung bảng Ablation và biểu đồ tương ứng vào Tuần `3.3` - `3.6`, chuẩn hóa Tuần `3.1` - `3.2`, đăng ký `SIGINT`/`SIGTERM` sớm trong `draft/edgeguard-app/main.py` và rà soát đồng nhất toàn bộ `docs/academic/` (tạo `scripts/generate_de_cuong_docx.py`, đồng bộ `1-de-cuong-chi-tiet.md`/`.docx`, `topic-proposal.md`, `docs/academic/README.md`).
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
-  - `scripts/weekly_docx_lib.py`, `scripts/generate_weekly_docx.py`, `draft/edgeguard-app/tests/test_weekly_docx.py`.
+  - `scripts/weekly_docx_lib.py`, `scripts/generate_weekly_docx.py`, `scripts/generate_de_cuong_docx.py`, `draft/edgeguard-app/tests/test_weekly_docx.py`.
   - `draft/edgeguard-app/main.py`, `draft/edgeguard-app/tests/test_gui_app.py`.
-  - `plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-02-weekly-progress-reports.md`, `docs/academic/2-ke-hoach-thuc-hien.md`, `docs/academic/2-ke-hoach-thuc-hien.xlsx`, `docs/academic/3.3..3.6-bao-cao-tuan-*.md`, `docs/weekly-reports/3.3..3.6-bao-cao-tuan-*.docx`.
+  - `docs/academic/README.md`, `docs/academic/1-de-cuong-chi-tiet.md`, `docs/academic/1_de_cuong_chi_tiet.docx`, `docs/academic/2-ke-hoach-thuc-hien.md`, `docs/academic/2-ke-hoach-thuc-hien.xlsx`, `docs/academic/3.1..3.6-bao-cao-tuan-*.md`, `docs/weekly-reports/3.1..3.6-bao-cao-tuan-*.docx`, `docs/topic-proposal.md`, `docs/academic/5-slide-bao-cao.md`, và `plans/`.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
-  - `python3 scripts/generate_weekly_docx.py 3` đến `6`: `[OK]`, khớp `.md` và đủ `inline_shapes`.
-  - `python3 scripts/doc_scout.py`: `DOC SCOUT QUALITY GATE: PASSED` (`72` tệp).
-  - `QT_QPA_PLATFORM=offscreen python3 verify_final.py`: đạt `7/7` tầng `PASSED` (`272 passed, 2 skipped, 1 xfailed` trong `52.81s`; `224/224` liên kết hợp lệ; gói ZIP `3,96 MB, 85` tệp).
+  - `python3 scripts/generate_de_cuong_docx.py` và `python3 scripts/generate_weekly_docx.py 1` đến `6`: `[OK]`, khớp `.md` và đủ `inline_shapes`.
+  - `python3 scripts/doc_scout.py`: `DOC SCOUT QUALITY GATE: PASSED` (`72` tệp, `0` cảnh báo).
+  - `QT_QPA_PLATFORM=offscreen python3 verify_final.py`: đạt `7/7` tầng `PASSED` (`273 passed, 2 skipped, 1 xfailed` trong `39.18s`; `222/222` liên kết hợp lệ; gói ZIP `3,18 MB, 85` tệp).
 
 ### 🟢 Ngày 09/12/2026: PR #52 - Refine All 18 Defense Slides With Slidesgo Emerald Frames, Single-Card Shadows, and Checkpoints
 * **Mã PR & Issue:** PR #52 (nhánh `feat/slide-overhaul-slidesgo-emerald`), không có Issue liên kết
