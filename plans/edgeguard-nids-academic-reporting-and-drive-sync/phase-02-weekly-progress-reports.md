@@ -51,12 +51,14 @@ Quy trình chuẩn hóa gồm 4 bước:
 
 ## 3. DANH MỤC CÁC BÁO CÁO TUẦN
 
-| Tuần | Nội dung báo cáo trọng tâm | Tệp Markdown SSOT | Tệp Office nộp Drive | Hạn nộp |
-| :---: | :--- | :--- | :--- | :---: |
-| **04** | Huấn luyện mô hình 1D-CNN Baseline FP32 & Lượng tử hóa INT8 | `docs/academic/3.4-bao-cao-tuan-4.md` | `Báo cáo tuần 4 - Nhóm 6.docx` | 14/11/2026 |
-| **05** | Huấn luyện 1D-CNN Baseline FP32 & Lượng tử hóa INT8 | `docs/academic/3.5-bao-cao-tuan-5.md` | `Báo cáo tuần 5 - Nhóm 6.docx` | 21/11/2026 |
-| **06** | Hiện thực Scapy Sniffer, Ring Buffer và Desktop Tray UI | `docs/academic/3.6-bao-cao-tuan-6.md` | `Báo cáo tuần 6 - Nhóm 6.docx` | 28/11/2026 |
-| **07** | Đo đạc thực nghiệm đối chứng định lượng & Bộ test suite | `docs/academic/3.7-bao-cao-tuan-7.md` | `Báo cáo tuần 7 - Nhóm 6.docx` | 05/12/2026 |
+| Tuần | Kỳ báo cáo | Nội dung báo cáo trọng tâm | Tệp Markdown SSOT | Tệp Office nộp Drive | Hạn thứ Bảy kế hoạch (Thực tế ký/nộp) |
+| :---: | :---: | :--- | :--- | :--- | :---: |
+| **04** | 11/11 - 17/11/2026 | Huấn luyện mô hình 1D-CNN Baseline FP32 & Lượng tử hóa INT8 | `docs/academic/3.4-bao-cao-tuan-4.md` | `Báo cáo tuần 4 - Nhóm 6.docx` | 14/11/2026 |
+| **05** | 18/11 - 24/11/2026 | Huấn luyện 1D-CNN Baseline FP32 & Lượng tử hóa INT8 | `docs/academic/3.5-bao-cao-tuan-5.md` | `Báo cáo tuần 5 - Nhóm 6.docx` | 21/11/2026 (ký & PR #34: 28/11/2026) |
+| **06** | 25/11 - 01/12/2026 | Hiện thực Scapy Sniffer, Ring Buffer và Desktop Tray UI | `docs/academic/3.6-bao-cao-tuan-6.md` | `Báo cáo tuần 6 - Nhóm 6.docx` | 28/11/2026 (ký: 01/12/2026; PR #39: 03/12, hạn bù 05/12) |
+| **07** | 02/12 - 08/12/2026 | Đo đạc thực nghiệm đối chứng định lượng & Bộ test suite | `docs/academic/3.7-bao-cao-tuan-7.md` | `Báo cáo tuần 7 - Nhóm 6.docx` | 05/12/2026 (hạn cuối kỳ 08/12; ký PR #55: 10/12/2026) |
+
+> *Ghi chú thống nhất mốc ngày:* Cột "Hạn thứ Bảy kế hoạch" bám theo mốc thứ Bảy trong từng tuần tại [2-ke-hoach-thuc-hien.md](../../docs/academic/2-ke-hoach-thuc-hien.md) (`14/11`, `21/11`, `28/11`, `05/12`), còn phần ghi chú thực tế giải thích các bản tổng kết sau khi kết thúc kỳ (Tuần 5 chốt & ký thứ Bảy kế tiếp `28/11`, Tuần 6 ký cuối kỳ `01/12`, Tuần 7 hoàn thiện sau đợt bảo vệ 09/12 và ký `10/12`).
 
 ---
 
