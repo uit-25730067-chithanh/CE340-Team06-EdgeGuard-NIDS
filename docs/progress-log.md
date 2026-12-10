@@ -25,15 +25,16 @@
   - Cập nhật tiến độ `2-ke-hoach-thuc-hien.md`/`.xlsx` (đồng bộ căn giữa dọc ô `C9:C16`), nâng cấp báo cáo Tuần `3.7` kèm hình/bảng thực nghiệm, và đăng ký `SIGINT`/`SIGTERM` sớm trong `draft/edgeguard-app/main.py`.
   - Vòng review của Bùi Thị Mỷ Cẩm (commit `3cc07d3` và review `PRR_kwDOVYKRAs8AAAABdqIPoA`):
     + Tách riêng mốc đợt `02/12` (`192.168.1.132`, 10 cảnh báo xác suất `0,78 - 0,90`, 137 luồng xác suất `0,72 - 0,91`, 24/24 cổng `filtered` lúc `15:51` trong ảnh `08`) với đợt `--live-firewall` `03/12 - 04/12` (`192.168.1.136`, ảnh `09` - `15`), đổi ngày ký `3.7-bao-cao-tuan-7.md`/`.docx` sang `10/12/2026`.
-    + Hoàn nguyên `docs/academic/1-de-cuong-chi-tiet.md` và `1_de_cuong_chi_tiet.docx` về đúng bản đã ký ngày `05/11/2026` (gỡ bỏ `scripts/generate_de_cuong_docx.py`), giữ nguyên nội dung bản đã ký/nộp của Tuần `3.1` - `3.6` (chỉ biên dịch lại `.docx` theo định dạng bảng/ô chuẩn), sửa bảng hạn nộp trong `phase-02-weekly-progress-reports.md` theo đúng quy tắc "thứ Bảy tuần sau" (`21/11`, `28/11`, `05/12`, `12/12/2026`) và loại bỏ các mốc trang chưa hợp nhất của PR #53 khỏi `docs/topic-proposal.md`, `docs/academic/README.md`, `3.7-bao-cao-tuan-7.md`.
+    + Bảo toàn `docs/academic/1-de-cuong-chi-tiet.md` và `1_de_cuong_chi_tiet.docx` theo đúng bản kế hoạch gốc ký ngày `05/11/2026` (gỡ bỏ `scripts/generate_de_cuong_docx.py`) để không làm sai lệch mốc đối chiếu Chương 5, đồng thời ghi chú rõ nội dung & ngày cập nhật đồng bộ (`10/12/2026`) trong `docs/topic-proposal.md`.
+    + Giữ toàn bộ bảng tổng hợp và biểu đồ minh họa bổ sung cho Tuần `3.1` - `3.6` (vì đây là minh họa trực quan cho kết quả đã làm trong đúng tuần đó), kèm mục `Cập nhật bổ sung tài liệu (10/12/2026)` ở từng tệp ghi rõ nội dung nào được bổ sung/sửa ngày nào và ngày xuất gốc của ảnh, đồng thời giữ nguyên chỉ tiêu gốc (`3.1`, `3.2`) và ngày ký gốc (`14/11`, `28/11`, `01/12`); sửa bảng hạn nộp trong `phase-02-weekly-progress-reports.md` theo quy tắc "thứ Bảy tuần sau" (`21/11`, `28/11`, `05/12`, `12/12/2026`) và bỏ các mốc trang chưa hợp nhất của PR #53 khỏi nhánh PR #55.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
   - `scripts/weekly_docx_lib.py`, `scripts/generate_weekly_docx.py`, `draft/edgeguard-app/tests/test_weekly_docx.py`.
   - `draft/edgeguard-app/main.py`, `draft/edgeguard-app/tests/test_gui_app.py`.
-  - `docs/academic/README.md`, `docs/academic/2-ke-hoach-thuc-hien.md`, `docs/academic/2-ke-hoach-thuc-hien.xlsx`, `docs/academic/3.7-bao-cao-tuan-7.md`, `docs/weekly-reports/3.1..3.7-bao-cao-tuan-*.docx` (`3.1..3.6` giữ nguyên nội dung bản gốc), `docs/topic-proposal.md`, `docs/academic/5-slide-bao-cao.md`, và `plans/`.
+  - `docs/academic/README.md`, `docs/academic/2-ke-hoach-thuc-hien.md`, `docs/academic/2-ke-hoach-thuc-hien.xlsx`, `docs/academic/3.1..3.7-bao-cao-tuan-*.md`, `docs/weekly-reports/3.1..3.7-bao-cao-tuan-*.docx`, `docs/topic-proposal.md`, `docs/academic/5-slide-bao-cao.md`, và `plans/`.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
-  - `python3 scripts/generate_weekly_docx.py 1` đến `7`: `[OK]`, khớp `.md`, XML kiểm định `0` ô thiếu `w:vAlign="center"` trên tất cả các bảng.
+  - `python3 scripts/generate_weekly_docx.py 1` đến `7`: `[OK]`, khớp `.md`, XML kiểm định `0` ô thiếu `w:vAlign="center"` trên tất cả các bảng (`max_tblW=9360`), `3.3..3.7` nhúng đủ `2, 2, 1, 4, 6` hình.
   - `pytest -q draft/edgeguard-app/tests/test_weekly_docx.py`: `3 passed`; `scripts/doc_scout.py` (`73` tệp) & `scripts/verify_progress_log.py` (`52` PRs): `PASSED`.
-  - `QT_QPA_PLATFORM=offscreen python3 verify_final.py`: đạt `7/7` tầng `PASSED` (`273 passed, 2 skipped, 1 xfailed` trong `40.62s`; `221/221` liên kết hợp lệ; gói ZIP `4.07 MB, 86` tệp).
+  - `QT_QPA_PLATFORM=offscreen python3 verify_final.py`: đạt `7/7` tầng `PASSED`.
 
 ### 🟢 Ngày 10/12/2026: PR #54 - Add Week 7 Progress Report
 * **Mã PR & Issue:** PR #54 (nhánh `docs/cam-weekly-report-week-07`), không có Issue liên kết

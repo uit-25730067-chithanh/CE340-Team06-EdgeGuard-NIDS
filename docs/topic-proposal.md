@@ -114,7 +114,8 @@ Trong bối cảnh làm việc và học tập linh hoạt, người dùng thư�
 
 ### 6. XÁC NHẬN CỦA GIẢNG VIÊN VÀ NHÓM SINH VIÊN
 
-* **Ngày cập nhật đồng bộ hồ sơ:** 09 tháng 12 năm 2026 *(Khởi tạo ban đầu: 04 tháng 11 năm 2026)*
+* **Ngày cập nhật đồng bộ hồ sơ:** 10 tháng 12 năm 2026 *(Khởi tạo ban đầu: 04 tháng 11 năm 2026)*
+* **Nội dung cập nhật ngày 09 - 10/12/2026:** Đồng bộ thông số hệ thống thực tế ở giai đoạn cuối kỳ (`13` đặc trưng ổn định rút lọc từ `15` đặc trưng ban đầu, `EdgeCNN` `7.602` tham số, `edgeguard_fp32.onnx` `31,66 KB`, `edgeguard_int8.onnx` `15,61 KB` / `7.868 B`, ngưỡng `3` luồng/`3,0s`, khay hệ thống `3` trạng thái + `FirewallBlocker`, bộ `18` slide và Video Demo 2K `2:01`) để thống nhất tra cứu nhanh. Riêng bản đề cương chi tiết gốc ký ngày `05/11/2026` vẫn được giữ nguyên vẹn tại `docs/academic/1-de-cuong-chi-tiet.md` và `1_de_cuong_chi_tiet.docx` làm mốc đối chiếu kết quả trong Chương 5 báo cáo đồ án.
 * **Đại diện nhóm sinh viên:**
   - Đặng Chí Thanh (MSSV: 25730067)
   - Bùi Thị Mỷ Cẩm (MSSV: 25730013)
