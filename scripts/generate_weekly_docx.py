@@ -32,7 +32,7 @@ from weekly_docx_lib import (  # kiểm tra python-docx ở đây
 
 from PIL import Image
 from docx import Document
-from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -41,7 +41,8 @@ from docx.table import Table
 from docx.text.paragraph import Paragraph
 
 ROOT = Path(__file__).resolve().parents[1]
-TEXT_CM = 16.5
+TEXT_CM = 16.51
+TEXT_DXA = 9360
 MAX_IMG_W_CM = 14.5
 MAX_IMG_H_CM = 10.0
 
@@ -112,6 +113,7 @@ def build(template, md_path, out_path):
         Paragraph(el, None).paragraph_format.keep_with_next = True
 
     def cell(c, text, align="left", bold=False, size=12.0, line_sp=1.2):
+        c.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
         p = c.paragraphs[0]
         for child in [x for x in p._p if x.tag != qn("w:pPr")]:
             p._p.remove(child)
@@ -122,14 +124,39 @@ def build(template, md_path, out_path):
             p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
         else:
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        p.paragraph_format.line_spacing = line_sp
-        p.paragraph_format.space_before = p.paragraph_format.space_after = Pt(2)
+        fmt = p.paragraph_format
+        fmt.line_spacing = line_sp
+        fmt.space_before = fmt.space_after = Pt(2)
+        fmt.first_line_indent = fmt.left_indent = fmt.right_indent = Pt(0)
 
     def row_flags(row, header=False):
         pr = row._tr.get_or_add_trPr()
         pr.append(OxmlElement("w:cantSplit"))
         if header:
             pr.append(OxmlElement("w:tblHeader"))
+
+    def set_fixed_widths(tbl, col_dxa):
+        tbl.alignment, tbl.autofit = WD_TABLE_ALIGNMENT.CENTER, False
+        tbl_pr = tbl._tbl.tblPr
+        for tag, attrs in (("w:tblW", {"w:w": str(sum(col_dxa)), "w:type": "dxa"}),
+                           ("w:tblLayout", {"w:type": "fixed"})):
+            el = tbl_pr.find(qn(tag))
+            if el is None:
+                el = OxmlElement(tag)
+                tbl_pr.append(el)
+            for k, v in attrs.items():
+                el.set(qn(k), v)
+        for col_el, w_dxa in zip(tbl._tbl.tblGrid.findall(qn("w:gridCol")), col_dxa):
+            col_el.set(qn("w:w"), str(w_dxa))
+        for row in tbl.rows:
+            for ci, w_dxa in enumerate(col_dxa):
+                tc_pr = row.cells[ci]._tc.get_or_add_tcPr()
+                tc_w = tc_pr.find(qn("w:tcW"))
+                if tc_w is None:
+                    tc_w = OxmlElement("w:tcW")
+                    tc_pr.append(tc_w)
+                tc_w.set(qn("w:w"), str(w_dxa))
+                tc_w.set(qn("w:type"), "dxa")
 
     par("title", lines[0].lstrip("# ").strip(), bold=True, line_sp=1.2, sb=0, sa=3)
     par("title", lines[1].lstrip("# ").strip(), bold=True, line_sp=1.2, sb=0, sa=6)
@@ -140,11 +167,14 @@ def build(template, md_path, out_path):
     keep(par("plain", "Thành viên thực hiện:", sb=2, sa=3))
     sect.addprevious(mtable._tbl)
     set_table_cell_margins(mtable, top=75, bottom=75, left=100, right=100)
+    set_fixed_widths(mtable, [632, 2598, 1310, 1958, 2862])
+    row_flags(mtable.rows[0], header=True)
     for ci, text in enumerate(("STT", "HỌ VÀ TÊN", "MSSV", "ĐIỆN THOẠI", "EMAIL")):
         c = mtable.rows[0].cells[ci]
         cell(c, text, "center", True, BASE_PT)
         set_cell_shading(c, "E2E8F0")
     for ri, (stt, name, mssv, email) in enumerate(members, 1):
+        row_flags(mtable.rows[ri])
         bg = "F8FAFC" if ri % 2 == 1 else "FFFFFF"
         for ci, text in enumerate((stt, name, mssv, "", email)):
             c = mtable.rows[ri].cells[ci]
@@ -184,34 +214,16 @@ def build(template, md_path, out_path):
             if last is not None:
                 keep(last)
             tbl = doc.add_table(rows=len(rows), cols=len(rows[0]), style="Table Grid")
-            tbl.alignment, tbl.autofit = WD_TABLE_ALIGNMENT.CENTER, False
             set_table_cell_margins(tbl, top=75, bottom=75, left=100, right=100)
-            total_dxa = int(round(TEXT_CM * 567))
-            col_dxa = [int(round(w * 567)) for w in col_widths]
+            col_dxa = [int(round(w / TEXT_CM * TEXT_DXA)) for w in col_widths]
             widest = max(range(len(col_dxa)), key=col_dxa.__getitem__)
-            col_dxa[widest] += total_dxa - sum(col_dxa)
-            tbl_pr = tbl._tbl.tblPr
-            for tag, attrs in (("w:tblW", {"w:w": str(total_dxa), "w:type": "dxa"}),
-                               ("w:tblLayout", {"w:type": "fixed"})):
-                el = tbl_pr.find(qn(tag))
-                if el is None:
-                    el = OxmlElement(tag)
-                    tbl_pr.append(el)
-                for k, v in attrs.items():
-                    el.set(qn(k), v)
-            for col_el, w_dxa in zip(tbl._tbl.tblGrid.findall(qn("w:gridCol")), col_dxa):
-                col_el.set(qn("w:w"), str(w_dxa))
+            col_dxa[widest] += TEXT_DXA - sum(col_dxa)
+            set_fixed_widths(tbl, col_dxa)
             for ri, row in enumerate(rows):
                 row_flags(tbl.rows[ri], ri == 0)
                 bg = "E2E8F0" if ri == 0 else ("F8FAFC" if ri % 2 == 1 else "FFFFFF")
                 for ci, text in enumerate(row):
                     c = tbl.rows[ri].cells[ci]
-                    tc_w = c._tc.get_or_add_tcPr().find(qn("w:tcW"))
-                    if tc_w is None:
-                        tc_w = OxmlElement("w:tcW")
-                        c._tc.get_or_add_tcPr().append(tc_w)
-                    tc_w.set(qn("w:w"), str(col_dxa[ci]))
-                    tc_w.set(qn("w:type"), "dxa")
                     cell(c, text, "center" if ri == 0 else aligns[ci], ri == 0)
                     set_cell_shading(c, bg)
             par("plain", "", size=6, sa=2)
@@ -227,23 +239,12 @@ def build(template, md_path, out_path):
     sig = [[c.strip() for c in lines[j].strip().strip("|").split("|")]
            for j in range(end + 2, end + 5) if "---" not in lines[j]]
     stbl = doc.add_table(rows=len(sig), cols=2)
-    stbl.alignment, stbl.autofit = WD_TABLE_ALIGNMENT.CENTER, False
     set_table_cell_margins(stbl, top=40, bottom=40, left=80, right=80)
-    half_dxa = str(int(round((TEXT_CM / 2) * 567)))
-    tbl_pr = stbl._tbl.tblPr
-    tbl_w = tbl_pr.find(qn("w:tblW"))
-    if tbl_w is None:
-        tbl_w = OxmlElement("w:tblW")
-        tbl_pr.append(tbl_w)
-    tbl_w.set(qn("w:w"), str(int(half_dxa) * 2))
-    tbl_w.set(qn("w:type"), "dxa")
-    grid = stbl._tbl.tblGrid
-    for col_el in grid.findall(qn("w:gridCol")):
-        col_el.set(qn("w:w"), half_dxa)
+    half_dxa = TEXT_DXA // 2
+    set_fixed_widths(stbl, [half_dxa, TEXT_DXA - half_dxa])
     for ri, row in enumerate(sig):
         row_flags(stbl.rows[ri])
         for ci, text in enumerate(row):
-            stbl.rows[ri].cells[ci].width = Cm(TEXT_CM / 2)
             cell(stbl.rows[ri].cells[ci], text, "center", ri == 0, BASE_PT)
     doc.core_properties.title = lines[0].lstrip("# ").strip()
     doc.core_properties.author = doc.core_properties.last_modified_by = "Nhóm 6 - CE340"

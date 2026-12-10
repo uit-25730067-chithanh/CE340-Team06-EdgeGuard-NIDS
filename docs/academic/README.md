@@ -11,25 +11,24 @@ Toàn bộ tài liệu học thuật được tổ chức phẳng trực tiếp 
 ```text
 docs/academic/
 ├── README.md                      # Chỉ dẫn trung tâm, quy ước đặt tên & ma trận phân vai
-├── 1-de-cuong-chi-tiet.md         # Đề cương chi tiết hoàn chỉnh (SSOT Markdown)
-├── 1_de_cuong_chi_tiet.docx       # Đề cương chi tiết bản Word UIT (sinh bởi generate_de_cuong_docx.py)
+├── 1-de-cuong-chi-tiet.md         # Đề cương chi tiết đã ký ngày 05/11/2026 (bảo toàn nguyên bản)
+├── 1_de_cuong_chi_tiet.docx       # Đề cương chi tiết bản Word UIT đã ký ngày 05/11/2026
 ├── 2-ke-hoach-thuc-hien.md        # Kế hoạch thực hiện 7 tuần (SSOT Markdown)
 ├── 2-ke-hoach-thuc-hien.xlsx      # Bảng kế hoạch thực hiện 7 tuần biểu mẫu Excel
-├── 3.1-bao-cao-tuan-1.md          # Báo cáo tiến độ Tuần 1 (kèm 3.1-bao-cao-tuan-1.docx)
-├── 3.2-bao-cao-tuan-2.md          # Báo cáo tiến độ Tuần 2 (kèm 3.2-bao-cao-tuan-2.docx)
-├── 3.3-bao-cao-tuan-3.md          # Báo cáo tiến độ Tuần 3 (kèm 3.3-bao-cao-tuan-3.docx)
-├── 3.4-bao-cao-tuan-4.md          # Báo cáo tiến độ Tuần 4 (kèm 3.4-bao-cao-tuan-4.docx)
-├── 3.5-bao-cao-tuan-5.md          # Báo cáo tiến độ Tuần 5 (kèm 3.5-bao-cao-tuan-5.docx)
-├── 3.6-bao-cao-tuan-6.md          # Báo cáo tiến độ Tuần 6 (kèm 3.6-bao-cao-tuan-6.docx)
+├── 3.1-bao-cao-tuan-1.md          # Báo cáo tiến độ Tuần 1 (nguyên bản + 3.1-bao-cao-tuan-1.docx)
+├── 3.2-bao-cao-tuan-2.md          # Báo cáo tiến độ Tuần 2 (nguyên bản + 3.2-bao-cao-tuan-2.docx)
+├── 3.3-bao-cao-tuan-3.md          # Báo cáo tiến độ Tuần 3 (nguyên bản + 3.3-bao-cao-tuan-3.docx)
+├── 3.4-bao-cao-tuan-4.md          # Báo cáo tiến độ Tuần 4 (nguyên bản + 3.4-bao-cao-tuan-4.docx)
+├── 3.5-bao-cao-tuan-5.md          # Báo cáo tiến độ Tuần 5 (nguyên bản + 3.5-bao-cao-tuan-5.docx)
+├── 3.6-bao-cao-tuan-6.md          # Báo cáo tiến độ Tuần 6 (nguyên bản + 3.6-bao-cao-tuan-6.docx)
 ├── 3.7-bao-cao-tuan-7.md          # Báo cáo tiến độ Tuần 7 (PR #54, kèm hình/bảng & 3.7-bao-cao-tuan-7.docx tại PR #55)
-├── 4-bao-cao-do-an.md             # Báo cáo đồ án 5 chương toàn văn (SSOT cho PR #53 -> 59 trang Word)
-├── 4-bao-cao-meta.yaml            # Metadata bìa và cấu hình biên dịch Template-First (PR #53)
+├── 4-bao-cao-do-an.md             # Báo cáo đồ án 5 chương toàn văn (đang hoàn thiện ở PR #53)
 └── 5-slide-bao-cao.md             # Đặc tả 18 slide bảo vệ (15 chính + 3 phụ lục Q&A, PR #52)
 ```
 
 > [!NOTE]
 > **Hiện Trạng Thực Thi (Execution Status):**  
-> Đã hoàn thiện đồng bộ Đề cương chi tiết ([`1-de-cuong-chi-tiet.md`](./1-de-cuong-chi-tiet.md) & [`1_de_cuong_chi_tiet.docx`](./1_de_cuong_chi_tiet.docx)), Kế hoạch thực hiện ([`2-ke-hoach-thuc-hien.md`](./2-ke-hoach-thuc-hien.md) & [`2-ke-hoach-thuc-hien.xlsx`](./2-ke-hoach-thuc-hien.xlsx)), cùng trọn bộ 7 Báo cáo tiến độ tuần ([Tuần 1](./3.1-bao-cao-tuan-1.md), [Tuần 2](./3.2-bao-cao-tuan-2.md), [Tuần 3](./3.3-bao-cao-tuan-3.md), [Tuần 4](./3.4-bao-cao-tuan-4.md), [Tuần 5](./3.5-bao-cao-tuan-5.md), [Tuần 6](./3.6-bao-cao-tuan-6.md), [Tuần 7](./3.7-bao-cao-tuan-7.md), biên dịch kèm `.docx` và hình/bảng thực nghiệm tại `../weekly-reports/`). Cuốn Báo cáo đồ án 5 chương ([`4-bao-cao-do-an.md`](./4-bao-cao-do-an.md)) đang được hoàn thiện sang `docs/CE340_Bao_cao_do_an.docx` (`59` trang đo bằng Word) trên PR #53, và bộ Slide thuyết trình `18` trang đã hoàn thiện tại `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` (PR #52).
+> Giữ nguyên bản đã ký của Đề cương chi tiết ([`1-de-cuong-chi-tiet.md`](./1-de-cuong-chi-tiet.md) & [`1_de_cuong_chi_tiet.docx`](./1_de_cuong_chi_tiet.docx), ký ngày `05/11/2026`) và nội dung đã nộp của các báo cáo Tuần 1 - 6 ([`3.1`](./3.1-bao-cao-tuan-1.md) đến [`3.6`](./3.6-bao-cao-tuan-6.md)); riêng bản cập nhật đồng bộ hồ sơ nằm ở [`docs/topic-proposal.md`](../topic-proposal.md) (không mang chữ ký). Kế hoạch thực hiện ([`2-ke-hoach-thuc-hien.md`](./2-ke-hoach-thuc-hien.md) & [`2-ke-hoach-thuc-hien.xlsx`](./2-ke-hoach-thuc-hien.xlsx)) cùng Báo cáo Tuần 7 ([`3.7-bao-cao-tuan-7.md`](./3.7-bao-cao-tuan-7.md)) và toàn bộ `../weekly-reports/3.1..3.7-bao-cao-tuan-*.docx` đã được đồng bộ bằng `scripts/generate_weekly_docx.py`. Cuốn Báo cáo đồ án 5 chương ([`4-bao-cao-do-an.md`](./4-bao-cao-do-an.md)) đang được hoàn thiện trên PR #53, và bộ Slide thuyết trình `18` trang đã hoàn thiện tại `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` (PR #52).
 
 ---
 
@@ -39,19 +38,19 @@ Nhóm hoạt động theo cơ chế phối hợp chéo linh hoạt (50% - 50% Fl
 
 | STT | Biểu mẫu gốc (`docs/templates/`) | Tệp Markdown SSOT & Script biên dịch | Phụ trách | Mục tiêu & Sản phẩm đầu ra |
 | :---: | :--- | :--- | :--- | :--- |
-| **1** | `1_mau_de_cuong_chi_tiet.docx` | `1-de-cuong-chi-tiet.md` + `scripts/generate_de_cuong_docx.py` | **Thanh** & **Cẩm** | Đề cương chi tiết 7 mục chuẩn UIT kèm sơ đồ khối tổng thể (`1_de_cuong_chi_tiet.docx`). |
-| **2** | `2_ke_hoach_thuc_hien.xlsx` | `2-ke-hoach-thuc-hien.md` (cập nhật đồng bộ Excel) | **Thanh** & **Cẩm** | Kế hoạch thực hiện 7 tuần và trạng thái nghiệm thu cập nhật đến `09/12/2026`. |
-| **3** | `3_mau_bao_cao_tuan.docx` | `3.1..3.7-bao-cao-tuan-*.md` + `scripts/generate_weekly_docx.py` | **Cẩm** & **Thanh** | Báo cáo tiến độ tuần nộp thứ Bảy hàng tuần lên Google Drive, kèm bảng số liệu và biểu đồ thực nghiệm (`docs/weekly-reports/*.docx`). |
-| **4** | `4_mau_bao_cao_do_an.docx` | `4-bao-cao-do-an.md` + `scripts/generate_report_docx.py` | **Cẩm** & **Thanh** | Cuốn báo cáo đồ án 5 chương chuẩn UIT (độ dài `30 - 70` trang, `docs/CE340_Bao_cao_do_an.docx`). |
+| **1** | `1_mau_de_cuong_chi_tiet.docx` | `1-de-cuong-chi-tiet.md` & `1_de_cuong_chi_tiet.docx` (bản ký `05/11/2026`) | **Thanh** & **Cẩm** | Đề cương chi tiết 7 mục chuẩn UIT bảo toàn nguyên trạng bản đã ký. |
+| **2** | `2_ke_hoach_thuc_hien.xlsx` | `2-ke-hoach-thuc-hien.md` (cập nhật đồng bộ Excel) | **Thanh** & **Cẩm** | Kế hoạch thực hiện 7 tuần và trạng thái nghiệm thu cập nhật đến `10/12/2026`. |
+| **3** | `3_mau_bao_cao_tuan.docx` | `3.1..3.7-bao-cao-tuan-*.md` + `scripts/generate_weekly_docx.py` | **Cẩm** & **Thanh** | Báo cáo tiến độ tuần nộp Drive (`3.1..3.6` giữ nội dung nguyên bản, `3.7` kèm hình/bảng, dựng `.docx` chuẩn XML tại `docs/weekly-reports/`). |
+| **4** | `4_mau_bao_cao_do_an.docx` | `4-bao-cao-do-an.md` (biên dịch `.docx` ở PR #53) | **Cẩm** & **Thanh** | Cuốn báo cáo đồ án 5 chương chuẩn UIT (độ dài `30 - 70` trang). |
 | **5** | `5_mau_slide_bao_cao.pptx` | `5-slide-bao-cao.md` + `scripts/generate_slides_pptx.py` | **Cẩm** & **Thanh** | Bộ `18` Slide 16:9 (`15` chính + `3` phụ lục Q&A), bài nói `10:21` và Video Demo 2K `2:01`. |
 
 ---
 
 ## 3. Quy Ước Đặt Tên Cho Mục 3 (Báo Cáo Tuần)
 
-Do đồ án kéo dài **7 tuần** (kèm đợt nghiệm thu Tuần 8-9), báo cáo từng tuần dùng định dạng chung của [`3.1-bao-cao-tuan-1.md`](./3.1-bao-cao-tuan-1.md) trở đi (`## 1..4` kèm bảng thành viên, bảng tổng hợp và hình minh họa) và được biên dịch hàng loạt qua `python3 scripts/generate_weekly_docx.py <tuần>`:
-- Tuần 1 đến Tuần 6 (`3.1-bao-cao-tuan-1.md` .. `3.6-bao-cao-tuan-6.md`): Đã hoàn tất và biên dịch kèm hình/bảng thực nghiệm.
-- Tuần 7: Hoàn thiện song song trên nhánh PR #54, sau đó rebase lên `main` mới để dùng chung tính năng chèn ảnh và bảng của `weekly_docx_lib.py`.
+Do đồ án kéo dài **7 tuần** (kèm đợt nghiệm thu Tuần 8-9), báo cáo từng tuần dùng định dạng chung của [`3.1-bao-cao-tuan-1.md`](./3.1-bao-cao-tuan-1.md) trở đi (`## 1..4` kèm bảng thành viên, bảng tổng hợp hoặc gạch đầu dòng chuẩn biểu mẫu và hình minh họa cho báo cáo tuần 7) và được biên dịch hàng loạt qua `python3 scripts/generate_weekly_docx.py <tuần>`:
+- Tuần 1 đến Tuần 6 (`3.1-bao-cao-tuan-1.md` .. `3.6-bao-cao-tuan-6.md`): Bảo toàn nội dung bản đã ký/nộp trong kỳ, chỉ biên dịch lại `.docx` bằng `generate_weekly_docx.py` để thống nhất định dạng bảng/ô (`w:vAlign="center"`, `w:tblLayout="fixed"`).
+- Tuần 7 (`3.7-bao-cao-tuan-7.md`): Khởi tạo trên PR #54, bổ sung hình chụp/bảng thực nghiệm Wi-Fi, đo xả pin và xuất `.docx` bằng `generate_weekly_docx.py` trên PR #55.
 
 ---
 

@@ -3,14 +3,14 @@ from pathlib import Path
 import sys
 
 from docx import Document
+from docx.oxml.ns import qn
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPTS_DIR = ROOT / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-from generate_de_cuong_docx import build as build_de_cuong, verify as verify_de_cuong  # noqa: E402
-from generate_weekly_docx import build  # noqa: E402
+from generate_weekly_docx import TEXT_DXA, build  # noqa: E402
 from weekly_docx_lib import verify  # noqa: E402
 
 
@@ -75,14 +75,28 @@ def test_existing_weekly_reports_compile_with_media(tmp_path):
         assert verify(out_path, md_lines) == []
 
 
-def test_de_cuong_docx_compiles_with_signatures_and_plan_table(tmp_path):
-    base = ROOT / "docs/academic/1_de_cuong_chi_tiet.docx"
-    md_path = ROOT / "docs/academic/1-de-cuong-chi-tiet.md"
-    out_path = tmp_path / "de_cuong.docx"
-    build_de_cuong(base, md_path, out_path)
-    missing = verify_de_cuong(out_path, md_path.read_text(encoding="utf-8").splitlines(), require_anchors=3)
-    assert missing == []
-    doc = Document(str(out_path))
-    assert len(doc.tables) == 2
-    anchors = doc.tables[1].rows[7]._tr.xpath('.//*[local-name()="anchor"]')
-    assert len(anchors) == 3
+def test_weekly_docx_enforces_table_xml_layout_and_vertical_alignment():
+    for week in range(1, 8):
+        out_path = ROOT / f"docs/weekly-reports/3.{week}-bao-cao-tuan-{week}.docx"
+        doc = Document(str(out_path))
+        assert len(doc.tables) >= 2
+        for ti, tbl in enumerate(doc.tables):
+            tbl_pr = tbl._tbl.tblPr
+            tbl_w = tbl_pr.find(qn("w:tblW"))
+            layout = tbl_pr.find(qn("w:tblLayout"))
+            assert tbl_w is not None and int(tbl_w.get(qn("w:w"))) <= TEXT_DXA
+            assert layout is not None and layout.get(qn("w:type")) == "fixed"
+            for ri, row in enumerate(tbl.rows):
+                tr_pr = row._tr.find(qn("w:trPr"))
+                assert tr_pr is not None and tr_pr.find(qn("w:cantSplit")) is not None
+                if ti < len(doc.tables) - 1 and ri == 0:
+                    assert tr_pr.find(qn("w:tblHeader")) is not None
+                for cell in row.cells:
+                    tc_pr = cell._tc.find(qn("w:tcPr"))
+                    va = tc_pr.find(qn("w:vAlign")) if tc_pr is not None else None
+                    assert va is not None and va.get(qn("w:val")) == "center"
+                    for p in cell.paragraphs:
+                        sp = p._p.find(qn("w:pPr"))
+                        sp = sp.find(qn("w:spacing")) if sp is not None else None
+                        if sp is not None:
+                            assert sp.get(qn("w:before")) == sp.get(qn("w:after"))

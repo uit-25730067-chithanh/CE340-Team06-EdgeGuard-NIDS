@@ -108,7 +108,7 @@ Trong bối cảnh làm việc và học tập linh hoạt, người dùng thư�
 | **Tuần 5** | 18/11/2026 | Lượng tử hóa INT8, hoàn thiện ứng dụng khay 3 trạng thái + `FirewallBlocker` | Phase 04 - 06 | Cẩm & Thanh | Mô hình `edgeguard_int8.onnx` (`15,61 KB`), `v1.0.0-beta` |
 | **Tuần 6** | 25/11/2026 | Kiểm thử chuỗi E2E, thí nghiệm thích nghi RTT, mở rộng bộ unit test (`v1.0.0-rc1`) | Phase 06 - 08 | Thanh & Cẩm | Pipeline ổn định không báo nhầm |
 | **Tuần 7** | 02/12/2026 | Thực nghiệm `nmap` thật qua Wi-Fi (`--live-firewall`), đo CPU và xả pin | Phase 07 - 08 | Thanh & Cẩm | Log quét Wi-Fi thật và benchmark |
-| **Tuần 8-9** | 09/12 - 16/12/2026 | Hoàn thiện Báo cáo Word 59 trang, Slide 18 trang, Video Demo 2K `2:01` và đóng gói ZIP | Phase 09 - 11 | Cả nhóm | Hồ sơ học thuật & `submit/25730067_25730013.zip` |
+| **Tuần 8-9** | 09/12 - 16/12/2026 | Hoàn thiện Báo cáo Word (30 - 70 trang), Slide 18 trang, Video Demo 2K `2:01` và đóng gói ZIP | Phase 09 - 11 | Cả nhóm | Hồ sơ học thuật & `submit/25730067_25730013.zip` |
 
 ---
 
