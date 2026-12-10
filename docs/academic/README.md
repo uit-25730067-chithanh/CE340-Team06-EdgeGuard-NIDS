@@ -1,60 +1,56 @@
 # Quản Trị Tài Liệu Học Thuật (Academic Documentation SSOT)
 
-Thư mục lưu trữ toàn bộ tài liệu học thuật dạng Markdown đóng vai trò là **Nguồn chân lý duy nhất (Single Source of Truth - SSOT)** cho đồ án môn học **CE340 (Trí tuệ nhân tạo cho hệ thống nhúng)**. Mọi biểu mẫu Office (.docx, .xlsx, .pptx) nộp giảng viên hoặc tải lên Google Drive đều được biên dịch tự động từ các tệp Markdown tại đây.
+Thư mục lưu trữ toàn bộ tài liệu học thuật dạng Markdown đóng vai trò là **Nguồn chân lý duy nhất (Single Source of Truth - SSOT)** cho đồ án môn học **CE340 (Trí tuệ nhân tạo cho hệ thống nhúng)**. Mọi biểu mẫu Office (`.docx`, `.xlsx`, `.pptx`) nộp giảng viên hoặc tải lên Google Drive đều được biên dịch tự động từ các tệp Markdown tại đây.
 
 ---
 
 ## 1. Nguyên Tắc Cấu Trúc Phẳng (Flat Architecture)
 
-Để tối ưu hóa trải nghiệm quản trị, tránh phân mảnh và không sinh thư mục con lồng nhau không cần thiết, toàn bộ tài liệu học thuật được tổ chức theo cấu trúc phẳng trực tiếp trong `docs/academic/`:
+Toàn bộ tài liệu học thuật được tổ chức phẳng trực tiếp trong `docs/academic/`, thống nhất xuyên suốt thông số kiến trúc cuối kỳ (`15` đặc trưng trích xuất -> `13` chiều đầu vào `[1, 13]`, `EdgeCNN` `7.602` tham số, FP32 `31,66 KB` -> INT8 `15,61 KB`, ngưỡng `3` luồng/`3,0s`, `3` trạng thái khay hệ thống + `FirewallBlocker`, `18` slide và Video Demo 2K `2:01`):
 
 ```text
 docs/academic/
 ├── README.md                      # Chỉ dẫn trung tâm, quy ước đặt tên & ma trận phân vai
 ├── 1-de-cuong-chi-tiet.md         # Đề cương chi tiết hoàn chỉnh (SSOT Markdown)
-├── 1_de_cuong_chi_tiet.docx       # Đề cương chi tiết bản Word chính thức (982 KB)
-├── 2-ke-hoach-thuc-hien.md        # Kế hoạch thực hiện 7 tuần chuẩn bị (SSOT Markdown)
+├── 1_de_cuong_chi_tiet.docx       # Đề cương chi tiết bản Word UIT (sinh bởi generate_de_cuong_docx.py)
+├── 2-ke-hoach-thuc-hien.md        # Kế hoạch thực hiện 7 tuần (SSOT Markdown)
 ├── 2-ke-hoach-thuc-hien.xlsx      # Bảng kế hoạch thực hiện 7 tuần biểu mẫu Excel
-├── 3.1-bao-cao-tuan-1.md          # Báo cáo tiến độ Tuần 1 (Hoàn thành nghiệm thu)
-├── 3.2-bao-cao-tuan-2.md          # Báo cáo tiến độ Tuần 2 (Hoàn thành nghiệm thu)
-├── 3.3-bao-cao-tuan-3.md          # Báo cáo tiến độ Tuần 3 (Hoàn thành nghiệm thu)
-├── 3.4-bao-cao-tuan-4.md          # Báo cáo tiến độ Tuần 4 (Hoàn thành nghiệm thu)
-├── 3.5-bao-cao-tuan-5.md          # Báo cáo tiến độ Tuần 5 (Hoàn thành nghiệm thu)
-├── 3.6-bao-cao-tuan-6.md          # Báo cáo tiến độ Tuần 6 (Hoàn thành nghiệm thu)
-└── 4-bao-cao-do-an.md             # Bản nháp đầy đủ 5 chương báo cáo đồ án (PR #43)
+├── 3.1-bao-cao-tuan-1.md          # Báo cáo tiến độ Tuần 1 (kèm 3.1-bao-cao-tuan-1.docx)
+├── 3.2-bao-cao-tuan-2.md          # Báo cáo tiến độ Tuần 2 (kèm 3.2-bao-cao-tuan-2.docx)
+├── 3.3-bao-cao-tuan-3.md          # Báo cáo tiến độ Tuần 3 (kèm 3.3-bao-cao-tuan-3.docx)
+├── 3.4-bao-cao-tuan-4.md          # Báo cáo tiến độ Tuần 4 (kèm 3.4-bao-cao-tuan-4.docx)
+├── 3.5-bao-cao-tuan-5.md          # Báo cáo tiến độ Tuần 5 (kèm 3.5-bao-cao-tuan-5.docx)
+├── 3.6-bao-cao-tuan-6.md          # Báo cáo tiến độ Tuần 6 (kèm 3.6-bao-cao-tuan-6.docx)
+├── 4-bao-cao-do-an.md             # Báo cáo đồ án 5 chương toàn văn (SSOT cho PR #53 -> 59 trang Word)
+├── 4-bao-cao-meta.yaml            # Metadata bìa và cấu hình biên dịch Template-First (PR #53)
+└── 5-slide-bao-cao.md             # Đặc tả 18 slide bảo vệ (15 chính + 3 phụ lục Q&A, PR #52)
 ```
 
 > [!NOTE]
 > **Hiện Trạng Thực Thi (Execution Status):**  
-> Đã hoàn thành Đề cương chi tiết ([`1-de-cuong-chi-tiet.md`](./1-de-cuong-chi-tiet.md) & [`1_de_cuong_chi_tiet.docx`](./1_de_cuong_chi_tiet.docx)), Kế hoạch thực hiện ([`2-ke-hoach-thuc-hien.md`](./2-ke-hoach-thuc-hien.md) & [`2-ke-hoach-thuc-hien.xlsx`](./2-ke-hoach-thuc-hien.xlsx)), cùng 6 Báo cáo tiến độ tuần ([Tuần 1](./3.1-bao-cao-tuan-1.md), [Tuần 2](./3.2-bao-cao-tuan-2.md), [Tuần 3](./3.3-bao-cao-tuan-3.md), [Tuần 4](./3.4-bao-cao-tuan-4.md), [Tuần 5](./3.5-bao-cao-tuan-5.md), [Tuần 6](./3.6-bao-cao-tuan-6.md), kèm bản `.docx` tại `../weekly-reports/`). Bản nháp đầy đủ 5 chương của báo cáo đồ án ([`4-bao-cao-do-an.md`](./4-bao-cao-do-an.md)) đã hoàn thiện trong PR #43 với đầy đủ số liệu Phase 07, kiểm thử `nmap` thật qua Wi-Fi và đo xả pin (PR #46), sẵn sàng biên dịch sang `docs/CE340_Bao_cao_do_an.docx`. Bộ slide bảo vệ dự kiến xuất sang `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` từ mẫu [`5_mau_slide_bao_cao.pptx`](../templates/5_mau_slide_bao_cao.pptx) bằng `python-pptx`.
+> Đã hoàn thiện đồng bộ Đề cương chi tiết ([`1-de-cuong-chi-tiet.md`](./1-de-cuong-chi-tiet.md) & [`1_de_cuong_chi_tiet.docx`](./1_de_cuong_chi_tiet.docx)), Kế hoạch thực hiện ([`2-ke-hoach-thuc-hien.md`](./2-ke-hoach-thuc-hien.md) & [`2-ke-hoach-thuc-hien.xlsx`](./2-ke-hoach-thuc-hien.xlsx)), 6 Báo cáo tiến độ tuần ([Tuần 1](./3.1-bao-cao-tuan-1.md) đến [Tuần 6](./3.6-bao-cao-tuan-6.md), biên dịch kèm `.docx` và hình/bảng thực nghiệm tại `../weekly-reports/`; Báo cáo Tuần 7 hoàn thiện song song tại PR #54). Cuốn Báo cáo đồ án 5 chương ([`4-bao-cao-do-an.md`](./4-bao-cao-do-an.md)) được hoàn thiện sang `docs/CE340_Bao_cao_do_an.docx` (`59` trang đo bằng Word) trên PR #53, và bộ Slide thuyết trình `18` trang đã hoàn thiện tại `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` (PR #52).
 
 ---
 
-## 2. Ma Trận Ánh Xạ Biểu Mẫu & Phân Công Trách Nhiệm
+## 2. Ma Trận Ánh Xạ Biểu Mẫu, Script Biên Dịch & Phân Công
 
-Nhóm hoạt động theo cơ chế phối hợp chéo linh hoạt (50% - 50% Flexible Pairing):
+Nhóm hoạt động theo cơ chế phối hợp chéo linh hoạt (50% - 50% Flexible Cross-Functional Pairing):
 
-| STT | Biểu mẫu gốc (`docs/templates/`) | Tệp Markdown SSOT dự kiến | Phụ trách chính | Phối hợp / Review | Mục tiêu & Sản phẩm đầu ra |
-| :---: | :--- | :--- | :--- | :--- | :--- |
-| **1** | `1_mau_de_cuong_chi_tiet.docx` | **1-de-cuong-chi-tiet.md** | **Đặng Chí Thanh** | Bùi Thị Mỷ Cẩm | Đề cương chi tiết 7 mục chuẩn UIT: Scope đề tài, tối thiểu 4 tài liệu tham khảo IEEE, mục tiêu 2 cấp độ và sơ đồ kiến trúc. |
-| **2** | `2_ke_hoach_thuc_hien.xlsx` | **2-ke-hoach-thuc-hien.md** | **Đặng Chí Thanh** | Bùi Thị Mỷ Cẩm | Kế hoạch thực hiện 7 tuần, phân bổ công việc theo tuần và đồng bộ trạng thái nghiệm thu. |
-| **3** | `3_mau_bao_cao_tuan.docx` | **3-mau-bao-cao-tuan.md** | **Bùi Thị Mỷ Cẩm** | Đặng Chí Thanh | Báo cáo tiến độ tuần định kỳ nộp thứ Bảy hàng tuần lên Google Drive Nhóm 6, kèm log thực nghiệm. |
-| **4** | `4_mau_bao_cao_do_an.docx` | **4-bao-cao-do-an.md** | **Bùi Thị Mỷ Cẩm** (Lead) | Đặng Chí Thanh (Co-lead) | Cuốn báo cáo đồ án 5 chương chuẩn UIT (độ dài 30 - 70 trang), 100% Black typography, số liệu khớp Phase 07. |
-| **5** | `5_mau_slide_bao_cao.pptx` | **5-slide-bao-cao.md** | **Bùi Thị Mỷ Cẩm** (Lead) | Đặng Chí Thanh (Co-lead) | Kịch bản Slide 16:9 thuyết trình 10 phút bảo vệ, cấu trúc 5 phần cô đọng, công thức và hình vẽ minh họa. |
+| STT | Biểu mẫu gốc (`docs/templates/`) | Tệp Markdown SSOT & Script biên dịch | Phụ trách | Mục tiêu & Sản phẩm đầu ra |
+| :---: | :--- | :--- | :--- | :--- |
+| **1** | `1_mau_de_cuong_chi_tiet.docx` | `1-de-cuong-chi-tiet.md` + `scripts/generate_de_cuong_docx.py` | **Thanh** & **Cẩm** | Đề cương chi tiết 7 mục chuẩn UIT kèm sơ đồ khối tổng thể (`1_de_cuong_chi_tiet.docx`). |
+| **2** | `2_ke_hoach_thuc_hien.xlsx` | `2-ke-hoach-thuc-hien.md` (cập nhật đồng bộ Excel) | **Thanh** & **Cẩm** | Kế hoạch thực hiện 7 tuần và trạng thái nghiệm thu cập nhật đến `09/12/2026`. |
+| **3** | `3_mau_bao_cao_tuan.docx` | `3.1..3.7-bao-cao-tuan-*.md` + `scripts/generate_weekly_docx.py` | **Cẩm** & **Thanh** | Báo cáo tiến độ tuần nộp thứ Bảy hàng tuần lên Google Drive, kèm bảng số liệu và biểu đồ thực nghiệm (`docs/weekly-reports/*.docx`). |
+| **4** | `4_mau_bao_cao_do_an.docx` | `4-bao-cao-do-an.md` + `scripts/generate_report_docx.py` | **Cẩm** & **Thanh** | Cuốn báo cáo đồ án 5 chương chuẩn UIT (độ dài `30 - 70` trang, `docs/CE340_Bao_cao_do_an.docx`). |
+| **5** | `5_mau_slide_bao_cao.pptx` | `5-slide-bao-cao.md` + `scripts/generate_slides_pptx.py` | **Cẩm** & **Thanh** | Bộ `18` Slide 16:9 (`15` chính + `3` phụ lục Q&A), bài nói `10:21` và Video Demo 2K `2:01`. |
 
 ---
 
-## 3. Quy Ước Đặt Tên Đặc Biệt Cho Mục 3 (Báo Cáo Tuần)
+## 3. Quy Ước Đặt Tên Cho Mục 3 (Báo Cáo Tuần)
 
-Do kế hoạch đồ án môn học kéo dài **7 tuần** (kèm đợt nghiệm thu Tuần 8-9), tệp số 3 được quản lý linh hoạt như sau:
-* Khi bước vào Phase 02, tệp biểu mẫu **3-mau-bao-cao-tuan.md** sẽ được khởi tạo chứa cấu trúc báo cáo tuần theo quy định của ThS. Phan Đình Duy.
-* Khi thực hiện báo cáo từng tuần, thành viên phụ trách (bạn Cẩm) nhân bản tệp mẫu thành các tệp cụ thể theo quy ước số thứ tự:
-  - `3.1-bao-cao-tuan-1`: Báo cáo tiến độ Tuần 1
-  - `3.2-bao-cao-tuan-2`: Báo cáo tiến độ Tuần 2
-  - `3.3-bao-cao-tuan-3`: Báo cáo tiến độ Tuần 3
-  - ...
-  - `3.7-bao-cao-tuan-7`: Báo cáo tiến độ Tuần 7
-* Quy ước này vừa giữ nguyên cấu trúc phẳng trong thư mục `docs/academic/`, vừa giúp tra cứu tiến độ từng tuần mạch lạc và dễ dàng rà soát lịch sử Git commit.
+Do đồ án kéo dài **7 tuần** (kèm đợt nghiệm thu Tuần 8-9), báo cáo từng tuần dùng định dạng chung của [`3.1-bao-cao-tuan-1.md`](./3.1-bao-cao-tuan-1.md) trở đi (`## 1..4` kèm bảng thành viên, bảng tổng hợp và hình minh họa) và được biên dịch hàng loạt qua `python3 scripts/generate_weekly_docx.py <tuần>`:
+- Tuần 1 đến Tuần 6 (`3.1-bao-cao-tuan-1.md` .. `3.6-bao-cao-tuan-6.md`): Đã hoàn tất và biên dịch kèm hình/bảng thực nghiệm.
+- Tuần 7: Hoàn thiện song song trên nhánh PR #54, sau đó rebase lên `main` mới để dùng chung tính năng chèn ảnh và bảng của `weekly_docx_lib.py`.
 
 ---
 
@@ -63,43 +59,36 @@ Do kế hoạch đồ án môn học kéo dài **7 tuần** (kèm đợt nghiệ
 Mọi tệp tài liệu trong thư mục này bắt buộc tuân thủ:
 1. **Quy chuẩn văn phong UIT (Anti-AI Hallmarks):**
    - Tuyệt đối không dùng dấu gạch ngang dài em-dash, chỉ sử dụng dấu gạch nối chuẩn (`-`) hoặc dấu hai chấm (`:`).
-   - Tuyệt đối không dùng ký pháp LaTeX thô, sử dụng ký tự Unicode toán học chuẩn (`≤`, `≥`, `≠`, `≈`, `×`, `→`) hoặc khối inline code `f(x)`.
+   - Tuyệt đối không dùng ký pháp LaTeX thô (`$`), sử dụng ký tự Unicode toán học chuẩn (`≤`, `≥`, `≠`, `≈`, `×`, `→`) hoặc khối inline code `f(x)`.
 2. **Quy tắc trích dẫn chuẩn khoa học (Literature Review):**
-   - Tối thiểu 4 tài liệu tham khảo: trong đó có ít nhất 2 bài báo quốc tế IEEE/ACM công bố trong 3-5 năm gần đây và 2 công trình nghiên cứu/đồ án trong nước.
+   - Tối thiểu 4 tài liệu tham khảo (Đề cương giữ 6 công trình IEEE/MDPI nền tảng; Báo cáo tổng kết đồ án mở rộng đầy đủ 15 nguồn IEEE kèm trường `CITATION` gốc trong XML Word).
    - Trích dẫn dạng `[1]`, `[2]` trong nội dung văn bản.
 3. **Quy trình Review Pull Request:**
-   - Mọi chỉnh sửa nội dung tài liệu bắt buộc tạo nhánh tính năng và mở Pull Request chuẩn mực để thành viên còn lại review chéo, xác minh tính nhất quán số liệu kỹ thuật trước khi merge vào `main`.
+   - Mọi chỉnh sửa nội dung tài liệu bắt buộc tạo nhánh tính năng và mở Pull Request để thành viên còn lại review chéo, kiểm tra `doc_scout.py` và `verify_final.py` (`7/7` tầng) trước khi merge vào `main`.
 
 ---
 
-## 5. Quy Chuẩn Học Thuật & Kỹ Thuật Định Dạng Office (Academic Standards & Office Formatting)
-
-Quy chuẩn định dạng tài liệu và cấu trúc SSOT tại thư mục này được xây dựng dựa trên sự đối chiếu trực tiếp từ các quy định thể thức văn bản học thuật và tiêu chuẩn kỹ thuật số:
+## 5. Quy Chuẩn Học Thuật & Kỹ Thuật Định Dạng Office
 
 ### 5.1. Căn Cứ Thể Thức & Quy Định Đồ Án
 
-1. **Nghị định 30/2020/NĐ-CP của Chính phủ & Quy định Trình bày Đồ án UIT:**
-   - **Hình học trang & Căn lề:** Khổ giấy A4 tiêu chuẩn, lề Trái 3.0cm (gáy sách binding margin để đóng bìa dập ghim theo Nghị định 30/2020/NĐ-CP), lề Trên 2.0cm, lề Dưới 2.0cm, lề Phải 2.0cm.
-   - **Thứ bậc Typography:** Font chữ Times New Roman, thân bài 13pt, dãn dòng 1.3, thụt đầu dòng đoạn văn 0.35 inch (1.27cm), căn đều hai bên (Justified), 100% màu chữ Đen Pitch Black (`#000000`) nhằm đảm bảo tính trang trọng khi in ấn.
-   - **Cấu trúc bìa & Mục lục:** Trang bìa viền khung đơn Navy `#0C2340`, bảng mục lục tự động Native Word TOC `{ TOC \o "1-2" \h \z \u }` có dot-leader, chú thích cuối trang đặt trong cấu trúc OpenXML chuẩn (`word/footnotes.xml`).
-2. **Quy chuẩn kỹ thuật cấu trúc OpenXML (ECMA-376 / ISO/IEC 29500):**
-   - **Bảo toàn Run & Layout biểu mẫu:** Giữ nguyên vẹn cấu trúc file mẫu Word, định dạng style, trường bảng và nội dung hướng dẫn có sẵn trong `docs/templates/1_mau_de_cuong_chi_tiet.docx`, `3_mau_bao_cao_tuan.docx`, `4_mau_bao_cao_do_an.docx`, chỉ cập nhật nội dung thực tế vào đúng vị trí.
-   - **Bảo vệ bảng biểu chống vỡ trang (Anti-Split Row Protection):** Bắt buộc nhúng thuộc tính `<w:cantSplit/>` vào mọi dòng bảng (`<w:trPr>`) để ngăn tình trạng ô bảng bị bẻ đôi sang trang kế tiếp; nhúng `<w:tblHeader/>` tại dòng đầu để tự động lặp lại tiêu đề khi bảng dài.
-   - **Bảo toàn công thức bảng tính:** Giữ nguyên các ô công thức tính toán, tỷ lệ phần trăm và cấu trúc sheet của `docs/templates/2_ke_hoach_thuc_hien.xlsx`.
-3. **Quy chuẩn Slide thuyết trình & Hồ sơ nghiệm thu:**
-   - Slide báo cáo chuẩn tỷ lệ 16:9 widescreen, cấu trúc 13 slide cô đọng cho 10 phút thuyết trình bảo vệ đề tài.
-   - Kiểm toán tính toàn vẹn 5 thành phần gói nộp bài chuẩn UIT (`docs/`, `release/`, `code/`, `demo/`, `SUBMIT.md`) và tuyệt đối không sinh file giả mạo/dummy.
-4. **Quy định chuyển đổi định dạng PDF:**
-   - Việc xuất hoặc chuyển đổi sang file PDF là công việc và trách nhiệm độc quyền của sinh viên thực hiện trực tiếp trên ứng dụng Microsoft Word nhằm kiểm tra bố cục ngắt trang trước khi nộp. Không sử dụng các công cụ tự động chuyển đổi PDF không kiểm soát để tránh rủi ro vỡ layout OpenXML.
+1. **Hình học trang & Typography (Nghị định 30/2020/NĐ-CP & Biểu mẫu UIT):**
+   - **Báo cáo đồ án (`4_mau_bao_cao_do_an.docx`):** Khổ giấy A4, bảo toàn 10 sections theo biểu mẫu Buổi 7, lề chuẩn `Left 3.5cm, Right 2.0cm, Top 3.0cm, Bottom 3.5cm`, viền bìa `thinThickSmallGap`, phông `Times New Roman`, thân bài `Normal` căn đều hai bên (`Justified`), 100% màu chữ Đen (`#000000`).
+   - **Đề cương (`1_mau_de_cuong_chi_tiet.docx`) & Báo cáo tuần (`3_mau_bao_cao_tuan.docx`):** Bảo toàn bảng đầu trang, khung chữ ký, lề và kiểu chữ `Times New Roman` từ biểu mẫu của ThS. Phan Đình Duy.
+   - **Chống vỡ trang bảng (`OpenXML`):** Nhúng `<w:cantSplit/>` cho từng dòng bảng dữ liệu và `<w:tblHeader/>` cho dòng tiêu đề bảng.
+2. **Quy chuẩn Slide thuyết trình & Hồ sơ nghiệm thu:**
+   - Slide báo cáo tỷ lệ 16:9 widescreen, cấu trúc **18 slide** (`15` slide trình bày trong `~10` phút + `3` slide phụ lục Q&A), Video Demo 2K `2:01`.
+   - Kiểm toán toàn vẹn gói nộp `submit/25730067_25730013.zip` qua `verify_final.py` và `build_submit_package.py`.
+3. **Quy định xuất tệp PDF:**
+   - Việc chuyển đổi sang định dạng PDF là nhiệm vụ độc quyền của sinh viên trên Microsoft Word sau khi kiểm tra ngắt trang thực tế; các script biên dịch chỉ xuất `.docx` / `.xlsx` / `.pptx`.
 
-### 5.2. Ma Trận Hướng Dẫn Kỹ Thuật Định Dạng Khi Xuất Bản Sang Office (.docx / .pptx)
+### 5.2. Ma Trận Hướng Dẫn Kỹ Thuật Khi Xuất Bản Sang Office
 
-| Thành phần văn bản | Cú pháp Markdown nguồn | Quy chuẩn khi render sang Office (.docx / .pptx) | Căn cứ quy chuẩn |
+| Thành phần văn bản | Cú pháp Markdown nguồn | Quy chuẩn khi render sang Office (`.docx` / `.pptx`) | Căn cứ quy chuẩn |
 | :--- | :--- | :--- | :--- |
-| **Đoạn văn thân bài** | Đoạn văn thuần, xuống dòng kép | Times New Roman 13pt, dãn dòng 1.3, thụt đầu dòng 0.35 inch, canh đều Justified, màu `#000000`. | Nghị định 30/2020/NĐ-CP & Quy định UIT |
-| **Bảng biểu kỹ thuật** | Bảng Markdown GFM tiêu chuẩn | Header Deep Navy `#1F3864` chữ trắng, thân bảng xen kẽ `#FFFFFF` và `#F4F8FC`, cột số liệu căn phải, nhúng `<w:cantSplit/>`. | Chuẩn OpenXML ECMA-376 |
-| **Công thức & Chỉ số** | Ký tự Unicode (`≤`, `≥`, `≠`, `≈`, `×`, `→`) hoặc inline code | Giữ nguyên ký tự Unicode hoặc chuyển thành đối tượng công thức bản địa OMML. Tuyệt đối không dùng ký pháp raw LaTeX dollar (`$`). | Quy định văn phong UIT |
-| **Trích dẫn tài liệu** | Ký hiệu số trong ngoặc vuông `[1]`, `[2]` | Nhúng vào trường trích dẫn Word hoặc danh mục tài liệu tham khảo chuẩn IEEE ở cuối tài liệu. | Chuẩn IEEE & Bài giảng Buổi 3 |
-| **Báo cáo tuần** | Tệp **3.X-bao-cao-tuan-X.md** | Đổ dữ liệu vào biểu mẫu `docs/templates/3_mau_bao_cao_tuan.docx`, giữ nguyên cấu trúc bảng công việc của thầy. | Biểu mẫu ThS. Phan Đình Duy |
-| **Kế hoạch 7 tuần** | Tệp **2-ke-hoach-thuc-hien.md** | Đổ dữ liệu vào file Excel `docs/templates/2_ke_hoach_thuc_hien.xlsx`, bảo toàn các cột công thức và đánh giá. | Biểu mẫu ThS. Phan Đình Duy |
-
+| **Đoạn văn thân bài** | Đoạn văn thuần, xuống dòng kép | Times New Roman, canh đều Justified (báo cáo đồ án) hoặc chuẩn biểu mẫu, màu `#000000`. | Nghị định 30/2020/NĐ-CP & Quy định UIT |
+| **Bảng biểu kỹ thuật** | Bảng Markdown GFM (`---:` cho số liệu) | Header xám/xanh đậm chữ đậm, tự co giãn độ rộng cột theo nội dung, nhúng `<w:cantSplit/>`. | Chuẩn OpenXML ECMA-376 |
+| **Hình ảnh minh họa** | Cú pháp ảnh Markdown hoặc thẻ `[[Hình ...]]` | Tự co giãn tỷ lệ vừa khổ giấy, căn giữa, kèm chú thích in nghiêng gắn `keep_with_next`. | `weekly_docx_lib.py` & `report_docx_blocks.py` |
+| **Công thức & Chỉ số** | Ký tự Unicode (`≤`, `≥`, `≠`, `×`, `→`) hoặc inline code | Giữ nguyên ký tự Unicode; tuyệt đối không dùng ký pháp raw LaTeX dollar (`$`). | Quy định văn phong UIT |
+| **Báo cáo tuần & Đề cương** | Tệp Markdown đề cương / báo cáo tuần | Đổ vào `1_mau_de_cuong_chi_tiet.docx` / `3_mau_bao_cao_tuan.docx`, chạy verify 100% nội dung. | Biểu mẫu ThS. Phan Đình Duy |
+| **Kế hoạch 7 tuần** | `2-ke-hoach-thuc-hien.md` | Đồng bộ nội dung và tỷ lệ phần trăm vào `2-ke-hoach-thuc-hien.xlsx`. | Biểu mẫu ThS. Phan Đình Duy |
