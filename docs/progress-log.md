@@ -12,6 +12,25 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 10/12/2026: PR #54 - Add Week 7 Progress Report
+* **Mã PR & Issue:** PR #54 (nhánh `docs/cam-weekly-report-week-07`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Hệ thống Báo cáo Tiến độ Tuần Định kỳ (Phase 02 `edgeguard-nids-academic-reporting-and-drive-sync` - Tuần 7)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Hoàn thiện Báo cáo Tiến độ Tuần 7 (02/12/2026 - 08/12/2026) dưới dạng Markdown SSOT (`docs/academic/3.7-bao-cao-tuan-7.md`) và bản Word (`docs/weekly-reports/3.7-bao-cao-tuan-7.docx`) sinh bằng `scripts/generate_weekly_docx.py`.
+  - Tổng hợp kết quả tuần 7: kiểm thử `nmap` thật qua Wi-Fi (137 luồng, 24/24 cổng, 10 cảnh báo) và chặn IP bằng tường lửa thật (PR #44, #47), đo xả pin (PR #46), bản nháp báo cáo đồ án Markdown (PR #43, #45), slide và video demo (PR #48, #50, #51), kiểm định trên Windows (PR #49).
+  - Các mốc sau kỳ báo cáo (PR #52 hợp nhất ngày 09/12, PR #53 mở ngày 09/12) được ghi rõ là sau kỳ.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 (tự rà soát số liệu trước khi mở PR): đối chiếu số liệu với `reports/real_nmap_test_macos.json` và `reports/phase07_battery_drain.json`; phần việc review ghi theo góp ý thực tế trên các PR #39, #41, #43, #50.
+  - Vòng 2 (cập nhật mốc sau kỳ): bổ sung ý về PR #53 ở mục 3.4 vì script Word đã có PR sau kỳ báo cáo; PR #52 ghi rõ hợp nhất ngày 09/12, sau kỳ.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Báo cáo tuần 7: `docs/academic/3.7-bao-cao-tuan-7.md`, `docs/weekly-reports/3.7-bao-cao-tuan-7.docx`.
+  - Đồng bộ `docs/academic/README.md`, `docs/progress-log.md`, `plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-02-weekly-progress-reports.md`, `plans/edgeguard-nids-academic-reporting-and-drive-sync/plan.md`, `README.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `python scripts/generate_weekly_docx.py 7`: `.docx` khớp `.md`; Word đếm 5 trang.
+  - `scripts/doc_scout.py`: PASSED.
+
 ### 🟢 Ngày 09/12/2026: PR #52 - Refine All 18 Defense Slides With Slidesgo Emerald Frames, Single-Card Shadows, and Checkpoints
 * **Mã PR & Issue:** PR #52 (nhánh `feat/slide-overhaul-slidesgo-emerald`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phase 10, đại tu toàn bộ bộ slide và kịch bản thuyết trình chuẩn bị bảo vệ ngày 09/12/2026
