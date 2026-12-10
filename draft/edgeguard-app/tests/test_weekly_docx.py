@@ -9,6 +9,7 @@ SCRIPTS_DIR = ROOT / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
+from generate_de_cuong_docx import build as build_de_cuong, verify as verify_de_cuong  # noqa: E402
 from generate_weekly_docx import build  # noqa: E402
 from weekly_docx_lib import verify  # noqa: E402
 
@@ -72,3 +73,15 @@ def test_existing_weekly_reports_compile_with_media(tmp_path):
         out_path = tmp_path / f"3.{week}.docx"
         md_lines = build(tpl, md_path, out_path)
         assert verify(out_path, md_lines) == []
+
+
+def test_de_cuong_docx_compiles_with_diagram_and_plan_table(tmp_path):
+    tpl = ROOT / "docs/templates/1_mau_de_cuong_chi_tiet.docx"
+    md_path = ROOT / "docs/academic/1-de-cuong-chi-tiet.md"
+    out_path = tmp_path / "de_cuong.docx"
+    imgs = build_de_cuong(tpl, md_path, out_path)
+    missing = verify_de_cuong(out_path, md_path.read_text(encoding="utf-8").splitlines(), imgs)
+    assert missing == []
+    doc = Document(str(out_path))
+    assert len(doc.inline_shapes) == 1
+    assert len(doc.tables) == 2
