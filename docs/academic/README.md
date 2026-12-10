@@ -21,6 +21,7 @@ docs/academic/
 ├── 3.4-bao-cao-tuan-4.md          # Báo cáo tiến độ Tuần 4 (kèm 3.4-bao-cao-tuan-4.docx)
 ├── 3.5-bao-cao-tuan-5.md          # Báo cáo tiến độ Tuần 5 (kèm 3.5-bao-cao-tuan-5.docx)
 ├── 3.6-bao-cao-tuan-6.md          # Báo cáo tiến độ Tuần 6 (kèm 3.6-bao-cao-tuan-6.docx)
+├── 3.7-bao-cao-tuan-7.md          # Báo cáo tiến độ Tuần 7 (PR #54, kèm hình/bảng & 3.7-bao-cao-tuan-7.docx tại PR #55)
 ├── 4-bao-cao-do-an.md             # Báo cáo đồ án 5 chương toàn văn (SSOT cho PR #53 -> 59 trang Word)
 ├── 4-bao-cao-meta.yaml            # Metadata bìa và cấu hình biên dịch Template-First (PR #53)
 └── 5-slide-bao-cao.md             # Đặc tả 18 slide bảo vệ (15 chính + 3 phụ lục Q&A, PR #52)
@@ -28,7 +29,7 @@ docs/academic/
 
 > [!NOTE]
 > **Hiện Trạng Thực Thi (Execution Status):**  
-> Đã hoàn thiện đồng bộ Đề cương chi tiết ([`1-de-cuong-chi-tiet.md`](./1-de-cuong-chi-tiet.md) & [`1_de_cuong_chi_tiet.docx`](./1_de_cuong_chi_tiet.docx)), Kế hoạch thực hiện ([`2-ke-hoach-thuc-hien.md`](./2-ke-hoach-thuc-hien.md) & [`2-ke-hoach-thuc-hien.xlsx`](./2-ke-hoach-thuc-hien.xlsx)), 6 Báo cáo tiến độ tuần ([Tuần 1](./3.1-bao-cao-tuan-1.md) đến [Tuần 6](./3.6-bao-cao-tuan-6.md), biên dịch kèm `.docx` và hình/bảng thực nghiệm tại `../weekly-reports/`; Báo cáo Tuần 7 hoàn thiện song song tại PR #54). Cuốn Báo cáo đồ án 5 chương ([`4-bao-cao-do-an.md`](./4-bao-cao-do-an.md)) được hoàn thiện sang `docs/CE340_Bao_cao_do_an.docx` (`59` trang đo bằng Word) trên PR #53, và bộ Slide thuyết trình `18` trang đã hoàn thiện tại `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` (PR #52).
+> Đã hoàn thiện đồng bộ Đề cương chi tiết ([`1-de-cuong-chi-tiet.md`](./1-de-cuong-chi-tiet.md) & [`1_de_cuong_chi_tiet.docx`](./1_de_cuong_chi_tiet.docx)), Kế hoạch thực hiện ([`2-ke-hoach-thuc-hien.md`](./2-ke-hoach-thuc-hien.md) & [`2-ke-hoach-thuc-hien.xlsx`](./2-ke-hoach-thuc-hien.xlsx)), cùng trọn bộ 7 Báo cáo tiến độ tuần ([Tuần 1](./3.1-bao-cao-tuan-1.md), [Tuần 2](./3.2-bao-cao-tuan-2.md), [Tuần 3](./3.3-bao-cao-tuan-3.md), [Tuần 4](./3.4-bao-cao-tuan-4.md), [Tuần 5](./3.5-bao-cao-tuan-5.md), [Tuần 6](./3.6-bao-cao-tuan-6.md), [Tuần 7](./3.7-bao-cao-tuan-7.md), biên dịch kèm `.docx` và hình/bảng thực nghiệm tại `../weekly-reports/`). Cuốn Báo cáo đồ án 5 chương ([`4-bao-cao-do-an.md`](./4-bao-cao-do-an.md)) đang được hoàn thiện sang `docs/CE340_Bao_cao_do_an.docx` (`59` trang đo bằng Word) trên PR #53, và bộ Slide thuyết trình `18` trang đã hoàn thiện tại `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` (PR #52).
 
 ---
 

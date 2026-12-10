@@ -68,7 +68,7 @@ def test_weekly_docx_embeds_images_paragraphs_and_tables(tmp_path):
 
 def test_existing_weekly_reports_compile_with_media(tmp_path):
     tpl = ROOT / "docs/templates/3_mau_bao_cao_tuan.docx"
-    for week in range(1, 7):
+    for week in range(1, 8):
         md_path = ROOT / f"docs/academic/3.{week}-bao-cao-tuan-{week}.md"
         out_path = tmp_path / f"3.{week}.docx"
         md_lines = build(tpl, md_path, out_path)

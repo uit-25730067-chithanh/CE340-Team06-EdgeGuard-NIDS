@@ -18,19 +18,37 @@
 * **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
 * **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
 * **Khởi đầu & Động lực (Initial Scope):**
-  - Kiểm toán toàn bộ báo cáo tuần `3.1` - `3.7` sau khi review PR #54 cho thấy `scripts/generate_weekly_docx.py` chưa hỗ trợ chèn ảnh/đoạn văn thường nên `7/7` báo cáo tuần chưa có hình ảnh minh họa, hạn nộp tuần 4 - 7 trong `phase-02-weekly-progress-reports.md` bị lệch sang Chủ nhật, và `docs/academic/2-ke-hoach-thuc-hien.md`/`.xlsx` vẫn đóng băng tại `11/11/2026`.
-  - Xử lý lỗi flaky cold-start ở `test_gui_exits_cleanly_on_sigint` khi chạy nối tiếp cuối bộ `verify_final.py`.
+  - Kiểm toán toàn bộ báo cáo tuần `3.1` - `3.7` cho thấy `scripts/generate_weekly_docx.py` chưa hỗ trợ chèn ảnh/đoạn văn thường, cột bảng bị co đều bằng `w:tblGrid`, hạn nộp tuần 4 - 7 trong `phase-02-weekly-progress-reports.md` lệch sang Chủ nhật, và `docs/academic/2-ke-hoach-thuc-hien.md`/`.xlsx` vẫn đóng băng tại `11/11/2026`.
+  - Xử lý lỗi flaky cold-start ở `test_gui_exits_cleanly_on_sigint` khi chạy nối tiếp cuối bộ `verify_final.py`, đồng thời kéo PR #54 vừa hợp nhất vào nhánh PR #55 để nâng cấp luôn Tuần 7 theo cùng chuẩn định dạng Word/ảnh/bảng.
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
-  - Mở rộng `scripts/weekly_docx_lib.py` và `scripts/generate_weekly_docx.py` hỗ trợ chèn ảnh Markdown (`[[Hình ... | đường_dẫn]]` và cú pháp ảnh chuẩn), đoạn văn thường, căn phải cột số, kiểm tra khớp `inline_shapes` và thêm `tests/test_weekly_docx.py` (`3 passed`).
-  - Đồng bộ hạn nộp thứ Bảy (`14/11`, `21/11`, `28/11`, `05/12`), cập nhật tiến độ `2-ke-hoach-thuc-hien.md`/`.xlsx` đến `09/12/2026`, bổ sung bảng Ablation và biểu đồ tương ứng vào Tuần `3.3` - `3.6`, chuẩn hóa Tuần `3.1` - `3.2`, đăng ký `SIGINT`/`SIGTERM` sớm trong `draft/edgeguard-app/main.py` và rà soát đồng nhất toàn bộ `docs/academic/` (tạo `scripts/generate_de_cuong_docx.py`, đồng bộ `1-de-cuong-chi-tiet.md`/`.docx`, `topic-proposal.md`, `docs/academic/README.md`).
+  - Mở rộng `scripts/weekly_docx_lib.py` và `scripts/generate_weekly_docx.py` hỗ trợ chèn ảnh Markdown (`[[Hình ... | đường_dẫn]]` và cú pháp ảnh chuẩn), đoạn văn thường, căn phải cột số, khóa độ rộng cột cố định qua `w:tblLayout="fixed"` + `w:tblGrid` + `w:tcW`, tăng khoảng đệm ô, giãn dòng, tô nền xen kẽ và kiểm tra khớp `inline_shapes`; bổ sung `tests/test_weekly_docx.py` (`3 passed`, kiểm định Tuần 1 - 7 và Đề cương).
+  - Đồng bộ hạn nộp thứ Bảy (`14/11`, `21/11`, `28/11`, `05/12`), cập nhật tiến độ `2-ke-hoach-thuc-hien.md`/`.xlsx`, bổ sung bảng và ảnh/biểu đồ thực nghiệm vào Tuần `3.3` - `3.7`, chuẩn hóa Tuần `3.1` - `3.2`, đăng ký `SIGINT`/`SIGTERM` sớm trong `draft/edgeguard-app/main.py` và xây dựng `scripts/generate_de_cuong_docx.py` đồng bộ `1-de-cuong-chi-tiet.md`/`.docx` (giữ nguyên 3 chữ ký gốc và căn giữa khối sơ đồ 5 tầng).
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
   - `scripts/weekly_docx_lib.py`, `scripts/generate_weekly_docx.py`, `scripts/generate_de_cuong_docx.py`, `draft/edgeguard-app/tests/test_weekly_docx.py`.
   - `draft/edgeguard-app/main.py`, `draft/edgeguard-app/tests/test_gui_app.py`.
-  - `docs/academic/README.md`, `docs/academic/1-de-cuong-chi-tiet.md`, `docs/academic/1_de_cuong_chi_tiet.docx`, `docs/academic/2-ke-hoach-thuc-hien.md`, `docs/academic/2-ke-hoach-thuc-hien.xlsx`, `docs/academic/3.1..3.6-bao-cao-tuan-*.md`, `docs/weekly-reports/3.1..3.6-bao-cao-tuan-*.docx`, `docs/topic-proposal.md`, `docs/academic/5-slide-bao-cao.md`, và `plans/`.
+  - `docs/academic/README.md`, `docs/academic/1-de-cuong-chi-tiet.md`, `docs/academic/1_de_cuong_chi_tiet.docx`, `docs/academic/2-ke-hoach-thuc-hien.md`, `docs/academic/2-ke-hoach-thuc-hien.xlsx`, `docs/academic/3.1..3.7-bao-cao-tuan-*.md`, `docs/weekly-reports/3.1..3.7-bao-cao-tuan-*.docx`, `docs/topic-proposal.md`, `docs/academic/5-slide-bao-cao.md`, và `plans/`.
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
-  - `python3 scripts/generate_de_cuong_docx.py` (`968,4 KB`, bảo toàn 3 chữ ký gốc) và `python3 scripts/generate_weekly_docx.py 1` đến `6`: `[OK]`, khớp `.md`.
-  - `python3 scripts/doc_scout.py`: `DOC SCOUT QUALITY GATE: PASSED` (`72` tệp, `0` cảnh báo).
-  - `QT_QPA_PLATFORM=offscreen python3 verify_final.py`: đạt `7/7` tầng `PASSED` (`273 passed, 2 skipped, 1 xfailed` trong `39.18s`; `222/222` liên kết hợp lệ; gói ZIP `3,18 MB, 85` tệp).
+  - `python3 scripts/generate_de_cuong_docx.py` (`968,8 KB`, bảo toàn 3 chữ ký gốc) và `python3 scripts/generate_weekly_docx.py 1` đến `7`: `[OK]`, khớp `.md`.
+  - `pytest -q draft/edgeguard-app/tests/test_weekly_docx.py`: `3 passed`; `scripts/doc_scout.py` & `scripts/verify_progress_log.py`: `PASSED`.
+
+### 🟢 Ngày 10/12/2026: PR #54 - Add Week 7 Progress Report
+* **Mã PR & Issue:** PR #54 (nhánh `docs/cam-weekly-report-week-07`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Hệ thống Báo cáo Tiến độ Tuần Định kỳ (Phase 02 `edgeguard-nids-academic-reporting-and-drive-sync` - Tuần 7)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Hoàn thiện Báo cáo Tiến độ Tuần 7 (02/12/2026 - 08/12/2026) dưới dạng Markdown SSOT (`docs/academic/3.7-bao-cao-tuan-7.md`) và bản Word (`docs/weekly-reports/3.7-bao-cao-tuan-7.docx`) sinh bằng `scripts/generate_weekly_docx.py`.
+  - Tổng hợp kết quả tuần 7: kiểm thử `nmap` thật qua Wi-Fi (137 luồng, 24/24 cổng, 10 cảnh báo) và chặn IP bằng tường lửa thật (PR #44, #47), đo xả pin (PR #46), bản nháp báo cáo đồ án Markdown (PR #43, #45), slide và video demo (PR #48, #50, #51), kiểm định trên Windows (PR #49).
+  - Các mốc sau kỳ báo cáo (PR #52 hợp nhất ngày 09/12, PR #53 mở ngày 09/12) được ghi rõ là sau kỳ.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 (tự rà soát số liệu trước khi mở PR): đối chiếu số liệu với `reports/real_nmap_test_macos.json` và `reports/phase07_battery_drain.json`; phần việc review ghi theo góp ý thực tế trên các PR #39, #41, #43, #50.
+  - Vòng 2 (cập nhật mốc sau kỳ): bổ sung ý về PR #53 ở mục 3.4 vì script Word đã có PR sau kỳ báo cáo; PR #52 ghi rõ hợp nhất ngày 09/12, sau kỳ.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Báo cáo tuần 7: `docs/academic/3.7-bao-cao-tuan-7.md`, `docs/weekly-reports/3.7-bao-cao-tuan-7.docx`.
+  - Đồng bộ `docs/academic/README.md`, `docs/progress-log.md`, `plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-02-weekly-progress-reports.md`, `plans/edgeguard-nids-academic-reporting-and-drive-sync/plan.md`, `README.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `python scripts/generate_weekly_docx.py 7`: `.docx` khớp `.md`; Word đếm 5 trang.
+  - `scripts/doc_scout.py`: PASSED.
 
 ### 🟢 Ngày 09/12/2026: PR #52 - Refine All 18 Defense Slides With Slidesgo Emerald Frames, Single-Card Shadows, and Checkpoints
 * **Mã PR & Issue:** PR #52 (nhánh `feat/slide-overhaul-slidesgo-emerald`), không có Issue liên kết
