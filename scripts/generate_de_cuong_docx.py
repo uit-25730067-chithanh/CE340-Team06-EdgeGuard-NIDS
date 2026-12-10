@@ -56,7 +56,7 @@ def _add_p(container, text: str, size: float = BASE_PT, bold: bool = False,
             rpr = OxmlElement("w:rPr")
             rf = OxmlElement("w:rFonts")
             for k in ("ascii", "hAnsi", "cs", "eastAsia"):
-                rf.set(qn(f"w:{k}"), "Consolas")
+                rf.set(qn(f"w:{k}"), "Courier New")
             rpr.append(rf)
             for tag in ("w:sz", "w:szCs"):
                 sz = OxmlElement(tag)
@@ -122,11 +122,16 @@ def _render_md_blocks(cell, md_lines: list[str], insert_before=None) -> None:
                     i += 1
                 else:
                     break
-            _add_p(cell, " ".join(parts), size=BASE_PT, sa_pt=4.0,
-                   left_cm=0.35 * indent, insert_before=insert_before)
+            joined = " ".join(parts)
+            p = _add_p(cell, joined, size=BASE_PT, sa_pt=4.0,
+                       left_cm=0.35 * indent, insert_before=insert_before)
+            if re.fullmatch(r"-\s+\*\*[^*]+:\*\*", joined.strip()):
+                p.paragraph_format.keep_with_next = True
             i += 1
             continue
-        _add_p(cell, s, size=BASE_PT, sa_pt=4.5, insert_before=insert_before)
+        p = _add_p(cell, s, size=BASE_PT, sa_pt=4.5, insert_before=insert_before)
+        if s.endswith(":") or re.fullmatch(r"\*\*[^*]+:\*\*", s):
+            p.paragraph_format.keep_with_next = True
         i += 1
 
 
@@ -239,7 +244,8 @@ def build(base_docx: Path, md_path: Path, out_path: Path) -> None:
     c6 = t1.rows[6].cells[0]
     nt = c6.tables[0]
     _clear_cell_paragraphs(c6)
-    _add_p(c6, "**Kế hoạch thực hiện:**", size=BASE_PT, sb_pt=2.0, sa_pt=2.0, insert_before=nt)
+    p_kh = _add_p(c6, "**Kế hoạch thực hiện:**", size=BASE_PT, sb_pt=2.0, sa_pt=2.0, insert_before=nt)
+    p_kh.paragraph_format.keep_with_next = True
     _render_md_blocks(c6, [l for l in sec71 if not l.strip().startswith("|")], insert_before=nt)
     _fill_schedule_table(nt, sec71)
     _render_md_blocks(c6, sec72)

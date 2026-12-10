@@ -102,15 +102,18 @@ def table_col_widths(rows: list[list[str]], total_cm: float) -> list[float]:
         return [total_cm]
     if ncols == 2:
         return [total_cm * 0.46, total_cm * 0.54]
-    if ncols == 3:
-        return [total_cm * 0.42, total_cm * 0.40, total_cm * 0.18]
     strip = lambda s: re.sub(r"\*\*|`|(?<!\*)\*(?!\*)", "", s).strip()
-    weights = [
-        min(42, max(10, max(len(strip(r[ci])) for r in rows if ci < len(r))))
-        for ci in range(ncols)
-    ]
+    weights = []
+    for ci in range(ncols):
+        hdr = strip(rows[0][ci]) if ci < len(rows[0]) else ""
+        data = [strip(r[ci]) for r in rows[1:] if ci < len(r)]
+        data_max = max((len(c) for c in data), default=1)
+        all_cells = [hdr] + data
+        max_tok = max((len(t) for c in all_cells for t in c.split()), default=1)
+        weights.append(min(40, max(9, data_max, min(22, round(len(hdr) * 0.55)))) + max(0, max_tok - 10) * 1.5)
     total_w = sum(weights) or ncols
-    widths = [max(2.0, total_cm * (w / total_w)) for w in weights]
+    min_w = 2.4 if ncols <= 5 else 1.85
+    widths = [max(min_w, total_cm * (w / total_w)) for w in weights]
     scale = total_cm / sum(widths)
     return [w * scale for w in widths]
 

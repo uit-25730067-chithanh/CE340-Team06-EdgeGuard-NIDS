@@ -186,12 +186,32 @@ def build(template, md_path, out_path):
             tbl = doc.add_table(rows=len(rows), cols=len(rows[0]), style="Table Grid")
             tbl.alignment, tbl.autofit = WD_TABLE_ALIGNMENT.CENTER, False
             set_table_cell_margins(tbl, top=75, bottom=75, left=100, right=100)
+            total_dxa = int(round(TEXT_CM * 567))
+            col_dxa = [int(round(w * 567)) for w in col_widths]
+            widest = max(range(len(col_dxa)), key=col_dxa.__getitem__)
+            col_dxa[widest] += total_dxa - sum(col_dxa)
+            tbl_pr = tbl._tbl.tblPr
+            for tag, attrs in (("w:tblW", {"w:w": str(total_dxa), "w:type": "dxa"}),
+                               ("w:tblLayout", {"w:type": "fixed"})):
+                el = tbl_pr.find(qn(tag))
+                if el is None:
+                    el = OxmlElement(tag)
+                    tbl_pr.append(el)
+                for k, v in attrs.items():
+                    el.set(qn(k), v)
+            for col_el, w_dxa in zip(tbl._tbl.tblGrid.findall(qn("w:gridCol")), col_dxa):
+                col_el.set(qn("w:w"), str(w_dxa))
             for ri, row in enumerate(rows):
                 row_flags(tbl.rows[ri], ri == 0)
                 bg = "E2E8F0" if ri == 0 else ("F8FAFC" if ri % 2 == 1 else "FFFFFF")
                 for ci, text in enumerate(row):
                     c = tbl.rows[ri].cells[ci]
-                    c.width = Cm(col_widths[ci])
+                    tc_w = c._tc.get_or_add_tcPr().find(qn("w:tcW"))
+                    if tc_w is None:
+                        tc_w = OxmlElement("w:tcW")
+                        c._tc.get_or_add_tcPr().append(tc_w)
+                    tc_w.set(qn("w:w"), str(col_dxa[ci]))
+                    tc_w.set(qn("w:type"), "dxa")
                     cell(c, text, "center" if ri == 0 else aligns[ci], ri == 0)
                     set_cell_shading(c, bg)
             par("plain", "", size=6, sa=2)
@@ -207,7 +227,19 @@ def build(template, md_path, out_path):
     sig = [[c.strip() for c in lines[j].strip().strip("|").split("|")]
            for j in range(end + 2, end + 5) if "---" not in lines[j]]
     stbl = doc.add_table(rows=len(sig), cols=2)
-    stbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    stbl.alignment, stbl.autofit = WD_TABLE_ALIGNMENT.CENTER, False
+    set_table_cell_margins(stbl, top=40, bottom=40, left=80, right=80)
+    half_dxa = str(int(round((TEXT_CM / 2) * 567)))
+    tbl_pr = stbl._tbl.tblPr
+    tbl_w = tbl_pr.find(qn("w:tblW"))
+    if tbl_w is None:
+        tbl_w = OxmlElement("w:tblW")
+        tbl_pr.append(tbl_w)
+    tbl_w.set(qn("w:w"), str(int(half_dxa) * 2))
+    tbl_w.set(qn("w:type"), "dxa")
+    grid = stbl._tbl.tblGrid
+    for col_el in grid.findall(qn("w:gridCol")):
+        col_el.set(qn("w:w"), half_dxa)
     for ri, row in enumerate(sig):
         row_flags(stbl.rows[ri])
         for ci, text in enumerate(row):
