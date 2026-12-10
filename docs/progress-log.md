@@ -12,6 +12,25 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 10/12/2026: PR #54 - Add Week 7 Progress Report
+* **Mã PR & Issue:** PR #54 (nhánh `docs/cam-weekly-report-week-07`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Hệ thống Báo cáo Tiến độ Tuần Định kỳ (Phase 02 `edgeguard-nids-academic-reporting-and-drive-sync` - Tuần 7)
+* **Tác giả (Author):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Người phản biện (Reviewer):** Đặng Chí Thanh (MSSV: 25730067)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Hoàn thiện Báo cáo Tiến độ Tuần 7 (02/12/2026 - 08/12/2026) dưới dạng Markdown SSOT (`docs/academic/3.7-bao-cao-tuan-7.md`) và bản Word (`docs/weekly-reports/3.7-bao-cao-tuan-7.docx`) sinh bằng `scripts/generate_weekly_docx.py`.
+  - Tổng hợp kết quả tuần 7: kiểm thử `nmap` thật qua Wi-Fi (137 luồng, 24/24 cổng, 10 cảnh báo) và chặn IP bằng tường lửa thật (PR #44, #47), đo xả pin (PR #46), bản nháp báo cáo đồ án Markdown (PR #43, #45), slide và video demo (PR #48, #50, #51), kiểm định trên Windows (PR #49).
+  - Các mốc sau kỳ báo cáo (PR #52 hợp nhất ngày 09/12, PR #53 mở ngày 09/12) được ghi rõ là sau kỳ.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Vòng 1 (tự rà soát số liệu trước khi mở PR): đối chiếu số liệu với `reports/real_nmap_test_macos.json` và `reports/phase07_battery_drain.json`; phần việc review ghi theo góp ý thực tế trên các PR #39, #41, #43, #50.
+  - Vòng 2 (cập nhật mốc sau kỳ): bổ sung ý về PR #53 ở mục 3.4 vì script Word đã có PR sau kỳ báo cáo; PR #52 ghi rõ hợp nhất ngày 09/12, sau kỳ.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - Báo cáo tuần 7: `docs/academic/3.7-bao-cao-tuan-7.md`, `docs/weekly-reports/3.7-bao-cao-tuan-7.docx`.
+  - Đồng bộ `docs/academic/README.md`, `docs/progress-log.md`, `plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-02-weekly-progress-reports.md`, `plans/edgeguard-nids-academic-reporting-and-drive-sync/plan.md`, `README.md`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `python scripts/generate_weekly_docx.py 7`: `.docx` khớp `.md`; Word đếm 5 trang.
+  - `scripts/doc_scout.py`: PASSED.
+
 ### 🟢 Ngày 09/12/2026: PR #53 - Compile Final Academic Report Word Document From Updated Buoi 7 Template
 * **Mã PR & Issue:** PR #53 (nhánh `feat/phase-09-final-report-docx`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Phase 09, kế thừa bản nháp PR #43 để hoàn thiện báo cáo cuối kỳ theo quy chuẩn Buổi 7 và biên dịch tệp Word chuẩn biểu mẫu ThS. Phan Đình Duy (đồng tác giả & phản biện chéo hai chiều)
@@ -23,7 +42,7 @@
 * **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
   - Đặng Chí Thanh (`9cbc8c4`, `0815a01`, `76b148d`): cập nhật biểu mẫu `4_mau_bao_cao_do_an.docx`, bổ sung Mục `1.5. Tỷ lệ đóng góp của các thành viên` (Bảng 1.2 phân công 50% - 50% khớp 52 PRs), đồng bộ trạng thái video demo 2:01 và xây dựng bộ 3 module độc lập (`scripts/report_docx_xml.py`, `scripts/report_docx_blocks.py`, `scripts/generate_report_docx.py`) bảo toàn 10 sections, viền bìa `thinThickSmallGap`, `Caption` động `STYLEREF 1 \s` + `SEQ`, `updateFields=true` và IEEE `b:Sources` XML.
   - Bùi Thị Mỷ Cẩm (`6f1c8c1`, `4e309e2`, `107be1f`, `00a193e`): ghép bản rà soát Buổi 7 vào `docs/academic/4-bao-cao-do-an.md` (Mục 2.4 Wilson/McNemar, tài liệu [14], [15], Chương 4 viết lại với Bảng 4.1 và Bảng 4.4, chọn lọc còn 14 hình, Chương 5 đối chiếu kế hoạch và hạn chế), vẽ lại `report_architecture.png` 2 giai đoạn, dựng lại `.docx` đếm 59 trang trên Word (Chương 2 dài 6 trang), cập nhật `test_report_docx.py` và phản biện chỉ ra 3 lỗi cần khắc phục (`PyYAML`, tách tác giả `et al.`, tham chiếu `audit_docx_xml.py`).
-  - Đặng Chí Thanh tiếp thu phản biện (`570e3be`, `a4dda0b`, đồng bộ tiếp ở commit cuối): bỏ dòng `CỬ NHÂN NGÀNH ...` trên 2 trang bìa (chỉ giữ `KHOA KHOA HỌC MÁY TÍNH`), sửa hàm `_split_authors` tách sạch `et al.` và `Ed.` độc lập (`Ref7_Eddy2022`, `Ref9_Jacob2018`, `Ref10_Paszke2019`), bổ sung `PyYAML>=6.0.0` vào `draft/edgeguard-app/requirements-dev.txt`, cập nhật `scripts/doc_scout.py` (sửa lỗi CI Phase 09) và cập nhật đồng tác giả/phản biện chéo trong `docs/progress-log.md`.
+  - Đặng Chí Thanh tiếp thu phản biện (`570e3be`, `a4dda0b`, `ceae28a`): bỏ dòng `CỬ NHÂN NGÀNH ...` trên 2 trang bìa (chỉ giữ `KHOA KHOA HỌC MÁY TÍNH`), sửa hàm `_split_authors` tách sạch `et al.` và `Ed.` độc lập (`Ref7_Eddy2022`, `Ref9_Jacob2018`, `Ref10_Paszke2019`), bổ sung `PyYAML>=6.0.0` vào `draft/edgeguard-app/requirements-dev.txt`, cập nhật `scripts/doc_scout.py`, xóa `w:ind` thừa để căn giữa 2 trang bìa và phân bổ lại `min_widths` trong `_build_table` (`report_docx_blocks.py`) tránh bóp cột cuối `Bảng 1.2`.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
   - `docs/templates/4_mau_bao_cao_do_an.docx`, `docs/academic/4-bao-cao-do-an.md`, `docs/academic/4-bao-cao-meta.yaml`, `docs/CE340_Bao_cao_do_an.docx` (`2,2 MB`, 59 trang).
   - `scripts/report_docx_xml.py`, `scripts/report_docx_blocks.py`, `scripts/generate_report_docx.py`, `draft/edgeguard-app/requirements-dev.txt`, `draft/edgeguard-app/tests/test_report_docx.py`.
