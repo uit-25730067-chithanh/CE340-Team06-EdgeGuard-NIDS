@@ -26,7 +26,7 @@
   - Vòng review của Bùi Thị Mỷ Cẩm (commit `3cc07d3` và review `PRR_kwDOVYKRAs8AAAABdqIPoA`):
     + Tách riêng mốc đợt `02/12` (`192.168.1.132`, 10 cảnh báo xác suất `0,78 - 0,90`, 137 luồng xác suất `0,72 - 0,91`, 24/24 cổng `filtered` lúc `15:51` trong ảnh `08`) với đợt `--live-firewall` `03/12 - 04/12` (`192.168.1.136`, ảnh `09` - `15`), đổi ngày ký `3.7-bao-cao-tuan-7.md`/`.docx` sang `10/12/2026`.
     + Bảo toàn `docs/academic/1-de-cuong-chi-tiet.md` và `1_de_cuong_chi_tiet.docx` theo đúng bản kế hoạch gốc ký ngày `05/11/2026` (gỡ bỏ `scripts/generate_de_cuong_docx.py`) để không làm sai lệch mốc đối chiếu Chương 5, đồng thời ghi chú rõ nội dung & ngày cập nhật đồng bộ (`10/12/2026`) trong `docs/topic-proposal.md`.
-    + Giữ toàn bộ bảng tổng hợp và biểu đồ minh họa bổ sung cho Tuần `3.1` - `3.6` (vì đây là minh họa trực quan cho kết quả đã làm trong đúng tuần đó), kèm mục `Cập nhật bổ sung tài liệu (10/12/2026)` ở từng tệp ghi rõ nội dung nào được bổ sung/sửa ngày nào và ngày xuất gốc của ảnh, đồng thời giữ nguyên chỉ tiêu gốc (`3.1`, `3.2`) và ngày ký gốc (`14/11`, `28/11`, `01/12`); sửa bảng hạn nộp trong `phase-02-weekly-progress-reports.md` theo quy tắc "thứ Bảy tuần sau" (`21/11`, `28/11`, `05/12`, `12/12/2026`) và bỏ các mốc trang chưa hợp nhất của PR #53 khỏi nhánh PR #55.
+    + Giữ toàn bộ bảng tổng hợp và biểu đồ minh họa bổ sung cho Tuần `3.1` - `3.6` (vì đây là minh họa trực quan cho kết quả đã làm trong đúng tuần đó), kèm mục `Cập nhật bổ sung tài liệu (10/12/2026)` ở từng tệp ghi rõ nội dung nào được bổ sung/sửa ngày nào và ngày xuất gốc của ảnh, đồng thời giữ nguyên chỉ tiêu gốc (`3.1`, `3.2`) và ngày ký gốc (`14/11`, `28/11`, `01/12`); sửa bảng hạn nộp trong `phase-02-weekly-progress-reports.md` theo quy tắc "thứ Bảy tuần sau" (`21/11`, `28/11`, `05/12`, `12/12/2026`), bỏ các mốc trang chưa hợp nhất của PR #53 khỏi nhánh PR #55, cập nhật 19 ảnh xem trước mới trên nhánh `assets/doc-previews` (`51f3f8b`), đồng bộ mô tả PR #55 và đăng bình luận mới trả lời `@25730013` ở cuối luồng.
 * **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
   - `scripts/weekly_docx_lib.py`, `scripts/generate_weekly_docx.py`, `draft/edgeguard-app/tests/test_weekly_docx.py`.
   - `draft/edgeguard-app/main.py`, `draft/edgeguard-app/tests/test_gui_app.py`.
@@ -34,7 +34,7 @@
 * **Kiểm chứng thực nghiệm (Empirical Verification):**
   - `python3 scripts/generate_weekly_docx.py 1` đến `7`: `[OK]`, khớp `.md`, XML kiểm định `0` ô thiếu `w:vAlign="center"` trên tất cả các bảng (`max_tblW=9360`), `3.3..3.7` nhúng đủ `2, 2, 1, 4, 6` hình.
   - `pytest -q draft/edgeguard-app/tests/test_weekly_docx.py`: `3 passed`; `scripts/doc_scout.py` (`73` tệp) & `scripts/verify_progress_log.py` (`52` PRs): `PASSED`.
-  - `QT_QPA_PLATFORM=offscreen python3 verify_final.py`: đạt `7/7` tầng `PASSED`.
+  - `QT_QPA_PLATFORM=offscreen python3 verify_final.py`: đạt `7/7` tầng `PASSED` (`273 passed, 2 skipped, 1 xfailed in 43.83s`; `229/229` liên kết hợp lệ; gói ZIP `5,08 MB, 86` tệp).
 
 ### 🟢 Ngày 10/12/2026: PR #54 - Add Week 7 Progress Report
 * **Mã PR & Issue:** PR #54 (nhánh `docs/cam-weekly-report-week-07`), không có Issue liên kết
