@@ -1,7 +1,7 @@
 ---
 phase: "04"
 title: "Slide Thuyết Trình 10 Phút & Video Demo Thực Nghiệm 2 - 5 Phút"
-status: in-progress
+status: passed
 priority: P1
 effort: "8h"
 sprint: "Sprint 4 (01/12/2026 - 08/12/2026 | báo cáo trên lớp 09/12 hoặc 16/12)"
@@ -11,8 +11,8 @@ dependencies: ["03"]
 
 # Phase 04: Slide Thuyết Trình 10 Phút & Video Demo Thực Nghiệm 2 - 5 Phút
 
+> **[SYNCED -> SSOT]:** Tiến độ và đặc tả chi tiết của bộ slide 18 trang (`10:21`) cùng Video Demo 2K `2:01` được quản lý tập trung tại [Phase 10 của Technical Plan](../edgeguard-nids-full-submit/phase-10-presentation-slides-and-demo.md) và [`plans/20261204-presentation-slides-architecture/plan.md`](../20261204-presentation-slides-architecture/plan.md).
 > **Thuộc kế hoạch:** [plan.md](./plan.md)  
-> **Kế hoạch kỹ thuật song song:** [Phase 10 của Technical Plan](../edgeguard-nids-full-submit/plan.md)  
 > **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - UIT ĐHQG-HCM  
 > **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  
 > **Nhóm thực hiện (50% - 50%):**  
@@ -50,9 +50,7 @@ dependencies: ["03"]
 Biên soạn kịch bản slide Markdown tại `docs/academic/5-slide-bao-cao.md`. Sử dụng công cụ `uit:powerpoint-slides` hoặc script `python-pptx` để đổ dữ liệu từ Markdown vào tệp mẫu `docs/templates/5_mau_slide_bao_cao.pptx`, lưu ra `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` (khớp `build_submit_package.py` và `plans/20261201-cam-report-and-slides/plan.md`).
 
 ### Bước 2: Quay và Biên Tập Video Demo 2 - 5 Phút
-- Ghi hình desktop với độ phân giải Full HD (1920x1080).
-- Thuyết minh súc tích các bước thực hiện.
-- Xuất tệp `EdgeGuard_Demo_1080p.mp4` dung lượng tối ưu (<100MB), đồng thời cập nhật liên kết vào [`demo/Link_video_demo.txt`](../../demo/Link_video_demo.txt) (bản nháp quay thực tế qua Wi-Fi chưa lồng tiếng đã có tại [Video Demo](https://aceteam-uit.vercel.app/l/u4a0B4)).
+- Đã hoàn thành quay thật qua Wi-Fi (`2210x1440`, dài `2:01`, đã lồng tiếng và tải lên Google Drive ngày `06/12/2026`), đường dẫn lưu tại [`demo/Link_video_demo.txt`](../../demo/Link_video_demo.txt) ([Video Demo](https://aceteam-uit.vercel.app/l/u4a0B4)).
 
 ### Bước 3: Đồng bộ lên Google Drive Nhóm 6
 - Tải tệp Slide `.pptx` và Video demo `.mp4` lên thư mục Nhóm 6 trước ngày báo cáo chính thức.

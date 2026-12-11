@@ -1,7 +1,7 @@
 ---
 phase: "03"
 title: "Biên Soạn & Nghiệm Thu Báo Cáo Đồ Án Chính Thức (30 - 70 Trang)"
-status: in-progress
+status: superseded
 priority: P0
 effort: "12h"
 sprint: "Sprint 4 (01/12/2026 - 08/12/2026)"
@@ -11,9 +11,8 @@ dependencies: ["02"]
 
 # Phase 03: Biên Soạn & Nghiệm Thu Báo Cáo Đồ Án Chính Thức (30 - 70 Trang)
 
+> **[ARCHIVED / SUPERSEDED -> SSOT]:** Khung dàn ý, phân công và tiêu chí nghiệm thu của phase này đã được thay thế và hợp nhất về [Phase 09 của Technical Plan](../edgeguard-nids-full-submit/phase-09-academic-report-documentation.md) và [`plans/20261201-cam-report-and-slides/plan.md`](../20261201-cam-report-and-slides/plan.md). Tệp đầu ra chính thức duy nhất là `docs/CE340_Bao_cao_do_an.docx` (biên dịch từ `docs/academic/4-bao-cao-do-an.md`).
 > **Thuộc kế hoạch:** [plan.md](./plan.md)  
-> **Kế hoạch kỹ thuật song song:** [Phase 09 của Technical Plan](../edgeguard-nids-full-submit/plan.md)  
-> **Dàn ý và lịch chính thức (thay khung chương trong tệp này):** [`plans/20261201-cam-report-and-slides/plan.md`](../20261201-cam-report-and-slides/plan.md)  
 > **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340 / CE340.G12.LT.TTNT) - UIT ĐHQG-HCM  
 > **Giảng viên hướng dẫn:** ThS. Phan Đình Duy  
 > **Nhóm thực hiện (50% - 50%):**  
@@ -52,8 +51,8 @@ dependencies: ["02"]
 
 * **Trách nhiệm của Agent:**
   - Soạn thảo nội dung bản thảo Markdown hoàn chỉnh tại `docs/academic/4-bao-cao-do-an.md`.
-  - Sử dụng công cụ `uit:academic-report` và `python-docx` để tự động hóa sinh file Word `docs/formal-artifacts/Báo cáo đồ án môn học - Nhóm 6.docx` chuẩn 100% Black typography, font Times New Roman 13pt.
-  - Nhúng đầy đủ sơ đồ vector, hình ảnh minh chứng thực tế từ `reports/figures/`.
+  - Biên dịch trực tiếp sang tệp Word chính thức `docs/CE340_Bao_cao_do_an.docx` theo biểu mẫu `docs/templates/4_mau_bao_cao_do_an.docx` (không còn sử dụng đường dẫn cũ `docs/formal-artifacts/`).
+  - Nhúng đầy đủ sơ đồ vector, hình ảnh minh chứng thực tế từ `reports/figures/` và `docs/screenshots/`.
 * **Trách nhiệm độc quyền của User:**
   - Mở file Word trên Microsoft Word để kiểm tra bố cục trang cuối cùng.
   - Thực hiện xuất/chuyển đổi sang file PDF (`Báo cáo đồ án môn học - Nhóm 6.pdf`). Tuyệt đối cấm Agent tự ý chạy các công cụ chuyển đổi sang PDF.
