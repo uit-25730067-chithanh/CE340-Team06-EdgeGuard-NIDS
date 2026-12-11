@@ -231,7 +231,7 @@ def _build_table(header: list[str], rows: list[list[str]], col_aligns: list[str]
     htr = OxmlElement("w:tr")
     htr.append(parse_xml(f'<w:trPr {nsdecls("w")}><w:cantSplit/><w:tblHeader/></w:trPr>'))
     for c, h in enumerate(header):
-        htr.append(_cell(h, widths[c], "center", "EDEDED", True, "000000"))
+        htr.append(_cell(h, widths[c], "center", "CCCCCC", True, "000000"))
     tbl.append(htr)
     for rd in rows:
         tr = OxmlElement("w:tr")
@@ -305,6 +305,8 @@ def render_blocks(doc, lines: list[str], root: Path, ch_num: int = 0,
             i += 1; continue
         for prefix, st in (("#### ", "Heading4"), ("### ", "Heading3"), ("## ", "Heading2")):
             if s.startswith(prefix):
+                if prefix == "## " and footnote_state is not None:
+                    footnote_state["seen_in_subsec"] = set()
                 elems.append(make_styled_paragraph(
                     HEADING_NUM_PREFIX.sub("", s[len(prefix):].strip()),
                     st, first_indent=0, left_indent=0, hanging=0, keep_next=True, bold=True,
@@ -332,11 +334,15 @@ def render_blocks(doc, lines: list[str], root: Path, ch_num: int = 0,
                 tbls += 1; i = j
             elif s.startswith("- "):
                 runs = [make_text_run("•  ", 13.0)] + parse_inline_runs(s[2:].strip(), 13.0, citation_map=citation_map, footnote_state=footnote_state)
-                elems.append(make_styled_paragraph("", align="both", first_indent=0, left_indent=567, raw_runs=runs))
+                bp = make_styled_paragraph("", align="both", first_indent=0, left_indent=567, raw_runs=runs)
+                bp.find(qn("w:pPr")).append(parse_xml(f'<w:spacing {nsdecls("w")} w:after="60" w:line="320" w:lineRule="auto"/>'))
+                elems.append(bp)
                 i += 1
             elif m := re.match(r"^(\d+\.)\s+(.+)$", s):
                 runs = [make_text_run(f"{m.group(1)}  ", 13.0, bold=True)] + parse_inline_runs(m.group(2), 13.0, citation_map=citation_map, footnote_state=footnote_state)
-                elems.append(make_styled_paragraph("", align="both", first_indent=0, left_indent=567, raw_runs=runs))
+                bp = make_styled_paragraph("", align="both", first_indent=0, left_indent=567, raw_runs=runs)
+                bp.find(qn("w:pPr")).append(parse_xml(f'<w:spacing {nsdecls("w")} w:after="60" w:line="320" w:lineRule="auto"/>'))
+                elems.append(bp)
                 i += 1
             else:
                 nxt_line = lines[i + 1].strip() if i + 1 < len(lines) else ""

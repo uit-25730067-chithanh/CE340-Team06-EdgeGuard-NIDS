@@ -117,13 +117,33 @@ def make_field_runs(instr: str, cached_text: str, size_pt: float = 13.0,
     return [_fc("begin", dirty), r_ins, _fc("separate"), make_text_run(cached_text, size_pt, bold, italic), _fc("end")]
 
 
-def make_footnote_ref_run(fn_id: str, size_pt: float = 13.0) -> OxmlElement:
+def make_footnote_ref_run(fn_id: str, size_pt: float = 11.0, italic: bool = True) -> OxmlElement:
     r = OxmlElement("w:r")
-    r.append(make_rpr(size_pt, color_hex="000000", superscript=True))
+    r.append(make_rpr(size_pt, italic=italic, color_hex="000000", superscript=True))
     ref = OxmlElement("w:footnoteReference")
     ref.set(qn("w:id"), fn_id)
     r.append(ref)
     return r
+
+
+def make_compact_footnote_map(refs: list[dict]) -> dict[int, str]:
+    """Build compact 1-line IEEE footnote text for each reference [1..N]."""
+    out: dict[int, str] = {}
+    for r in refs:
+        persons, corp = _split_authors(r["authors"])
+        if persons:
+            auth = f"{persons[0]} et al." if (len(persons) > 2 or "et al" in r["authors"].lower()) else r["authors"]
+        else:
+            auth = corp
+        title = r["title"]
+        if len(title) > 62:
+            title = title[:59].rstrip() + "..."
+        tail = f", {r['year']}" if r.get("year") else ""
+        dm = re.search(r"(doi:\s*\S+|https?://\S+)", r["raw_text"], re.I)
+        if dm:
+            tail += f", {dm.group(1).rstrip('.,)')}"
+        out[r["num"]] = f"[{r['num']}] {auth}, \"{title}\"{tail}."
+    return out
 
 
 def parse_inline_runs(text: str, size_pt: float = 13.0, bold: bool = False,
@@ -151,13 +171,22 @@ def parse_inline_runs(text: str, size_pt: float = 13.0, bold: bool = False,
             active = footnote_state["active"]
             fn_id = str(len(active) + 1)
             active.append((fn_id, fn_text))
-            out.append(make_footnote_ref_run(fn_id, size_pt))
+            out.append(make_footnote_ref_run(fn_id, size_pt=11.0, italic=True))
         elif re.fullmatch(r"\[\d+\]", part):
             num_str = part[1:-1]
-            if link_citations and (not citation_map or int(num_str) in citation_map):
+            num_int = int(num_str)
+            if link_citations and (not citation_map or num_int in citation_map):
                 out.append(make_ref_hyperlink(num_str, size_pt, bold, italic))
-            elif citation_map and int(num_str) in citation_map:
-                out.extend(make_field_runs(f"CITATION {citation_map[int(num_str)]} \\l 1033", part, size_pt, bold, italic))
+                if footnote_state is not None and (ref_notes := footnote_state.get("ref_notes")):
+                    seen = footnote_state.setdefault("seen_in_subsec", set())
+                    if num_int in ref_notes and num_int not in seen:
+                        seen.add(num_int)
+                        active = footnote_state["active"]
+                        fn_id = str(len(active) + 1)
+                        active.append((fn_id, ref_notes[num_int]))
+                        out.append(make_footnote_ref_run(fn_id, size_pt=11.0, italic=True))
+            elif citation_map and num_int in citation_map:
+                out.extend(make_field_runs(f"CITATION {citation_map[num_int]} \\l 1033", part, size_pt, bold, italic))
             else:
                 out.append(make_text_run(part, size_pt, bold, italic))
         else:

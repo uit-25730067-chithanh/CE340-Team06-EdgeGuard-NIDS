@@ -28,8 +28,8 @@ sys.path.insert(0, str(SCRIPT_DIR))
 from report_docx_blocks import HEADING_NUM_PREFIX, collect_toc_metadata, make_styled_paragraph, render_blocks, split_top_sections, verify_docx_coverage
 from report_docx_xml import (
     add_bookmark_to_paragraph, collect_footnotes, configure_template_defaults,
-    inject_bibliography_xml, inject_footnotes_xml, make_populated_toc_paragraphs,
-    make_text_run, parse_ieee_references, parse_inline_runs,
+    inject_bibliography_xml, inject_footnotes_xml, make_compact_footnote_map,
+    make_populated_toc_paragraphs, make_text_run, parse_ieee_references, parse_inline_runs,
 )
 
 ROOT = SCRIPT_DIR.parent
@@ -189,7 +189,6 @@ def build_report(template: Path = DEFAULT_TEMPLATE, md_path: Path = DEFAULT_MD,
     meta = yaml.safe_load(meta_path.read_text(encoding="utf-8"))
     raw_md_text = md_path.read_text(encoding="utf-8")
     md_text, fn_defs = collect_footnotes(raw_md_text)
-    fn_state = {"defs": fn_defs, "active": []}
     doc = Document(str(template))
     configure_template_defaults(doc)
     body = doc.element.body
@@ -203,6 +202,7 @@ def build_report(template: Path = DEFAULT_TEMPLATE, md_path: Path = DEFAULT_MD,
             by_key[title.upper()] = (title, lines)
 
     refs = parse_ieee_references(by_key.get("TÀI LIỆU THAM KHẢO", ("", []))[1])
+    fn_state = {"defs": fn_defs, "ref_notes": make_compact_footnote_map(refs), "seen_in_subsec": set(), "active": []}
     cmap = {r["num"]: r["tag"] for r in refs} if native_citations else None
     anchors = [c for c in body if c.tag == qn("w:p") and c.find(f"{qn('w:pPr')}/{qn('w:sectPr')}") is not None] + [body[-1]]
     if len(anchors) != 10:
