@@ -22,6 +22,7 @@ from weekly_docx_lib import (  # kiểm tra python-docx ở đây
     BASE_PT,
     parse_image_line,
     parse_markdown,
+    protect_inline_units,
     resolve_image_path,
     runs,
     set_cell_shading,
@@ -112,12 +113,12 @@ def build(template, md_path, out_path):
     def keep(el):
         Paragraph(el, None).paragraph_format.keep_with_next = True
 
-    def cell(c, text, align="left", bold=False, size=12.0, line_sp=1.2):
+    def cell(c, text, align="left", bold=False, size=11.5, line_sp=1.18, keep_next=False):
         c.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
         p = c.paragraphs[0]
         for child in [x for x in p._p if x.tag != qn("w:pPr")]:
             p._p.remove(child)
-        p._p.extend(runs(text, size, bold))
+        p._p.extend(runs(protect_inline_units(text), size, bold))
         if align == "center":
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         elif align == "right":
@@ -128,6 +129,8 @@ def build(template, md_path, out_path):
         fmt.line_spacing = line_sp
         fmt.space_before = fmt.space_after = Pt(2)
         fmt.first_line_indent = fmt.left_indent = fmt.right_indent = Pt(0)
+        if keep_next:
+            fmt.keep_with_next = True
 
     def row_flags(row, header=False):
         pr = row._tr.get_or_add_trPr()
@@ -210,11 +213,12 @@ def build(template, md_path, out_path):
                 i += 1
             aligns = [_table_align(c) for c in block[1]]
             rows = [block[0]] + block[2:]
-            col_widths = table_col_widths(rows, TEXT_CM)
+            table_pt = 10.5 if len(rows[0]) >= 5 else 11.5
+            col_widths = table_col_widths(rows, TEXT_CM, table_pt)
             if last is not None:
                 keep(last)
             tbl = doc.add_table(rows=len(rows), cols=len(rows[0]), style="Table Grid")
-            set_table_cell_margins(tbl, top=75, bottom=75, left=100, right=100)
+            set_table_cell_margins(tbl, top=65, bottom=65, left=95, right=95)
             col_dxa = [int(round(w / TEXT_CM * TEXT_DXA)) for w in col_widths]
             widest = max(range(len(col_dxa)), key=col_dxa.__getitem__)
             col_dxa[widest] += TEXT_DXA - sum(col_dxa)
@@ -224,9 +228,9 @@ def build(template, md_path, out_path):
                 bg = "E2E8F0" if ri == 0 else ("F8FAFC" if ri % 2 == 1 else "FFFFFF")
                 for ci, text in enumerate(row):
                     c = tbl.rows[ri].cells[ci]
-                    cell(c, text, "center" if ri == 0 else aligns[ci], ri == 0)
+                    cell(c, text, "center" if ri == 0 else aligns[ci], ri == 0, size=table_pt)
                     set_cell_shading(c, bg)
-            par("plain", "", size=6, sa=2)
+            par("plain", "", size=4, sb=0, sa=2, line_sp=1.0)
             last = None
             continue
         else:
@@ -245,7 +249,9 @@ def build(template, md_path, out_path):
     for ri, row in enumerate(sig):
         row_flags(stbl.rows[ri])
         for ci, text in enumerate(row):
-            cell(stbl.rows[ri].cells[ci], text, "center", ri == 0, BASE_PT)
+            sig_text = text.replace(" & ", "\n")
+            cell(stbl.rows[ri].cells[ci], sig_text, "center", ri == 0, BASE_PT,
+                 line_sp=1.18, keep_next=(ri < len(sig) - 1))
     doc.core_properties.title = lines[0].lstrip("# ").strip()
     doc.core_properties.author = doc.core_properties.last_modified_by = "Nhóm 6 - CE340"
     doc.core_properties.comments = ""
