@@ -142,9 +142,9 @@ def test_final_report_dynamic_fields_citations_tables_and_coverage():
         va = hl.find(".//w:vertAlign", NS)
         assert va is not None and va.attrib.get(f"{{{W_NS}}}val") == "superscript"
 
-    # Verify native Word footnotes from Chapter 2 onward
+    # Verify native Word footnotes synchronized with cited references across sections
     fn_refs = doc_root.findall(".//w:footnoteReference", NS)
-    assert len(fn_refs) >= 8
+    assert len(fn_refs) >= 15
     fn_root = _load_xml(REPORT_DOCX, "word/footnotes.xml")
     fn_entries = [fn for fn in fn_root.findall("w:footnote", NS) if int(fn.attrib.get(f"{{{W_NS}}}id", "0")) > 0]
     assert len(fn_entries) == len(fn_refs)
@@ -173,7 +173,7 @@ def test_final_report_dynamic_fields_citations_tables_and_coverage():
         assert rows[0].find("w:trPr/w:tblHeader", NS) is not None
         assert all(r.find("w:trPr/w:cantSplit", NS) is not None for r in rows)
         hdr_fills = {s.attrib.get(f"{{{W_NS}}}fill") for s in rows[0].findall(".//w:shd", NS)}
-        assert hdr_fills == {"EDEDED"}, f"Expected neutral human table header #EDEDED, got {hdr_fills}"
+        assert hdr_fills == {"CCCCCC"}, f"Expected neutral human table header #CCCCCC, got {hdr_fills}"
         all_fills = {s.attrib.get(f"{{{W_NS}}}fill") for s in tbl.findall(".//w:shd", NS)}
         assert "1F3864" not in all_fills and "F4F8FC" not in all_fills
 

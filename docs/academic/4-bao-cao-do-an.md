@@ -1,6 +1,6 @@
 <!--
 Bản nguồn báo cáo đồ án CE340 (Phase 09). Sinh Word từ biểu mẫu docs/templates/4_mau_bao_cao_do_an.docx.
-Quy ước: "# Chương n." là Heading 1, "# TIÊU ĐỀ" không có chữ Chương là tiêu đề không đánh số (Title), "## n.m." Heading 2, "### n.m.k." Heading 3; dòng "[[Hình n.k: chú thích | đường dẫn]]" là hình; dòng "Bảng n.k: chú thích" ngay trước bảng Markdown là chú thích bảng; "[^n]" và "[^n]: ..." là footnote Word.
+Quy ước: "# Chương n." là Heading 1, "# TIÊU ĐỀ" không có chữ Chương là tiêu đề không đánh số (Title), "## n.m." Heading 2, "### n.m.k." Heading 3; dòng "[[Hình n.k: chú thích | đường dẫn]]" là hình; dòng "Bảng n.k: chú thích" ngay trước bảng Markdown là chú thích bảng; mỗi trích dẫn "[n]" trong chính văn tự động liên kết bookmark tới "TÀI LIỆU THAM KHẢO" và sinh footnote chân trang tương ứng.
 Bìa: đơn vị "KHOA KHOA HỌC MÁY TÍNH", kèm logo UIT và dòng "CỬ NHÂN NGÀNH TRÍ TUỆ NHÂN TẠO" (Bold, 14pt); khớp 10 section theo biểu mẫu.
 -->
 
@@ -108,7 +108,7 @@ Chương này trình bày các nghiên cứu liên quan, giao thức mạng và 
 
 ### 2.1.1. Tổng quan ngoài nước
 
-- **Bộ dữ liệu CIC-IDS2017 [2]:** Viện An ninh mạng Canada[^1] ghi lưu lượng mạng thật trong 5 ngày, gồm lưu lượng bình thường và nhiều loại tấn công hiện đại, trong đó có quét cổng, rồi dùng công cụ CICFlowMeter tính khoảng 80 đặc trưng cho mỗi luồng. Đây là bộ dữ liệu chuẩn phổ biến cho phát hiện xâm nhập dựa trên luồng; đồ án dùng làm dữ liệu huấn luyện và kiểm định.
+- **Bộ dữ liệu CIC-IDS2017 [2]:** Viện An ninh mạng Canada ghi lưu lượng mạng thật trong 5 ngày, gồm lưu lượng bình thường và nhiều loại tấn công hiện đại, trong đó có quét cổng, rồi dùng công cụ CICFlowMeter tính khoảng 80 đặc trưng cho mỗi luồng. Đây là bộ dữ liệu chuẩn phổ biến cho phát hiện xâm nhập dựa trên luồng; đồ án dùng làm dữ liệu huấn luyện và kiểm định.
 - **Học sâu cho an ninh mạng IoT [3]:** Roopak và cộng sự đánh giá các mô hình học sâu phát hiện tấn công từ chối dịch vụ trên CIC-IDS2017, đạt độ chính xác cao nhất 97,16%, và chỉ ra thách thức khi đưa học sâu lên thiết bị IoT có tài nguyên hạn chế.
 - **1D-CNN cho phát hiện xâm nhập [4]:** Qazi và cộng sự xây dựng 1D-CNN phát hiện 4 loại tấn công trên CIC-IDS2017, trong đó có quét cổng, đạt độ chính xác 98,96%. Đây là căn cứ để đồ án chọn 1D-CNN; khác với bài báo, đồ án rút gọn đầu vào và lượng tử hóa để chạy trên CPU máy cá nhân.
 - **CNN nhỏ trên vi điều khiển [5]:** Im và Lee triển khai CNN phát hiện thông điệp độc hại trên mạng CAN của ô tô lên vi điều khiển nRF52840 bằng TensorFlow Lite for Microcontrollers, chiếm 20,44 kB bộ nhớ flash và 26,44 kB RAM khi chưa lượng tử hóa. Kết quả cho thấy mô hình phát hiện xâm nhập có thể thu gọn cho phần cứng rất hạn chế.
@@ -134,7 +134,7 @@ Các nghiên cứu trên cho thấy hai khoảng trống mà đồ án nhắm t�
 
 ### 2.2.1. TCP/IP và bắt tay ba bước
 
-Gói tin IPv4 mang địa chỉ IP nguồn và đích; tầng giao vận TCP hoặc UDP thêm cổng nguồn, cổng đích. TCP là giao thức hướng kết nối: trước khi truyền dữ liệu, hai bên bắt tay ba bước (máy khách gửi SYN, máy chủ trả SYN-ACK, máy khách gửi ACK) [8]. Tiêu đề TCP tuân theo chuẩn hiện hành của IETF[^2], gồm các cờ điều khiển: SYN mở kết nối, ACK xác nhận, FIN đóng kết nối bình thường, RST hủy kết nối ngay; và trường cửa sổ cho biết lượng dữ liệu bên nhận sẵn sàng nhận. UDP không có kết nối và không có cờ.
+Gói tin IPv4 mang địa chỉ IP nguồn và đích; tầng giao vận TCP hoặc UDP thêm cổng nguồn, cổng đích. TCP là giao thức hướng kết nối: trước khi truyền dữ liệu, hai bên bắt tay ba bước (máy khách gửi SYN, máy chủ trả SYN-ACK, máy khách gửi ACK) [8]. Tiêu đề TCP có các cờ điều khiển: SYN mở kết nối, ACK xác nhận, FIN đóng kết nối bình thường, RST hủy kết nối ngay; và trường cửa sổ cho biết lượng dữ liệu bên nhận sẵn sàng nhận. UDP không có kết nối và không có cờ.
 
 ### 2.2.2. Luồng mạng hai chiều
 
@@ -142,7 +142,7 @@ Luồng là tập các gói cùng khóa 5-tuple (IP nguồn, cổng nguồn, IP 
 
 ### 2.2.3. Quét cổng bằng nmap
 
-Nmap [1] là công cụ quét mạng mã nguồn mở phổ biến[^3]. Hai kiểu quét TCP chính:
+Nmap [1] là công cụ quét mạng mã nguồn mở phổ biến. Hai kiểu quét TCP chính:
 
 - **Quét SYN (`-sS`):** gửi SYN tới từng cổng. Cổng mở trả SYN-ACK và máy quét gửi RST hủy ngay, không hoàn tất bắt tay; cổng đóng trả RST-ACK; cổng bị tường lửa chặn không trả lời.
 - **Quét kết nối (`-sT`):** dùng lời gọi kết nối của hệ điều hành, hoàn tất bắt tay ba bước với cổng mở rồi đóng ngay bằng RST.
@@ -163,7 +163,7 @@ Chi phí tính toán thường đo bằng số phép nhân cộng: một lớp t
 
 ### 2.3.3. Lượng tử hóa mô hình
 
-Lượng tử hóa biểu diễn trọng số và giá trị trung gian bằng số nguyên ít bit thay cho số thực 32 bit. Với lượng tử hóa tuyến tính [9], một giá trị thực x được ánh xạ thành số nguyên q = round(x / s) + z, trong đó s là hệ số tỉ lệ và z là điểm không; khi cần, giá trị được khôi phục gần đúng bằng x ≈ s x (q - z). Dùng INT8 giảm dung lượng trọng số khoảng 4 lần và cho phép tính bằng phép toán số nguyên thuần túy[^4].
+Lượng tử hóa biểu diễn trọng số và giá trị trung gian bằng số nguyên ít bit thay cho số thực 32 bit. Với lượng tử hóa tuyến tính [9], một giá trị thực x được ánh xạ thành số nguyên q = round(x / s) + z, trong đó s là hệ số tỉ lệ và z là điểm không; khi cần, giá trị được khôi phục gần đúng bằng x ≈ s x (q - z). Dùng INT8 giảm dung lượng trọng số khoảng 4 lần và cho phép tính bằng phép toán số nguyên thuần túy.
 
 - **Lượng tử hóa sau huấn luyện** áp dụng trên mô hình đã huấn luyện, không cần huấn luyện lại.
 - **Lượng tử hóa động** lượng tử hóa trọng số trước, còn giá trị trung gian được lượng tử hóa ngay khi chạy dựa trên khoảng giá trị thực tế của từng đầu vào; không cần dữ liệu hiệu chỉnh nhưng tốn thêm phép tính lúc chạy.
@@ -171,7 +171,7 @@ Lượng tử hóa biểu diễn trọng số và giá trị trung gian bằng s
 
 ### 2.3.4. ONNX và ONNX Runtime
 
-ONNX là định dạng mở mô tả mô hình dưới dạng đồ thị các toán tử[^5], cho phép huấn luyện bằng một framework (đồ án dùng PyTorch [10]) và chạy bằng một công cụ khác. ONNX Runtime [11] là công cụ suy luận cho ONNX, có bộ thực thi CPU, công cụ lượng tử hóa và cho phép giới hạn số luồng tính toán. Đồ án dùng ONNX Runtime CPU với một luồng, thực thi tuần tự, để mô hình không tranh tài nguyên với ứng dụng khác của người dùng. Gói tin được bắt bằng thư viện Scapy [12].
+ONNX là định dạng mở mô tả mô hình dưới dạng đồ thị các toán tử, cho phép huấn luyện bằng một framework (đồ án dùng PyTorch [10]) và chạy bằng một công cụ khác. ONNX Runtime [11] là công cụ suy luận cho ONNX, có bộ thực thi CPU, công cụ lượng tử hóa và cho phép giới hạn số luồng tính toán. Đồ án dùng ONNX Runtime CPU với một luồng, thực thi tuần tự, để mô hình không tranh tài nguyên với ứng dụng khác của người dùng. Gói tin được bắt bằng thư viện Scapy [12].
 
 ## 2.4. Phương pháp đánh giá
 
@@ -189,7 +189,7 @@ Khi lớp lành tính nhiều hơn lớp quét hàng trăm lần, như lưu lư�
 
 ### 2.4.2. Khoảng tin cậy Wilson
 
-Một tỷ lệ đo trên n mẫu chỉ là ước lượng. Khoảng tin cậy Wilson [13] cho tỷ lệ p̂ = k / n có tâm (p̂ + z² / 2n) / (1 + z² / n) và nửa độ rộng z / (1 + z² / n) x √(p̂(1 - p̂) / n + z² / 4n²), với z = 1,96 cho mức tin cậy 95%. Khác với khoảng chuẩn p̂ ± z√(p̂(1 - p̂) / n), khoảng Wilson không vượt ra ngoài đoạn [0, 1] và vẫn dùng được khi tỷ lệ gần 0 hoặc 1, như tỷ lệ báo nhầm khoảng 1%[^6]. Hai mô hình có khoảng tin cậy chồng lấn thì chưa đủ căn cứ để kết luận mô hình nào tốt hơn.
+Một tỷ lệ đo trên n mẫu chỉ là ước lượng. Khoảng tin cậy Wilson [13] cho tỷ lệ p̂ = k / n có tâm (p̂ + z² / 2n) / (1 + z² / n) và nửa độ rộng z / (1 + z² / n) x √(p̂(1 - p̂) / n + z² / 4n²), với z = 1,96 cho mức tin cậy 95%. Khác với khoảng chuẩn p̂ ± z√(p̂(1 - p̂) / n), khoảng Wilson không vượt ra ngoài đoạn [0, 1] và vẫn dùng được khi tỷ lệ gần 0 hoặc 1, như tỷ lệ báo nhầm khoảng 1%. Hai mô hình có khoảng tin cậy chồng lấn thì chưa đủ căn cứ để kết luận mô hình nào tốt hơn.
 
 ### 2.4.3. Kiểm định McNemar
 
@@ -240,7 +240,7 @@ Bảng 3.1: Ngân sách tài nguyên (yêu cầu phi chức năng)
 
 ### 3.2.1. Phần cứng mục tiêu
 
-Đề tài không thiết kế mạch hay mua thêm linh kiện. Phần cứng mục tiêu là chính máy tính xách tay của người dùng, một thiết bị biên không có GPU rời, có tài nguyên hữu hạn và luôn bận với công việc khác. Nhóm thực nghiệm trên hai máy cá nhân (Bảng 3.2)[^7]; không dùng GPU, không dùng bộ xử lý thần kinh (NPU), tổng chi phí phần cứng phát sinh bằng 0.
+Đề tài không thiết kế mạch hay mua thêm linh kiện. Phần cứng mục tiêu là chính máy tính xách tay của người dùng, một thiết bị biên không có GPU rời, có tài nguyên hữu hạn và luôn bận với công việc khác. Nhóm thực nghiệm trên hai máy cá nhân (Bảng 3.2); không dùng GPU, không dùng bộ xử lý thần kinh (NPU), tổng chi phí phần cứng phát sinh bằng 0.
 
 Bảng 3.2: Phần cứng thực nghiệm
 
@@ -414,7 +414,7 @@ Bảng 4.2: Độ chính xác phân loại theo luật argmax trên tập holdou
 | Cây quyết định độ sâu 3 | 97,75% [95,78; 98,81] | 97,29% [96,03; 98,16] | 3,45% [3,34; 3,56] | 0,3245 |
 | Ngưỡng một đặc trưng | 91,00% [87,79; 93,43] | 94,25% [92,56; 95,58] | 10,05% [9,87; 10,23] | 0,1378 |
 
-- 1D-CNN báo nhầm ít hơn cây quyết định khoảng 3,3 lần trên tập mở rộng; kiểm định McNemar chính xác[^8] (Mục 2.4.3) cho thấy khác biệt có ý nghĩa thống kê (1D-CNN đúng riêng 3.224 luồng, cây đúng riêng 614 luồng). Trên tập holdout 400 mẫu, khoảng tin cậy của hai mô hình chồng lấn do cỡ mẫu chưa đủ lớn để phân biệt sự khác biệt nhỏ.
+- 1D-CNN báo nhầm ít hơn cây quyết định khoảng 3,3 lần trên tập mở rộng; kiểm định McNemar chính xác [14] (Mục 2.4.3) cho thấy khác biệt có ý nghĩa thống kê (1D-CNN đúng riêng 3.224 luồng, cây đúng riêng 614 luồng). Trên tập holdout 400 mẫu, khoảng tin cậy của hai mô hình chồng lấn do cỡ mẫu chưa đủ lớn để phân biệt sự khác biệt nhỏ.
 - Ở ngưỡng triển khai 0,70, tỷ lệ báo nhầm của cả hai mô hình giảm còn 0,85%; bản INT8 bỏ sót 20/922 luồng quét so với 13/922 của bản FP32 (kiểm định McNemar cho p = 0,27, khác biệt chưa có ý nghĩa thống kê).
 - F1 trên tập mở rộng đạt khoảng 0,62 do mất cân bằng lớp tự nhiên 117:1 (lớp lành tính áp đảo), khiến tỷ lệ báo nhầm 1% vẫn tạo số cảnh báo cấp luồng lớn hơn số luồng quét thật. Đây là căn cứ để hệ thống không cảnh báo đơn lẻ theo từng luồng mà gom theo địa chỉ IP nguồn.
 - Hạn chế cần lưu ý là tập mở rộng được rút từ cùng tệp ghi lưu lượng với tập huấn luyện nên chưa đại diện hoàn toàn cho mạng Wi-Fi mới.
@@ -633,12 +633,3 @@ Ngoài các chỉ số, đồ án rút ra ba bài học cho AI trên thiết b�
 | Kiểm thử luồng phân loại & giới hạn RTT (Mục 4.3.4, 4.3.6, Hình 4.5, 4.9, Bảng 4.5) | `scripts/evaluate_flow_classification.py`, `scripts/scan_open_ports_rtt.py`, `scripts/rtt_augmentation_experiment.py` | `reports/flow_classification_e2e.json`, `reports/scan_open_ports_rtt.json`, `reports/rtt_augmentation_experiment.json` |
 | Kiểm thử quét `nmap` thực tế qua Wi-Fi & video minh họa (Mục 4.3.5, Hình 4.6 - 4.8) | Đợt quét 02/12 (tệp JSON, ảnh `08`) và đợt chặn IP bằng tường lửa thật 03/12 - 04/12 (`--live-firewall`, ảnh `09` - `15`) | `reports/real_nmap_test_macos.json`, `docs/screenshots/01..15`, `demo/Link_video_demo.txt` |
 | Sơ đồ khối và biểu đồ tổng hợp (Hình 3.1 - 3.3, 3.5, 4.3, 4.5, 4.9) | `scripts/make_report_diagrams.py` (Hình 3.1 - 3.3, thông số lấy từ mã nguồn), `scripts/make_report_figures.py` (các hình còn lại, đọc số từ các tệp JSON ở các dòng trên) | Các tệp `report_architecture.png` ... `report_rtt_sweep.png` trong `reports/figures/` |
-
-[^1]: I. Sharafaldin, A. H. Lashkari, and A. A. Ghorbani, "Toward generating a new intrusion detection dataset and intrusion traffic characterization," in *Proc. 4th Int. Conf. Information Systems Security and Privacy (ICISSP)*, 2018, pp. 108-116, doi: 10.5220/0006639801080116 (tập dữ liệu CIC-IDS2017 tại https://www.unb.ca/cic/datasets/ids-2017.html).
-[^2]: W. Eddy, Ed., "Transmission Control Protocol (TCP)," RFC 9293, Internet Engineering Task Force (IETF), Aug. 2022 (thay thế và chuẩn hóa đặc tả RFC 793).
-[^3]: G. F. Lyon, *Nmap Network Scanning: The Official Nmap Project Guide to Network Discovery and Security Scanning*. Insecure.Com LLC, 2009 (tài liệu chính thức tại https://nmap.org).
-[^4]: B. Jacob et al., "Quantization and training of neural networks for efficient integer-arithmetic-only inference," in *Proc. IEEE/CVF CVPR*, 2018, pp. 2704-2713.
-[^5]: Open Neural Network Exchange (ONNX) Specification và ONNX Runtime CPU Engine, Linux Foundation AI & Data / Microsoft, https://onnx.ai và https://onnxruntime.ai.
-[^6]: E. B. Wilson, "Probable inference, the law of succession, and statistical inference," *J. Amer. Statist. Assoc.*, vol. 22, no. 158, pp. 209-212, Jun. 1927.
-[^7]: K. Hinum, "Apple M1 Pro processor - Benchmarks and specs," Notebookcheck, Nov. 2021, https://www.notebookcheck.net/Apple-M1-Pro-Processor-Benchmarks-and-Specs.579915.0.html.
-[^8]: Q. McNemar, "Note on the sampling error of the difference between correlated proportions or percentages," *Psychometrika*, vol. 12, no. 2, pp. 153-157, Jun. 1947, doi: 10.1007/BF02295996.
