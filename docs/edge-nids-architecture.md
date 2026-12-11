@@ -151,7 +151,7 @@ Bảng đối chứng A/B giữa Baseline FP32 (Phase 03) và INT8 dynamic `QUIn
 | **Chất lượng phân loại (holdout 400 mẫu)** | **98.50% Accuracy**, **99.00% Recall**, **F1 = 0.9851** | **98.50% Accuracy**, **99.00% Recall**, **F1 = 0.9851**; đồng thuận nhãn 100% | **≥ 98.0% / Độ sụt giảm < 1.0%** | ✅ Không suy giảm |
 | **Tập mở rộng (108,611 luồng CIC chưa dùng)** | Recall **0.9870**, báo nhầm **1.03%** | Recall **0.9870**, báo nhầm **1.03%**; đồng thuận nhãn 99.97% | Recall giảm < 1.0 điểm, báo nhầm tăng < 0.5 điểm | ✅ |
 | **Thông lượng (Throughput)** | Raw 91,240.9 fps / toàn pipeline 42,123.0 fps (máy 2) | Raw 49,092 fps (49,091.8) / toàn pipeline 36,390.1 fps (máy 2) | > 800 flows/s | ✅ Đạt (vượt > 45x mục tiêu) |
-| **Mức tiêu thụ bộ nhớ RAM** | Delta lõi AI 6.12 MB (máy 2) / 5.55 - 5.66 MB (máy 1); Delta ORT Phase 04: 5.49 MB | Delta lõi AI 6.50 MB (máy 2) / 5.66 - 6.09 MB (máy 1); tổng RSS tiến trình CLI 86.32 MB (máy 1) | **≤ 10.0 MB** (lõi AI) | ✅ Lõi AI đạt ≤ 10.0 MB trên Windows/macOS (vượt 10 MB ở 2/59 lần CI Linux); RSS tiến trình CLI 86.32 MB |
+| **Mức tiêu thụ bộ nhớ RAM** | Delta lõi AI 6.12 MB (máy 2) / 5.55 - 5.66 MB (máy 1); Delta ORT Phase 04: 5.49 MB | Delta lõi AI 6.50 MB (máy 2) / 5.66 - 6.09 MB (máy 1); tổng RSS tiến trình CLI 86.32 MB (máy 1) | **≤ 10.0 MB** (lõi AI) | ✅ Lõi AI đạt ≤ 10.0 MB trên Windows/macOS (vượt 10 MB ở 5 lần CI Linux từ 24/11 đến 11/12/2026, 10.54 - 10.68 MB); RSS tiến trình CLI 86.32 MB |
 | **Mức tải CPU & Năng lượng** | Không tách đo riêng (suy luận 10.96 us/flow) | Live CPU 2.35% (1 lõi) / 0.20% (toàn máy 12 luồng) ở ~38 flows/s; xả pin +94.2 đến +387.6 mW | **< 1.5%** | ⚠️ Chưa đạt < 1.5% nếu tính 1 lõi (2.35%); đạt nếu tính toàn máy (0.20%); đã đo xả pin thực tế |
 
 > [!NOTE]

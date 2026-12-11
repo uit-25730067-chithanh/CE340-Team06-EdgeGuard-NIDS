@@ -20,15 +20,26 @@ APP_DIR = Path(__file__).resolve().parents[1]
 FONT = 'fontname="Arial"'  # Pango đọc "Roman" trong "Times New Roman" là kiểu chữ nên không tải được phông
 HEAD = f'graph [{FONT}, fontsize=13, dpi=300, nodesep=0.35, ranksep=0.35]; node [{FONT}, fontsize=12]; edge [{FONT}, fontsize=11];'
 
-ARCHITECTURE = f"""digraph G {{ {HEAD} rankdir=TB;
-node [shape=box, style="rounded,filled", width=5.6];
-nic [label="Tầng 1 - Cảm biến: card mạng Wi-Fi / Ethernet có sẵn của laptop", fillcolor="#DCE9F5"];
-cap [label="Tầng 2 - Thu nhận: Scapy AsyncSniffer, lọc BPF tcp or udp\\nhàng đợi vòng 1.000 gói, bỏ gói cũ nhất khi đầy", fillcolor="#DCE9F5"];
-feat [label="Tầng 3 - Trích đặc trưng: bảng luồng hai chiều 5-tuple\\n15 đặc trưng, chuẩn hóa log1p trên thiết bị, dùng 13 cho mô hình", fillcolor="#E2F0D9"];
-ai [label="Tầng 4 - Suy luận AI biên: 1D-CNN INT8 (7.602 tham số)\\nONNX Runtime CPU, 1 luồng, tuần tự, batch 1", fillcolor="#E2F0D9"];
-act [label="Tầng 5 - Quyết định và chấp hành: gom cảnh báo theo IP nguồn\\nkhay hệ thống (an toàn / giám sát / cảnh báo), popup, chặn IP", fillcolor="#FBE5D6"];
-nic -> cap [label=" gói tin thô"]; cap -> feat [label=" dict tiêu đề gói"]; feat -> ai [label=" vector [1, 13] float32"];
-ai -> act [label=" P(PortScan)"];
+# Giai đoạn ngoại tuyến theo scripts/train_baseline_fp32.py, scripts/quantize_int8.py và
+# reports/phase04_int8_quantization.json (trọng số 30.408 -> 7.868 byte).
+ARCHITECTURE = f"""digraph G {{ {HEAD} rankdir=TB; newrank=true;
+node [shape=box, style="rounded,filled", width=4.2];
+subgraph cluster_off {{ label="Giai đoạn ngoại tuyến (huấn luyện một lần)"; style="rounded,dashed"; color="#555555";
+  ds [label="Dữ liệu: CIC-IDS2017, tệp PortScan thứ Sáu\\n2.000 luồng cân bằng, tách 80/20 (seed 42)", fillcolor="#F2F2F2"];
+  tr [label="Huấn luyện 1D-CNN FP32 (PyTorch)\\n13 đặc trưng log1p, 150 epoch, Adam", fillcolor="#F2F2F2"];
+  qt [label="Xuất ONNX, lượng tử hóa động INT8\\ntrọng số 30.408 -> 7.868 byte", fillcolor="#F2F2F2"];
+  mf [label="Tệp mô hình edgeguard_int8.onnx", shape=note, width=3.0, fillcolor="#FFFFFF"];
+  ds -> tr -> qt -> mf; }}
+subgraph cluster_on {{ label="Giai đoạn trực tuyến trên laptop của người dùng"; style="rounded"; color="#555555";
+  nic [label="Tầng 1 - Cảm biến: card mạng Wi-Fi / Ethernet có sẵn", fillcolor="#DCE9F5"];
+  cap [label="Tầng 2 - Thu nhận: Scapy AsyncSniffer, lọc BPF tcp or udp\\nhàng đợi vòng 1.000 gói, bỏ gói cũ nhất khi đầy", fillcolor="#DCE9F5"];
+  feat [label="Tầng 3 - Trích đặc trưng: bảng luồng hai chiều 5-tuple\\n15 đặc trưng, chuẩn hóa log1p, dùng 13 cho mô hình", fillcolor="#E2F0D9"];
+  ai [label="Tầng 4 - Suy luận AI biên: 1D-CNN INT8 (7.602 tham số)\\nONNX Runtime CPU, 1 luồng, tuần tự, batch 1", fillcolor="#E2F0D9"];
+  act [label="Tầng 5 - Quyết định và chấp hành: gom cảnh báo theo IP nguồn\\nkhay hệ thống (an toàn / giám sát / cảnh báo), popup, chặn IP", fillcolor="#FBE5D6"];
+  nic -> cap [label=" gói tin thô"]; cap -> feat [label=" tiêu đề gói"]; feat -> ai [label=" vector [1, 13]"];
+  ai -> act [label=" P(PortScan)"]; }}
+{{ rank=same; ds; nic; }}
+mf -> ai [style=dashed, label=" nạp khi khởi động", constraint=false];
 }}"""
 
 HARDWARE = f"""digraph G {{ {HEAD} rankdir=TB; newrank=true;

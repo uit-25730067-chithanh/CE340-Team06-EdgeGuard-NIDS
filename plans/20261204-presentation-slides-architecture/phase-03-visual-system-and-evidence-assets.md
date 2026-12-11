@@ -55,7 +55,7 @@ Sử dụng hệ màu nhất quán từ `ppt/theme/theme1.xml` của biểu mẫ
 | **11** | `docs/screenshots/{01,02,09,11}` (`popup`) | `reports/real_nmap_test_macos.json` | Luồng 4 ảnh chụp thật nối mũi tên + dải kết quả Wi-Fi |
 | **12** | Link `demo/Link_video_demo.txt`<br>Ảnh đối chứng: `docs/screenshots/08_windows_nmap_filtered_terminal.png` & `12_live_blocked_ips_active.png` | `demo/Link_video_demo.txt`<br>`reports/real_nmap_test_macos.json` | Trái 2 ảnh đối chứng + nút Demo - Phải kịch bản 3 bước |
 | **16** | `draft/edgeguard-app/reports/figures/feature_importance_top15.png`<br>`draft/edgeguard-app/reports/figures/phase02_input_dim_cost.png` | `ablation_study_feature_selection.csv`<br>`phase03_feature_set_comparison.json` | Phụ lục A: Bảng 15 đặc trưng + 2 biểu đồ |
-| **17** | `draft/edgeguard-app/reports/figures/report_rtt_sweep.png` + Bảng Bảng 4.3 & McNemar | `reports/rtt_augmentation_experiment.json`<br>`reports/scan_open_ports_rtt.json` | Phụ lục B: Biểu đồ RTT + Bảng 3 cấu hình × 5 seed + McNemar |
+| **17** | `draft/edgeguard-app/reports/figures/report_rtt_sweep.png` + Bảng 4.5 & McNemar | `reports/rtt_augmentation_experiment.json`<br>`reports/scan_open_ports_rtt.json` | Phụ lục B: Biểu đồ RTT + Bảng 3 cấu hình × 5 seed + McNemar |
 | **18** | Dữ liệu Đo pin & Kiểm định 7 tầng | `reports/phase07_battery_drain.json` & `verify_final.py` | Phụ lục C: Bảng pin Máy 1 + `273` test items |
 
 ## 4. Quy Tắc Chống Méo Ảnh

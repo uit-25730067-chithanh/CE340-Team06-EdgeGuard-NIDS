@@ -1,0 +1,13 @@
+# Metadata trang bìa cho báo cáo đồ án CE340
+faculty: "KHOA KHOA HỌC MÁY TÍNH"
+major: "CỬ NHÂN NGÀNH TRÍ TUỆ NHÂN TẠO"
+logo: "docs/academic/assets/uit-logo.png"
+title_vi: "EDGEGUARD NIDS: HỆ THỐNG AI BIÊN PHÁT HIỆN XÂM NHẬP MẠNG CỤC BỘ TẠI CARD MẠNG"
+title_en: "EdgeGuard NIDS: Edge AI-Powered Local Network Intrusion Detection System at Network Interface Card"
+instructor: "ThS. PHAN ĐÌNH DUY"
+city_year: "TP. HỒ CHÍ MINH, 2026"
+students:
+  - name: "Đặng Chí Thanh"
+    id: "25730067"
+  - name: "Bùi Thị Mỷ Cẩm"
+    id: "25730013"
