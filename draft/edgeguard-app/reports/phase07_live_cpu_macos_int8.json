@@ -1,0 +1,25 @@
+{
+  "command": "main.py --cli --simulate --mode int8",
+  "traffic": "simulated (no capture privilege needed)",
+  "duration_sec": 60,
+  "warmup_sec": 5.0,
+  "samples": 53,
+  "logical_cpus": 8,
+  "platform": "Darwin 25.4.0",
+  "python": "3.12.3",
+  "cpu_one_core_pct": {
+    "mean": 1.56,
+    "median": 1.8,
+    "p95": 2.1,
+    "max": 2.3
+  },
+  "cpu_machine_pct": {
+    "mean": 0.195,
+    "max": 0.2875
+  },
+  "rss_mb_max": 98.72,
+  "packets": 4736,
+  "flows_classified": 2308,
+  "packets_per_sec": 78.9,
+  "cpu_unit": "psutil cpu_percent summed over the app process tree; 100 = one logical core"
+}

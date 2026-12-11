@@ -1,0 +1,25 @@
+{
+  "command": "main.py --cli --simulate --mode fp32",
+  "traffic": "simulated (no capture privilege needed)",
+  "duration_sec": 60,
+  "warmup_sec": 5.0,
+  "samples": 54,
+  "logical_cpus": 8,
+  "platform": "Darwin 25.4.0",
+  "python": "3.12.3",
+  "cpu_one_core_pct": {
+    "mean": 0.972,
+    "median": 0.95,
+    "p95": 1.335,
+    "max": 1.4
+  },
+  "cpu_machine_pct": {
+    "mean": 0.1215,
+    "max": 0.175
+  },
+  "rss_mb_max": 85.62,
+  "packets": 4736,
+  "flows_classified": 2308,
+  "packets_per_sec": 78.9,
+  "cpu_unit": "psutil cpu_percent summed over the app process tree; 100 = one logical core"
+}
