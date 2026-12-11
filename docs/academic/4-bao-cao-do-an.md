@@ -54,7 +54,7 @@ Nguy cơ hiện hữu nằm ở hai thực tế sau:
 
 Các công cụ hiện hành đều để lại khoảng trống rõ rệt cho bài toán bảo vệ máy cá nhân trên Wi-Fi công cộng (Bảng 1.1).
 
-Bảng 1.1: So sánh các giải pháp bảo vệ hiện hành với bài toán phát hiện quét cổng trên laptop
+Bảng 1.1: So sánh các giải pháp bảo vệ hiện hành với bài toán quét cổng trên laptop
 
 | Giải pháp / Công cụ | Cơ chế hoạt động | Giới hạn đối với bài toán Wi-Fi công cộng |
 |:---|:---|:---|
@@ -492,7 +492,7 @@ Hình 4.6 ghi nhận trạng thái báo động đỏ (`INTRUSION ALERT!`) khi p
 
 Hình 4.7 cho thấy giao diện sau khi người dùng nhấn chặn trong một đợt thử kế tiếp (nguồn `192.168.1.189`): nút thao tác chuyển thành `IP Isolated (Blocked)`. Trên macOS, mô-đun tường lửa thêm luật định tuyến lỗ đen (`route add <IP> 127.0.0.1 -blackhole`) để loại bỏ toàn bộ lưu lượng đáp trả về máy tấn công; địa chỉ bị cô lập đồng thời được lưu trong thẻ `Blocked IPs` để người dùng theo dõi hoặc gỡ chặn khi cần.
 
-[[Hình 4.8: Kết quả nmap phía máy tấn công khi bị chặn: 24/24 cổng ở trạng thái filtered | docs/screenshots/08_windows_nmap_filtered_terminal.png]]
+[[Hình 4.8: Kết quả quét nmap khi bị chặn: 24/24 cổng ở trạng thái filtered | docs/screenshots/08_windows_nmap_filtered_terminal.png]]
 
 Hình 4.8 chụp màn hình dòng lệnh trên máy tấn công Windows 11 (`192.168.1.132`) lúc 15:51 ngày 02/12/2026 sau khi IP này bị tường lửa cô lập: lệnh `nmap -sT -Pn -p 22,80,443,8000-8020 192.168.1.164` hoàn tất sau 12,75 s và ghi nhận toàn bộ 24/24 cổng (bao gồm 3 cổng HTTP đang mở) chuyển sang trạng thái `filtered`, ngăn hoàn toàn việc thu thập thông tin dịch vụ đang chạy.
 
