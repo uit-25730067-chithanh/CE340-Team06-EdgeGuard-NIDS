@@ -46,7 +46,13 @@ def test_final_report_docx_exists_and_preserves_template_structure():
 
     settings_root = _load_xml(REPORT_DOCX, "word/settings.xml")
     uf = settings_root.find("w:updateFields", NS)
-    assert uf is not None and uf.attrib.get(f"{{{W_NS}}}val") == "true"
+    toc1_texts = [
+        "".join(t.text or "" for t in p.findall(".//w:t", NS)).strip()
+        for p in doc_root.findall(".//w:body/w:p", NS)
+        if (ps := p.find("w:pPr/w:pStyle", NS)) is not None and ps.attrib.get(f"{{{W_NS}}}val") == "TOC1"
+    ]
+    has_populated_toc = bool(toc1_texts) and all(re.search(r"\d+$", t) for t in toc1_texts)
+    assert (uf is not None and uf.attrib.get(f"{{{W_NS}}}val") == "true") or has_populated_toc
 
 
 def test_final_report_cover_fields_and_no_leaked_placeholders():

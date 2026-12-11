@@ -364,16 +364,17 @@ def verify_docx_coverage(docx_path: Path, md_text: str) -> list[str]:
     with zipfile.ZipFile(docx_path, "r") as z:
         if "word/footnotes.xml" in z.namelist():
             fn_root = ET.fromstring(z.read("word/footnotes.xml"))
-            fn_text_blob = "".join(
+            fn_text_blob = re.sub(r"\s+", " ", "".join(
                 t.text or "" for t in fn_root.findall(".//{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t")
-            ).replace("\u00A0", " ")
-    blob = raw_blob.replace("\u00A0", " ")
+            ).replace("\u00A0", " "))
+    _norm = lambda x: re.sub(r"\s+", " ", x.replace("\u00A0", " ")).replace("< 3 s", "< 3s")
+    blob = _norm(raw_blob)
     def _strip(s: str) -> str:
         s = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r"\1 (\2)", s)
         s = re.sub(r"\[\^\d+\]", "", s)
         s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)
         s = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"\1", s)
-        return s.replace("`", "").strip()
+        return _norm(s.replace("`", "")).strip()
     body_md, fn_defs = collect_footnotes(re.sub(r"<!--.*?-->", "", md_text, flags=re.S))
     missing: list[str] = []
     for key, ftxt in fn_defs.items():

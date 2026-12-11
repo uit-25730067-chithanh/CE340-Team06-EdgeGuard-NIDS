@@ -61,6 +61,7 @@ submit/*.zip
 *.mov
 *.mkv
 *.avi
+*.pdf
 draft/edgeguard-app/reports/video/*.mp4
 draft/edgeguard-app/reports/video/EdgeGuard_Demo_poster.png
 draft/edgeguard-app/reports/video/*.mov
