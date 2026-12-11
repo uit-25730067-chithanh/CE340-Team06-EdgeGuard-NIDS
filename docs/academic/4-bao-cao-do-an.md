@@ -520,7 +520,7 @@ Bảng 4.5: Thí nghiệm tăng cường RTT (ngưỡng 0,70, trung bình 5 seed
 
 ### 4.3.7. Kiểm thử tự động toàn vẹn hệ thống
 
-Để bảo đảm độ tin cậy khi triển khai đa nền tảng, nhóm xây dựng bộ kiểm thử tự động gồm 270 ca kiểm thử bao phủ xuyên suốt các phân hệ kỹ thuật của EdgeGuard NIDS: xác thực định dạng mô hình ONNX FP32/INT8 và sai số sau lượng tử hóa, đối chiếu nhất quán 15 đặc trưng giữa giai đoạn tiền xử lý ngoại tuyến và trích xuất gói tin trực tuyến, kiểm thử phát lại luồng phân loại khép kín cho 4 kiểu quét `nmap` và 35 kịch bản lướt web hợp lệ, kiểm thử xử lý ngắt an toàn và hiển thị trạng thái khay hệ thống. Khi thực thi thực tế trên macOS, hệ thống đạt 267 ca đạt, 2 ca bỏ qua có điều kiện và 1 ca `xfail` được dự báo trước (giới hạn phát hiện dò cổng đóng ở RTT 10 ms); trên Windows 11 cũng đạt kết quả tương đương khi bỏ qua các ca đặc thù về tín hiệu tiến trình của hệ điều hành Unix.
+Để bảo đảm độ tin cậy khi triển khai đa nền tảng, nhóm xây dựng bộ kiểm thử tự động gồm 276 ca kiểm thử bao phủ xuyên suốt các phân hệ kỹ thuật của EdgeGuard NIDS: xác thực định dạng mô hình ONNX FP32/INT8 và sai số sau lượng tử hóa, đối chiếu nhất quán 15 đặc trưng giữa giai đoạn tiền xử lý ngoại tuyến và trích xuất gói tin trực tuyến, kiểm thử phát lại luồng phân loại khép kín cho 4 phép dò `nmap` (`-sS` và `-sT`, mỗi kiểu vào cổng mở và cổng đóng) và 35 kịch bản lướt web hợp lệ, kiểm thử xử lý ngắt an toàn, hiển thị trạng thái khay hệ thống, bộ slide và bản Word của báo cáo. Khi thực thi trên Unix, bộ kiểm thử đạt 273 ca, 2 ca bỏ qua có điều kiện và 1 ca `xfail` được dự báo trước (giới hạn phát hiện dò cổng đóng ở RTT 10 ms); trên Windows 11 đạt 272 ca, 3 ca bỏ qua (2 ca chỉ chạy trên Unix và 1 ca gửi tín hiệu ngắt cho tiến trình con, việc Windows không hỗ trợ) và cùng 1 ca `xfail`.
 
 ### 4.3.8. So sánh với nghiên cứu liên quan
 
@@ -565,9 +565,9 @@ Ngoài các chỉ số, đồ án rút ra ba bài học cho AI trên thiết b�
 
 - Từ ngưỡng thiết kế ban đầu 10 luồng, hệ thống tinh chỉnh ngưỡng cảnh báo xuống 3 luồng khác nhau trong 3 s theo IP nguồn để bật kịp trong đợt quét ngắn, đồng thời gom theo IP để một kết nối nhận nhầm đơn lẻ không kích hoạt báo động.
 - Bổ sung chức năng chặn IP kẻ tấn công qua tường lửa (mục 3.3.3), mặc định chỉ mô phỏng, chỉ chặn thật khi chạy với chế độ kích hoạt tường lửa và đủ quyền quản trị; luôn loại trừ gateway, DNS và địa chỉ của chính máy để tránh tự cô lập mạng.
-- Tập trung kiểm thử thực nghiệm chính vào quét TCP SYN và TCP Connect; các kiểu quét TCP Null, FIN và UDP được chuyển sang hướng phát triển ở mục 5.3.
+- Tập trung kiểm thử thực nghiệm chính vào quét TCP SYN và TCP Connect; các kiểu quét TCP Null, FIN và UDP được ghi nhận là hạn chế, kèm hướng khắc phục ở mục 5.2.
 
-**Đối chiếu với kế hoạch thực hiện 7 tuần (21/10 - 08/12/2026):** các tuần 1 - 4 (khảo sát, dữ liệu, đặc trưng, mô hình FP32) hoàn thành đúng tiến độ. Lượng tử hóa INT8 của tuần 5 hoàn tất ngày 18/11; bộ bắt gói và ứng dụng khay hệ thống của tuần 6 hoàn thành sớm vào ngày 10/11 và 19/11. Các thực nghiệm đo đạc, kiểm thử tự động và thử nghiệm thực địa qua Wi-Fi của tuần 7 được triển khai đúng hạn. Tiêu chí duy nhất chưa đạt trong kế hoạch là mức tải CPU tính trên một luồng xử lý (2,35% so với giới hạn 1,5%) và được đưa vào mục 5.2 làm trọng tâm tối ưu tiếp theo.
+**Đối chiếu với kế hoạch thực hiện 7 tuần (21/10 - 08/12/2026):** các tuần 1 - 4 (khảo sát, dữ liệu, đặc trưng, mô hình FP32) hoàn thành đúng tiến độ. Lượng tử hóa INT8 của tuần 5 hoàn tất ngày 18/11; bộ bắt gói và ứng dụng khay hệ thống của tuần 6 hoàn thành sớm vào ngày 10/11 và 19/11. Các thực nghiệm đo đạc, kiểm thử tự động và thử nghiệm thực địa qua Wi-Fi của tuần 7 được thực hiện trong kỳ (02/12 - 04/12). Về chỉ tiêu kỹ thuật, mức tải CPU tính trên một luồng xử lý vẫn chưa đạt (2,35% so với giới hạn 1,5%) và là trọng tâm tối ưu ở mục 5.2.
 
 ## 5.2. Hạn chế chưa giải quyết và hướng khắc phục
 
@@ -632,4 +632,4 @@ Ngoài các chỉ số, đồ án rút ra ba bài học cho AI trên thiết b�
 | Đo độ trễ 10.000 lượt trên Máy 1 (Mục 4.3.2, Hình 4.4) | `draft/edgeguard-app/notebooks/05_latency_memory_benchmark.ipynb` | `reports/phase07_latency_memory.json` |
 | Đo CPU thực thi và mức xả pin (Mục 4.3.2, Bảng 4.4, 5.1) | `scripts/measure_battery_drain.py`, `main.py --cli --simulate --mode int8` | `reports/phase07_live_cpu.json`, `reports/phase07_battery_drain.json` |
 | Kiểm thử luồng phân loại & giới hạn RTT (Mục 4.3.4, 4.3.6, Hình 4.5, 4.9, Bảng 4.5) | `scripts/scan_open_ports_rtt.py`, `scripts/experiment_rtt_augmentation.py` | `reports/flow_classification_e2e.json`, `reports/scan_open_ports_rtt.json`, `reports/rtt_augmentation_experiment.json` |
-| Kiểm thử quét `nmap` thực tế qua Wi-Fi & video minh họa (Mục 4.3.5, Hình 4.6 - 4.8) | Phiên thử thực địa Wi-Fi (`--live-firewall`) | `reports/real_nmap_test_macos.json`, `docs/screenshots/01..15`, `demo/Link_video_demo.txt` |
+| Kiểm thử quét `nmap` thực tế qua Wi-Fi & video minh họa (Mục 4.3.5, Hình 4.6 - 4.8) | Đợt quét 02/12 (tệp JSON, ảnh `08`) và đợt chặn IP bằng tường lửa thật 03/12 - 04/12 (`--live-firewall`, ảnh `09` - `15`) | `reports/real_nmap_test_macos.json`, `docs/screenshots/01..15`, `demo/Link_video_demo.txt` |
