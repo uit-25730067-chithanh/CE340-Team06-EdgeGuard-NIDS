@@ -91,9 +91,9 @@ else:
 ## 5. DANH MỤC KIỂM TRA (CHECKLIST)
 
 - [x] Lập đề cương chi tiết 5 chương của báo cáo học thuật đồ án CE340 và bổ sung Mục 1.5 bảng tỷ lệ đóng góp thành viên 50% - 50% theo dặn dò Buổi 7 (`docs/academic/4-bao-cao-do-an.md`).
-- [x] Bảo toàn 100% 2 trang bìa có viền khung của biểu mẫu cập nhật (`docs/templates/4_mau_bao_cao_do_an.docx`), giữ `KHOA KHOA HỌC MÁY TÍNH` và bỏ dòng `CỬ NHÂN NGÀNH ...`.
-- [x] Bảo toàn Mục lục tự động (`TOC \o "1-4"`), Danh mục hình vẽ (`TOC \c "Hình"`), Danh mục bảng (`TOC \c "Bảng"`), Caption `STYLEREF 1 \s` + `SEQ`, `<w:updateFields w:val="true"/>` và IEEE Bibliography XML (`customXml/item1.xml`).
-- [x] Chuẩn hóa typography 100% Black (`#000000`), Times New Roman 13pt, canh đều hai bên (`Normal` Justify).
+- [x] Bảo toàn 100% 2 trang bìa có viền khung của biểu mẫu cập nhật (`docs/templates/4_mau_bao_cao_do_an.docx`), giữ `KHOA KHOA HỌC MÁY TÍNH`, chèn logo UIT (`docs/academic/assets/uit-logo.png`) và dòng `CỬ NHÂN NGÀNH TRÍ TUỆ NHÂN TẠO` (Bold, 14pt).
+- [x] Bảo toàn Mục lục tự động (`TOC \o "1-4"`), Danh mục hình vẽ (`TOC \c "Hình"`), Danh mục bảng (`TOC \c "Bảng"`), Caption `STYLEREF 1 \s` + `SEQ`, `<w:updateFields w:val="true"/>`, `w:suff="space"` cho `Heading1..4`, trích dẫn IEEE `[1]..[15]` dạng số mũ liên kết bookmark `ref_n`, 8 footnote Word (`word/footnotes.xml`) từ Chương 2 và IEEE Bibliography XML (`customXml/item1.xml`).
+- [x] Chuẩn hóa typography 100% Black (`#000000`), Times New Roman 13pt, canh đều hai bên (`Normal` Justify), bảng biểu nền trắng tiêu đề xám trung tính `#EDEDED` chữ đen đậm.
 - [x] Biên dịch `docs/CE340_Bao_cao_do_an.docx` (`2.2 MB`) qua `scripts/generate_report_docx.py`, kiểm định 100% độ phủ Markdown, OpenXML audit PASS và `test_report_docx.py` (`3/3 passed`).
 - [x] Nhúng 14 hình vẽ (đã chọn lọc theo quy chuẩn Buổi 7), sơ đồ kiến trúc, biểu đồ benchmark từ `reports/figures/` và ảnh thực địa `docs/screenshots/`.
 - [x] Tuân thủ quy định: Không chạy bất kỳ script nào để convert sang PDF (trách nhiệm độc quyền của User trên Microsoft Word sau khi nhấn Update Field).
@@ -107,7 +107,7 @@ else:
 | **Độ dài & cấu trúc** | 30 - 70 trang, đủ 5 chương + Mục 1.5 | 10 sections chuẩn biểu mẫu (không có `LỜI CẢM ƠN`), kèm `Bảng 3.3` (15 đặc trưng) và `Phụ lục A`, 14 hình, 17 bảng (`1` viết tắt + `15` đánh số + `1` phụ lục), Chương 2 ~6-7 trang | ✅ PASSED |
 | **Quy chuẩn Font & Lề** | Times New Roman 13pt, Normal Justify, giữ nguyên lề biểu mẫu | Left 3.5cm, Right 2.0cm, Top 3.0cm, Bottom 3.5cm, `Normal` `jc="both"` | ✅ PASSED |
 | **Màu chữ văn bản** | 100% Black (`#000000`) | Tuân thủ 100% thân bài, tiêu đề, caption, ô dữ liệu bảng | ✅ PASSED |
-| **Trích dẫn & Danh mục động** | IEEE Insert Citation + TOC/LOF/LOT động | 15 nguồn IEEE đúng thứ tự `[1]..[15]` (`<b:Corporate>` chuẩn OOXML), 32 trường `CITATION`, 14 `SEQ Hình`, 15 `SEQ Bảng`, danh mục cached sẵn trong `TOC`/`LOF`/`LOT`, `updateFields=true` | ✅ PASSED |
+| **Trích dẫn & Danh mục động** | IEEE Insert Citation + Footnote + TOC/LOF/LOT động | 15 nguồn IEEE đúng thứ tự `[1]..[15]` (`^[n]` hyperlink tới bookmark `ref_n` + `<b:Corporate>` trong `customXml/item1.xml`), 8 footnote Word (`word/footnotes.xml`) từ Chương 2, 14 `SEQ Hình`, 15 `SEQ Bảng`, danh mục cached sẵn trong `TOC`/`LOF`/`LOT`, `updateFields=true` | ✅ PASSED |
 | **Không xuất PDF** | Chỉ bàn giao `.docx` và `.md` | Tuyệt đối không sinh file PDF tự động | ✅ PASSED |
 
 ---
