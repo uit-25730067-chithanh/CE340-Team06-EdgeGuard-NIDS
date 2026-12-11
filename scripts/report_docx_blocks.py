@@ -11,7 +11,7 @@ from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm
 
-from report_docx_xml import make_caption_element, make_text_run, parse_inline_runs
+from report_docx_xml import collect_footnotes, make_caption_element, make_text_run, parse_inline_runs
 
 IMG_MARKER_RE = re.compile(r"^\[\[Hình\s+(\d+)\.(\d+):\s*(.+?)\s*\|\s*(.+?)\]\]$")
 TBL_CAPTION_RE = re.compile(r"^Bảng\s+(\d+)\.(\d+):\s*(.+)$")
@@ -40,6 +40,7 @@ def make_styled_paragraph(
     first_indent: int | None = None, left_indent: int | None = None, hanging: int | None = None,
     page_break: bool = False, keep_next: bool = False, size_pt: float = 13.0,
     bold: bool = False, italic: bool = False, citation_map: dict[int, str] | None = None,
+    footnote_state: dict | None = None,
     raw_runs: list[OxmlElement] | None = None,
 ) -> OxmlElement:
     p, ppr = OxmlElement("w:p"), OxmlElement("w:pPr")
@@ -61,7 +62,7 @@ def make_styled_paragraph(
             ind.set(qn("w:hanging"), str(hanging))
         ppr.append(ind)
     p.append(ppr)
-    p.extend(raw_runs if raw_runs is not None else parse_inline_runs(text, size_pt, bold, italic, citation_map))
+    p.extend(raw_runs if raw_runs is not None else parse_inline_runs(text, size_pt, bold, italic, citation_map, footnote_state))
     return p
 
 
@@ -117,7 +118,8 @@ def _measure_pt(text: str, pt: float, bold: bool = False) -> float:
 
 
 def _build_table(header: list[str], rows: list[list[str]], col_aligns: list[str],
-                 total_twips: int = 8788, citation_map: dict[int, str] | None = None) -> OxmlElement:
+                 total_twips: int = 8788, citation_map: dict[int, str] | None = None,
+                 footnote_state: dict | None = None) -> OxmlElement:
     ncols = len(header)
     table_pt = 10.0 if ncols >= 7 else (10.5 if ncols >= 5 else 11.0)
     total_pt = total_twips / 20.0
@@ -187,12 +189,12 @@ def _build_table(header: list[str], rows: list[list[str]], col_aligns: list[str]
     tbl.append(parse_xml(
         f'<w:tblPr {nsdecls("w")}><w:tblW w:w="{total_twips}" w:type="dxa"/><w:jc w:val="center"/>'
         f'<w:tblLayout w:type="fixed"/><w:tblBorders>'
-        f'<w:top w:val="single" w:sz="8" w:space="0" w:color="4F6D9A"/>'
-        f'<w:bottom w:val="single" w:sz="8" w:space="0" w:color="4F6D9A"/>'
-        f'<w:left w:val="single" w:sz="4" w:space="0" w:color="D0D7E2"/>'
-        f'<w:right w:val="single" w:sz="4" w:space="0" w:color="D0D7E2"/>'
-        f'<w:insideH w:val="single" w:sz="4" w:space="0" w:color="D0D7E2"/>'
-        f'<w:insideV w:val="single" w:sz="4" w:space="0" w:color="D0D7E2"/>'
+        f'<w:top w:val="single" w:sz="6" w:space="0" w:color="595959"/>'
+        f'<w:bottom w:val="single" w:sz="6" w:space="0" w:color="595959"/>'
+        f'<w:left w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>'
+        f'<w:right w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>'
+        f'<w:insideH w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>'
+        f'<w:insideV w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>'
         f'</w:tblBorders><w:tblCellMar><w:top w:w="65" w:type="dxa"/><w:bottom w:w="65" w:type="dxa"/>'
         f'<w:left w:w="75" w:type="dxa"/><w:right w:w="75" w:type="dxa"/></w:tblCellMar></w:tblPr>'
     ))
@@ -215,10 +217,11 @@ def _build_table(header: list[str], rows: list[list[str]], col_aligns: list[str]
         ppr.append(parse_xml(f'<w:spacing {nsdecls("w")} w:before="40" w:after="40" w:line="264" w:lineRule="auto"/>'))
         ppr.append(parse_xml(f'<w:ind {nsdecls("w")} w:firstLine="0"/>'))
         p.append(ppr)
-        runs = parse_inline_runs(_protect_units(txt.strip()), table_pt, bold=bld, citation_map=citation_map)
+        runs = parse_inline_runs(_protect_units(txt.strip()), table_pt, bold=bld, citation_map=citation_map, footnote_state=footnote_state)
         if col != "000000":
             for r in runs:
-                ce = r.find(qn("w:rPr")).find(qn("w:color"))
+                rpr = r.find(qn("w:rPr"))
+                ce = rpr.find(qn("w:color")) if rpr is not None else None
                 if ce is not None:
                     ce.set(qn("w:val"), col)
         p.extend(runs)
@@ -228,15 +231,14 @@ def _build_table(header: list[str], rows: list[list[str]], col_aligns: list[str]
     htr = OxmlElement("w:tr")
     htr.append(parse_xml(f'<w:trPr {nsdecls("w")}><w:cantSplit/><w:tblHeader/></w:trPr>'))
     for c, h in enumerate(header):
-        htr.append(_cell(h, widths[c], "center", "1F3864", True, "FFFFFF"))
+        htr.append(_cell(h, widths[c], "center", "EDEDED", True, "000000"))
     tbl.append(htr)
-    for ri, rd in enumerate(rows):
+    for rd in rows:
         tr = OxmlElement("w:tr")
         tr.append(parse_xml(f'<w:trPr {nsdecls("w")}><w:cantSplit/></w:trPr>'))
-        bg = "F4F8FC" if ri % 2 == 1 else None
         is_tot = bool(rd) and ("**Tổng" in rd[0] or "Tổng cộng" in rd[0])
         for c in range(ncols):
-            tr.append(_cell(rd[c] if c < len(rd) else "", widths[c], aligns[c], bg, is_tot, "000000"))
+            tr.append(_cell(rd[c] if c < len(rd) else "", widths[c], aligns[c], None, is_tot, "000000"))
         tbl.append(tr)
     return tbl
 
@@ -288,7 +290,8 @@ def collect_toc_metadata(md_text: str) -> tuple[list[tuple[str, str, str]], list
 
 def render_blocks(doc, lines: list[str], root: Path, ch_num: int = 0,
                   citation_map: dict[int, str] | None = None,
-                  unnumbered_headings: bool = False) -> tuple[list[OxmlElement], int, int]:
+                  unnumbered_headings: bool = False,
+                  footnote_state: dict | None = None) -> tuple[list[OxmlElement], int, int]:
     elems, imgs, tbls, i = [], 0, 0, 0
     while i < len(lines):
         s = lines[i].strip()
@@ -302,7 +305,10 @@ def render_blocks(doc, lines: list[str], root: Path, ch_num: int = 0,
             i += 1; continue
         for prefix, st in (("#### ", "Heading4"), ("### ", "Heading3"), ("## ", "Heading2")):
             if s.startswith(prefix):
-                elems.append(make_styled_paragraph(HEADING_NUM_PREFIX.sub("", s[len(prefix):].strip()), st, keep_next=True, bold=True))
+                elems.append(make_styled_paragraph(
+                    HEADING_NUM_PREFIX.sub("", s[len(prefix):].strip()),
+                    st, first_indent=0, left_indent=0, hanging=0, keep_next=True, bold=True,
+                ))
                 i += 1; break
         else:
             if m := IMG_MARKER_RE.match(s):
@@ -322,48 +328,67 @@ def render_blocks(doc, lines: list[str], root: Path, ch_num: int = 0,
                 while j < len(lines) and lines[j].strip().startswith("|"):
                     rows.append([c.strip() for c in lines[j].strip().strip("|").split("|")])
                     j += 1
-                elems.append(_build_table(hdr, rows, al, citation_map=citation_map))
+                elems.append(_build_table(hdr, rows, al, citation_map=citation_map, footnote_state=footnote_state))
                 tbls += 1; i = j
             elif s.startswith("- "):
-                runs = [make_text_run("•  ", 13.0)] + parse_inline_runs(s[2:].strip(), 13.0, citation_map=citation_map)
+                runs = [make_text_run("•  ", 13.0)] + parse_inline_runs(s[2:].strip(), 13.0, citation_map=citation_map, footnote_state=footnote_state)
                 elems.append(make_styled_paragraph("", align="both", first_indent=0, left_indent=567, raw_runs=runs))
                 i += 1
             elif m := re.match(r"^(\d+\.)\s+(.+)$", s):
-                runs = [make_text_run(f"{m.group(1)}  ", 13.0, bold=True)] + parse_inline_runs(m.group(2), 13.0, citation_map=citation_map)
+                runs = [make_text_run(f"{m.group(1)}  ", 13.0, bold=True)] + parse_inline_runs(m.group(2), 13.0, citation_map=citation_map, footnote_state=footnote_state)
                 elems.append(make_styled_paragraph("", align="both", first_indent=0, left_indent=567, raw_runs=runs))
                 i += 1
             else:
                 nxt_line = lines[i + 1].strip() if i + 1 < len(lines) else ""
                 kn = s.endswith(":") and (nxt_line.startswith(("- ", "|", "1.")) or not nxt_line)
-                elems.append(make_styled_paragraph(s, align="both", keep_next=kn, citation_map=citation_map))
+                elems.append(make_styled_paragraph(s, align="both", keep_next=kn, citation_map=citation_map, footnote_state=footnote_state))
                 i += 1
     return elems, imgs, tbls
 
 
 def verify_docx_coverage(docx_path: Path, md_text: str) -> list[str]:
     """Return list of Markdown lines/cells missing from compiled Word document."""
+    import xml.etree.ElementTree as ET
+    import zipfile
     doc = Document(str(docx_path))
     raw_blob = "\n".join([p.text for p in doc.paragraphs] + [c.text for t in doc.tables for r in t.rows for c in r.cells])
+    fn_text_blob = ""
+    with zipfile.ZipFile(docx_path, "r") as z:
+        if "word/footnotes.xml" in z.namelist():
+            fn_root = ET.fromstring(z.read("word/footnotes.xml"))
+            fn_text_blob = "".join(
+                t.text or "" for t in fn_root.findall(".//{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t")
+            ).replace("\u00A0", " ")
     blob = raw_blob.replace("\u00A0", " ")
-    strip = lambda s: re.sub(r"\*\*|`|(?<!\*)\*(?!\*)", "", re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r"\1 (\2)", s)).strip()
+    def _strip(s: str) -> str:
+        s = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r"\1 (\2)", s)
+        s = re.sub(r"\[\^\d+\]", "", s)
+        s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)
+        s = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"\1", s)
+        return s.replace("`", "").strip()
+    body_md, fn_defs = collect_footnotes(re.sub(r"<!--.*?-->", "", md_text, flags=re.S))
     missing: list[str] = []
-    for raw in re.sub(r"<!--.*?-->", "", md_text, flags=re.S).splitlines():
+    for key, ftxt in fn_defs.items():
+        chk = _strip(ftxt)
+        if chk and chk not in fn_text_blob:
+            missing.append(f"[^{key}]: {chk[:60]}")
+    for raw in body_md.splitlines():
         s = raw.strip()
         if not s or s == "---":
             continue
         if m := IMG_MARKER_RE.match(s):
-            chk = strip(m.group(3))
+            chk = _strip(m.group(3))
             if chk not in blob:
                 missing.append(chk[:70])
             continue
         if m := TBL_CAPTION_RE.match(s):
-            chk = strip(m.group(3))
+            chk = _strip(m.group(3))
             if chk not in blob:
                 missing.append(chk[:70])
             continue
         parts = s.strip("|").split("|") if s.startswith("|") else [HEADING_NUM_PREFIX.sub("", re.sub(r"^(#+ |- |\d+\.\s+)", "", s))]
         for p in parts:
-            c = strip(p)
+            c = _strip(p)
             if c and not re.fullmatch(r":?-+:?", c) and c not in blob:
                 missing.append(c[:70])
     return missing

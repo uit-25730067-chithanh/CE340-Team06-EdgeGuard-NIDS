@@ -1,8 +1,9 @@
 """OOXML helpers for CE340 template-first Word report generation.
 
-Provides Times New Roman / Courier New inline runs, native Word CITATION,
-STYLEREF/SEQ captions, dynamic TOC/LOF/LOT fields, Normal-Justify &
-updateFields settings, and IEEE b:Sources XML injection into customXml/item1.xml.
+Provides Times New Roman / Courier New inline runs, clickable superscript IEEE
+hyperlinks (`^[n]` -> `ref_n` bookmark), native Word footnotes (`word/footnotes.xml`),
+STYLEREF/SEQ captions, dynamic TOC/LOF/LOT fields, heading numbering spacing,
+and IEEE b:Sources XML injection into customXml/item1.xml.
 """
 
 from __future__ import annotations
@@ -15,14 +16,17 @@ from xml.sax.saxutils import escape
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 
+W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 BIB_NS = "http://schemas.openxmlformats.org/officeDocument/2006/bibliography"
 INLINE_RE = re.compile(
-    r"(\*\*[^*\n]+?\*\*|`[^`\n]+`|(?<!\*)\*[^*\n]+?\*(?!\*)|\[[^\]]+\]\(https?://[^)]+\)|\[\d+\])"
+    r"(\*\*[^*\n]+?\*\*|`[^`\n]+`|(?<!\*)\*[^*\n]+?\*(?!\*)|\[[^\]]+\]\(https?://[^)]+\)|\[\^\d+\]|\[\d+\])"
 )
+FOOTNOTE_DEF_RE = re.compile(r"^\[\^(\d+)\]:\s*(.+)$")
 
 
 def make_rpr(size_pt: float = 13.0, bold: bool = False, italic: bool = False,
-             code: bool = False, color_hex: str = "000000") -> OxmlElement:
+             code: bool = False, color_hex: str = "000000",
+             superscript: bool = False) -> OxmlElement:
     rpr, fonts = OxmlElement("w:rPr"), OxmlElement("w:rFonts")
     fname = "Courier New" if code else "Times New Roman"
     for attr in ("ascii", "hAnsi", "cs", "eastAsia"):
@@ -40,17 +44,58 @@ def make_rpr(size_pt: float = 13.0, bold: bool = False, italic: bool = False,
         el = OxmlElement(tag)
         el.set(qn("w:val"), hpt)
         rpr.append(el)
+    if superscript:
+        va = OxmlElement("w:vertAlign")
+        va.set(qn("w:val"), "superscript")
+        rpr.append(va)
     return rpr
 
 
 def make_text_run(text: str, size_pt: float = 13.0, bold: bool = False,
-                  italic: bool = False, code: bool = False, color_hex: str = "000000") -> OxmlElement:
+                  italic: bool = False, code: bool = False, color_hex: str = "000000",
+                  superscript: bool = False) -> OxmlElement:
     r, t = OxmlElement("w:r"), OxmlElement("w:t")
-    r.append(make_rpr(size_pt, bold, italic, code, color_hex))
+    r.append(make_rpr(size_pt, bold, italic, code, color_hex, superscript))
     t.set(qn("xml:space"), "preserve")
     t.text = text
     r.append(t)
     return r
+
+
+def make_ref_hyperlink(num_str: str, size_pt: float = 13.0,
+                       bold: bool = False, italic: bool = False) -> OxmlElement:
+    """Create clickable superscript citation [n] linking internally to bookmark ref_n."""
+    hl = OxmlElement("w:hyperlink")
+    hl.set(qn("w:anchor"), f"ref_{num_str}")
+    hl.append(make_text_run(f"[{num_str}]", size_pt, bold, italic, color_hex="000000", superscript=True))
+    return hl
+
+
+def add_bookmark_to_paragraph(p: OxmlElement, name: str, bm_id: int) -> None:
+    """Wrap paragraph content inside Word bookmarkStart/bookmarkEnd anchor."""
+    bs = OxmlElement("w:bookmarkStart")
+    bs.set(qn("w:id"), str(bm_id))
+    bs.set(qn("w:name"), name)
+    be = OxmlElement("w:bookmarkEnd")
+    be.set(qn("w:id"), str(bm_id))
+    ppr = p.find(qn("w:pPr"))
+    if ppr is not None:
+        ppr.addnext(bs)
+    else:
+        p.insert(0, bs)
+    p.append(be)
+
+
+def collect_footnotes(md_text: str) -> tuple[str, dict[str, str]]:
+    """Extract `[^n]: ...` footnote definitions and return body markdown without definition lines."""
+    defs: dict[str, str] = {}
+    kept: list[str] = []
+    for raw in md_text.splitlines():
+        if m := FOOTNOTE_DEF_RE.match(raw.strip()):
+            defs[m.group(1)] = m.group(2).strip()
+        else:
+            kept.append(raw)
+    return "\n".join(kept), defs
 
 
 def make_field_runs(instr: str, cached_text: str, size_pt: float = 13.0,
@@ -72,25 +117,47 @@ def make_field_runs(instr: str, cached_text: str, size_pt: float = 13.0,
     return [_fc("begin", dirty), r_ins, _fc("separate"), make_text_run(cached_text, size_pt, bold, italic), _fc("end")]
 
 
+def make_footnote_ref_run(fn_id: str, size_pt: float = 13.0) -> OxmlElement:
+    r = OxmlElement("w:r")
+    r.append(make_rpr(size_pt, color_hex="000000", superscript=True))
+    ref = OxmlElement("w:footnoteReference")
+    ref.set(qn("w:id"), fn_id)
+    r.append(ref)
+    return r
+
+
 def parse_inline_runs(text: str, size_pt: float = 13.0, bold: bool = False,
-                      italic: bool = False, citation_map: dict[int, str] | None = None) -> list[OxmlElement]:
+                      italic: bool = False, citation_map: dict[int, str] | None = None,
+                      footnote_state: dict | None = None,
+                      link_citations: bool = True) -> list[OxmlElement]:
     out: list[OxmlElement] = []
     for part in INLINE_RE.split(text):
         if not part:
             continue
         if part.startswith("**") and part.endswith("**") and len(part) > 4:
-            out.extend(parse_inline_runs(part[2:-2], size_pt, True, italic, citation_map))
+            out.extend(parse_inline_runs(part[2:-2], size_pt, True, italic, citation_map, footnote_state, link_citations))
         elif part.startswith("`") and part.endswith("`") and len(part) > 2:
             out.append(make_text_run(part[1:-1], size_pt, bold, italic, code=True))
         elif part.startswith("*") and part.endswith("*") and len(part) > 2:
-            out.extend(parse_inline_runs(part[1:-1], size_pt, bold, True, citation_map))
+            out.extend(parse_inline_runs(part[1:-1], size_pt, bold, True, citation_map, footnote_state, link_citations))
         elif part.startswith("[") and "](" in part and part.endswith(")"):
             m = re.match(r"^\[([^\]]+)\]\((https?://[^)]+)\)$", part)
             out.append(make_text_run(f"{m.group(1)} ({m.group(2)})" if m else part, size_pt, bold, italic))
-        elif citation_map and re.fullmatch(r"\[\d+\]", part):
-            tag = citation_map.get(int(part[1:-1]))
-            if tag:
-                out.extend(make_field_runs(f"CITATION {tag} \\l 1033", part, size_pt, bold, italic))
+        elif footnote_state is not None and re.fullmatch(r"\[\^\d+\]", part):
+            key = part[2:-1]
+            fn_text = footnote_state["defs"].get(key)
+            if fn_text is None:
+                raise KeyError(f"Undefined footnote key: [^{key}]")
+            active = footnote_state["active"]
+            fn_id = str(len(active) + 1)
+            active.append((fn_id, fn_text))
+            out.append(make_footnote_ref_run(fn_id, size_pt))
+        elif re.fullmatch(r"\[\d+\]", part):
+            num_str = part[1:-1]
+            if link_citations and (not citation_map or int(num_str) in citation_map):
+                out.append(make_ref_hyperlink(num_str, size_pt, bold, italic))
+            elif citation_map and int(num_str) in citation_map:
+                out.extend(make_field_runs(f"CITATION {citation_map[int(num_str)]} \\l 1033", part, size_pt, bold, italic))
             else:
                 out.append(make_text_run(part, size_pt, bold, italic))
         else:
@@ -194,6 +261,24 @@ def configure_template_defaults(doc) -> None:
         settings.append(parse_xml(f'<w:updateFields {nsdecls("w")} w:val="true"/>'))
     else:
         uf.set(qn("w:val"), "true")
+    # Compact space after heading numbers (e.g. "1.1. Đặt vấn đề...") instead of wide tab jump
+    num_root = doc.part.numbering_part.numbering_definitions._numbering
+    for lvl in num_root.findall(f".//{qn('w:abstractNum')}[@{qn('w:abstractNumId')}='0']/{qn('w:lvl')}"):
+        if lvl.get(qn("w:ilvl")) not in ("0", "1", "2", "3"):
+            continue
+        suff = lvl.find(qn("w:suff"))
+        if suff is None:
+            suff = OxmlElement("w:suff")
+            pstyle = lvl.find(qn("w:pStyle"))
+            if pstyle is not None:
+                pstyle.addnext(suff)
+            else:
+                lvl.insert(0, suff)
+        suff.set(qn("w:val"), "space")
+        lppr = lvl.find(qn("w:pPr"))
+        if lppr is not None and (ind := lppr.find(qn("w:ind"))) is not None:
+            ind.set(qn("w:left"), "0")
+            ind.set(qn("w:hanging"), "0")
 
 
 _CORP_HINT_RE = re.compile(r"\b(?:developers|community|project|team|consortium|foundation|group)\b", re.I)
@@ -286,3 +371,64 @@ def inject_bibliography_xml(docx_path: str, refs: list[dict]) -> bool:
                 zout.writestr(item, zin.read(item.filename))
     shutil.move(tmp, docx_path)
     return replaced
+
+
+def _build_footnote_xml_str(fn_id: str, fn_text: str) -> str:
+    def _run_xml(txt: str, bold: bool = False, italic: bool = False, code: bool = False, sup: bool = False, ref: bool = False) -> str:
+        fname = "Courier New" if code else "Times New Roman"
+        hpt = "18" if code else "20"
+        b = "<w:b/>" if bold else ""
+        i = "<w:i/>" if italic else ""
+        va = '<w:vertAlign w:val="superscript"/>' if sup else ""
+        inner = "<w:footnoteRef/>" if ref else f'<w:t xml:space="preserve">{escape(txt)}</w:t>'
+        return (
+            f'<w:r><w:rPr><w:rFonts w:ascii="{fname}" w:hAnsi="{fname}" w:cs="{fname}"/>'
+            f'{b}{i}<w:color w:val="000000"/><w:sz w:val="{hpt}"/><w:szCs w:val="{hpt}"/>{va}</w:rPr>{inner}</w:r>'
+        )
+
+    runs = [_run_xml("", bold=True, sup=True, ref=True), _run_xml(" ")]
+    for tok in re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)").split(fn_text.replace("—", " - ")):
+        if not tok:
+            continue
+        if tok.startswith("**") and tok.endswith("**") and len(tok) > 4:
+            runs.append(_run_xml(tok[2:-2], bold=True))
+        elif tok.startswith("*") and tok.endswith("*") and len(tok) > 2:
+            runs.append(_run_xml(tok[1:-1], italic=True))
+        elif tok.startswith("`") and tok.endswith("`") and len(tok) > 2:
+            runs.append(_run_xml(tok[1:-1], code=True))
+        else:
+            runs.append(_run_xml(tok))
+    return (
+        f'<w:footnote w:id="{fn_id}"><w:p><w:pPr>'
+        f'<w:spacing w:after="40" w:line="240" w:lineRule="auto"/><w:jc w:val="both"/>'
+        f'</w:pPr>{"".join(runs)}</w:p></w:footnote>'
+    )
+
+
+def inject_footnotes_xml(docx_path: str, active_footnotes: list[tuple[str, str]]) -> bool:
+    """Write native Word footnotes into word/footnotes.xml preserving template namespaces & separators."""
+    if not active_footnotes:
+        return False
+    tmp = docx_path + ".fntmp"
+    with zipfile.ZipFile(docx_path, "r") as zin:
+        items = {item.filename: zin.read(item.filename) for item in zin.infolist()}
+    body_xml = "".join(_build_footnote_xml_str(fid, ftxt) for fid, ftxt in active_footnotes)
+    if "word/footnotes.xml" in items:
+        orig = items["word/footnotes.xml"].decode("utf-8")
+        # Keep existing separator (-1) and continuationSeparator (0), strip any positive id footnotes, append ours
+        cleaned = re.sub(r'<w:footnote\b(?![^>]*w:id="(?:-1|0)")[^>]*>.*?</w:footnote>', "", orig, flags=re.S)
+        new_xml = cleaned.replace("</w:footnotes>", body_xml + "</w:footnotes>")
+    else:
+        new_xml = (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            f'<w:footnotes xmlns:w="{W_NS}">'
+            '<w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>'
+            '<w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>'
+            f"{body_xml}</w:footnotes>"
+        )
+    items["word/footnotes.xml"] = new_xml.encode("utf-8")
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+        for fname, data in items.items():
+            zout.writestr(fname, data)
+    shutil.move(tmp, docx_path)
+    return True
