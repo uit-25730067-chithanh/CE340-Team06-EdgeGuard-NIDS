@@ -134,7 +134,7 @@
 
 ## Slide 14 | Tài Liệu Tham Khảo (Chuẩn IEEE)
 - **Thời lượng:** 12s (`9:54 - 10:06`) | **Người nói:** Cẩm | **Layout:** 2 cột chuẩn IEEE (`[1]-[6]` & `[7]-[13]`)
-- **Speaker Notes:** Danh mục 13 tài liệu tham khảo chuẩn IEEE (đọc: Ai-tri-pồ-i) làm cơ sở cho tập dữ liệu CIC-IDS2017, các mô hình đối chiếu và công cụ đo kiểm thực nghiệm của nhóm.
+- **Speaker Notes:** Danh mục 13 tài liệu tham khảo chuẩn IEEE trên slide bảo vệ Đợt 1 (báo cáo cuối kỳ `4-bao-cao-do-an.md` bổ sung thêm `[14]` Wilson và `[15]` McNemar thành 15 nguồn) làm cơ sở cho tập dữ liệu CIC-IDS2017, các mô hình đối chiếu và công cụ đo kiểm thực nghiệm của nhóm.
 
 ---
 

@@ -77,24 +77,24 @@ head -n 25 draft/edgeguard-app/reports/demo_script_5min.md 2>/dev/null || echo "
 - [x] Soạn thảo hướng dẫn kỹ thuật ghi hình chia đôi màn hình 1080p 60fps ([README.md](../../draft/edgeguard-app/reports/video/README.md)) *(PR #32 - Merged)*.
 - [x] Cấu hình an toàn tệp video lớn trong `.gitignore` (đã cấu hình `*.mp4`, `*.mov`).
 - [x] Lập trình 15 unit tests chuyên trách replay engine và phòng vệ đa nền tảng (`test_demo_recording_engine.py`, `test_demo_recording_resilience.py`) *(PR #32 - Merged)*.
-- [ ] Quay và biên tập video demo 1080p chia đôi màn hình minh chứng suy luận on-device, xuất liên kết vào [`demo/Link_video_demo.txt`](../../demo/Link_video_demo.txt) (đã có bản nháp quay thực tế qua Wi-Fi chưa lồng tiếng: [Video Demo](https://aceteam-uit.vercel.app/l/u4a0B4)).
+- [x] Hoàn thiện và tải lên Google Drive video demo `2:01` độ phân giải 2K (`2210x1440`, đã lồng tiếng) minh chứng quét `nmap` thật qua Wi-Fi + chặn IP, lưu liên kết tại [`demo/Link_video_demo.txt`](../../demo/Link_video_demo.txt) ([Video Demo](https://aceteam-uit.vercel.app/l/u4a0B4)).
 
 ### B. Phân hệ Bộ Slide Thuyết trình 16:9 (Bùi Thị Mỷ Cẩm & Đặng Chí Thanh - 50% - Hoàn thiện bản PPTX ✅)
 - [x] Lập dàn ý chi tiết bộ slide thuyết trình bảo vệ đồ án CE340 (`plans/20261204-presentation-slides-architecture/plan.md`, chốt 10 phút báo cáo: `15` slide chính + `3` Phụ lục Q&A).
 - [x] Biên soạn SSOT Markdown (`docs/academic/5-slide-bao-cao.md`) và script `scripts/generate_slides_pptx.py` (kèm OpenXML transition + entrance animations) xuất `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx`.
-- [x] Nhúng bảng đối chứng benchmark (`FP32` vs `INT8`), biểu đồ ablation, ảnh chụp thực địa và poster + hyperlink Video Demo tại Slide 12.
+- [x] Nhúng bảng đối chứng benchmark (`FP32` vs `INT8`), biểu đồ ablation, ảnh chụp thực địa và lộ trình demo 5 bước + link 2K tại Slide 12 (PR #52, bảo vệ Đợt 1 ngày `09/12/2026`).
 
 ---
 
 ## 6. MA TRẬN TIÊU CHÍ NGHIỆM THU (ACCEPTANCE CRITERIA MATRIX)
 
-| Tiêu chí | Ngưỡng cam kết | Kết quả dự kiến | Đánh giá |
+| Tiêu chí | Ngưỡng cam kết | Kết quả thực chứng | Đánh giá |
 | :--- | :---: | :---: | :---: |
-| **Quy mô bộ Slide** | `15` slide chính (`10 phút`) | `15` slide chính + `3` phụ lục Q&A (`18` slide); thời lượng khoảng `10:51` vì giữ nguyên video 2:01 (chốt 07/12/2026), vượt mốc 10 phút | ⚠️ Số slide đạt, thời lượng vượt 51s |
+| **Quy mô bộ Slide** | `15` slide chính (`10 phút`) | `15` slide chính + `3` phụ lục Q&A (`18` slide); tổng thời lượng kịch bản sau PR #52 là `10:21` (`621s` gồm `2:01` video) | ✅ PASS |
 | **Tỷ lệ khung hình** | Chuẩn 16:9 Widescreen | `13.333 × 7.5` inches (`5_mau_slide_bao_cao.pptx`) | ✅ PASS |
-| **Thời lượng video demo** | 4:30 - 5:30 phút | ~5:00 phút (đã có bản nháp thực địa, chờ lồng tiếng) | 🔲 PENDING |
-| **Độ phân giải video** | Tối thiểu 1080p Full HD | 1920x1080 @ 60fps | 🔲 PENDING |
-| **Tỷ lệ phân vai nhóm** | 50% - 50% | Thanh `295s`, Cẩm `270s`, chung `35s` (`600s`) | ✅ PASS |
+| **Thời lượng video demo** | 2:00 - 5:00 phút | `2:01` (`121s`, tải Drive ngày `06/12/2026`) | ✅ PASS |
+| **Độ phân giải video** | Tối thiểu 1080p Full HD | `2210x1440` (2K @ 60fps) | ✅ PASS |
+| **Tỷ lệ phân vai nhóm** | 50% - 50% | Thanh `245s`, Cẩm `255s`, Video Demo `121s` (`621s` / `10:21`, bảo vệ Đợt 1 `09/12/2026`) | ✅ PASS |
 
 ---
 

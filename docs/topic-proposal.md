@@ -12,11 +12,11 @@
 
 > **Tên đề tài:** EdgeGuard NIDS - Hệ Thống AI Biên Phát Hiện Xâm Nhập Mạng Cục Bộ Tại Card Mạng.  
 > **Tóm tắt (100 từ):**  
-> Khi kết nối mạng Wi-Fi công cộng (quán cà phê, trường học), thiết bị cá nhân dễ bị do thám bằng các kỹ thuật quét cổng (Port Scan) và từ chối dịch vụ (DoS). Đồ án xây dựng EdgeGuard NIDS - hệ thống phát hiện xâm nhập mạng chạy trực tiếp tại biên (On-Device Edge AI) trên vi xử lý máy tính. Mô hình 1D-CNN được lượng tử hóa số nguyên INT8 (ONNX Runtime CPU) xử lý vector 15 đặc trưng luồng mạng (CIC-IDS2017), đạt độ trễ suy luận dưới 2ms, tiêu thụ dưới 10MB RAM và 1.5% CPU. Hệ thống hoạt động 100% ngoại tuyến (Zero-Cloud), không dùng camera hay cảm biến ngoài, bảo vệ toàn vẹn dữ liệu riêng tư.
+> Khi kết nối mạng Wi-Fi công cộng (quán cà phê, trường học), thiết bị cá nhân dễ bị dò thám bằng kỹ thuật quét cổng (`nmap`). Đồ án xây dựng EdgeGuard NIDS - hệ thống phát hiện xâm nhập mạng chạy trực tiếp tại biên (On-Device Edge AI) trên CPU máy tính. Mô hình 1D-CNN lượng tử hóa số nguyên INT8 (ONNX Runtime CPU) phân tích 13 đặc trưng ổn định (rút lọc từ 15 đặc trưng chuẩn hóa `log1p` trên CIC-IDS2017), đạt độ trễ suy luận dưới 2,0 ms, tiêu thụ RAM lõi AI dưới 10 MB, tích hợp cảnh báo khay hệ thống và chặn IP cục bộ. Hệ thống hoạt động 100% ngoại tuyến (Zero-Cloud, Zero-Sensor).
 
 ---
 
-## 📑 PHẦN B: ĐỀ CƯƠNG THUYẾT MINH CHI TIẾT (NỘP TUẦN 3)
+## 📑 PHẦN B: ĐỀ CƯƠNG THUYẾT MINH CHI TIẾT (ĐÃ ĐỒNG BỘ HỒ SƠ NGHIỆM THU)
 
 ### 1. THÔNG TIN CHUNG
 
@@ -27,97 +27,95 @@
 
 | STT | Họ và Tên | MSSV | Email UIT | Vai trò trong nhóm & Tỷ lệ đóng góp |
 | :---: | :--- | :---: | :--- | :--- |
-| 1 | **Đặng Chí Thanh** | `25730067` | `25730067@ms.uit.edu.vn` | **Trưởng nhóm (50%)**: Kiến trúc hệ thống, module bắt gói tin (Scapy Socket Sniffer), Desktop System Tray UI, báo cáo & packaging |
-| 2 | **Bùi Thị Mỷ Cẩm** | `25730013` | `25730013@ms.uit.edu.vn` | **Thành viên chính (50%)**: Tiền xử lý dữ liệu (CIC-IDS2017), huấn luyện mô hình 1D-CNN, lượng tử hóa INT8 (ONNX Runtime), benchmark đối chứng |
+| 1 | **Đặng Chí Thanh** | `25730067` | `25730067@ms.uit.edu.vn` | **Trưởng nhóm (50%)**: Kiến trúc hệ thống, module bắt gói tin, Desktop System Tray UI, `FirewallBlocker`, báo cáo & packaging |
+| 2 | **Bùi Thị Mỷ Cẩm** | `25730013` | `25730013@ms.uit.edu.vn` | **Thành viên chính (50%)**: Tiền xử lý dữ liệu (CIC-IDS2017), huấn luyện 1D-CNN, lượng tử hóa INT8 (ONNX Runtime), benchmark & biên tập báo cáo |
 
 ---
 
 ### 2. TÍNH CẤP THIẾT VÀ LÝ DO CHỌN ĐỀ TÀI
 
 #### 2.1. Bối cảnh bài toán thực tế
-Trong kỷ nguyên làm việc linh hoạt (Remote / Hybrid Working), người dùng thường xuyên kết nối laptop vào các mạng Wi-Fi công cộng thiếu an toàn (quán cà phê, thư viện, ký túc xá, hội nghị). Tại các mạng này, bất kỳ thiết bị nào cùng subnet đều có thể thực thi các cuộc tấn công thăm dò như:
-- Quét cổng ngầm (`nmap -sS`, SYN Port Scan) để tìm lỗ hổng dịch vụ.
-- Tấn công làm nghẽn dịch vụ (SYN Flood, DoS).
-- Thăm dò phiên làm việc để chuẩn bị xâm nhập sâu hơn.
+Trong bối cảnh làm việc và học tập linh hoạt, người dùng thường xuyên kết nối laptop vào mạng Wi-Fi công cộng thiếu cách ly client (quán cà phê, thư viện, không gian chung). Tại các mạng này, bất kỳ thiết bị nào cùng subnet đều có thể thực thi rà quét bằng công cụ như `nmap`:
+- Quét cổng ngầm (`nmap -sS`, `nmap -sT`) để tìm cổng dịch vụ đang mở (`SSH`, máy chủ phát triển `localhost`, chia sẻ tệp).
+- Thăm dò thông tin dịch vụ làm tiền đề cho xâm nhập tiếp theo.
 
-#### 2.2. Tại sao bài toán bắt buộc phải giải bằng Edge AI thay vì Cloud AI?
-Hệ thống NIDS truyền thống thường phụ thuộc vào việc chuyển hướng lưu lượng lên Gateway đám mây. Tuy nhiên đối với bảo mật máy tính cá nhân, giải pháp Cloud AI hoàn toàn bất khả thi vì 4 lý do sống còn:
-1. **Độ trễ thời gian thực cực đoan (< 2ms):** Để phát hiện hành vi quét cổng và ngắt phiên kịp thời, mô hình bắt buộc phải phân loại ngay khi luồng gói tin đến card mạng (NIC). Nếu gửi lên Cloud, độ trễ RTT (Round Trip Time) từ 30ms - 150ms sẽ khiến phản ứng phòng thủ trở nên vô hiệu.
-2. **Quyền riêng tư tuyệt đối (100% Zero-Cloud, Privacy-Preserving):** Dữ liệu gói tin mạng (Packet Headers, địa chỉ IP, cổng dịch vụ) là thông tin nhạy cảm. Người dùng không bao giờ chấp nhận truyền toàn bộ metadata luồng mạng cá nhân lên máy chủ của bên thứ ba.
-3. **Tiết kiệm băng thông & Khả năng hoạt động tự trị (Offline Autonomy):** Ngay cả khi kết nối Internet bị nghẽn hoặc đứt kết nối ra ngoài, hệ thống AI biên vẫn chạy liên tục trên CPU nội tại để bảo vệ mạng nội bộ.
-4. **Không phát sinh chi phí phần cứng (0 VNĐ):** Tận dụng trực tiếp vi xử lý CPU máy tính, không cần camera hay cảm biến ngoài.
+#### 2.2. Tại sao bài toán cần giải bằng Edge AI thay vì Cloud AI?
+1. **Độ trễ thời gian thực (< 2,0 ms):** Phân loại ngay tại thiết bị biên để kịp thời gom luồng và bật cảnh báo trước khi đợt quét ngắn kết thúc, tránh độ trễ đường truyền Cloud (30 - 150 ms).
+2. **Quyền riêng tư (100% Zero-Cloud):** Dữ liệu gói tin và metadata luồng mạng cá nhân không rời khỏi máy người dùng.
+3. **Tự trị ngoại tuyến (Offline Autonomy):** Hoạt động ổn định trong mạng LAN/Wi-Fi nội bộ ngay cả khi mất Internet.
+4. **Không tốn phần cứng rời (Zero-Sensor):** Tận dụng trực tiếp card mạng Wi-Fi/Ethernet và CPU có sẵn trên laptop.
 
 ---
 
-### 3. MỤC TIÊU VÀ SẢN PHẨM DỰ KIẾN
+### 3. MỤC TIÊU VÀ SẢN PHẨM
 
 #### 3.1. Mục tiêu kỹ thuật
-1. **Dữ liệu chuẩn hóa:** Trích xuất 15 đặc trưng số tiêu chuẩn từ tập dữ liệu quốc tế `CIC-IDS2017` (Flow Duration, Fwd/Bwd Packet Count, Packet Length Mean, Flow IAT, SYN/ACK Flags, Init Bwd Win Bytes...).
-2. **Mô hình cơ sở (Baseline FP32):** Huấn luyện mạng nơ-ron 1D-CNN / MLP 3 lớp đạt Accuracy ≥ 98% trên tập kiểm thử phân loại tấn công quét cổng.
+1. **Dữ liệu và đặc trưng luồng:** Trích xuất `15` đặc trưng luồng mạng 2 chiều từ `CIC-IDS2017` kèm chuẩn hóa `log1p`, sau đó chọn lọc **13 đặc trưng ổn định `[1, 13]`** làm đầu vào cho mô hình (loại bỏ `syn_flag_cnt` và `ack_flag_cnt` để tránh lệch nhãn cờ TCP giữa bộ dữ liệu và gói tin thực tế).
+2. **Mô hình cơ sở (Baseline FP32):** Huấn luyện mạng `EdgeCNN` (**7.602 tham số**) đạt `Accuracy >= 98,0%` và `F1 >= 0,98` trên tập holdout độc lập `400` mẫu (`31,66 KB` ONNX, `30.408 byte` trọng số).
 3. **Tối ưu hóa mô hình biên (Quantization INT8):**
-   - Áp dụng kỹ thuật lượng tử hóa động sau huấn luyện (Post-Training Dynamic Quantization INT8) trên định dạng mở ONNX.
-   - Giảm dung lượng trọng số mô hình từ 35.66 KB (FP32, 8.626 tham số) xuống ~9 - 12 KB (INT8) (nén ~3-4x).
-   - Suy giảm độ chính xác kiểm chứng (Accuracy Degradation) kiểm soát dưới 1.0%.
+   - Áp dụng lượng tử hóa động sau huấn luyện (`QUInt8`) trên ONNX Runtime CPU (`intra_op_num_threads = 1`).
+   - Giảm kích thước trọng số từ `30.408 byte` (FP32) xuống `7.868 byte` (INT8, nén **3,86×** trọng số; tệp ONNX từ `31,66 KB` xuống `15,61 KB`, nằm gọn trong L1 Cache CPU).
+   - Kiểm soát độ suy giảm `F1` dưới `1,0%` (`99,971%` đồng thuận nhãn trên tập mở rộng).
 4. **Hiệu năng thực thi biên (Edge Performance Targets):**
-   - Độ trễ suy luận trung bình (Mean Latency): < 2.0 ms trên CPU thông thường.
-   - Mức tiêu thụ bộ nhớ RAM: ≤ 10 MB khi chạy thường trực.
-   - Mức tải vi xử lý (CPU Utilization): < 1.5% ở trạng thái nền.
-5. **Ứng dụng Desktop hoàn chỉnh:** Ứng dụng khay hệ thống (System Tray Indicator) hiển thị trạng thái an toàn (🟢 Xanh lá) và popup cảnh báo tức thời khi phát hiện xâm nhập (🔴 Đỏ).
+   - Độ trễ suy luận trung bình `< 1,50 ms/luồng` (ngân sách học phần `< 2,0 ms/luồng`; thực nghiệm đo đạt `20 - 52 µs`), thông lượng `> 800 luồng/s`.
+   - Delta RAM lõi AI `<= 10,0 MB` (`5,66 - 6,50 MB` đo được; đồng thời ghi nhận tổng RSS tiến trình CLI/GUI).
+   - Tải CPU nền mục tiêu `< 1,5%` (đối chứng cả mức 1 lõi và toàn máy, kèm đo xả pin thực tế).
+5. **Ứng dụng Desktop & Phản ứng cảnh báo:** Giao diện khay hệ thống **3 trạng thái** (`An toàn`, `Giám sát`, `Cảnh báo`), kích hoạt popup `< 3,0s` khi cùng IP nguồn phát sinh `>= 3` luồng nghi ngờ trong `3,0s`, tích hợp `FirewallBlocker` chặn IP tấn công qua tường lửa khi bật `--live-firewall`.
 
 #### 3.2. Sản phẩm bàn giao
-* **Mã nguồn:** Module bắt gói tin Scapy, module trích xuất đặc trưng mạng, wrapper suy luận ONNX Runtime, giao diện System Tray.
-* **Mô hình AI:** Cặp mô hình đối chứng `edgeguard_fp32.onnx` và `edgeguard_int8.onnx`.
-* **Báo cáo & Thử nghiệm:** Bảng số liệu benchmark 4 chỉ số (Latency, Throughput, RAM, CPU) trích xuất tự động bằng script `scripts/measure_latency.py`.
-* **Video Demo 5 phút:** Video quay màn hình chia đôi đối chứng (Baseline FP32 vs Optimized INT8) kèm kịch bản quét nmap tại bàn.
-* **Gói nghiệm thu:** File nén chuẩn `submit/25730067_25730013.zip` chứa 5 thành phần chuẩn đã duyệt (`docs/` chứa biểu mẫu CITD và tiến độ tuần, `release/` chứa Desktop App GUI, `code/` chứa mô hình INT8 ONNX và `src/`, `demo/` chứa liên kết video, `SUBMIT.md` hồ sơ nghiệm thu). Thư mục `submit/` trong Git chỉ lưu `submit/README.md`.
+* **Mã nguồn:** Module bắt gói tin (`Scapy`/`WinDivert`), trích xuất đặc trưng luồng `FlowExtractor`, wrapper ONNX Runtime, giao diện PySide6 System Tray và `FirewallBlocker`.
+* **Mô hình AI:** Cặp mô hình đối chứng `edgeguard_fp32.onnx` (`31,66 KB`) và `edgeguard_int8.onnx` (`15,61 KB`).
+* **Báo cáo & Thử nghiệm:** Bộ số liệu đối chứng FP32/INT8, thí nghiệm mở rộng `108k+` luồng, thí nghiệm RTT và log quét `nmap` thật giữa 2 máy qua Wi-Fi.
+* **Video Demo 2K (`2:01`):** Video quay màn hình thực địa (nằm trong khung `2 - 5` phút của học phần) đối chứng tấn công `nmap` từ Windows 11 sang MacBook và thao tác chặn/gỡ chặn IP qua tường lửa.
+* **Gói nghiệm thu:** Tệp nén chuẩn `submit/25730067_25730013.zip` chứa 5 thành phần chuẩn (`docs/`, `release/`, `code/`, `demo/`, `SUBMIT.md`). Thư mục `submit/` trong Git chỉ lưu `submit/README.md`.
 
 ---
 
 ### 4. KIẾN TRÚC HỆ THỐNG VÀ NỀN TẢNG THỰC THI
 
 #### 4.1. Kiến trúc phân tầng
-```
+```text
 [ Card Mạng Cục Bộ (Wi-Fi / Ethernet NIC) ]
                    │ (Raw Packets)
                    ▼
-[ Module Bắt Gói Tin: Scapy Socket Sniffer ]
+[ Module Bắt Gói Tin: Scapy AsyncSniffer + Ring Buffer 1.000 gói ]
                    │ (TCP/UDP Headers)
                    ▼
-[ Bộ Trích Xuất Đặc Trưng Luồng: FlowExtractor (15 CIC-IDS Features) ]
-                   │ (Tensor Shape [1, 15] float32)
+[ Bộ Trích Xuất Luồng: FlowExtractor (15 đặc trưng log1p -> lọc 13 chiều [1, 13]) ]
+                   │ (Khi luồng đóng FIN/RST hoặc timeout 3,0s)
                    ▼
-[ Bộ Suy Luận Biên: ONNX Runtime CPU Engine (1D-CNN INT8 Quantized) ]
-                   │ (Probabilities: Benign vs PortScan)
+[ Bộ Suy Luận Biên: ONNX Runtime CPU Engine (EdgeCNN 7.602 tham số, INT8) ]
+                   │ (P(PortScan) >= 0,70; gom >= 3 luồng/3,0s cùng IP)
                    ▼
-[ Giao Diện Khay Hệ Thống: Desktop System Tray Guard (🟢 / 🔴 Alert) ]
+[ Khay Hệ Thống & Tường Lửa: 3 Trạng Thái + Popup + FirewallBlocker (--live-firewall) ]
 ```
 
 #### 4.2. Phần cứng & Phần mềm thực thi
-* **Nền tảng phần cứng:** Edge Simulator - CPU máy tính x86_64 / ARM64 (macOS / Linux / Windows), 0% GPU rời, hạn mức RAM cấp phát ≤ 15MB.
-* **Ngôn ngữ:** Python 3.10+
-* **Framework AI & Runtime:** ONNX (v1.14+), ONNX Runtime CPU (v1.15+), NumPy, Scapy, Psutil.
-* **Công cụ nén:** ONNX Runtime Quantization Tooling (`quantize_dynamic`, `QUInt8`).
+* **Nền tảng phần cứng:** Laptop phổ thông kiến trúc `x86_64` / `ARM64` (`Windows`, `macOS`, `Linux`), 100% CPU On-Device, không GPU rời.
+* **Ngôn ngữ & Framework:** Python 3.10+, PyTorch, ONNX, ONNX Runtime CPU, NumPy, Scapy, PySide6, Psutil.
+* **Công cụ nén:** ONNX Runtime Quantization Tooling (`quantize_dynamic`, `QUInt8`, và đối chứng tĩnh `QOperator` / `QDQ`).
 
 ---
 
-### 5. KẾ HOẠCH TRIỂN KHAI CHI TIẾT THEO TUẦN (ÁNH XẠ 12 PHASES)
+### 5. KẾ HOẠCH TRIỂN KHAI CHI TIẾT THEO TUẦN
 
 | Tuần | Mốc thời gian | Nội dung công việc cụ thể | Phase tương ứng | Người phụ trách | Kết quả đầu ra |
 | :---: | :---: | :--- | :---: | :--- | :--- |
 | **Tuần 1** | 21/10/2026 | Khảo sát bài toán Edge AI, lựa chọn đề tài và thành lập nhóm 2 thành viên | Phase 00 | Thanh & Cẩm | Đề tài được đăng ký thành công |
-| **Tuần 2** | 28/10/2026 | Khảo sát tập dữ liệu CIC-IDS2017, nộp tóm tắt 100 từ lên Moodle | Phase 01 | Thanh & Cẩm | Đăng ký đề tài hoàn tất |
-| **Tuần 3** | 04/11/2026 | Hoàn thiện bản thuyết minh chi tiết, đặc tả 15 đặc trưng luồng CIC-IDS2017 | Phase 02 | Thanh & Cẩm | Bản thuyết minh được duyệt |
-| **Tuần 4** | 11/11/2026 | Xây dựng pipeline tiền xử lý, huấn luyện mô hình cơ sở 1D-CNN Baseline (FP32) | Phase 03 | Cẩm | Model `edgeguard_fp32.onnx` |
-| **Tuần 5** | 18/11/2026 | Thực hiện lượng tử hóa INT8 (Post-Training Quantization), đo suy giảm Accuracy | Phase 04 | Cẩm & Thanh | Model `edgeguard_int8.onnx` |
-| **Tuần 6** | 25/11/2026 | Tích hợp module bắt gói tin Scapy, hoàn thiện ứng dụng khay hệ thống Desktop Tray | Phase 05, 06 | Thanh | Ứng dụng chạy thời gian thực |
-| **Tuần 7** | 02/12/2026 | Đo đạc ma trận thực nghiệm 4 chỉ số (Latency, RAM, CPU, Throughput) với nmap | Phase 07, 08 | Thanh & Cẩm | Bảng số liệu benchmark đối chứng |
-| **Tuần 8-9**| 09/12 - 16/12/2026 | Soạn thảo báo cáo Word UIT, slide thuyết trình, video demo 5 phút và đóng gói ZIP | Phase 09, 10, 11 | Cả nhóm | Video demo & `submit/25730067_25730013.zip` |
+| **Tuần 2** | 28/10/2026 | Khảo sát tập dữ liệu CIC-IDS2017 (`286.467` luồng), nộp tóm tắt lên Moodle | Phase 01 | Thanh & Cẩm | Khung đề xuất và kiểm thử Phase 00 |
+| **Tuần 3** | 05/11/2026 | Hoàn thiện Đề cương, Kế hoạch Excel, lấy mẫu `2.000` luồng và `FlowExtractor` | Phase 02 | Thanh & Cẩm | Tập dữ liệu sạch, Đề cương & Kế hoạch |
+| **Tuần 4** | 12/11/2026 | Ablation 15 vs 13 chiều, huấn luyện `EdgeCNN` FP32 (`7.602` tham số) | Phase 03 | Cẩm & Thanh | Mô hình `edgeguard_fp32.onnx` (`31,66 KB`) |
+| **Tuần 5** | 18/11/2026 | Lượng tử hóa INT8, hoàn thiện ứng dụng khay 3 trạng thái + `FirewallBlocker` | Phase 04 - 06 | Cẩm & Thanh | Mô hình `edgeguard_int8.onnx` (`15,61 KB`), `v1.0.0-beta` |
+| **Tuần 6** | 25/11/2026 | Kiểm thử chuỗi E2E, thí nghiệm thích nghi RTT, mở rộng bộ unit test (`v1.0.0-rc1`) | Phase 06 - 08 | Thanh & Cẩm | Pipeline ổn định không báo nhầm |
+| **Tuần 7** | 02/12/2026 | Thực nghiệm `nmap` thật qua Wi-Fi (`--live-firewall`), đo CPU và xả pin | Phase 07 - 08 | Thanh & Cẩm | Log quét Wi-Fi thật và benchmark |
+| **Tuần 8-9** | 09/12 - 16/12/2026 | Hoàn thiện Báo cáo Word (30 - 70 trang), Slide 18 trang, Video Demo 2K `2:01` và đóng gói ZIP | Phase 09 - 11 | Cả nhóm | Hồ sơ học thuật & `submit/25730067_25730013.zip` |
 
 ---
 
 ### 6. XÁC NHẬN CỦA GIẢNG VIÊN VÀ NHÓM SINH VIÊN
 
-* **Ngày nộp thuyết minh:** 04 tháng 11 năm 2026
+* **Ngày cập nhật đồng bộ hồ sơ:** 10 tháng 12 năm 2026 *(Khởi tạo ban đầu: 04 tháng 11 năm 2026)*
+* **Nội dung cập nhật ngày 09 - 10/12/2026:** Đồng bộ thông số hệ thống thực tế ở giai đoạn cuối kỳ (`13` đặc trưng ổn định rút lọc từ `15` đặc trưng ban đầu, `EdgeCNN` `7.602` tham số, `edgeguard_fp32.onnx` `31,66 KB`, `edgeguard_int8.onnx` `15,61 KB` / `7.868 B`, ngưỡng `3` luồng/`3,0s`, khay hệ thống `3` trạng thái + `FirewallBlocker`, bộ `18` slide và Video Demo 2K `2:01`) để thống nhất tra cứu nhanh. Riêng bản đề cương chi tiết gốc ký ngày `05/11/2026` vẫn được giữ nguyên vẹn tại `docs/academic/1-de-cuong-chi-tiet.md` và `1_de_cuong_chi_tiet.docx` làm mốc đối chiếu kết quả trong Chương 5 báo cáo đồ án.
 * **Đại diện nhóm sinh viên:**
   - Đặng Chí Thanh (MSSV: 25730067)
   - Bùi Thị Mỷ Cẩm (MSSV: 25730013)

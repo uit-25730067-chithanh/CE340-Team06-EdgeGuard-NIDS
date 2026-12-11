@@ -18,10 +18,22 @@ import re
 import sys
 from pathlib import Path
 
-from weekly_docx_lib import BASE_PT, parse_markdown, runs, verify  # kiểm tra python-docx ở đây
+from weekly_docx_lib import (  # kiểm tra python-docx ở đây
+    BASE_PT,
+    parse_image_line,
+    parse_markdown,
+    protect_inline_units,
+    resolve_image_path,
+    runs,
+    set_cell_shading,
+    set_table_cell_margins,
+    table_col_widths,
+    verify,
+)
 
+from PIL import Image
 from docx import Document
-from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -30,7 +42,43 @@ from docx.table import Table
 from docx.text.paragraph import Paragraph
 
 ROOT = Path(__file__).resolve().parents[1]
-TEXT_CM = 16.5
+TEXT_CM = 16.51
+TEXT_DXA = 9360
+MAX_IMG_W_CM = 14.5
+MAX_IMG_H_CM = 10.0
+
+
+def _table_align(spec: str) -> str:
+    if spec.startswith(":") and spec.endswith(":"):
+        return "center"
+    if spec.endswith(":"):
+        return "right"
+    return "left"
+
+
+def _add_image(doc: Document, par_fn, keep_fn, img_path: Path, caption: str) -> None:
+    with Image.open(img_path) as im:
+        w_px, h_px = im.size
+    ratio = h_px / max(1, w_px)
+    w_cm = MAX_IMG_W_CM
+    h_cm = w_cm * ratio
+    if h_cm > MAX_IMG_H_CM:
+        h_cm = MAX_IMG_H_CM
+        w_cm = h_cm / max(0.01, ratio)
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(2)
+    p.paragraph_format.keep_with_next = True
+    p.add_run().add_picture(str(img_path), width=Cm(w_cm))
+    if caption:
+        cap_el = par_fn("plain", caption, italic=True, size=11.5)
+        cap_p = Paragraph(cap_el, None)
+        cap_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        cap_p.paragraph_format.space_before = Pt(0)
+        cap_p.paragraph_format.space_after = Pt(6)
+    else:
+        keep_fn(p._p)
 
 
 def build(template, md_path, out_path):
@@ -45,24 +93,44 @@ def build(template, md_path, out_path):
     for el in list(body)[:-1]:
         body.remove(el)
 
-    def par(kind, text, bold=False, italic=False, size=BASE_PT):
+    def par(kind, text, bold=False, italic=False, size=BASE_PT, sb=None, sa=None, line_sp=1.28):
         el = copy.deepcopy(tpl[kind])
         for child in [c for c in el if c.tag != qn("w:pPr")]:
             el.remove(child)
         el.extend(runs(text, size, bold, italic))
         sect.addprevious(el)
+        if text:
+            fmt = Paragraph(el, None).paragraph_format
+            fmt.line_spacing = line_sp
+            if sb is not None:
+                fmt.space_before = Pt(sb)
+            if sa is not None:
+                fmt.space_after = Pt(sa)
+            elif kind in ("plain", "bullet"):
+                fmt.space_after = Pt(4)
         return el
 
     def keep(el):
         Paragraph(el, None).paragraph_format.keep_with_next = True
 
-    def cell(c, text, align="left", bold=False, size=12.0):
+    def cell(c, text, align="left", bold=False, size=11.5, line_sp=1.18, keep_next=False):
+        c.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
         p = c.paragraphs[0]
         for child in [x for x in p._p if x.tag != qn("w:pPr")]:
             p._p.remove(child)
-        p._p.extend(runs(text, size, bold))
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER if align == "center" else WD_ALIGN_PARAGRAPH.LEFT
-        p.paragraph_format.space_before = p.paragraph_format.space_after = Pt(2)
+        p._p.extend(runs(protect_inline_units(text), size, bold))
+        if align == "center":
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        elif align == "right":
+            p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        else:
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        fmt = p.paragraph_format
+        fmt.line_spacing = line_sp
+        fmt.space_before = fmt.space_after = Pt(2)
+        fmt.first_line_indent = fmt.left_indent = fmt.right_indent = Pt(0)
+        if keep_next:
+            fmt.keep_with_next = True
 
     def row_flags(row, header=False):
         pr = row._tr.get_or_add_trPr()
@@ -70,19 +138,51 @@ def build(template, md_path, out_path):
         if header:
             pr.append(OxmlElement("w:tblHeader"))
 
-    par("title", lines[0].lstrip("# ").strip(), bold=True)
-    par("title", lines[1].lstrip("# ").strip(), bold=True)
-    par("plain", f"Học phần: {meta['Học phần']}")
-    par("plain", f"Giảng viên hướng dẫn: {meta['Giảng viên hướng dẫn']}")
+    def set_fixed_widths(tbl, col_dxa):
+        tbl.alignment, tbl.autofit = WD_TABLE_ALIGNMENT.CENTER, False
+        tbl_pr = tbl._tbl.tblPr
+        for tag, attrs in (("w:tblW", {"w:w": str(sum(col_dxa)), "w:type": "dxa"}),
+                           ("w:tblLayout", {"w:type": "fixed"})):
+            el = tbl_pr.find(qn(tag))
+            if el is None:
+                el = OxmlElement(tag)
+                tbl_pr.append(el)
+            for k, v in attrs.items():
+                el.set(qn(k), v)
+        for col_el, w_dxa in zip(tbl._tbl.tblGrid.findall(qn("w:gridCol")), col_dxa):
+            col_el.set(qn("w:w"), str(w_dxa))
+        for row in tbl.rows:
+            for ci, w_dxa in enumerate(col_dxa):
+                tc_pr = row.cells[ci]._tc.get_or_add_tcPr()
+                tc_w = tc_pr.find(qn("w:tcW"))
+                if tc_w is None:
+                    tc_w = OxmlElement("w:tcW")
+                    tc_pr.append(tc_w)
+                tc_w.set(qn("w:w"), str(w_dxa))
+                tc_w.set(qn("w:type"), "dxa")
+
+    par("title", lines[0].lstrip("# ").strip(), bold=True, line_sp=1.2, sb=0, sa=3)
+    par("title", lines[1].lstrip("# ").strip(), bold=True, line_sp=1.2, sb=0, sa=6)
+    par("plain", f"Học phần: {meta['Học phần']}", sa=3)
+    par("plain", f"Giảng viên hướng dẫn: {meta['Giảng viên hướng dẫn']}", sa=3)
     project_name = meta.get("Tên đồ án") or meta["Tên đề tài"]
-    par("plain", f"Tên đồ án: {project_name}")
-    keep(par("plain", "Thành viên thực hiện:"))
+    par("plain", f"Tên đồ án: {project_name}", sa=4)
+    keep(par("plain", "Thành viên thực hiện:", sb=2, sa=3))
     sect.addprevious(mtable._tbl)
+    set_table_cell_margins(mtable, top=75, bottom=75, left=100, right=100)
+    set_fixed_widths(mtable, [632, 2598, 1310, 1958, 2862])
+    row_flags(mtable.rows[0], header=True)
     for ci, text in enumerate(("STT", "HỌ VÀ TÊN", "MSSV", "ĐIỆN THOẠI", "EMAIL")):
-        cell(mtable.rows[0].cells[ci], text, "center", True, BASE_PT)
+        c = mtable.rows[0].cells[ci]
+        cell(c, text, "center", True, BASE_PT)
+        set_cell_shading(c, "E2E8F0")
     for ri, (stt, name, mssv, email) in enumerate(members, 1):
+        row_flags(mtable.rows[ri])
+        bg = "F8FAFC" if ri % 2 == 1 else "FFFFFF"
         for ci, text in enumerate((stt, name, mssv, "", email)):
-            cell(mtable.rows[ri].cells[ci], text, "center", False, BASE_PT)
+            c = mtable.rows[ri].cells[ci]
+            cell(c, text, "center", False, BASE_PT)
+            set_cell_shading(c, bg)
     sect.addprevious(copy.deepcopy(tpl["empty"]))
 
     i, last = start, None
@@ -92,42 +192,49 @@ def build(template, md_path, out_path):
             i += 1
             continue
         if ln.startswith("## "):
-            keep(last := par("head", re.sub(r"^\d+\.\s*", "", ln[3:].strip()), bold=True))
+            keep(last := par("head", re.sub(r"^\d+\.\s*", "", ln[3:].strip()), bold=True, sb=10, sa=4, line_sp=1.25))
         elif ln.startswith("### "):
-            keep(last := par("plain", ln[4:].strip(), bold=True))
+            keep(last := par("plain", ln[4:].strip(), bold=True, sb=7, sa=3, line_sp=1.25))
         elif re.match(r"^\s*- ", ln):
-            last = par("bullet", re.sub(r"^\s*- ", "", ln))
+            last = par("bullet", re.sub(r"^\s*- ", "", ln), sa=3.5, line_sp=1.28)
             if (len(ln) - len(ln.lstrip())) // 2 >= 1:
                 ppr = last.find(qn("w:pPr"))
                 ppr.find(qn("w:numPr")).find(qn("w:ilvl")).set(qn("w:val"), "1")
                 ppr.find(qn("w:ind")).set(qn("w:left"), "1701")
+        elif img := parse_image_line(s):
+            caption, rel_path = img
+            img_path = resolve_image_path(rel_path, ROOT, md_path.parent)
+            _add_image(doc, par, keep, img_path, caption)
+            last = None
         elif s.startswith("|"):
             block = []
             while i < end and lines[i].strip().startswith("|"):
                 block.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
                 i += 1
-            aligns = ["center" if c.startswith(":") and c.endswith(":") else "left" for c in block[1]]
+            aligns = [_table_align(c) for c in block[1]]
             rows = [block[0]] + block[2:]
+            table_pt = 10.5 if len(rows[0]) >= 5 else 11.5
+            col_widths = table_col_widths(rows, TEXT_CM, table_pt)
             if last is not None:
                 keep(last)
             tbl = doc.add_table(rows=len(rows), cols=len(rows[0]), style="Table Grid")
-            tbl.alignment, tbl.autofit = WD_TABLE_ALIGNMENT.CENTER, False
+            set_table_cell_margins(tbl, top=65, bottom=65, left=95, right=95)
+            col_dxa = [int(round(w / TEXT_CM * TEXT_DXA)) for w in col_widths]
+            widest = max(range(len(col_dxa)), key=col_dxa.__getitem__)
+            col_dxa[widest] += TEXT_DXA - sum(col_dxa)
+            set_fixed_widths(tbl, col_dxa)
             for ri, row in enumerate(rows):
                 row_flags(tbl.rows[ri], ri == 0)
+                bg = "E2E8F0" if ri == 0 else ("F8FAFC" if ri % 2 == 1 else "FFFFFF")
                 for ci, text in enumerate(row):
                     c = tbl.rows[ri].cells[ci]
-                    c.width = Cm(TEXT_CM * (0.46 if ci == 0 else 0.54 / (len(row) - 1)))
-                    cell(c, text, "center" if ri == 0 else aligns[ci], ri == 0)
-                    if ri == 0:
-                        shd = OxmlElement("w:shd")
-                        for k, v in (("val", "clear"), ("color", "auto"), ("fill", "D9D9D9")):
-                            shd.set(qn(f"w:{k}"), v)
-                        c._tc.get_or_add_tcPr().append(shd)
-            par("plain", "", size=6)
+                    cell(c, text, "center" if ri == 0 else aligns[ci], ri == 0, size=table_pt)
+                    set_cell_shading(c, bg)
+            par("plain", "", size=4, sb=0, sa=2, line_sp=1.0)
             last = None
             continue
         else:
-            sys.exit(f"[ERROR] Dòng markdown chưa hỗ trợ (dòng {i + 1}): {ln!r}")
+            last = par("plain", s)
         i += 1
 
     date = par("plain", lines[end].strip("*").strip(), italic=True)
@@ -136,12 +243,15 @@ def build(template, md_path, out_path):
     sig = [[c.strip() for c in lines[j].strip().strip("|").split("|")]
            for j in range(end + 2, end + 5) if "---" not in lines[j]]
     stbl = doc.add_table(rows=len(sig), cols=2)
-    stbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    set_table_cell_margins(stbl, top=40, bottom=40, left=80, right=80)
+    half_dxa = TEXT_DXA // 2
+    set_fixed_widths(stbl, [half_dxa, TEXT_DXA - half_dxa])
     for ri, row in enumerate(sig):
         row_flags(stbl.rows[ri])
         for ci, text in enumerate(row):
-            stbl.rows[ri].cells[ci].width = Cm(TEXT_CM / 2)
-            cell(stbl.rows[ri].cells[ci], text, "center", ri == 0, BASE_PT)
+            sig_text = text.replace(" & ", "\n")
+            cell(stbl.rows[ri].cells[ci], sig_text, "center", ri == 0, BASE_PT,
+                 line_sp=1.18, keep_next=(ri < len(sig) - 1))
     doc.core_properties.title = lines[0].lstrip("# ").strip()
     doc.core_properties.author = doc.core_properties.last_modified_by = "Nhóm 6 - CE340"
     doc.core_properties.comments = ""

@@ -12,6 +12,33 @@
 
 ## 📅 NHẬT KÝ VÒNG ĐỜI SỰ KIỆN & PULL REQUESTS (REVERSE CHRONOLOGICAL EVENT LOG)
 
+### 🟢 Ngày 10/12/2026: PR #55 - Update Weekly Report Generator for Media Support and Synchronize Weekly Schedules
+* **Mã PR & Issue:** PR #55 (nhánh `feat/weekly-docx-media-and-sync`), không có Issue liên kết
+* **Thuộc Sprint & Phase:** Sprint 4 / Hệ thống Báo cáo Tiến độ Tuần (Phase 02 `edgeguard-nids-academic-reporting-and-drive-sync`) & Kiểm định tự động
+* **Tác giả (Author):** Đặng Chí Thanh (MSSV: 25730067)
+* **Người phản biện (Reviewer):** Bùi Thị Mỷ Cẩm (MSSV: 25730013)
+* **Khởi đầu & Động lực (Initial Scope):**
+  - Kiểm toán toàn bộ báo cáo tuần `3.1` - `3.7` cho thấy `scripts/generate_weekly_docx.py` chưa hỗ trợ chèn ảnh/đoạn văn thường, cột bảng bị co đều bằng `w:tblGrid`, hạn nộp tuần 4 - 7 trong `phase-02-weekly-progress-reports.md` lệch sang Chủ nhật, và `docs/academic/2-ke-hoach-thuc-hien.md`/`.xlsx` vẫn đóng băng tại `11/11/2026`.
+  - Xử lý lỗi flaky cold-start ở `test_gui_exits_cleanly_on_sigint` khi chạy nối tiếp cuối bộ `verify_final.py`, đồng thời kéo PR #54 vừa hợp nhất vào nhánh PR #55 để nâng cấp luôn Tuần 7 theo cùng chuẩn định dạng Word/ảnh/bảng.
+* **Diễn tiến Review & Sửa đổi (Revisions & Iterations):**
+  - Mở rộng `scripts/weekly_docx_lib.py` và `scripts/generate_weekly_docx.py` hỗ trợ chèn ảnh Markdown (`[[Hình ... | đường_dẫn]]` và cú pháp ảnh chuẩn), đoạn văn thường, căn phải cột số, khóa độ rộng cột cố định `9360 dxa` qua `w:tblLayout="fixed"` + `w:tblGrid` + `w:tcW`, căn giữa dọc ô `w:vAlign="center"`, tăng khoảng đệm ô, giãn dòng, tô nền xen kẽ và kiểm tra khớp `inline_shapes`; bổ sung `tests/test_weekly_docx.py` (`3 passed`, kiểm định chèn ảnh/bảng, biên dịch Tuần 1 - 7 và hợp đồng XML bảng/căn giữa dọc).
+  - Cập nhật tiến độ `2-ke-hoach-thuc-hien.md`/`.xlsx` (đồng bộ căn giữa dọc ô `C9:C16`), nâng cấp báo cáo Tuần `3.7` kèm hình/bảng thực nghiệm, và đăng ký `SIGINT`/`SIGTERM` sớm trong `draft/edgeguard-app/main.py`.
+  - Vòng review của Bùi Thị Mỷ Cẩm (commit `3cc07d3` và review `PRR_kwDOVYKRAs8AAAABdqIPoA`):
+    + Tách riêng mốc đợt `02/12` (`192.168.1.132`, 10 cảnh báo xác suất `0,78 - 0,90`, 137 luồng xác suất `0,72 - 0,91`, 24/24 cổng `filtered` lúc `15:51` trong ảnh `08`) với đợt `--live-firewall` `03/12 - 04/12` (`192.168.1.136`, ảnh `09` - `15`), đổi ngày ký `3.7-bao-cao-tuan-7.md`/`.docx` sang `10/12/2026`.
+    + Bảo toàn `docs/academic/1-de-cuong-chi-tiet.md` và `1_de_cuong_chi_tiet.docx` theo đúng bản kế hoạch gốc ký ngày `05/11/2026` (gỡ bỏ `scripts/generate_de_cuong_docx.py`) để không làm sai lệch mốc đối chiếu Chương 5, đồng thời ghi chú rõ nội dung & ngày cập nhật đồng bộ (`10/12/2026`) trong `docs/topic-proposal.md`.
+    + Giữ toàn bộ bảng tổng hợp và biểu đồ minh họa bổ sung cho Tuần `3.1` - `3.6` (vì đây là minh họa trực quan cho kết quả đã làm trong đúng tuần đó), kèm mục `Cập nhật bổ sung tài liệu (10/12/2026)` ở từng tệp ghi rõ nội dung nào được bổ sung/sửa ngày nào và ngày xuất gốc của ảnh, đồng thời giữ nguyên chỉ tiêu gốc (`3.1`, `3.2`) và ngày ký gốc (`14/11`, `28/11`, `01/12`); sửa bảng hạn nộp trong `phase-02-weekly-progress-reports.md` theo quy tắc "thứ Bảy tuần sau" (`21/11`, `28/11`, `05/12`, `12/12/2026`), bỏ các mốc trang chưa hợp nhất của PR #53 khỏi nhánh PR #55, cập nhật 19 ảnh xem trước mới trên nhánh `assets/doc-previews` (`51f3f8b`), đồng bộ mô tả PR #55 và đăng bình luận mới trả lời `@25730013` ở cuối luồng.
+  - Rà soát tràn chữ và ngắt dòng toàn bộ `3.1` - `3.7` và `2-ke-hoach-thuc-hien.xlsx`:
+    + Nâng cấp `weekly_docx_lib.py` và `generate_weekly_docx.py` với đo độ rộng chữ theo phông `Times New Roman` (`_measure_pt`), cỡ chữ bảng `10.5 pt` cho bảng `>= 5` cột, bảo vệ NBSP (`protect_inline_units`) cho đơn vị đo (`±`, `µs`, `ms`, `mW`, `MB`, `KB`, `GB`), cặp khoảng `[a; b]` và cụm 2 từ khóa (`tỷ lệ`, `trạng thái`, `hoàn thành`, `mở rộng`...), hỗ trợ `<w:br/>` xuống dòng có chủ đích, tách dòng sạch cho tên hai thành viên trong khối chữ ký kèm `keep_next`, và thu gọn khoảng đệm sau bảng.
+    + Nới rộng cột `2-ke-hoach-thuc-hien.xlsx` (`B=26.5`, `C=108.0`, `D=27.5`, `E=22.5`, `F=21.5`) và ngắt tiêu đề hàng `A1` sau `CE340` (`height=42`) để tránh rớt chữ đơn lẻ ở tiêu đề và nội dung các tuần.
+* **Nhiệm vụ nghiệm thu cuối cùng (Final Merged Deliverables):**
+  - `scripts/weekly_docx_lib.py`, `scripts/generate_weekly_docx.py`, `draft/edgeguard-app/tests/test_weekly_docx.py`.
+  - `draft/edgeguard-app/main.py`, `draft/edgeguard-app/tests/test_gui_app.py`.
+  - `docs/academic/README.md`, `docs/academic/2-ke-hoach-thuc-hien.md`, `docs/academic/2-ke-hoach-thuc-hien.xlsx`, `docs/academic/3.1..3.7-bao-cao-tuan-*.md`, `docs/weekly-reports/3.1..3.7-bao-cao-tuan-*.docx`, `docs/topic-proposal.md`, `docs/academic/5-slide-bao-cao.md`, và `plans/`.
+* **Kiểm chứng thực nghiệm (Empirical Verification):**
+  - `python3 scripts/generate_weekly_docx.py 1` đến `7`: `[OK]`, khớp `.md`, XML kiểm định `0` ô thiếu `w:vAlign="center"` trên tất cả các bảng (`max_tblW=9360`), `3.3..3.7` nhúng đủ `2, 2, 1, 4, 6` hình.
+  - `pytest -q draft/edgeguard-app/tests/test_weekly_docx.py`: `3 passed`; `scripts/doc_scout.py` (`73` tệp) & `scripts/verify_progress_log.py` (`52` PRs): `PASSED`.
+  - `QT_QPA_PLATFORM=offscreen python3 verify_final.py`: đạt `7/7` tầng `PASSED` (`273 passed, 2 skipped, 1 xfailed in 43.83s`; `229/229` liên kết hợp lệ; gói ZIP `5,08 MB, 86` tệp).
+
 ### 🟢 Ngày 10/12/2026: PR #54 - Add Week 7 Progress Report
 * **Mã PR & Issue:** PR #54 (nhánh `docs/cam-weekly-report-week-07`), không có Issue liên kết
 * **Thuộc Sprint & Phase:** Sprint 4 / Hệ thống Báo cáo Tiến độ Tuần Định kỳ (Phase 02 `edgeguard-nids-academic-reporting-and-drive-sync` - Tuần 7)
