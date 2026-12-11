@@ -116,7 +116,7 @@ ce340/assignments/final_exam/
 | **Độ trễ phân vị P99 (1,000 runs)** | **15.17 us** | **29.42 us** | Giới hạn đuôi trễ | ✅ PASSED |
 | **Thông lượng thô (FPS)** | **91,240.9 fps** | **49,091.8 fps** | **> 1,000 fps** | ✅ PASSED |
 | **Thông lượng Pipeline (FPS)** | **42,123.0 fps** | **36,390.1 fps** | **> 1,000 fps** | ✅ PASSED |
-| **Dynamic RAM RSS Delta** | **6.12 MB** | **6.50 MB** | **< 10.0 MB** | ✅ PASSED (macOS, Windows); trên Linux CI test `test_int8_native_rss_delta_under_budget` vượt ngưỡng 2/59 lần từ 24/11 tới 02/12/2026 (10.68 MB run `45943564450`, 10.55 MB run `46699091342`), sát ngưỡng |
+| **Dynamic RAM RSS Delta** | **6.12 MB** | **6.50 MB** | **< 10.0 MB** | ✅ PASSED (macOS, Windows); trên Linux CI test `test_int8_native_rss_delta_under_budget` vượt ngưỡng 5 lần từ 24/11 tới 11/12/2026 (10.68 MB các run `45354629867`, `45380334172`, `45943564450`; 10.55 MB run `46699091342`; 10.54 MB run `48720860208`), sát ngưỡng |
 | **Tải CPU khi ứng dụng chạy (INT8, mô phỏng 78.1 gói/s, khoảng 38 luồng/s, 60 s, Windows 11)** | - | **TB 2.35%** một lõi (trung vị 1.60%, P95 5.22%, max 9.40%); toàn máy 0.20% | **< 1.5%** | ❌ FAILED (< 1.5% single-core SLA; đạt theo toàn máy, `phase07_live_cpu.json`); số 1.25% trước bản sửa phân loại luồng đo khi phần lớn luồng mô phỏng không được phân loại |
 | **Tải CPU Chịu Tải (Stress 10k pkts/s)** | **-** | **5.80%** | **<= 25.0%** | ✅ PASSED |
 | **Mức xả pin (năng lượng trên máy 1, 4 lượt x 44 phút)** | **-** | Tăng **+94.2 đến +387.6 mW** (**+1.21% đến +4.67%**) trên nền ~8.3 W | Đo thực nghiệm trực tiếp | ✅ Đã đo (`phase07_battery_drain.json`, cao hơn ở 2/2 cặp lượt) |
