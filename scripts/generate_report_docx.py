@@ -37,9 +37,17 @@ DEFAULT_META = ROOT / "docs" / "academic" / "4-bao-cao-meta.yaml"
 DEFAULT_OUT = ROOT / "docs" / "CE340_Bao_cao_do_an.docx"
 
 
-def _replace_para_text(p_el: OxmlElement, new_text: str) -> None:
+def _replace_para_text(p_el: OxmlElement, new_text: str, size_pt: float | None = None) -> None:
     runs = p_el.findall(qn("w:r"))
     rpr = copy.deepcopy(runs[0].find(qn("w:rPr"))) if runs and runs[0].find(qn("w:rPr")) is not None else None
+    if rpr is not None and size_pt is not None:
+        sz_val = str(int(round(size_pt * 2)))
+        for tag in ("w:sz", "w:szCs"):
+            el = rpr.find(qn(tag))
+            if el is None:
+                el = OxmlElement(tag)
+                rpr.append(el)
+            el.set(qn("w:val"), sz_val)
     for c in list(p_el):
         if c.tag != qn("w:pPr"):
             p_el.remove(c)
@@ -120,9 +128,9 @@ def _fill_covers(body: OxmlElement, meta: dict) -> None:
             elif "<TÊN SINH VIÊN>" in txt and "<MÃ SINH VIÊN>" in txt:
                 _replace_para_text(child, inner)
             elif "<TÊN ĐỒ ÁN" in txt:
-                _replace_para_text(child, meta["title_vi"])
+                _replace_para_text(child, meta["title_vi"], size_pt=15.0)
             elif "<Tên Tiếng Anh>" in txt:
-                _replace_para_text(child, meta["title_en"])
+                _replace_para_text(child, meta["title_en"], size_pt=15.0)
             elif "CỬ NHÂN NGÀNH" in txt:
                 if meta.get("major"):
                     _replace_para_text(child, meta["major"])

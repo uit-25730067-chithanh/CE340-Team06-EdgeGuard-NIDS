@@ -64,24 +64,107 @@ def make_styled_paragraph(
     return p
 
 
+def _protect_units(text: str) -> str:
+    """Chèn NBSP trước đơn vị, ± và trong cặp [a; b] hoặc cụm 2 từ để tránh rớt hàng lẻ."""
+    nb = "\u00A0"
+    out = re.sub(r"(\d)\s+(±|µs|ms|mW|MB|KB|GB|fps|luồng(?:/s)?|gói/s|lần|seed|B|%)\b", rf"\1{nb}\2", text)
+    out = re.sub(r"(\d)\s+s\b", rf"\1{nb}s", out)
+    out = re.sub(r"±\s+(\d)", rf"±{nb}\1", out)
+    out = re.sub(r"(\d[\d,\.]*)\s+-\s+(\d[\d,\.]*%?)", rf"\1{nb}-{nb}\2", out)
+    out = re.sub(r"\[(\d[\d,\.]*);\s+(\d[\d,\.]*)\]", rf"[\1;{nb}\2]", out)
+    for a, b in (
+        ("mở", "rộng"), ("tỷ", "lệ"), ("đóng", "góp"), ("từ", "viết"), ("viết", "tắt"),
+        ("nền", "tảng"), ("phần", "cứng"), ("mục", "tiêu"), ("kích", "thước"), ("bộ", "nhớ"),
+    ):
+        out = re.sub(
+            rf"\b({a})\s+({b})\b",
+            lambda m: f"{m.group(1)}{nb}{m.group(2)}",
+            out,
+            flags=re.IGNORECASE,
+        )
+    return out
+
+
+_FONT_CACHE: dict[tuple[float, bool], object] = {}
+
+
+def _measure_pt(text: str, pt: float, bold: bool = False) -> float:
+    clean = text.replace("\u00A0", " ")
+    if not clean:
+        return 0.0
+    key = (round(pt, 1), bold)
+    font = _FONT_CACHE.get(key)
+    if font is None and key not in _FONT_CACHE:
+        try:
+            from PIL import ImageFont
+            cands = (
+                ["/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf", "/Library/Fonts/Times New Roman Bold.ttf"]
+                if bold else
+                ["/System/Library/Fonts/Supplemental/Times New Roman.ttf", "/Library/Fonts/Times New Roman.ttf"]
+            )
+            found = next((p for p in cands if Path(p).is_file()), None)
+            font = ImageFont.truetype(found, int(round(pt * 10))) if found else False
+        except Exception:
+            font = False
+        _FONT_CACHE[key] = font
+    if font:
+        return font.getlength(clean) / 10.0
+    return len(clean) * pt * (0.53 if bold else 0.48)
+
+
 def _build_table(header: list[str], rows: list[list[str]], col_aligns: list[str],
                  total_twips: int = 8788, citation_map: dict[int, str] | None = None) -> OxmlElement:
     ncols = len(header)
-    scores = []
+    table_pt = 10.0 if ncols >= 7 else (10.5 if ncols >= 5 else 11.0)
+    total_pt = total_twips / 20.0
+    pad_pt = 9.5  # 150 dxa left+right margins (7.5pt) + ~2pt safety
+    strip = lambda s: re.sub(r"\*\*|`|(?<!\*)\*(?!\*)", "", re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1", s)).strip()
+
+    hard_mins, soft_mins, desired_pts = [], [], []
     for c in range(ncols):
-        lens = [len(header[c])] + [len(r[c]) for r in rows if c < len(r)]
-        sc = max(8.0, min(55.0, (sum(lens) / max(1, len(lens))) * 0.65 + max(lens) * 0.35))
-        if c == 0 and header[0].strip().upper() in ("STT", "#"):
-            sc = 6.0
-        scores.append(sc)
-    min_w = 1000 if ncols <= 6 else 740
-    min_widths = [650 if (c == 0 and header[0].strip().upper() in ("STT", "#")) else min_w for c in range(ncols)]
-    if sum(min_widths) > total_twips:
-        min_widths = [total_twips // ncols] * ncols
-    extra = total_twips - sum(min_widths)
-    w_scores = [max(0.0, sc - (4.0 if c == 0 and header[0].strip().upper() in ("STT", "#") else 7.0)) for c, sc in enumerate(scores)]
-    s_tot = sum(w_scores) or 1.0
-    widths = [min_widths[c] + int(round(extra * w_scores[c] / s_tot)) for c in range(ncols)]
+        hdr = strip(header[c])
+        vals = [strip(r[c]) for r in rows if c < len(r)]
+        is_stt = c == 0 and hdr.upper() in ("STT", "#")
+        if is_stt:
+            stt_w = max(_measure_pt(hdr, table_pt, True), *(_measure_pt(v, table_pt, False) for v in vals if v)) + pad_pt
+            w_s = max(26.0, stt_w)
+            hard_mins.append(w_s)
+            soft_mins.append(w_s)
+            desired_pts.append(w_s + 1.5)
+            continue
+        toks = [(t, i == 0) for i, cell in enumerate([hdr] + vals) for part in _protect_units(cell).split()
+                for t in (re.split(r"(?<=/)|_", part) if ("/" in part or len(part) > 22) else [part]) if t]
+        max_tok = min(total_pt * 0.26, max((_measure_pt(tok, table_pt, is_h) for tok, is_h in toks), default=14.0))
+        hdr_w = _measure_pt(hdr, table_pt, True)
+        short_w = max((_measure_pt(_protect_units(v), table_pt, False) for v in vals if len(v) <= 18), default=0.0)
+        atomic_hdr = hdr_w if len(hdr.split()) <= 3 and hdr_w <= total_pt * 0.24 else 0.0
+        hdr_two = min(total_pt * 0.28, hdr_w * 0.62) if len(hdr.split()) >= 4 else 0.0
+        v_widths = sorted(_measure_pt(v, table_pt, False) + pad_pt for v in vals if v) or [pad_pt]
+        avg_w = sum(v_widths) / len(v_widths)
+        p85_w = v_widths[min(len(v_widths) - 1, int(len(v_widths) * 0.85))]
+        label_floor = min(total_pt * 0.27, p85_w * 0.64) if (c == 0 and ncols <= 5) else min(100.0, avg_w * 0.56)
+        hard_min = max(max_tok + pad_pt, (short_w + pad_pt) if short_w <= total_pt * 0.20 else 0.0)
+        soft_min = max(hard_min, atomic_hdr + pad_pt, hdr_two + pad_pt, label_floor)
+        des_pt = max(soft_min, hdr_w + pad_pt, avg_w * 0.65 + p85_w * 0.35)
+        hard_mins.append(hard_min)
+        soft_mins.append(soft_min)
+        desired_pts.append(des_pt)
+
+    if sum(hard_mins) >= total_pt:
+        scale = total_pt / sum(hard_mins)
+        pts = [h * scale for h in hard_mins]
+    elif sum(soft_mins) >= total_pt:
+        rem = total_pt - sum(hard_mins)
+        need = [max(0.0, s - h) for s, h in zip(soft_mins, hard_mins)]
+        n_sum = sum(need) or 1.0
+        pts = [h + rem * (n / n_sum) for h, n in zip(hard_mins, need)]
+    else:
+        rem = total_pt - sum(soft_mins)
+        excess = [max(0.0, d - s) for d, s in zip(desired_pts, soft_mins)]
+        ex_sum = sum(excess) or 1.0
+        pts = [s + rem * (e / ex_sum) for s, e in zip(soft_mins, excess)]
+
+    widths = [int(round(w * 20.0)) for w in pts]
     widest = max(range(ncols), key=widths.__getitem__)
     widths[widest] += total_twips - sum(widths)
 
@@ -107,7 +190,7 @@ def _build_table(header: list[str], rows: list[list[str]], col_aligns: list[str]
         f'<w:insideH w:val="single" w:sz="4" w:space="0" w:color="D0D7E2"/>'
         f'<w:insideV w:val="single" w:sz="4" w:space="0" w:color="D0D7E2"/>'
         f'</w:tblBorders><w:tblCellMar><w:top w:w="65" w:type="dxa"/><w:bottom w:w="65" w:type="dxa"/>'
-        f'<w:left w:w="95" w:type="dxa"/><w:right w:w="95" w:type="dxa"/></w:tblCellMar></w:tblPr>'
+        f'<w:left w:w="75" w:type="dxa"/><w:right w:w="75" w:type="dxa"/></w:tblCellMar></w:tblPr>'
     ))
     grid = OxmlElement("w:tblGrid")
     for w in widths:
@@ -128,7 +211,7 @@ def _build_table(header: list[str], rows: list[list[str]], col_aligns: list[str]
         ppr.append(parse_xml(f'<w:spacing {nsdecls("w")} w:before="40" w:after="40" w:line="264" w:lineRule="auto"/>'))
         ppr.append(parse_xml(f'<w:ind {nsdecls("w")} w:firstLine="0"/>'))
         p.append(ppr)
-        runs = parse_inline_runs(txt.strip(), 11.0, bold=bld, citation_map=citation_map)
+        runs = parse_inline_runs(_protect_units(txt.strip()), table_pt, bold=bld, citation_map=citation_map)
         if col != "000000":
             for r in runs:
                 ce = r.find(qn("w:rPr")).find(qn("w:color"))
@@ -246,7 +329,9 @@ def render_blocks(doc, lines: list[str], root: Path, ch_num: int = 0,
                 elems.append(make_styled_paragraph("", align="both", first_indent=0, left_indent=567, raw_runs=runs))
                 i += 1
             else:
-                elems.append(make_styled_paragraph(s, align="both", citation_map=citation_map))
+                nxt_line = lines[i + 1].strip() if i + 1 < len(lines) else ""
+                kn = s.endswith(":") and (nxt_line.startswith(("- ", "|", "1.")) or not nxt_line)
+                elems.append(make_styled_paragraph(s, align="both", keep_next=kn, citation_map=citation_map))
                 i += 1
     return elems, imgs, tbls
 
@@ -254,7 +339,8 @@ def render_blocks(doc, lines: list[str], root: Path, ch_num: int = 0,
 def verify_docx_coverage(docx_path: Path, md_text: str) -> list[str]:
     """Return list of Markdown lines/cells missing from compiled Word document."""
     doc = Document(str(docx_path))
-    blob = "\n".join([p.text for p in doc.paragraphs] + [c.text for t in doc.tables for r in t.rows for c in r.cells])
+    raw_blob = "\n".join([p.text for p in doc.paragraphs] + [c.text for t in doc.tables for r in t.rows for c in r.cells])
+    blob = raw_blob.replace("\u00A0", " ")
     strip = lambda s: re.sub(r"\*\*|`|(?<!\*)\*(?!\*)", "", re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r"\1 (\2)", s)).strip()
     missing: list[str] = []
     for raw in re.sub(r"<!--.*?-->", "", md_text, flags=re.S).splitlines():
