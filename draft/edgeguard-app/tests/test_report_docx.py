@@ -55,6 +55,7 @@ def test_final_report_cover_fields_and_no_leaked_placeholders():
 
     for required in (
         "KHOA KHOA HỌC MÁY TÍNH",
+        "CỬ NHÂN NGÀNH TRÍ TUỆ NHÂN TẠO",
         "ĐẶNG CHÍ THANH",
         "BÙI THỊ MỶ CẨM",
         "25730067",
@@ -70,7 +71,8 @@ def test_final_report_cover_fields_and_no_leaked_placeholders():
         "<TÊN ĐỒ ÁN",
         "<Tên Tiếng Anh>",
         "<TÊN NGÀNH>",
-        "CỬ NHÂN NGÀNH",
+        "(Bold, size 14)",
+        "theo đề cương và tiêu chí nghiệm thu của học phần",
         "LỜI CẢM ƠN",
         "Tại sao smarthome",
         "Chủ đề cấp độ 3",
@@ -84,6 +86,26 @@ def test_final_report_cover_fields_and_no_leaked_placeholders():
         "hoàn thiện sau mốc nộp",
     ):
         assert forbidden not in full_text, f"Leaked template/stale/internal text found: {forbidden}"
+
+    # Verify UIT logo image appears on both outer and inner cover pages (before MỤC LỤC)
+    A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
+    cover_paras = []
+    for p in doc_root.findall(".//w:body/w:p", NS):
+        txt = "".join(t.text or "" for t in p.findall(".//w:t", NS))
+        if "MỤC LỤC" in txt:
+            break
+        cover_paras.append(p)
+    cover_imgs = sum(len(p.findall(f".//{{{A_NS}}}blip")) for p in cover_paras)
+    assert cover_imgs == 2, f"Expected UIT logo on both covers (2 images), got {cover_imgs}"
+
+    # Verify numbering uses compact space suffix after heading numbers
+    num_root = _load_xml(REPORT_DOCX, "word/numbering.xml")
+    lvl_suffs = [
+        lvl.find("w:suff", NS).attrib.get(f"{{{W_NS}}}val")
+        for lvl in num_root.findall(".//w:abstractNum[@w:abstractNumId='0']/w:lvl", NS)
+        if lvl.attrib.get(f"{{{W_NS}}}ilvl") in ("0", "1", "2", "3") and lvl.find("w:suff", NS) is not None
+    ]
+    assert lvl_suffs == ["space", "space", "space", "space"]
 
     # Verify headings are not double-numbered (auto numbering handles Chương n / n.m)
     for p in doc_root.findall(".//w:body/w:p", NS):
@@ -107,7 +129,25 @@ def test_final_report_dynamic_fields_citations_tables_and_coverage():
     assert any('TOC \\h \\z \\c "Bảng"' in x for x in instrs)
     assert sum(1 for x in instrs if "SEQ Hình" in x) == 14
     assert sum(1 for x in instrs if "SEQ Bảng" in x) == 15
-    assert sum(1 for x in instrs if x.startswith("CITATION ")) >= 15
+
+    # Verify clickable superscript [n] hyperlinks -> ref_n bookmarks in TÀI LIỆU THAM KHẢO
+    bookmarks = {bm.attrib.get(f"{{{W_NS}}}name") for bm in doc_root.findall(".//w:bookmarkStart", NS)}
+    ref_links = [
+        hl for hl in doc_root.findall(".//w:hyperlink", NS)
+        if (hl.attrib.get(f"{{{W_NS}}}anchor") or "").startswith("ref_")
+    ]
+    assert len(ref_links) >= 15
+    for hl in ref_links:
+        assert hl.attrib.get(f"{{{W_NS}}}anchor") in bookmarks
+        va = hl.find(".//w:vertAlign", NS)
+        assert va is not None and va.attrib.get(f"{{{W_NS}}}val") == "superscript"
+
+    # Verify native Word footnotes from Chapter 2 onward
+    fn_refs = doc_root.findall(".//w:footnoteReference", NS)
+    assert len(fn_refs) >= 8
+    fn_root = _load_xml(REPORT_DOCX, "word/footnotes.xml")
+    fn_entries = [fn for fn in fn_root.findall("w:footnote", NS) if int(fn.attrib.get(f"{{{W_NS}}}id", "0")) > 0]
+    assert len(fn_entries) == len(fn_refs)
 
     # Verify strict sequential IEEE citation order in Markdown body ([1], [2], ..., [15])
     md_body = REPORT_MD.read_text(encoding="utf-8").split("# TÀI LIỆU THAM KHẢO")[0]
@@ -132,6 +172,10 @@ def test_final_report_dynamic_fields_citations_tables_and_coverage():
         rows = tbl.findall("w:tr", NS)
         assert rows[0].find("w:trPr/w:tblHeader", NS) is not None
         assert all(r.find("w:trPr/w:cantSplit", NS) is not None for r in rows)
+        hdr_fills = {s.attrib.get(f"{{{W_NS}}}fill") for s in rows[0].findall(".//w:shd", NS)}
+        assert hdr_fills == {"EDEDED"}, f"Expected neutral human table header #EDEDED, got {hdr_fills}"
+        all_fills = {s.attrib.get(f"{{{W_NS}}}fill") for s in tbl.findall(".//w:shd", NS)}
+        assert "1F3864" not in all_fills and "F4F8FC" not in all_fills
 
     sys.path.insert(0, str(SCRIPTS_DIR))
     from report_docx_blocks import verify_docx_coverage

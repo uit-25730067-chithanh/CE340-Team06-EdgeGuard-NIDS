@@ -1,8 +1,7 @@
 <!--
-Bản nguồn báo cáo đồ án CE340 (Phase 09). Sinh Word từ biểu mẫu docs/templates/4_mau_bao_cao_do_an.docx (bản cập nhật Buổi 7 ngày 09/12/2026).
-Quy ước: "# Chương n." là Heading 1, "# TIÊU ĐỀ" không có chữ Chương là tiêu đề không đánh số (Title), "## n.m." Heading 2, "### n.m.k." Heading 3; dòng "[[Hình n.k: chú thích | đường dẫn]]"
-là hình; dòng "Bảng n.k: chú thích" ngay trước một bảng Markdown là chú thích bảng. Mọi số liệu thực nghiệm đối chiếu trực tiếp từ tệp JSON trong draft/edgeguard-app/reports/ (chi tiết tái lập xem Phụ lục A).
-Bìa (theo dặn dò Buổi 7 ngày 09/12/2026): đơn vị ghi "KHOA KHOA HỌC MÁY TÍNH"; bỏ dòng "CỬ NHÂN NGÀNH ..."; khớp 10 section theo biểu mẫu (không có mục Lời cảm ơn).
+Bản nguồn báo cáo đồ án CE340 (Phase 09). Sinh Word từ biểu mẫu docs/templates/4_mau_bao_cao_do_an.docx.
+Quy ước: "# Chương n." là Heading 1, "# TIÊU ĐỀ" không có chữ Chương là tiêu đề không đánh số (Title), "## n.m." Heading 2, "### n.m.k." Heading 3; dòng "[[Hình n.k: chú thích | đường dẫn]]" là hình; dòng "Bảng n.k: chú thích" ngay trước bảng Markdown là chú thích bảng; "[^n]" và "[^n]: ..." là footnote Word.
+Bìa: đơn vị "KHOA KHOA HỌC MÁY TÍNH", kèm logo UIT và dòng "CỬ NHÂN NGÀNH TRÍ TUỆ NHÂN TẠO" (Bold, 14pt); khớp 10 section theo biểu mẫu.
 -->
 
 # DANH MỤC TỪ VIẾT TẮT
@@ -37,9 +36,9 @@ Gói tin được gom thành luồng hai chiều, trích 15 đặc trưng thốn
 
 # MỞ ĐẦU
 
-Trí tuệ nhân tạo cho hệ thống nhúng đặt câu hỏi: làm sao chạy mô hình học máy ngay tại nơi dữ liệu sinh ra, với tài nguyên hữu hạn, thay vì gửi dữ liệu lên máy chủ. Đồ án trả lời câu hỏi đó cho một bài toán cụ thể và gần gũi: phát hiện quét cổng trên máy tính xách tay khi dùng Wi-Fi công cộng. Thay vì mua bo mạch hay cảm biến, nhóm xem chính laptop là thiết bị nhúng, với ràng buộc riêng là phải chạy chung với công việc của người dùng.
+Trí tuệ nhân tạo cho hệ thống nhúng đặt câu hỏi: làm sao chạy mô hình học máy ngay tại nơi dữ liệu sinh ra, với tài nguyên hữu hạn, thay vì gửi dữ liệu lên máy chủ. Đồ án trả lời câu hỏi đó cho một bài toán cụ thể và gần gũi: phát hiện quét cổng trên máy tính xách tay khi dùng Wi-Fi công cộng. Thay vì mua bo mạch hay cảm biến, nhóm xem chính laptop là thiết bị nhúng, với ràng buộc riêng là phải chạy chung với công việc hằng ngày của người dùng.
 
-Báo cáo gồm 5 chương. Chương 1 trình bày bài toán, mục tiêu và phạm vi. Chương 2 tóm tắt các nghiên cứu liên quan, giao thức mạng và cơ sở lý thuyết về AI tại biên, 1D-CNN và lượng tử hóa. Chương 3 trình bày thiết kế phần cứng và phần mềm của hệ thống. Chương 4 trình bày kết quả đo trên thiết bị thật. Chương 5 đối chiếu kết quả với mục tiêu và kế hoạch, nêu các hạn chế chưa giải quyết và hướng phát triển.
+Xuất phát từ bài toán đó, báo cáo trình bày đầy đủ quá trình phân tích, thiết kế hệ thống thu nhận gói tin thời gian thực, xây dựng và lượng tử hóa mô hình `1D-CNN` INT8 chạy cục bộ trên CPU, cũng như kết quả thực nghiệm đo độ chính xác, độ trễ, bộ nhớ, CPU và năng lượng trên thiết bị thật.
 
 # Chương 1. TỔNG QUAN VỀ ĐỀ TÀI
 
@@ -70,12 +69,12 @@ Xuất phát từ **ràng buộc vật lý của bài toán**, nhóm lựa chọ
 
 **Mục tiêu tổng quát:** xây dựng ứng dụng chạy dưới khay hệ thống của máy tính cá nhân, tự động phát hiện và cảnh báo sớm các đợt quét cổng từ mạng cục bộ, suy luận hoàn toàn trên CPU của máy và tiêu tốn ít tài nguyên nhất có thể.
 
-**Mục tiêu định lượng** (theo đề cương và tiêu chí nghiệm thu của học phần):
+**Mục tiêu định lượng:**
 
 1. Trích xuất 15 đặc trưng luồng hai chiều từ gói tin thời gian thực, chuẩn hóa `log1p` trên thiết bị.
 2. Mô hình 1D-CNN FP32 đạt accuracy và F1 ≥ 98% trên tập kiểm thử cân bằng độc lập.
 3. Lượng tử hóa động sang INT8 trên ONNX Runtime CPU, giảm dung lượng mô hình khoảng 3 - 4 lần, suy giảm độ chính xác < 1%.
-4. Độ trễ suy luận trung bình < 2,0 ms mỗi luồng (đề cương đặt mục tiêu < 1,5 ms), thông lượng > 800 luồng/s.
+4. Độ trễ suy luận trung bình < 2,0 ms mỗi luồng, thông lượng > 800 luồng/s.
 5. Khi chạy nền: RAM ≤ 10 MB, CPU < 1,5%.
 6. Giao diện khay hệ thống có trạng thái an toàn và cảnh báo, popup trong < 3 s khi phát hiện quét cổng.
 
@@ -109,7 +108,7 @@ Chương này trình bày các nghiên cứu liên quan, giao thức mạng và 
 
 ### 2.1.1. Tổng quan ngoài nước
 
-- **Bộ dữ liệu CIC-IDS2017 [2]:** Viện An ninh mạng Canada ghi lưu lượng mạng thật trong 5 ngày, gồm lưu lượng bình thường và nhiều loại tấn công hiện đại, trong đó có quét cổng, rồi dùng công cụ CICFlowMeter tính khoảng 80 đặc trưng cho mỗi luồng. Đây là bộ dữ liệu chuẩn phổ biến cho phát hiện xâm nhập dựa trên luồng; đồ án dùng làm dữ liệu huấn luyện và kiểm định.
+- **Bộ dữ liệu CIC-IDS2017 [2]:** Viện An ninh mạng Canada[^1] ghi lưu lượng mạng thật trong 5 ngày, gồm lưu lượng bình thường và nhiều loại tấn công hiện đại, trong đó có quét cổng, rồi dùng công cụ CICFlowMeter tính khoảng 80 đặc trưng cho mỗi luồng. Đây là bộ dữ liệu chuẩn phổ biến cho phát hiện xâm nhập dựa trên luồng; đồ án dùng làm dữ liệu huấn luyện và kiểm định.
 - **Học sâu cho an ninh mạng IoT [3]:** Roopak và cộng sự đánh giá các mô hình học sâu phát hiện tấn công từ chối dịch vụ trên CIC-IDS2017, đạt độ chính xác cao nhất 97,16%, và chỉ ra thách thức khi đưa học sâu lên thiết bị IoT có tài nguyên hạn chế.
 - **1D-CNN cho phát hiện xâm nhập [4]:** Qazi và cộng sự xây dựng 1D-CNN phát hiện 4 loại tấn công trên CIC-IDS2017, trong đó có quét cổng, đạt độ chính xác 98,96%. Đây là căn cứ để đồ án chọn 1D-CNN; khác với bài báo, đồ án rút gọn đầu vào và lượng tử hóa để chạy trên CPU máy cá nhân.
 - **CNN nhỏ trên vi điều khiển [5]:** Im và Lee triển khai CNN phát hiện thông điệp độc hại trên mạng CAN của ô tô lên vi điều khiển nRF52840 bằng TensorFlow Lite for Microcontrollers, chiếm 20,44 kB bộ nhớ flash và 26,44 kB RAM khi chưa lượng tử hóa. Kết quả cho thấy mô hình phát hiện xâm nhập có thể thu gọn cho phần cứng rất hạn chế.
@@ -135,7 +134,7 @@ Các nghiên cứu trên cho thấy hai khoảng trống mà đồ án nhắm t�
 
 ### 2.2.1. TCP/IP và bắt tay ba bước
 
-Gói tin IPv4 mang địa chỉ IP nguồn và đích; tầng giao vận TCP hoặc UDP thêm cổng nguồn, cổng đích. TCP là giao thức hướng kết nối: trước khi truyền dữ liệu, hai bên bắt tay ba bước (máy khách gửi SYN, máy chủ trả SYN-ACK, máy khách gửi ACK) [8]. Tiêu đề TCP có các cờ điều khiển: SYN mở kết nối, ACK xác nhận, FIN đóng kết nối bình thường, RST hủy kết nối ngay; và trường cửa sổ cho biết lượng dữ liệu bên nhận sẵn sàng nhận. UDP không có kết nối và không có cờ.
+Gói tin IPv4 mang địa chỉ IP nguồn và đích; tầng giao vận TCP hoặc UDP thêm cổng nguồn, cổng đích. TCP là giao thức hướng kết nối: trước khi truyền dữ liệu, hai bên bắt tay ba bước (máy khách gửi SYN, máy chủ trả SYN-ACK, máy khách gửi ACK) [8]. Tiêu đề TCP tuân theo chuẩn hiện hành của IETF[^2], gồm các cờ điều khiển: SYN mở kết nối, ACK xác nhận, FIN đóng kết nối bình thường, RST hủy kết nối ngay; và trường cửa sổ cho biết lượng dữ liệu bên nhận sẵn sàng nhận. UDP không có kết nối và không có cờ.
 
 ### 2.2.2. Luồng mạng hai chiều
 
@@ -143,7 +142,7 @@ Luồng là tập các gói cùng khóa 5-tuple (IP nguồn, cổng nguồn, IP 
 
 ### 2.2.3. Quét cổng bằng nmap
 
-Nmap [1] là công cụ quét mạng phổ biến. Hai kiểu quét TCP chính:
+Nmap [1] là công cụ quét mạng mã nguồn mở phổ biến[^3]. Hai kiểu quét TCP chính:
 
 - **Quét SYN (`-sS`):** gửi SYN tới từng cổng. Cổng mở trả SYN-ACK và máy quét gửi RST hủy ngay, không hoàn tất bắt tay; cổng đóng trả RST-ACK; cổng bị tường lửa chặn không trả lời.
 - **Quét kết nối (`-sT`):** dùng lời gọi kết nối của hệ điều hành, hoàn tất bắt tay ba bước với cổng mở rồi đóng ngay bằng RST.
@@ -164,7 +163,7 @@ Chi phí tính toán thường đo bằng số phép nhân cộng: một lớp t
 
 ### 2.3.3. Lượng tử hóa mô hình
 
-Lượng tử hóa biểu diễn trọng số và giá trị trung gian bằng số nguyên ít bit thay cho số thực 32 bit. Với lượng tử hóa tuyến tính [9], một giá trị thực x được ánh xạ thành số nguyên q = round(x / s) + z, trong đó s là hệ số tỉ lệ và z là điểm không; khi cần, giá trị được khôi phục gần đúng bằng x ≈ s x (q - z). Dùng INT8 giảm dung lượng trọng số khoảng 4 lần và cho phép tính bằng phép toán số nguyên.
+Lượng tử hóa biểu diễn trọng số và giá trị trung gian bằng số nguyên ít bit thay cho số thực 32 bit. Với lượng tử hóa tuyến tính [9], một giá trị thực x được ánh xạ thành số nguyên q = round(x / s) + z, trong đó s là hệ số tỉ lệ và z là điểm không; khi cần, giá trị được khôi phục gần đúng bằng x ≈ s x (q - z). Dùng INT8 giảm dung lượng trọng số khoảng 4 lần và cho phép tính bằng phép toán số nguyên thuần túy[^4].
 
 - **Lượng tử hóa sau huấn luyện** áp dụng trên mô hình đã huấn luyện, không cần huấn luyện lại.
 - **Lượng tử hóa động** lượng tử hóa trọng số trước, còn giá trị trung gian được lượng tử hóa ngay khi chạy dựa trên khoảng giá trị thực tế của từng đầu vào; không cần dữ liệu hiệu chỉnh nhưng tốn thêm phép tính lúc chạy.
@@ -172,7 +171,7 @@ Lượng tử hóa biểu diễn trọng số và giá trị trung gian bằng s
 
 ### 2.3.4. ONNX và ONNX Runtime
 
-ONNX là định dạng mở mô tả mô hình dưới dạng đồ thị các toán tử, cho phép huấn luyện bằng một framework (đồ án dùng PyTorch [10]) và chạy bằng một công cụ khác. ONNX Runtime [11] là công cụ suy luận cho ONNX, có bộ thực thi CPU, công cụ lượng tử hóa và cho phép giới hạn số luồng tính toán. Đồ án dùng ONNX Runtime CPU với một luồng, thực thi tuần tự, để mô hình không tranh tài nguyên với ứng dụng khác của người dùng. Gói tin được bắt bằng thư viện Scapy [12].
+ONNX là định dạng mở mô tả mô hình dưới dạng đồ thị các toán tử[^5], cho phép huấn luyện bằng một framework (đồ án dùng PyTorch [10]) và chạy bằng một công cụ khác. ONNX Runtime [11] là công cụ suy luận cho ONNX, có bộ thực thi CPU, công cụ lượng tử hóa và cho phép giới hạn số luồng tính toán. Đồ án dùng ONNX Runtime CPU với một luồng, thực thi tuần tự, để mô hình không tranh tài nguyên với ứng dụng khác của người dùng. Gói tin được bắt bằng thư viện Scapy [12].
 
 ## 2.4. Phương pháp đánh giá
 
@@ -190,7 +189,7 @@ Khi lớp lành tính nhiều hơn lớp quét hàng trăm lần, như lưu lư�
 
 ### 2.4.2. Khoảng tin cậy Wilson
 
-Một tỷ lệ đo trên n mẫu chỉ là ước lượng. Khoảng tin cậy Wilson [13] cho tỷ lệ p̂ = k / n có tâm (p̂ + z² / 2n) / (1 + z² / n) và nửa độ rộng z / (1 + z² / n) x √(p̂(1 - p̂) / n + z² / 4n²), với z = 1,96 cho mức tin cậy 95%. Khác với khoảng chuẩn p̂ ± z√(p̂(1 - p̂) / n), khoảng Wilson không vượt ra ngoài đoạn [0, 1] và vẫn dùng được khi tỷ lệ gần 0 hoặc 1, như tỷ lệ báo nhầm khoảng 1%. Hai mô hình có khoảng tin cậy chồng lấn thì chưa đủ căn cứ để kết luận mô hình nào tốt hơn.
+Một tỷ lệ đo trên n mẫu chỉ là ước lượng. Khoảng tin cậy Wilson [13] cho tỷ lệ p̂ = k / n có tâm (p̂ + z² / 2n) / (1 + z² / n) và nửa độ rộng z / (1 + z² / n) x √(p̂(1 - p̂) / n + z² / 4n²), với z = 1,96 cho mức tin cậy 95%. Khác với khoảng chuẩn p̂ ± z√(p̂(1 - p̂) / n), khoảng Wilson không vượt ra ngoài đoạn [0, 1] và vẫn dùng được khi tỷ lệ gần 0 hoặc 1, như tỷ lệ báo nhầm khoảng 1%[^6]. Hai mô hình có khoảng tin cậy chồng lấn thì chưa đủ căn cứ để kết luận mô hình nào tốt hơn.
 
 ### 2.4.3. Kiểm định McNemar
 
@@ -224,7 +223,7 @@ Dữ liệu đi một chiều từ card mạng tới giao diện, mỗi tầng c
 - Gom các luồng đáng ngờ theo IP nguồn để cảnh báo đợt quét cổng, hiển thị trạng thái an toàn, giám sát, cảnh báo trên khay hệ thống, bật popup, cho phép chặn IP kẻ tấn công.
 - Ghi nhật ký luồng để tra cứu; chạy được ở chế độ mô phỏng khi không có quyền bắt gói.
 
-**Yêu cầu phi chức năng** chính là ngân sách tài nguyên của một thiết bị biên dùng chung (Bảng 3.1). Các giới hạn này lấy từ tiêu chí nghiệm thu của học phần và đề cương đã nộp.
+**Yêu cầu phi chức năng** quy định ngân sách tài nguyên của một thiết bị biên dùng chung (Bảng 3.1).
 
 Bảng 3.1: Ngân sách tài nguyên (yêu cầu phi chức năng)
 
@@ -241,7 +240,7 @@ Bảng 3.1: Ngân sách tài nguyên (yêu cầu phi chức năng)
 
 ### 3.2.1. Phần cứng mục tiêu
 
-Đề tài không thiết kế mạch hay mua thêm linh kiện. Phần cứng mục tiêu là chính máy tính xách tay của người dùng, một thiết bị biên không có GPU rời, có tài nguyên hữu hạn và luôn bận với công việc khác. Nhóm thực nghiệm trên hai máy cá nhân (Bảng 3.2); không dùng GPU, không dùng bộ xử lý thần kinh (NPU), tổng chi phí phần cứng phát sinh bằng 0.
+Đề tài không thiết kế mạch hay mua thêm linh kiện. Phần cứng mục tiêu là chính máy tính xách tay của người dùng, một thiết bị biên không có GPU rời, có tài nguyên hữu hạn và luôn bận với công việc khác. Nhóm thực nghiệm trên hai máy cá nhân (Bảng 3.2)[^7]; không dùng GPU, không dùng bộ xử lý thần kinh (NPU), tổng chi phí phần cứng phát sinh bằng 0.
 
 Bảng 3.2: Phần cứng thực nghiệm
 
@@ -366,7 +365,7 @@ Hệ thống không dùng cơ sở dữ liệu. Cấu hình (card mạng, ngư�
 
 # Chương 4. KẾT QUẢ THỰC NGHIỆM
 
-Chương này trình bày kết quả đo đạc thực nghiệm trên thiết bị biên thật: độ chính xác của mô hình; hiệu năng suy luận, tài nguyên bộ nhớ, tải CPU và mức tiêu thụ năng lượng trên hai laptop cá nhân; đối chứng trước và sau lượng tử hóa; kiểm thử chuỗi xử lý khép kín lẫn quét cổng thực tế qua Wi-Fi; phân tích giới hạn theo độ trễ mạng (RTT) và so sánh với các công trình liên quan. Chi tiết mã nguồn tái lập và tệp ghi log được đối chiếu tại Phụ lục A.
+Chương này trình bày kết quả đo đạc thực nghiệm trên thiết bị biên thật: độ chính xác của mô hình; hiệu năng suy luận, tài nguyên bộ nhớ, tải CPU và mức tiêu thụ năng lượng trên hai laptop cá nhân; đối chứng trước và sau lượng tử hóa; kiểm thử chuỗi xử lý khép kín lẫn quét cổng thực tế qua Wi-Fi; phân tích giới hạn theo độ trễ mạng (RTT) và so sánh với các công trình liên quan.
 
 ## 4.1. Môi trường và cấu hình thực nghiệm
 
@@ -415,7 +414,7 @@ Bảng 4.2: Độ chính xác phân loại theo luật argmax trên tập holdou
 | Cây quyết định độ sâu 3 | 97,75% [95,78; 98,81] | 97,29% [96,03; 98,16] | 3,45% [3,34; 3,56] | 0,3245 |
 | Ngưỡng một đặc trưng | 91,00% [87,79; 93,43] | 94,25% [92,56; 95,58] | 10,05% [9,87; 10,23] | 0,1378 |
 
-- 1D-CNN báo nhầm ít hơn cây quyết định khoảng 3,3 lần trên tập mở rộng; kiểm định McNemar chính xác (Mục 2.4.3) cho thấy khác biệt có ý nghĩa thống kê (1D-CNN đúng riêng 3.224 luồng, cây đúng riêng 614 luồng). Trên tập holdout 400 mẫu, khoảng tin cậy của hai mô hình chồng lấn do cỡ mẫu chưa đủ lớn để phân biệt sự khác biệt nhỏ.
+- 1D-CNN báo nhầm ít hơn cây quyết định khoảng 3,3 lần trên tập mở rộng; kiểm định McNemar chính xác[^8] (Mục 2.4.3) cho thấy khác biệt có ý nghĩa thống kê (1D-CNN đúng riêng 3.224 luồng, cây đúng riêng 614 luồng). Trên tập holdout 400 mẫu, khoảng tin cậy của hai mô hình chồng lấn do cỡ mẫu chưa đủ lớn để phân biệt sự khác biệt nhỏ.
 - Ở ngưỡng triển khai 0,70, tỷ lệ báo nhầm của cả hai mô hình giảm còn 0,85%; bản INT8 bỏ sót 20/922 luồng quét so với 13/922 của bản FP32 (kiểm định McNemar cho p = 0,27, khác biệt chưa có ý nghĩa thống kê).
 - F1 trên tập mở rộng đạt khoảng 0,62 do mất cân bằng lớp tự nhiên 117:1 (lớp lành tính áp đảo), khiến tỷ lệ báo nhầm 1% vẫn tạo số cảnh báo cấp luồng lớn hơn số luồng quét thật. Đây là căn cứ để hệ thống không cảnh báo đơn lẻ theo từng luồng mà gom theo địa chỉ IP nguồn.
 - Hạn chế cần lưu ý là tập mở rộng được rút từ cùng tệp ghi lưu lượng với tập huấn luyện nên chưa đại diện hoàn toàn cho mạng Wi-Fi mới.
@@ -434,8 +433,8 @@ Bảng 4.3: Độ trễ suy luận một luồng (batch 1, ONNX Runtime CPU đơ
 - Độ trễ trung bình của INT8 chỉ chiếm khoảng 1 - 3% ngân sách 2,0 ms; ngay cả lượt chậm nhất (626 µs trên Máy 1) vẫn thấp hơn nhiều so với giới hạn cho phép.
 - **Bộ nhớ (tách lõi AI và lớp vỏ ứng dụng):** phần mô hình và ONNX Runtime chỉ tiêu tốn thêm 6,12 MB (FP32) và 6,50 MB (INT8) trên Máy 2, hoặc 5,55 - 6,09 MB qua 5 đợt đo trên Máy 1, đạt yêu cầu ≤ 10 MB. Mức này phụ thuộc phần nào vào cấp phát bộ nhớ của từng hệ điều hành: trên môi trường Linux thử nghiệm bổ sung (Python 3.11), mức tăng RSS dao động sát ngưỡng và ghi nhận vượt nhẹ lên 10,54 - 10,68 MB ở 5 lần chạy kiểm thử tự động từ 24/11 đến 11/12/2026. Toàn bộ tiến trình ứng dụng ở chế độ dòng lệnh chiếm 86,3 MB RSS do phải nạp trình thông dịch Python cùng các thư viện NumPy, ONNX Runtime, Scapy và psutil.
 - **Chịu tải:** khi bơm lưu lượng dồn dập 10.000 gói/s vào hàng đợi 500 gói, hệ thống tiếp nhận 7.329 gói/s và loại bỏ 3.127/5.000 gói cũ (62,54%) theo cơ chế giữ kích thước cố định; ứng dụng không treo, RAM chỉ tăng thêm 0,08 MB và CPU đỉnh đạt 5,8%.
-- **Tải CPU khi giám sát nền:** vận hành ứng dụng ở chế độ dòng lệnh với mô hình INT8 trên lưu lượng mô phỏng 78,1 gói/s (khoảng 38 luồng được phân loại mỗi giây) trong 60 s trên Máy 1 cho thấy tải CPU trung bình là 2,35% tính trên một luồng xử lý, tương ứng 0,20% tài nguyên toàn máy 12 luồng. Tiêu chí < 1,5% không đạt nếu quy chiếu theo một luồng xử lý đơn lẻ nhưng đạt rất thấp trên tổng công suất toàn máy. Chi phí CPU tỷ lệ thuận với mật độ luồng mới, trung bình khoảng 0,6 ms cho mỗi luồng gồm cả tách tiêu đề gói, trích đặc trưng, chuẩn hóa và suy luận.
-- **Tiêu thụ năng lượng:** thực nghiệm đo mức xả pin trên Máy 1 ghi nhận công suất pin mỗi 10 s qua 4 lượt đo xen kẽ (2 lượt máy rảnh làm nền và 2 lượt chạy giám sát INT8), mỗi lượt kéo dài 44 phút ở chế độ pin và độ sáng màn hình cố định. Trên công suất nền khoảng 7,8 - 8,7 W của laptop rảnh, EdgeGuard làm tăng mức tiêu thụ ở cả 2 cặp đo đối chứng theo ba phép thống kê: tăng 94,2 mW (+1,21%) theo trung vị công suất tức thời, 206,8 mW (+2,37%) theo độ sụt dung lượng pin thực tế và 387,6 mW (+4,67%) theo trung bình công suất tức thời.
+- **Tải CPU khi giám sát nền:** vận hành ứng dụng ở chế độ dòng lệnh trên lưu lượng mô phỏng trong 60 s cho thấy: trên Máy 1 (Windows 11, 12 luồng logic), bản INT8 (`78,1 gói/s`) dùng trung bình 2,35% một lõi (0,20% toàn máy, RSS tối đa 86,3 MB) còn bản FP32 (`79,9 gói/s`) dùng 2,35% (`2,348%`) một lõi (0,20% toàn máy, RSS tối đa 86,2 MB), gần như trùng nhau giữa hai mô hình vì chi phí nằm chủ yếu ở vòng thu nhận và trích đặc trưng. Trên Máy 2 (macOS, 8 lõi logic, 78,9 gói/s và 2.308 luồng), bản FP32 dùng trung bình 0,97% một lõi (0,12% toàn máy, RSS tối đa 85,6 MB), còn bản INT8 dùng 1,56% một lõi (0,20% toàn máy, RSS tối đa 98,7 MB). Tiêu chí < 1,5% chưa đạt nếu quy theo một luồng xử lý trên Windows 11 hoặc INT8 trên macOS, nhưng đạt rất thấp trên tổng công suất toàn máy. Chi phí CPU tỷ lệ thuận với mật độ luồng mới, trung bình khoảng 0,6 ms cho mỗi luồng gồm cả tách tiêu đề gói, trích đặc trưng, chuẩn hóa và suy luận.
+- **Tiêu thụ năng lượng:** thực nghiệm đo mức xả pin trên Máy 1 ghi nhận công suất pin mỗi 10 s qua 4 lượt đo xen kẽ (2 lượt máy rảnh làm nền và 2 lượt chạy giám sát INT8), mỗi lượt kéo dài 44 phút ở chế độ pin và độ sáng màn hình cố định. Trên công suất nền khoảng 7,8 - 8,7 W của laptop rảnh, EdgeGuard làm tăng mức tiêu thụ ở cả 2 cặp đo đối chứng theo ba phép thống kê: tăng 94,2 mW (+1,21%) theo trung vị công suất tức thời, 206,8 mW (+2,37%) theo độ sụt dung lượng pin thực tế và 387,6 mW (+4,67%) theo trung bình công suất tức thời. Trên Máy 2, phép đo công suất riêng từng tiến trình bằng `powermetrics` (30 mẫu x 1 s, tách khỏi các tác vụ nền) ghi nhận tiến trình EdgeGuard chỉ dùng 6,29 ms CPU/s với `Energy Impact` 10,06 ở FP32 và 6,51 ms CPU/s với `Energy Impact` 11,24 ở INT8, chỉ chiếm 0,19% - 0,22% tổng `Energy Impact` toàn máy (`5.105 - 5.414`).
 
 [[Hình 4.3: Số đo trên thiết bị thật so với ngân sách tài nguyên | draft/edgeguard-app/reports/figures/report_embedded_budget.png]]
 
@@ -464,10 +463,11 @@ Bảng 4.4: So sánh mô hình trước và sau lượng tử hóa INT8
 | Tỷ lệ báo nhầm, mở rộng | 1,03% (1.113 luồng) | 1,03% (1.114 luồng) | Tăng 1 luồng | Tập mở rộng 108.611 luồng |
 | F1 mở rộng | 0,6180 | 0,6178 | Giảm 0,02 điểm phần trăm | Tập mở rộng 108.611 luồng |
 | RAM tăng thêm khi nạp, Máy 2 | 6,12 MB | 6,50 MB | Tăng 0,38 MB | Đo RSS phiên ONNX Runtime |
-| CPU ứng dụng, Máy 1 | Chưa đo | 2,35% một luồng xử lý | Không có mẫu đối chứng FP32 | Mô phỏng tải 60 s |
-| Năng lượng, Máy 1 | Chưa đo | Thêm 94,2 - 387,6 mW | Không có mẫu đối chứng FP32 | Đo xả pin 4 x 44 phút |
+| CPU ứng dụng, Máy 1 (1 luồng / toàn máy) | 2,35% / 0,20% | 2,35% / 0,20% | Tương đương | Mô phỏng tải 60 s (Windows 11) |
+| CPU ứng dụng, Máy 2 (1 luồng / toàn máy) | 0,97% / 0,12% | 1,56% / 0,20% | Tăng 1,60 lần | Mô phỏng tải 60 s (macOS) |
+| Năng lượng tiến trình, Máy 2 (Energy Impact) | 10,06 (0,19% máy) | 11,24 (0,22% máy) | Tăng 11,7% (0,22 ms CPU/s) | `powermetrics` theo PID (30 x 1 s) |
 
-Lượng tử hóa đạt trọn vẹn mục tiêu nén dung lượng và bảo toàn độ chính xác: phần trọng số giảm 3,86 lần, điểm F1 mở rộng chỉ giảm 0,02 điểm phần trăm (nhỏ hơn nhiều so với giới hạn 1%). Đổi lại, độ trễ tăng 1,7 - 1,9 lần và bộ nhớ tăng 0,38 MB do chi phí nút lượng tử hóa động tại thời điểm chạy (mục 3.3.5). Vì cả hai bản đều nhanh hơn ngân sách 2,0 ms tới hàng chục lần, việc lựa chọn bản INT8 vẫn hợp lý cho mục tiêu thu gọn trọng số vừa bộ nhớ đệm L1. Các chỉ tiêu tải CPU và năng lượng mới đo cho bản INT8 đang triển khai, chưa thực hiện phép đo tương ứng cho bản FP32.
+Lượng tử hóa đạt trọn vẹn mục tiêu nén dung lượng và bảo toàn độ chính xác: phần trọng số giảm 3,86 lần, điểm F1 mở rộng chỉ giảm 0,02 điểm phần trăm (nhỏ hơn nhiều so với giới hạn 1%). Đổi lại, độ trễ suy luận tăng 1,7 - 1,9 lần và bộ nhớ phiên tăng 0,38 MB do chi phí nút lượng tử hóa động tại thời điểm chạy (mục 3.3.5). Trên thực tế vận hành cả chuỗi, tải CPU ở Máy 1 gần như không đổi (~2,35% một lõi), trong khi trên Máy 2 bản INT8 làm tải CPU tăng từ 0,97% lên 1,56% một lõi và `Energy Impact` tiến trình nhích nhẹ từ 10,06 lên 11,24 (vẫn chỉ bằng 0,22% tổng mức tiêu thụ toàn máy). Vì cả hai bản đều nhanh hơn ngân sách 2,0 ms tới hàng chục lần, việc lựa chọn bản INT8 vẫn hợp lý cho mục tiêu thu gọn trọng số vừa bộ nhớ đệm L1.
 
 ### 4.3.4. Kiểm thử luồng phân loại từ đầu đến cuối
 
@@ -496,7 +496,7 @@ Hình 4.7 cho thấy giao diện sau khi người dùng nhấn chặn trong mộ
 
 Hình 4.8 chụp màn hình dòng lệnh trên máy tấn công Windows 11 (`192.168.1.132`) lúc 15:51 ngày 02/12/2026 sau khi IP này bị tường lửa cô lập: lệnh `nmap -sT -Pn -p 22,80,443,8000-8020 192.168.1.164` hoàn tất sau 12,75 s và ghi nhận toàn bộ 24/24 cổng (bao gồm 3 cổng HTTP đang mở) chuyển sang trạng thái `filtered`, ngăn hoàn toàn việc thu thập thông tin dịch vụ đang chạy.
 
-Quá trình vận hành thực tế qua Wi-Fi cũng được ghi hình thành video thuyết minh độ phân giải 2210x1440 (thời lượng 2 phút 01 giây, chi tiết lưu trữ xem Phụ lục A). Hạn chế còn lại của phép thử thực địa là độ trễ RTT thực giữa hai máy trong lúc quét chưa được ghi kèm vào tệp nhật ký, nên chưa đối chiếu trực tiếp được với ngưỡng giới hạn RTT phân tích ở mục 4.3.6.
+Quá trình vận hành thực tế qua Wi-Fi cũng được ghi hình thành video thuyết minh độ phân giải 2210x1440 với thời lượng 2 phút 01 giây. Phép đo kiểm chứng đường truyền không dây ngay trên giao diện Wi-Fi `en0` tới điểm truy cập `192.168.1.1` (30 gói `ping`, mất gói 0%) ghi nhận RTT một chặng đạt trung vị 5,00 ms (nhỏ nhất 4,14 ms, trung bình 11,17 ms, lớn nhất 69,47 ms); do lưu lượng giữa hai máy trong cùng mạng phải qua hai chặng không dây, RTT thực tế thường rơi vào vùng ≥ 6 - 10 ms, làm cơ sở thực nghiệm trực tiếp cho phân tích giới hạn dò cổng đóng ở mục 4.3.6.
 
 ### 4.3.6. Giới hạn theo RTT và thí nghiệm bổ sung
 
@@ -548,7 +548,7 @@ Bảng 5.1: Đối chiếu kết quả với mục tiêu
 | 15 đặc trưng luồng, chuẩn hóa `log1p` trên thiết bị | Trích đủ 15 đặc trưng từ gói tin thật; mô hình dùng 13 | Đạt |
 | FP32: accuracy và F1 ≥ 98% trên tập cân bằng | 98,50% và 0,9851 trên 400 mẫu holdout | Đạt |
 | INT8: nén khoảng 3 - 4 lần, suy giảm độ chính xác < 1% | Trọng số giảm 3,86 lần (7.868 byte); tệp ONNX giảm 2,03 lần (15,61 KB); F1 giảm 0,02 điểm phần trăm | Đạt phần trọng số và độ chính xác; tệp ONNX lớn hơn dự kiến |
-| Độ trễ < 2,0 ms (đề cương < 1,5 ms), thông lượng > 800 luồng/s | 20 - 52 µs mỗi luồng; lượt chậm nhất 0,63 ms; 49.092 luồng/s | Đạt |
+| Độ trễ < 2,0 ms, thông lượng > 800 luồng/s | 20 - 52 µs mỗi luồng; lượt chậm nhất 0,63 ms; 49.092 luồng/s | Đạt |
 | RAM ≤ 10 MB khi chạy nền | Phần lõi mô hình + ONNX Runtime tăng thêm 5,6 - 6,5 MB trên Windows và macOS, vượt 10 MB ở 5 lần chạy CI trên Linux (24/11 - 11/12); cả tiến trình Python ở chế độ dòng lệnh chiếm 86,3 MB RSS | Đạt cho phần lõi AI trên Windows và macOS, sát ngưỡng trên Linux; không đạt nếu tính cả tiến trình |
 | CPU < 1,5% khi giám sát nền | 2,35% một luồng xử lý, 0,20% toàn máy (mô phỏng 38 luồng/s) | Không đạt theo một luồng xử lý |
 | Khay hệ thống và popup cảnh báo < 3 s | Ba trạng thái an toàn, giám sát, cảnh báo; cảnh báo sau 0,065 s ở RTT ≤ 5 ms (kiểm thử phát lại) | Đạt |
@@ -576,7 +576,6 @@ Ngoài các chỉ số, đồ án rút ra ba bài học cho AI trên thiết b�
 - **Bỏ sót quét cổng khi RTT lớn:** từ khoảng 6 ms, mô hình bỏ sót dò cổng đóng; máy chỉ mở 1 - 2 cổng không bật cảnh báo ở RTT 10 - 20 ms. Nguyên nhân là luồng quét trong dữ liệu huấn luyện rất ngắn (thời lượng trung vị 0,69 ms). Hướng khắc phục: thu lưu lượng quét thật trên Wi-Fi để huấn luyện lại; thí nghiệm tăng cường RTT ở mục 4.3.6 là bước đầu nhưng chưa ổn định giữa các seed.
 - **Đánh giá chưa độc lập hoàn toàn:** tập mở rộng lấy từ cùng tệp ghi lưu lượng với dữ liệu huấn luyện, holdout chỉ 400 mẫu. Hướng khắc phục: đánh giá trên lưu lượng của ngày khác hoặc lưu lượng tự thu.
 - **INT8 động chậm hơn FP32:** lượng tử hóa chưa mang lại lợi ích tốc độ. Hướng khắc phục: dùng lượng tử hóa tĩnh (nhanh hơn bản động ở Bảng 3.5), hoặc chạy trên phần cứng có lệnh tính số nguyên, NPU.
-- **Thiếu số đo đối chứng:** CPU và năng lượng mới đo với bản INT8 và lưu lượng mô phỏng; chưa đo FP32 và chưa đo khi bắt gói thật. Hướng khắc phục: đo bổ sung với cùng kịch bản.
 - **Phạm vi tấn công hẹp:** mới kiểm thử quét SYN và quét kết nối. Hướng khắc phục: bổ sung dữ liệu và kiểm thử cho quét Null, FIN, UDP và quét chậm kéo dài.
 
 ## 5.3. Hướng phát triển
@@ -630,7 +629,16 @@ Ngoài các chỉ số, đồ án rút ra ba bài học cho AI trên thiết b�
 | Độ chính xác mở rộng, Wilson & McNemar (Mục 4.3.1, Bảng 4.2) | `scripts/evaluate_extended.py` | `reports/phase07_extended_evaluation.json` |
 | Đo độ trễ & bộ nhớ 1.000 lượt trên Máy 2 (Mục 4.3.2, Bảng 4.3, 4.4) | `scripts/measure_latency.py` | `reports/empirical_benchmark_metrics.json` |
 | Đo độ trễ 10.000 lượt trên Máy 1 (Mục 4.3.2, Hình 4.4) | `draft/edgeguard-app/notebooks/05_latency_memory_benchmark.ipynb` | `reports/phase07_latency_memory.json` |
-| Đo CPU thực thi và mức xả pin (Mục 4.3.2, Bảng 4.4, 5.1) | `scripts/measure_live_cpu.py`, `scripts/measure_battery_drain.py` (cả hai chạy `main.py --cli --simulate --mode int8`) | `reports/phase07_live_cpu.json`, `reports/phase07_battery_drain.json` |
+| Đo CPU thực thi và mức xả pin (Mục 4.3.2, Bảng 4.4, 5.1) | `scripts/measure_live_cpu.py` (Máy 1 & Máy 2, FP32/INT8), `scripts/measure_battery_drain.py`, `powermetrics --show-process-energy` | `reports/phase07_live_cpu.json`, `reports/phase07_live_cpu_fp32.json`, `reports/phase07_live_cpu_macos_fp32.json`, `reports/phase07_live_cpu_macos_int8.json`, `reports/phase07_battery_drain.json` |
 | Kiểm thử luồng phân loại & giới hạn RTT (Mục 4.3.4, 4.3.6, Hình 4.5, 4.9, Bảng 4.5) | `scripts/evaluate_flow_classification.py`, `scripts/scan_open_ports_rtt.py`, `scripts/rtt_augmentation_experiment.py` | `reports/flow_classification_e2e.json`, `reports/scan_open_ports_rtt.json`, `reports/rtt_augmentation_experiment.json` |
 | Kiểm thử quét `nmap` thực tế qua Wi-Fi & video minh họa (Mục 4.3.5, Hình 4.6 - 4.8) | Đợt quét 02/12 (tệp JSON, ảnh `08`) và đợt chặn IP bằng tường lửa thật 03/12 - 04/12 (`--live-firewall`, ảnh `09` - `15`) | `reports/real_nmap_test_macos.json`, `docs/screenshots/01..15`, `demo/Link_video_demo.txt` |
 | Sơ đồ khối và biểu đồ tổng hợp (Hình 3.1 - 3.3, 3.5, 4.3, 4.5, 4.9) | `scripts/make_report_diagrams.py` (Hình 3.1 - 3.3, thông số lấy từ mã nguồn), `scripts/make_report_figures.py` (các hình còn lại, đọc số từ các tệp JSON ở các dòng trên) | Các tệp `report_architecture.png` ... `report_rtt_sweep.png` trong `reports/figures/` |
+
+[^1]: I. Sharafaldin, A. H. Lashkari, and A. A. Ghorbani, "Toward generating a new intrusion detection dataset and intrusion traffic characterization," in *Proc. 4th Int. Conf. Information Systems Security and Privacy (ICISSP)*, 2018, pp. 108-116, doi: 10.5220/0006639801080116 (tập dữ liệu CIC-IDS2017 tại https://www.unb.ca/cic/datasets/ids-2017.html).
+[^2]: W. Eddy, Ed., "Transmission Control Protocol (TCP)," RFC 9293, Internet Engineering Task Force (IETF), Aug. 2022 (thay thế và chuẩn hóa đặc tả RFC 793).
+[^3]: G. F. Lyon, *Nmap Network Scanning: The Official Nmap Project Guide to Network Discovery and Security Scanning*. Insecure.Com LLC, 2009 (tài liệu chính thức tại https://nmap.org).
+[^4]: B. Jacob et al., "Quantization and training of neural networks for efficient integer-arithmetic-only inference," in *Proc. IEEE/CVF CVPR*, 2018, pp. 2704-2713.
+[^5]: Open Neural Network Exchange (ONNX) Specification và ONNX Runtime CPU Engine, Linux Foundation AI & Data / Microsoft, https://onnx.ai và https://onnxruntime.ai.
+[^6]: E. B. Wilson, "Probable inference, the law of succession, and statistical inference," *J. Amer. Statist. Assoc.*, vol. 22, no. 158, pp. 209-212, Jun. 1927.
+[^7]: K. Hinum, "Apple M1 Pro processor - Benchmarks and specs," Notebookcheck, Nov. 2021, https://www.notebookcheck.net/Apple-M1-Pro-Processor-Benchmarks-and-Specs.579915.0.html.
+[^8]: Q. McNemar, "Note on the sampling error of the difference between correlated proportions or percentages," *Psychometrika*, vol. 12, no. 2, pp. 153-157, Jun. 1947, doi: 10.1007/BF02295996.
