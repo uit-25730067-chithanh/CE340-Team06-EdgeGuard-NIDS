@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 from PIL import Image
@@ -97,10 +98,13 @@ def _measure_pt(text: str, pt: float, bold: bool = False) -> float:
     if font is None and key not in _FONT_CACHE:
         try:
             from PIL import ImageFont
+            win_fonts = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
             cands = (
-                ["/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf", "/Library/Fonts/Times New Roman Bold.ttf"]
+                ["/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf", "/Library/Fonts/Times New Roman Bold.ttf",
+                 str(win_fonts / "timesbd.ttf"), "/usr/share/fonts/truetype/msttcorefonts/Times_New_Roman_Bold.ttf"]
                 if bold else
-                ["/System/Library/Fonts/Supplemental/Times New Roman.ttf", "/Library/Fonts/Times New Roman.ttf"]
+                ["/System/Library/Fonts/Supplemental/Times New Roman.ttf", "/Library/Fonts/Times New Roman.ttf",
+                 str(win_fonts / "times.ttf"), "/usr/share/fonts/truetype/msttcorefonts/Times_New_Roman.ttf"]
             )
             found = next((p for p in cands if Path(p).is_file()), None)
             font = ImageFont.truetype(found, int(round(pt * 10))) if found else False
