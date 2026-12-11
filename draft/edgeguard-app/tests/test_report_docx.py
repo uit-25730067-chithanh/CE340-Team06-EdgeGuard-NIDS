@@ -142,12 +142,18 @@ def test_final_report_dynamic_fields_citations_tables_and_coverage():
         va = hl.find(".//w:vertAlign", NS)
         assert va is not None and va.attrib.get(f"{{{W_NS}}}val") == "superscript"
 
-    # Verify native Word footnotes synchronized with cited references across sections
+    # Verify native Word footnotes synchronized with cited references across sections (customMarkFollows avoids [n]^m collisions)
     fn_refs = doc_root.findall(".//w:footnoteReference", NS)
-    assert len(fn_refs) >= 15
+    assert len(fn_refs) >= 30
+    assert all(r.attrib.get(f"{{{W_NS}}}customMarkFollows") == "1" for r in fn_refs)
     fn_root = _load_xml(REPORT_DOCX, "word/footnotes.xml")
     fn_entries = [fn for fn in fn_root.findall("w:footnote", NS) if int(fn.attrib.get(f"{{{W_NS}}}id", "0")) > 0]
     assert len(fn_entries) == len(fn_refs)
+    assert all(fn.find(".//w:footnoteRef", NS) is None for fn in fn_entries)
+    assert all(
+        (ind := fn.find("w:p/w:pPr/w:ind", NS)) is not None and ind.attrib.get(f"{{{W_NS}}}hanging") == "420"
+        for fn in fn_entries
+    )
 
     # Verify strict sequential IEEE citation order in Markdown body ([1], [2], ..., [15])
     md_body = REPORT_MD.read_text(encoding="utf-8").split("# TÀI LIỆU THAM KHẢO")[0]

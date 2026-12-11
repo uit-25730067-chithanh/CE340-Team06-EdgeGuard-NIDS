@@ -305,7 +305,7 @@ def render_blocks(doc, lines: list[str], root: Path, ch_num: int = 0,
             i += 1; continue
         for prefix, st in (("#### ", "Heading4"), ("### ", "Heading3"), ("## ", "Heading2")):
             if s.startswith(prefix):
-                if prefix == "## " and footnote_state is not None:
+                if prefix in ("## ", "### ") and footnote_state is not None:
                     footnote_state["seen_in_subsec"] = set()
                 elems.append(make_styled_paragraph(
                     HEADING_NUM_PREFIX.sub("", s[len(prefix):].strip()),
@@ -331,6 +331,8 @@ def render_blocks(doc, lines: list[str], root: Path, ch_num: int = 0,
                     rows.append([c.strip() for c in lines[j].strip().strip("|").split("|")])
                     j += 1
                 elems.append(_build_table(hdr, rows, al, citation_map=citation_map, footnote_state=footnote_state))
+                if footnote_state is not None:
+                    footnote_state["seen_in_subsec"] = set()
                 tbls += 1; i = j
             elif s.startswith("- "):
                 runs = [make_text_run("•  ", 13.0)] + parse_inline_runs(s[2:].strip(), 13.0, citation_map=citation_map, footnote_state=footnote_state)

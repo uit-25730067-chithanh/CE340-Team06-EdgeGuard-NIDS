@@ -117,12 +117,21 @@ def make_field_runs(instr: str, cached_text: str, size_pt: float = 13.0,
     return [_fc("begin", dirty), r_ins, _fc("separate"), make_text_run(cached_text, size_pt, bold, italic), _fc("end")]
 
 
-def make_footnote_ref_run(fn_id: str, size_pt: float = 11.0, italic: bool = True) -> OxmlElement:
+def make_footnote_ref_run(fn_id: str, size_pt: float = 11.0, italic: bool = True,
+                          custom_mark: str | None = None,
+                          bold: bool = False) -> OxmlElement:
     r = OxmlElement("w:r")
-    r.append(make_rpr(size_pt, italic=italic, color_hex="000000", superscript=True))
+    r.append(make_rpr(size_pt, bold=bold, italic=italic, color_hex="000000", superscript=True))
     ref = OxmlElement("w:footnoteReference")
+    if custom_mark is not None:
+        ref.set(qn("w:customMarkFollows"), "1")
     ref.set(qn("w:id"), fn_id)
     r.append(ref)
+    if custom_mark is not None:
+        t = OxmlElement("w:t")
+        t.set(qn("xml:space"), "preserve")
+        t.text = custom_mark
+        r.append(t)
     return r
 
 
@@ -176,15 +185,28 @@ def parse_inline_runs(text: str, size_pt: float = 13.0, bold: bool = False,
             num_str = part[1:-1]
             num_int = int(num_str)
             if link_citations and (not citation_map or num_int in citation_map):
-                out.append(make_ref_hyperlink(num_str, size_pt, bold, italic))
-                if footnote_state is not None and (ref_notes := footnote_state.get("ref_notes")):
-                    seen = footnote_state.setdefault("seen_in_subsec", set())
-                    if num_int in ref_notes and num_int not in seen:
-                        seen.add(num_int)
-                        active = footnote_state["active"]
-                        fn_id = str(len(active) + 1)
-                        active.append((fn_id, ref_notes[num_int]))
-                        out.append(make_footnote_ref_run(fn_id, size_pt=11.0, italic=True))
+                emit_fn = False
+                if footnote_state is not None and (ref_notes := footnote_state.get("ref_notes")) and num_int in ref_notes:
+                    occ_idx = footnote_state.get("occ_counter", 0)
+                    footnote_state["occ_counter"] = occ_idx + 1
+                    skip_occs = footnote_state.get("skip_occs")
+                    if skip_occs is not None:
+                        emit_fn = occ_idx not in skip_occs
+                    else:
+                        seen = footnote_state.setdefault("seen_in_subsec", set())
+                        if num_int not in seen:
+                            seen.add(num_int)
+                            emit_fn = True
+                if emit_fn:
+                    active = footnote_state["active"]
+                    fn_id = str(len(active) + 1)
+                    active.append((fn_id, ref_notes[num_int]))
+                    hl = OxmlElement("w:hyperlink")
+                    hl.set(qn("w:anchor"), f"ref_{num_str}")
+                    hl.append(make_footnote_ref_run(fn_id, size_pt=size_pt, bold=bold, italic=italic, custom_mark=f"[{num_str}]"))
+                    out.append(hl)
+                else:
+                    out.append(make_ref_hyperlink(num_str, size_pt, bold, italic))
             elif citation_map and num_int in citation_map:
                 out.extend(make_field_runs(f"CITATION {citation_map[num_int]} \\l 1033", part, size_pt, bold, italic))
             else:
@@ -415,8 +437,16 @@ def _build_footnote_xml_str(fn_id: str, fn_text: str) -> str:
             f'{b}{i}<w:color w:val="000000"/><w:sz w:val="{hpt}"/><w:szCs w:val="{hpt}"/>{va}</w:rPr>{inner}</w:r>'
         )
 
-    runs = [_run_xml("", bold=True, sup=True, ref=True), _run_xml(" ")]
-    for tok in re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)").split(fn_text.replace("—", " - ")):
+    m_ieee = re.match(r"^(\[\d+\])\s+(.+)$", fn_text.strip())
+    if m_ieee:
+        runs = [_run_xml(m_ieee.group(1), bold=True), _run_xml(" ")]
+        body_text = m_ieee.group(2)
+        ind_xml = '<w:ind w:left="420" w:hanging="420"/>'
+    else:
+        runs = [_run_xml("", bold=True, sup=True, ref=True), _run_xml(" ")]
+        body_text = fn_text
+        ind_xml = '<w:ind w:left="0" w:firstLine="0"/>'
+    for tok in re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)").split(body_text.replace("—", " - ")):
         if not tok:
             continue
         if tok.startswith("**") and tok.endswith("**") and len(tok) > 4:
@@ -429,7 +459,7 @@ def _build_footnote_xml_str(fn_id: str, fn_text: str) -> str:
             runs.append(_run_xml(tok))
     return (
         f'<w:footnote w:id="{fn_id}"><w:p><w:pPr>'
-        f'<w:spacing w:after="40" w:line="240" w:lineRule="auto"/><w:jc w:val="both"/>'
+        f'{ind_xml}<w:spacing w:after="40" w:line="240" w:lineRule="auto"/><w:jc w:val="both"/>'
         f'</w:pPr>{"".join(runs)}</w:p></w:footnote>'
     )
 
