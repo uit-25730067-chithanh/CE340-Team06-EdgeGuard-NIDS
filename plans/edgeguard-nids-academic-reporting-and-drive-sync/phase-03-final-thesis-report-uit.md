@@ -62,9 +62,9 @@ dependencies: ["02"]
 
 ## 4. DANH MỤC KIỂM TRA (CHECKLIST)
 
-- [ ] Soạn thảo bản thảo Markdown chi tiết 5 chương của báo cáo đồ án tại `docs/academic/4-bao-cao-do-an.md`.
-- [ ] Rà soát số liệu thực nghiệm khớp 100% với log đo đạc thực tế tại Phase 07 Technical Plan.
-- [ ] Sinh file Word chính thức đạt dung lượng 30 - 70 trang từ template của thầy.
-- [ ] Kiểm tra mục lục động Native Word TOC, danh mục hình và bảng biểu.
-- [ ] Bàn giao file Word cho User kiểm tra và chuyển đổi sang PDF.
-- [ ] Xác nhận đã nộp cả 2 file Word và PDF lên Google Drive Nhóm 6 trước ngày 08/12/2026.
+- [x] Soạn thảo bản thảo Markdown chi tiết 5 chương của báo cáo đồ án tại `docs/academic/4-bao-cao-do-an.md` (PR #43 & PR #53).
+- [x] Rà soát số liệu thực nghiệm khớp 100% với log đo đạc thực tế tại Phase 07 Technical Plan.
+- [x] Sinh file Word chính thức (`docs/CE340_Bao_cao_do_an.docx`) đạt dung lượng 30 - 70 trang theo biểu mẫu cập nhật Buổi 7 (PR #53).
+- [x] Kiểm tra mục lục động Native Word TOC/LOF/LOT, trích dẫn IEEE XML và footnote chân trang trực tiếp trên Word.
+- [x] Bàn giao file Word cho User kiểm tra và chuyển đổi thủ công sang `CE340_Bao_cao_do_an.pdf`.
+- [x] Xác nhận đã nộp cả 2 file Word và PDF (`4. Báo cáo đồ án - Nhóm 6.docx/.pdf`) lên Google Drive Nhóm 6.

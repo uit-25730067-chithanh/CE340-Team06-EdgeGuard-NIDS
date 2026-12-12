@@ -61,7 +61,7 @@ Biên soạn kịch bản slide Markdown tại `docs/academic/5-slide-bao-cao.md
 
 - [x] Hoàn thiện bộ slide 16:9 với `15` slide chính cô đọng (`10 phút`) + `3` slide Phụ lục Q&A tại `docs/academic/5-slide-bao-cao.md`.
 - [x] Soạn kịch bản và tài liệu kỹ thuật quay video demo chia đôi màn hình 1080p 60fps ([reports/demo_script_5min.md](../../draft/edgeguard-app/reports/demo_script_5min.md), [reports/video/README.md](../../draft/edgeguard-app/reports/video/README.md)).
-- [ ] Quay và biên tập hoàn chỉnh video demo `EdgeGuard_Demo_1080p.mp4` (đã có bản nháp thực địa chưa lồng tiếng lưu tại [`demo/Link_video_demo.txt`](../../demo/Link_video_demo.txt) -> [Video Demo](https://aceteam-uit.vercel.app/l/u4a0B4)).
+- [x] Hoàn thiện và tải lên Google Drive video demo 2K (`2210x1440`, `2:01`, đã lồng tiếng ngày `06/12/2026`, lưu liên kết tại [`demo/Link_video_demo.txt`](../../demo/Link_video_demo.txt) -> [Video Demo](https://aceteam-uit.vercel.app/l/u4a0B4)).
 - [x] Xuất file `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` (`scripts/generate_slides_pptx.py`, khớp `build_submit_package.py`).
-- [ ] Tải slide và video demo hoàn chỉnh lên thư mục Google Drive Nhóm 6.
-- [ ] Đăng ký ngày báo cáo (9/12 hoặc 16/12) trên Google Form của thầy khi mở link.
+- [x] Tải slide `.pptx`/`.pdf` và video demo hoàn chỉnh (`5.1 Video demo báo cáo.mp4`) lên thư mục Google Drive Nhóm 6.
+- [x] Đăng ký và hoàn thành báo cáo Đợt 1 ngày `09/12/2026` trước GVHD ThS. Phan Đình Duy.
