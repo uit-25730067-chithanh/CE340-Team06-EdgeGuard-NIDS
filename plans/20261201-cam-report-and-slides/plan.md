@@ -3,7 +3,7 @@
 - **Học phần:** Trí tuệ nhân tạo cho hệ thống nhúng (CE340.G12.LT.TTNT), GVHD ThS. Phan Đình Duy
 - **Nhóm:** Đặng Chí Thanh (25730067), Bùi Thị Mỷ Cẩm (25730013)
 - **Hạn:** hoàn tất mọi sản phẩm trước 08/12/2026; báo cáo trước lớp đợt 1 ngày 09/12/2026
-- **Lập ngày:** 01/12/2026, cập nhật 04/12/2026. **Trạng thái:** đang thực hiện; bản nháp Markdown của báo cáo đã hợp nhất (PR #43); kế hoạch & bộ slide 10 phút bản 1 đã xuất tại `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` (PR #48).
+- **Lập ngày:** 01/12/2026, cập nhật 12/12/2026. **Trạng thái:** đã hoàn tất; báo cáo cuối kỳ (`docs/CE340_Bao_cao_do_an.docx/.pdf`) đã hợp nhất PR #53, bộ slide 18 trang (`draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx/.pdf`) đã bảo vệ Đợt 1 ngày `09/12/2026` (PR #52), và trọn bộ hồ sơ đã nộp lên Google Drive Nhóm 6.
 - **Thay thế:** phân công, dung lượng, phân chương và tệp đầu ra của `plans/edgeguard-nids-full-submit/phase-09-academic-report-documentation.md` và `plans/edgeguard-nids-academic-reporting-and-drive-sync/phase-03-final-thesis-report-uit.md` (khung chương khác biểu mẫu). Kế hoạch này theo đúng biểu mẫu của giảng viên, mức 30 - 70 trang và phân công Tuần 7 trong kế hoạch thực hiện đã nộp (`docs/academic/2-ke-hoach-thuc-hien.md`: Cẩm báo cáo Word và slide, Thanh benchmark và đóng gói); hai tệp trên và `plans/edgeguard-nids-full-submit/phase-10-presentation-slides-and-demo.md` đã được sửa theo.
 
 ---

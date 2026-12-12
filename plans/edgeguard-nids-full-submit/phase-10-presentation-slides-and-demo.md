@@ -1,7 +1,7 @@
 ---
 phase: "10"
 title: "Thiết Kế Slide Thuyết Trình & Video Demo 5 Phút"
-status: in-progress
+status: passed
 priority: P1
 effort: "8h"
 sprint: "Sprint 4 (01/12/2026 - 08/12/2026 | Tuần 7, báo cáo đợt 1 ngày 09/12/2026)"
@@ -71,7 +71,7 @@ head -n 25 draft/edgeguard-app/reports/demo_script_5min.md 2>/dev/null || echo "
 
 ## 5. DANH MỤC KIỂM TRA (CHECKLIST)
 
-### A. Phân hệ Hạ tầng Diễn tập Demo & Video Demo 1080p (Đặng Chí Thanh - 50% - Đang thực hiện 🟡)
+### A. Phân hệ Hạ tầng Diễn tập Demo & Video Demo 1080p (Đặng Chí Thanh - 50% - Hoàn tất ✅)
 - [x] Xây dựng kịch bản video demo 5 phút chi tiết theo từng mốc giây (Timeline 00:00 - 05:00) ([demo_script_5min.md](../../draft/edgeguard-app/reports/demo_script_5min.md)) *(PR #32 - Merged)*.
 - [x] Lập trình bộ điều phối diễn tập và giả lập luồng mạng Wi-Fi Cafe ([run_demo_recording_scenario.py](../../draft/edgeguard-app/scripts/run_demo_recording_scenario.py), [simulate_cafe_traffic.py](../../draft/edgeguard-app/scripts/simulate_cafe_traffic.py)) *(PR #32 - Merged)*.
 - [x] Soạn thảo hướng dẫn kỹ thuật ghi hình chia đôi màn hình 1080p 60fps ([README.md](../../draft/edgeguard-app/reports/video/README.md)) *(PR #32 - Merged)*.
@@ -127,6 +127,6 @@ CẤU TRÚC 18 SLIDE THUYẾT TRÌNH BẢO VỆ ĐỒ ÁN CE340
 
 ## 8. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO AGENT (PHASE SUMMARY & AGENT HANDOFF NOTES)
 
-> 🔲 **KẾ HOẠCH BÀN GIAO (08/12/2026):**
-> 1. **Mục tiêu phase:** Hoàn thành bộ slide thuyết trình khoảng 13 - 15 slide 16:9 và video demo 5 phút chia đôi màn hình trước thềm buổi báo cáo nghiệm thu trước lớp.
-> 2. **Chỉ dẫn cho Agent tiếp theo:** Sau khi hoàn thành Phase 10, tiến hành kích hoạt **Phase 11: Đóng Gói Hồ Sơ Nghiệm Thu & Kiểm Toán Nộp Bài**, chạy script `build_submit_package.py` xuất tệp zip cuối cùng `submit/25730067_25730013.zip` và hoàn tất hồ sơ nộp bài.
+> ✅ **HOÀN TẤT BÀN GIAO (12/12/2026):**
+> 1. **Mục tiêu phase:** Hoàn thành bộ slide `18` trang (`15` slide chính + `3` phụ lục Q&A, PR #48, #50, #51, #52) và Video Demo 2K `2:01` đã lồng tiếng minh chứng bắt gói `nmap` thật qua Wi-Fi + chặn IP.
+> 2. **Trạng thái thực thi:** Đã bảo vệ Đợt 1 ngày `09/12/2026`, tải trọn bộ `CE340_Slide_bao_cao.pptx/.pdf` và `5.1 Video demo báo cáo.mp4` lên Google Drive Nhóm 6, chuyển giao sang Phase 11 đóng gói và hoàn tất nộp bài.
