@@ -24,7 +24,7 @@ venv/
 *.bin
 *.h5
 *.onnx
-!draft/edgeguard-app/models/*.onnx
+!models/*.onnx
 *.tflite
 
 # Scratch & Logs
@@ -33,22 +33,21 @@ tmp/
 *.log
 doc_scout_report.md
 review_comment.md
-draft/edgeguard-app/assets/*.png
-!draft/edgeguard-app/assets/icon_secure_128.png
-!draft/edgeguard-app/assets/icon_secure_128.ico
-draft/edgeguard-app/reports/screenshots/*.png
-draft/edgeguard-app/reports/figures/*.png
-!draft/edgeguard-app/reports/figures/feature_importance_top15.png
-!draft/edgeguard-app/reports/figures/phase02_*.png
-!draft/edgeguard-app/reports/figures/phase03_*.png
-!draft/edgeguard-app/reports/figures/phase07_*.png
-!draft/edgeguard-app/reports/figures/report_*.png
+assets/*.png
+!assets/icon_secure_128.png
+!assets/icon_secure_128.ico
+reports/screenshots/*.png
+reports/figures/*.png
+!reports/figures/feature_importance_top15.png
+!reports/figures/phase02_*.png
+!reports/figures/phase03_*.png
+!reports/figures/phase07_*.png
+!reports/figures/report_*.png
 
 # Submission packages & ZIP archives (Generated on demand, do not commit)
 *.zip
 *.tar
 *.tar.gz
-submit/*.zip
 
 # Standalone Binary & Packaging Artifacts (Never commit binaries)
 *.dmg
@@ -62,9 +61,9 @@ submit/*.zip
 *.mkv
 *.avi
 *.pdf
-draft/edgeguard-app/reports/video/*.mp4
-draft/edgeguard-app/reports/video/EdgeGuard_Demo_poster.png
-draft/edgeguard-app/reports/video/*.mov
+reports/video/*.mp4
+reports/video/EdgeGuard_Demo_poster.png
+reports/video/*.mov
 
 # Local Agent Configuration & Skills (Never commit to Git)
 .agentkit/

@@ -1,0 +1,19 @@
+# =============================================================================
+# EdgeGuard NIDS: Offline Development & Analysis Requirements
+# =============================================================================
+# Usage: pip install -r requirements-dev.txt
+#
+# Libraries for offline analysis, feature ablation, and 300 DPI chart generation.
+# Do NOT install on lightweight edge runtime targets (keep on-device delta RAM <= 10 MB).
+# =============================================================================
+
+-r requirements.txt
+
+# Offline Feature Ablation & Report Figures (Phase 02, Phase 07)
+scikit-learn>=1.3.0             # Random Forest importance, MLP proxy, stratified k-fold
+matplotlib>=3.7.0               # 300 DPI figures (reports/figures/)
+scipy>=1.10.0                   # Exact McNemar test & Wilson 95% CI cross-checks
+
+# Offline 1D-CNN Training & ONNX Export
+# CPU build: pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2.0                    # Train EdgeCNN baseline FP32, export models/edgeguard_fp32.onnx
