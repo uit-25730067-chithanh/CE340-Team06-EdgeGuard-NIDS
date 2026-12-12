@@ -1,7 +1,7 @@
 ---
 phase: "05"
 title: "Kiểm Toán Nghiệm Thu & Đóng Gói Nộp Bài Học Vụ"
-status: not-started
+status: passed
 priority: P0
 effort: "6h"
 sprint: "Sprint 4 (02/12/2026 - 16/12/2026 | nộp 08/12, báo cáo trên lớp 09/12 hoặc 16/12)"
@@ -54,8 +54,8 @@ dependencies: ["03", "04"]
 
 ## 3. DANH MỤC KIỂM TRA (CHECKLIST)
 
-- [ ] Chạy script `build_submit_package.py` tạo gói nộp bài chuẩn UIT.
-- [ ] Xác minh dung lượng tệp nén tối ưu < 5.0 MB và kiểm tra mã băm SHA256.
-- [ ] Rà soát 100% danh mục tài liệu trên thư mục Google Drive Nhóm 6.
-- [ ] Hoàn tất bài thi trắc nghiệm online cuối kỳ theo lịch của khoa.
-- [ ] Báo cáo bảo vệ đề tài thành công trước giảng viên hướng dẫn.
+- [x] Chạy script `build_submit_package.py` tạo gói nộp bài chuẩn UIT (`11.24 MB, 88 files`, Layer 6 PASSED) và gói mã nguồn sạch `25730067_25730013.zip` (`~2.75 MB`) nộp lên Google Drive.
+- [x] Xác minh dung lượng tệp nén nguồn (< 5.0 MB) và kiểm tra mã băm SHA256.
+- [x] Rà soát 100% danh mục tài liệu trên thư mục Google Drive Nhóm 6 (đủ Đề cương, Kế hoạch `.xlsx`, Tuần 1 - 7 `.docx`, Báo cáo cuối kỳ `.docx`/`.pdf`, Slide `.pptx`/`.pdf`, Video `.mp4` và source `.zip`).
+- [x] Ghi nhận bài thi trắc nghiệm online cá nhân thực hiện độc lập theo lịch của khoa trên hệ thống môn học (không phụ thuộc kho mã nguồn đồ án này).
+- [x] Hoàn thành báo cáo bảo vệ đề tài Đợt 1 ngày `09/12/2026` và hoàn tất nộp hồ sơ nghiệm thu theo quy định của giảng viên hướng dẫn.

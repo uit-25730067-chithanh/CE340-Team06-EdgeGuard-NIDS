@@ -1,7 +1,7 @@
 ---
 title: "Kiến Trúc Bộ Slide Thuyết Trình Đồ Án CE340 (10 Phút, Theo Từng Màn Hình)"
 description: "Kế hoạch 5 phase thiết kế, đồng bộ minh chứng thực nghiệm, nhúng video demo và kiểm định bộ slide CE340_Slide_bao_cao.pptx chuẩn 10 phút báo cáo."
-status: in-progress
+status: completed
 priority: P1
 effort: 8h
 branch: main
@@ -51,7 +51,7 @@ created: 2026-12-04
 | **02** | [Kiến Trúc Nội Dung 10 Phút & Phân Rã Từng Màn Hình](./phase-02-content-storyboard-10min.md) | Chốt kịch bản chữ telegraphic, thời lượng từng giây, phân vai 50%-50% và vị trí Video Demo gần cuối | Completed |
 | **03** | [Hệ Thống Thị Giác, Màu Sắc & Ánh Xạ Minh Chứng](./phase-03-visual-system-and-evidence-assets.md) | Khóa bảng màu `#1C305E`/`#0071FF`/`#41855B`/`#DE8F05`, font `Arial`, tỷ lệ ảnh & nguồn JSON từng slide | Completed |
 | **04** | [Biên Soạn Markdown SSOT & Script Sinh PPTX](./phase-04-automated-pptx-build-and-video-embed.md) | Thêm `python-pptx` vào `requirements-dev.txt`, viết `5-slide-bao-cao.md`, `generate_slides_pptx.py` xuất `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` | Completed |
-| **05** | [Kiểm Định Kỹ Thuật, Thẩm Định Trực Quan & Diễn Tập](./phase-05-qa-audit-and-10min-rehearsal.md) | Kiểm tra sai số so với `4-bao-cao-do-an.md` & JSON, audit tràn khung, test phát video & diễn tập đúng 10 phút | In Progress |
+| **05** | [Kiểm Định Kỹ Thuật, Thẩm Định Trực Quan & Diễn Tập](./phase-05-qa-audit-and-10min-rehearsal.md) | Kiểm tra sai số so với `4-bao-cao-do-an.md` & JSON, audit tràn khung, test phát video & diễn tập đúng `10:21` (bảo vệ Đợt 1 ngày `09/12/2026`) | Completed |
 
 ## 4. Liên Kết & Phụ Thuộc
 

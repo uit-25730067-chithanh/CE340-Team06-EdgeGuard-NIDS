@@ -55,7 +55,7 @@ python3 scripts/run_feature_ablation.py
 ```bash
 python3 -m pytest tests -rs
 ```
-Runs the full verification suite on Python 3.12 (273 collected items in 31 test modules: 270 passed, 2 skipped, 1 xfailed on Unix; 269 passed, 3 skipped, 1 xfailed on Windows - 100% pass rate of runnable tests covering engine, sniffer, network resilience watcher, flow buffer, 15-dim feature extractor, firewall blocker, PySide6 Qt GUI widgets, notification, demo replay, extended evaluation, RTT experiment, battery drain, and packaging).
+Runs the full verification suite on Python 3.12 (279 collected items in 33 test modules: 276 passed, 2 skipped, 1 xfailed on Unix; 272 passed, 3 skipped, 1 xfailed on Windows with full dataset - 100% pass rate of runnable tests covering engine, sniffer, network resilience watcher, flow buffer, 15-dim feature extractor, firewall blocker, PySide6 Qt GUI widgets, notification, demo replay, extended evaluation, RTT experiment, battery drain, slide PPTX verification, weekly DOCX verification, final report DOCX verification, and packaging).
 
 ---
 
@@ -71,7 +71,7 @@ draft/edgeguard-app/
 │   ├── engine/           # ONNX Runtime CPU inference engine
 │   └── ui/               # System tray status, popup dashboard & forensic log
 ├── scripts/              # Packaging (build_desktop_app.py) & ablation scripts
-├── tests/                # Automated pytest unit verification suite (270 test items, 30 modules)
+├── tests/                # Automated pytest unit verification suite (279 test items, 33 modules)
 ├── main.py               # Main dual-mode application entry point (GUI/CLI)
 ├── run_gui.sh            # One-click desktop GUI launcher script
 ├── requirements.txt      # Python dependencies specification
@@ -83,4 +83,4 @@ draft/edgeguard-app/
 ## 📎 Related Artifacts
 - [Verification Screenshots (`docs/screenshots/README.md`)](../../docs/screenshots/README.md) - 15 UI and live Wi-Fi `nmap` + `--live-firewall` captures.
 - [Empirical Reports & Figures (`reports/README.md`)](./reports/README.md) - Phase 04/07 JSON logs, ablation, and 300 DPI figures.
-- [Demo Video Draft Link (`demo/Link_video_demo.txt`)](../../demo/Link_video_demo.txt) - Draft live Wi-Fi capture without voiceover.
+- [Demo Video Link (`demo/Link_video_demo.txt`)](../../demo/Link_video_demo.txt) - Final voiced 2K 60fps live Wi-Fi `nmap` + firewall demo (2:01).

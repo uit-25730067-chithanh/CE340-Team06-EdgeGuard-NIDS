@@ -22,13 +22,13 @@ docs/academic/
 ├── 3.5-bao-cao-tuan-5.md          # Báo cáo tiến độ Tuần 5 (kèm hình INT8 bổ sung 10/12 & .docx)
 ├── 3.6-bao-cao-tuan-6.md          # Báo cáo tiến độ Tuần 6 (kèm 4 hình thực nghiệm bổ sung 10/12 & .docx)
 ├── 3.7-bao-cao-tuan-7.md          # Báo cáo tiến độ Tuần 7 (PR #54, kèm hình/bảng & 3.7-bao-cao-tuan-7.docx tại PR #55)
-├── 4-bao-cao-do-an.md             # Báo cáo đồ án 5 chương toàn văn (đang hoàn thiện ở PR #53)
+├── 4-bao-cao-do-an.md             # Báo cáo đồ án 5 chương toàn văn (đã hợp nhất tại PR #53)
 └── 5-slide-bao-cao.md             # Đặc tả 18 slide bảo vệ (15 chính + 3 phụ lục Q&A, PR #52)
 ```
 
 > [!NOTE]
 > **Hiện Trạng Thực Thi (Execution Status):**  
-> Giữ nguyên bản đề cương chi tiết ký ngày `05/11/2026` ([`1-de-cuong-chi-tiet.md`](./1-de-cuong-chi-tiet.md) & [`1_de_cuong_chi_tiet.docx`](./1_de_cuong_chi_tiet.docx)) làm mốc đối chiếu ban đầu, còn bản tóm tắt/đề xuất cập nhật đồng bộ ngày `10/12/2026` nằm tại [`docs/topic-proposal.md`](../topic-proposal.md) (có ghi rõ nội dung cập nhật). Các báo cáo Tuần 1 - 6 ([`3.1`](./3.1-bao-cao-tuan-1.md) đến [`3.6`](./3.6-bao-cao-tuan-6.md)) giữ nguyên sự kiện thực hiện, chỉ tiêu gốc và ngày ký của từng tuần, đồng thời bổ sung bảng tổng hợp cùng biểu đồ minh họa trực quan (có mục ghi rõ nội dung cập nhật ngày `10/12/2026`) và biên dịch trọn bộ `3.1..3.7` sang `../weekly-reports/*.docx` bằng `scripts/generate_weekly_docx.py`. Kế hoạch [`2-ke-hoach-thuc-hien.md`](./2-ke-hoach-thuc-hien.md) / [`2-ke-hoach-thuc-hien.xlsx`](./2-ke-hoach-thuc-hien.xlsx) được đồng bộ đến `10/12/2026`; Báo cáo đồ án 5 chương ([`4-bao-cao-do-an.md`](./4-bao-cao-do-an.md)) đang hoàn thiện ở PR #53, và bộ Slide `18` trang đã hoàn thiện tại `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` (PR #52).
+> Giữ nguyên bản đề cương chi tiết ký ngày `05/11/2026` ([`1-de-cuong-chi-tiet.md`](./1-de-cuong-chi-tiet.md) & [`1_de_cuong_chi_tiet.docx`](./1_de_cuong_chi_tiet.docx)) làm mốc đối chiếu ban đầu, còn bản tóm tắt/đề xuất cập nhật đồng bộ ngày `10/12/2026` nằm tại [`docs/topic-proposal.md`](../topic-proposal.md) (có ghi rõ nội dung cập nhật). Các báo cáo Tuần 1 - 6 ([`3.1`](./3.1-bao-cao-tuan-1.md) đến [`3.6`](./3.6-bao-cao-tuan-6.md)) giữ nguyên sự kiện thực hiện, chỉ tiêu gốc và ngày ký của từng tuần, đồng thời bổ sung bảng tổng hợp cùng biểu đồ minh họa trực quan (có mục ghi rõ nội dung cập nhật ngày `10/12/2026`) và biên dịch trọn bộ `3.1..3.7` sang `../weekly-reports/*.docx` bằng `scripts/generate_weekly_docx.py` (PR #55). Kế hoạch [`2-ke-hoach-thuc-hien.md`](./2-ke-hoach-thuc-hien.md) đã đóng mốc hoàn tất `12/12/2026`; Báo cáo đồ án 5 chương ([`4-bao-cao-do-an.md`](./4-bao-cao-do-an.md) & `docs/CE340_Bao_cao_do_an.docx/.pdf`) đã hoàn tất tại PR #53, bộ Slide `18` trang đã bảo vệ Đợt 1 (`09/12/2026`, PR #52), và toàn bộ hồ sơ + gói source `25730067_25730013.zip` đã nộp lên Google Drive Nhóm 6.
 
 ---
 

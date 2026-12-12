@@ -1,7 +1,7 @@
 ---
 phase: "02"
 title: "Hệ Thống Báo Cáo Tiến Độ Tuần Định Kỳ (Tuần 4 - Tuần 7)"
-status: in-progress
+status: passed
 priority: P1
 effort: "8h"
 sprint: "Sprint 2 & Sprint 3 (11/11/2026 - 08/12/2026)"
@@ -69,4 +69,4 @@ Quy trình chuẩn hóa gồm 4 bước:
 - [x] Soạn thảo và nộp Báo cáo Tuần 5 (`docs/academic/3.5-bao-cao-tuan-5.md` & `docs/weekly-reports/3.5-bao-cao-tuan-5.docx`) + Cập nhật Excel.
 - [x] Soạn thảo và nộp Báo cáo Tuần 6 (`docs/academic/3.6-bao-cao-tuan-6.md` & `docs/weekly-reports/3.6-bao-cao-tuan-6.docx`).
 - [x] Soạn thảo Báo cáo Tuần 7 (`docs/academic/3.7-bao-cao-tuan-7.md` & `docs/weekly-reports/3.7-bao-cao-tuan-7.docx`, khởi tạo ở PR #54, bổ sung ảnh/bảng và xuất lại `.docx` ở PR #55).
-- [ ] Nộp Báo cáo Tuần 7 + Cập nhật Excel.
+- [x] Nộp Báo cáo Tuần 1 - 7 (`.docx`) + Cập nhật Excel lên thư mục Google Drive Nhóm 6.

@@ -1,13 +1,13 @@
 ---
 title: "CE340 Final - EdgeGuard NIDS Academic Reporting & Google Drive Sync Plan"
 description: "Kế hoạch quản trị tài liệu học thuật, báo cáo tiến độ tuần và đồng bộ Google Drive Nhóm 6 chạy song song với quá trình hiện thực kỹ thuật đồ án CE340"
-status: planned
+status: passed
 priority: P1
 effort: "~30h (Nhóm 2 thành viên: Đặng Chí Thanh & Bùi Thị Mỷ Cẩm)"
 branch: feat/academic-reporting-and-drive-sync
 tags: [ce340, academic-reporting, google-drive, weekly-report, proposal, thesis, slide, demo]
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-12
 sprints: "4 sprints | Bắt đầu: 21/10/2026 | Nghiệm thu cuối kỳ: 16/12/2026"
 ---
 
@@ -94,10 +94,10 @@ Kế hoạch này được xây dựng bám sát 100% các chỉ đạo và quy 
 | # | Phase | Phụ trách chính | Mốc thời gian | Tệp biểu mẫu | Tiêu chí nghiệm thu (Gate) |
 | :---: | :--- | :--- | :---: | :--- | :--- |
 | **01** | [Proposal & 7-Week Schedule](./phase-01-proposal-and-semester-schedule.md) | Thanh & Cẩm | **Tuần 3** | File 1 (`.docx`) & File 2 (`.xlsx`) | `passed` ✅: Hoàn thiện bản thảo Markdown, xuất 2 tệp Office và đồng bộ Google Drive |
-| **02** | [Weekly Progress Reports (Tuần 4 - 7)](./phase-02-weekly-progress-reports.md) | Thanh & Cẩm | **Thứ Bảy hàng tuần** | File 3 (`.docx`) & File 2 (`.xlsx`) | `in-progress` ⏳: Đã hoàn thành soạn thảo & biên dịch Tuần 4 - 7 (PR #20, #34, #39, #54 & #55), chuẩn bị hoàn tất nộp Drive |
-| **03** | [Final Thesis Report (30 - 70 trang)](./phase-03-final-thesis-report-uit.md) | Thanh & Cẩm | **Tuần 7** (trước 08/12) | File 4 (`.docx` & `.pdf`) | `in-progress` ⏳: bản nháp Markdown 5 chương (PR #43); báo cáo 5 chương chuẩn UIT từ 30 đến 70 trang, 100% Black typography, số liệu khớp Phase 07 |
-| **04** | [Presentation Slides & Demo Video](./phase-04-presentation-slides-and-demo-video.md) | Cẩm (lead) + Thanh | **Tuần 7** (trước 08/12; báo cáo 09/12 hoặc 16/12) | `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` & `EdgeGuard_Demo_1080p.mp4` | `in-progress` ⏳: Kịch bản demo 5 phút & hạ tầng replay hoàn tất (PR #32), đã quay bản nháp demo thực tế chưa lồng tiếng tại [`demo/Link_video_demo.txt`](../../demo/Link_video_demo.txt) ([Video Demo](https://aceteam-uit.vercel.app/l/u4a0B4)); slide 16:9 & lồng tiếng video hoàn thiện trước bảo vệ |
-| **05** | [Packaging, Drive Archive & Defense Audit](./phase-05-final-submission-and-defense-audit.md) | Thanh & Cẩm | **Tuần 7 - 9** (nộp 08/12; báo cáo 09/12 hoặc 16/12) | ZIP package & Drive SSOT | Kiểm toán gói nén `25730067_25730013.zip` (<5MB) kèm SHA256, đồng bộ toàn bộ tài liệu lên Drive |
+| **02** | [Weekly Progress Reports (Tuần 4 - 7)](./phase-02-weekly-progress-reports.md) | Thanh & Cẩm | **Thứ Bảy hàng tuần** | File 3 (`.docx`) & File 2 (`.xlsx`) | `passed` ✅: Đã hoàn tất biên dịch Tuần 1 - 7 (PR #20, #34, #39, #54, #55), cập nhật Excel và nộp Google Drive Nhóm 6 |
+| **03** | [Final Thesis Report (30 - 70 trang)](./phase-03-final-thesis-report-uit.md) | Thanh & Cẩm | **Tuần 7** (trước 08/12) | File 4 (`.docx` & `.pdf`) | `passed` ✅ (hợp nhất về Phase 09): Hoàn tất báo cáo 5 chương chuẩn biểu mẫu Buổi 7 (`CE340_Bao_cao_do_an.docx/.pdf`, PR #53) và đã nộp Drive |
+| **04** | [Presentation Slides & Demo Video](./phase-04-presentation-slides-and-demo-video.md) | Cẩm (lead) + Thanh | **Tuần 7** (trước 08/12; báo cáo 09/12 hoặc 16/12) | `draft/edgeguard-app/slides/CE340_Slide_bao_cao.pptx` & Video 2K `2:01` | `passed` ✅: Bộ Slide 18 trang (`10:21`, PR #52) & Video Demo 2K `2:01` lồng tiếng đã bảo vệ Đợt 1 ngày `09/12/2026` và nộp đủ lên Drive |
+| **05** | [Packaging, Drive Archive & Defense Audit](./phase-05-final-submission-and-defense-audit.md) | Thanh & Cẩm | **Tuần 7 - 9** (nộp 08/12; báo cáo 09/12 hoặc 16/12) | ZIP package & Drive SSOT | `passed` ✅: Kiểm toán gói `25730067_25730013.zip` (`11.24 MB` full / `~2.75 MB` source) kèm SHA256 và nộp trọn bộ tài liệu lên Google Drive Nhóm 6 |
 
 ---
 

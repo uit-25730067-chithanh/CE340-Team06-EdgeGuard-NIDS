@@ -94,7 +94,7 @@ Dành cho giảng viên, sinh viên và lập trình viên kiểm thử mã ngu�
      cd draft/edgeguard-app
      python3 main.py --cli --mode int8 --simulate
 
-   - Chạy bộ kiểm thử tự động (Python 3.12 - 267 passed, 2 skipped, 1 xfailed across 270 items):
+   - Chạy bộ kiểm thử tự động (Python 3.12 - 276 passed, 2 skipped, 1 xfailed across 279 items trên Unix):
      python3 -m pytest draft/edgeguard-app/tests -rs
 
    - Bảng tóm tắt định lượng hiệu năng Edge AI (INT8 vs FP32 Snapshot - 1,000 interleaved runs):
@@ -103,7 +103,7 @@ Dành cho giảng viên, sinh viên và lập trình viên kiểm thử mã ngu�
      + Thông lượng Pipeline (Throughput): 36,390.1 fps (INT8) vs 42,123.0 fps (FP32)
      + RAM bộ nhớ suy luận (Engine RSS): 6.50 MB (INT8) vs 6.12 MB (FP32) [SLA <= 10.0 MB]
      + Độ chính xác phân loại (F1 Score): 98.51% (Holdout Test 400 mẫu; đồng thuận FP32 99.97% trên 108,611 luồng)
-     + Tỷ lệ kiểm thử tự động (Pytest) : 267 passed, 2 skipped, 1 xfailed across 270 items
+     + Tỷ lệ kiểm thử tự động (Pytest) : 276 passed, 2 skipped, 1 xfailed across 279 items
 
    - Đo đạc benchmark thực nghiệm đối chứng (FP32 vs INT8):
      python3 scripts/measure_latency.py

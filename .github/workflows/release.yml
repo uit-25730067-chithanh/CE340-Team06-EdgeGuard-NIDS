@@ -130,9 +130,9 @@ jobs:
 
           ### Đặc Tính Kỹ Thuật (Specifications)
           - **Mô hình suy luận:** 1D-CNN INT8 lượng tử hóa thực thi trực tiếp trên ONNX Runtime CPU.
-          - **Dung lượng mô hình:** 15.61 KB (Ngân sách SLA <= 100 KB).
-          - **Độ trễ suy luận:** ~0.06 ms / luồng (Ngân sách SLA < 1.5 ms).
-          - **Bộ nhớ tiêu thụ:** RAM delta < 10 MB.
+          - **Dung lượng mô hình:** 15.61 KB (trọng số 7,868 B, giảm 3.86x so với FP32).
+          - **Độ trễ suy luận:** 20.37 us (~0.02 ms) / luồng (Ngân sách SLA < 2.0 ms).
+          - **Bộ nhớ tiêu thụ:** Dynamic RAM delta 6.50 MB (Ngân sách SLA <= 10.0 MB).
           - **Bảo mật dữ liệu:** Hoàn toàn Offline, Zero-Cloud dependency.
 
           ### Mã Kiểm Tra Toàn Vẹn (SHA256 Checksums)

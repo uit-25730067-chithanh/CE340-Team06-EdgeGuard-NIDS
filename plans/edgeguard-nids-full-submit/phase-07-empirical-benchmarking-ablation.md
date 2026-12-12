@@ -1,7 +1,7 @@
 ---
 phase: "07"
 title: "Đo Đạc Thực Nghiệm Đối Chứng & Ma Trận Benchmark"
-status: in-progress
+status: completed
 priority: P0
 effort: "6h"
 sprint: "Sprint 4 (02/12/2026 - 08/12/2026 | Tuần 7)"
@@ -128,8 +128,8 @@ ce340/assignments/final_exam/
 
 ## 6. TỔNG KẾT & GHI CHÚ CHUYỂN GIAO (PHASE SPECIFICATION & HANDOFF NOTES)
 
-> ⏳ **TRẠNG THÁI PHASE 07 (IN PROGRESS - LIVE CPU 2.35% FAILED < 1.5% SINGLE-CORE SLA, 01/12/2026):**
-> 1. **Phân hệ Đặng Chí Thanh (50%):** Hoàn tất hạ tầng đo đạc xen kẽ 1,000 runs, phân vị nanosecond, stress profiling dồn dập 10,000 pkts/s, OOD Section 5 trong `BenchmarkReporter`, test suite `test_benchmark_stress.py` (9/9 passed).
-> 2. **Phân hệ Bùi Thị Mỷ Cẩm (50%):** Triển khai đánh giá trên tập 108,611 luồng mở rộng (Wilson CI 95%), đối sánh mô hình đơn giản Decision Tree, hoàn thiện Jupyter Notebook `05_latency_memory_benchmark.ipynb` và đồng ký duyệt báo cáo thực nghiệm.
-> 3. **Ghi chú tiêu chí CPU (cập nhật sau bản sửa phân loại luồng):** CPU tỉ lệ với số luồng được phân loại mỗi giây (khoảng 0.6 ms mỗi luồng gồm trích đặc trưng, chuẩn hóa và suy luận). Lưu lượng mô phỏng 78 gói/s tạo khoảng 38 luồng/s, cho 2.35% một lõi (FAILED < 1.5% single-core SLA) và 0.20% toàn máy. Phase 07 giữ trạng thái `in-progress` cho đến khi tối ưu Live CPU < 1.5% một lõi hoặc chốt điều chỉnh SLA.
+> ✅ **TRẠNG THÁI PHASE 07 (COMPLETED - ĐÃ CHỐT SỐ LIỆU THỰC NGHIỆM NỘP BÁO CÁO, 12/12/2026):**
+> 1. **Phân hệ Đặng Chí Thanh (50%):** Hoàn tất hạ tầng đo đạc xen kẽ 1,000 runs, phân vị nanosecond, stress profiling dồn dập 10,000 pkts/s, OOD Section 5 trong `BenchmarkReporter`, test suite `test_benchmark_stress.py` (9/9 passed); bổ sung đo Live CPU & Energy Impact trên Máy 2 macOS (`FP32 0.97%` vs `INT8 1.56%`, `Energy Impact 10.06` vs `11.24`, RTT Wi-Fi `median 5.00 ms` trong PR #53).
+> 2. **Phân hệ Bùi Thị Mỷ Cẩm (50%):** Triển khai đánh giá trên tập 108,611 luồng mở rộng (Wilson CI 95%), đối sánh mô hình đơn giản Decision Tree, hoàn thiện Jupyter Notebook `05_latency_memory_benchmark.ipynb`, đo mức xả pin 4x44 phút, bổ sung đo Live CPU FP32 Máy 1 (`2.348%`, PR #53) và đồng ký duyệt báo cáo thực nghiệm.
+> 3. **Kết luận chốt SLA CPU khi đóng môn học:** CPU tỷ lệ với số luồng được phân loại mỗi giây (khoảng 0.6 ms mỗi luồng gồm trích đặc trưng, chuẩn hóa và suy luận). Trên Máy 1 Windows (`~78.1` gói/s, `~38` luồng/s), mức dùng CPU đạt `2.35%` một lõi (chưa đạt ngưỡng `< 1.5%` một lõi) và `0.20%` toàn máy; trên Máy 2 macOS đạt `0.97%` (FP32) / `1.56%` (INT8) một lõi. Nhóm giữ nguyên kết quả đo trung thực này trong Mục `4.3.2` và `5.1` của Báo cáo đồ án cuối kỳ đã nộp, đồng thời ghi nhận phương án chuyển runtime sang C++/Rust và lượng tử hóa tĩnh sang hướng phát triển Mục `5.2`.
 > 4. **Ghi chú đo lường:** mỗi mẫu `psutil` trên Windows chỉ nhận bội số 1.5625% (đồng hồ 15.625 ms trên cửa sổ 1 s), nên trung vị 1.60% là một nấc đo; trung bình trên 54 mẫu là ước lượng dùng để so ngưỡng. Lưu lượng là mô phỏng, chưa đo khi bắt gói thật qua Npcap.
