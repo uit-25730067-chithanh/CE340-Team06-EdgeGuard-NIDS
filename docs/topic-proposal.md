@@ -108,13 +108,13 @@ Trong bối cảnh làm việc và học tập linh hoạt, người dùng thư�
 | **Tuần 5** | 18/11/2026 | Lượng tử hóa INT8, hoàn thiện ứng dụng khay 3 trạng thái + `FirewallBlocker` | Phase 04 - 06 | Cẩm & Thanh | Mô hình `edgeguard_int8.onnx` (`15,61 KB`), `v1.0.0-beta` |
 | **Tuần 6** | 25/11/2026 | Kiểm thử chuỗi E2E, thí nghiệm thích nghi RTT, mở rộng bộ unit test (`v1.0.0-rc1`) | Phase 06 - 08 | Thanh & Cẩm | Pipeline ổn định không báo nhầm |
 | **Tuần 7** | 02/12/2026 | Thực nghiệm `nmap` thật qua Wi-Fi (`--live-firewall`), đo CPU và xả pin | Phase 07 - 08 | Thanh & Cẩm | Log quét Wi-Fi thật và benchmark |
-| **Tuần 8-9** | 09/12 - 16/12/2026 | Hoàn thiện Báo cáo Word (30 - 70 trang), Slide 18 trang, Video Demo 2K `2:01` và đóng gói ZIP | Phase 09 - 11 | Cả nhóm | Hồ sơ học thuật & `submit/25730067_25730013.zip` |
+| **Tuần 8-9** | 09/12 - 12/12/2026 | Đã hoàn tất Báo cáo Word/PDF (PR #53), Slide 18 trang (PR #52), Video Demo 2K `2:01`, bảo vệ Đợt 1 (`09/12`) và nộp trọn bộ lên Google Drive Nhóm 6 kèm gói `25730067_25730013.zip` | Phase 09 - 11 | Cả nhóm | Hồ sơ học thuật & `submit/25730067_25730013.zip` (Đã nộp ✅) |
 
 ---
 
 ### 6. XÁC NHẬN CỦA GIẢNG VIÊN VÀ NHÓM SINH VIÊN
 
-* **Ngày cập nhật đồng bộ hồ sơ:** 10 tháng 12 năm 2026 *(Khởi tạo ban đầu: 04 tháng 11 năm 2026)*
+* **Ngày cập nhật đồng bộ hồ sơ:** 12 tháng 12 năm 2026 *(Khởi tạo ban đầu: 04 tháng 11 năm 2026; đồng bộ thông số: 10 tháng 12 năm 2026; chốt nghiệm thu: 12 tháng 12 năm 2026)*
 * **Nội dung cập nhật ngày 09 - 10/12/2026:** Đồng bộ thông số hệ thống thực tế ở giai đoạn cuối kỳ (`13` đặc trưng ổn định rút lọc từ `15` đặc trưng ban đầu, `EdgeCNN` `7.602` tham số, `edgeguard_fp32.onnx` `31,66 KB`, `edgeguard_int8.onnx` `15,61 KB` / `7.868 B`, ngưỡng `3` luồng/`3,0s`, khay hệ thống `3` trạng thái + `FirewallBlocker`, bộ `18` slide và Video Demo 2K `2:01`) để thống nhất tra cứu nhanh. Riêng bản đề cương chi tiết gốc ký ngày `05/11/2026` vẫn được giữ nguyên vẹn tại `docs/academic/1-de-cuong-chi-tiet.md` và `1_de_cuong_chi_tiet.docx` làm mốc đối chiếu kết quả trong Chương 5 báo cáo đồ án.
 * **Đại diện nhóm sinh viên:**
   - Đặng Chí Thanh (MSSV: 25730067)
