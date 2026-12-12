@@ -39,12 +39,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pyinstaller pillow onnxruntime numpy
-          pip install -r draft/edgeguard-app/requirements.txt
+          pip install -r requirements.txt
 
       - name: Verify Model Weights Presence
         shell: bash
         run: |
-          if [ ! -f draft/edgeguard-app/models/edgeguard_int8.onnx ]; then
+          if [ ! -f models/edgeguard_int8.onnx ]; then
             echo "ERROR: edgeguard_int8.onnx missing!"
             exit 1
           fi
@@ -52,15 +52,15 @@ jobs:
 
       - name: Build Standalone Application (${{ matrix.platform }})
         run: |
-          python draft/edgeguard-app/scripts/build_desktop_app.py ${{ matrix.build-args }} --release-tag "${{ github.ref_name }}"
+          python scripts/build_desktop_app.py ${{ matrix.build-args }} --release-tag "${{ github.ref_name }}"
 
       - name: Verify Distributable Artifact
         shell: bash
         run: |
-          TARGET="draft/edgeguard-app/dist/${{ matrix.artifact-name }}"
+          TARGET="dist/${{ matrix.artifact-name }}"
           if [ ! -f "$TARGET" ]; then
             echo "ERROR: Expected artifact $TARGET was not created!"
-            ls -la draft/edgeguard-app/dist/
+            ls -la dist/
             exit 1
           fi
           echo "Artifact created successfully: $TARGET"
@@ -70,7 +70,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact-name }}
-          path: draft/edgeguard-app/dist/${{ matrix.artifact-name }}
+          path: dist/${{ matrix.artifact-name }}
           if-no-files-found: error
           retention-days: 7
 

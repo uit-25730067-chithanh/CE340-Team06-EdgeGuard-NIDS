@@ -1,5 +1,27 @@
 # ==============================================================================
-# UIT CE340 Final Project - Proxy Requirements File
-# Points to draft/edgeguard-app/requirements.txt for local virtualenv setup
+# UIT CE340 Final Project - EdgeGuard NIDS
+# Edge AI Local Network Intrusion Detection System for Wi-Fi Hotspots
+# Course: Trí tuệ nhân tạo cho hệ thống nhúng (CE340) - ThS. Phan Đình Duy
+# Team: Đặng Chí Thanh (25730067) & Bùi Thị Mỷ Cẩm (25730013)
+# Python Version: >= 3.10
 # ==============================================================================
--r draft/edgeguard-app/requirements.txt
+
+# Network Packet Capture & Header Inspection (Phase 05)
+scapy>=2.5.0                    # On-device raw packet sniffing & bidirectional TCP flow assembly
+
+# Edge AI Deep Learning Runtime & Quantization (Phase 03, Phase 04, Phase 05)
+onnxruntime>=1.15.0             # Ultra-low latency CPU execution engine for ONNX models (< 1ms)
+onnx>=1.14.0                    # Open Neural Network Exchange graph manipulation & PTQ INT8 export
+
+# Scientific Computing & Feature Transformation (Phase 01, Phase 02)
+numpy>=1.22.0                   # Array computations, flow statistics & on-device log1p normalization
+pandas>=2.0.0                   # Tabular network flow dataset inspection & preprocessing
+
+# System Diagnostics & Resource Monitoring (Phase 06, Phase 07)
+psutil>=5.9.0                   # CPU load, resident memory (RAM MB) & network interface auditing
+
+# Desktop GUI & System Tray Application (Phase 06)
+PySide6-Essentials>=6.5.0        # Qt6 GUI framework (QtCore, QtGui, QtWidgets) for System Tray & Popups
+
+# Automated Testing & Quality Assurance (Phase 00, Phase 08)
+pytest>=7.0.0                   # Unit, integration & regression test framework

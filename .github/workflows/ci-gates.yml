@@ -1,27 +1,26 @@
-name: CE340 CI Quality Gates & PR Verification
+name: EdgeGuard NIDS CI
 
 on:
+  push:
+    branches: [main]
   pull_request:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
 
 concurrency:
-  group: pr-ci-gates-${{ github.head_ref || github.run_id }}
+  group: ci-${{ github.head_ref || github.ref_name || github.run_id }}
   cancel-in-progress: true
 
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
-  doc-scout:
-    name: Doc Scout & SSOT Guard
+  test-and-hygiene:
+    name: Unit Tests & Repository Hygiene
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -37,104 +36,19 @@ jobs:
         run: |
           python3 -m pip install --upgrade pip
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -r draft/edgeguard-app/requirements-dev.txt
+          pip install -r requirements-dev.txt
 
-      - name: Run Unit Tests (full suite, show skip reasons and warnings)
-        run: python3 -m pytest draft/edgeguard-app/tests -rs
-
-      - name: Run Negative Self-Tests (Empirical Verification Gate)
-        run: python3 scripts/doc_scout.py --test
-
-      - name: Run Repository Verifier (7 Layers - Milestone SSOT & Artifact Grounding)
-        run: python3 verify_final.py
-
-      - name: Run Two-Tier Doc Scout (Static Guard + Gemini Semantic Audit)
-        id: scout
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
-          GEMINI_MODEL: "gemini-3.5-flash-lite"
-          BASE_REF: ${{ github.base_ref }}
-          HEAD_REF: ${{ github.head_ref }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
-        run: python3 scripts/doc_scout.py --output doc_scout_report.md
-
-      - name: Post or Update Doc Scout Comment
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          REPO: ${{ github.repository }}
+      - name: Verify Repository Hygiene
+        shell: bash
         run: |
-          if [ ! -f doc_scout_report.md ]; then
-            echo "No doc scout report found."
-            exit 0
+          if git ls-files | grep -iE '\.(pdf|docx|pptx|xlsx)$'; then
+            echo "ERROR: Binary document or PDF artifacts must not be tracked on main!"
+            exit 1
+          fi
+          if git ls-files | grep -E '^(plans|draft|submit|docs/academic|docs/weekly-reports|docs/templates)/'; then
+            echo "ERROR: Internal coursework directories must not be tracked on main!"
+            exit 1
           fi
 
-          MARKER="<!-- gemini-doc-scout -->"
-          COMMENT_ID=$(gh api --paginate "repos/${REPO}/issues/${PR_NUMBER}/comments" \
-            --jq ".[] | select(.body | contains(\"${MARKER}\")) | .id" | head -n 1)
-
-          if [ -n "$COMMENT_ID" ]; then
-            echo "Updating existing doc scout comment (ID: ${COMMENT_ID})..."
-            gh api "repos/${REPO}/issues/comments/${COMMENT_ID}" -X PATCH -F body=@doc_scout_report.md
-          else
-            echo "Creating new doc scout comment on PR #${PR_NUMBER}..."
-            gh pr comment "$PR_NUMBER" --body-file doc_scout_report.md
-          fi
-
-  gemini-review:
-    name: Gemini PR Code Review
-    needs: doc-scout
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Run Negative Self-Tests (Empirical Verification Gate)
-        run: python3 scripts/gemini_review.py --test
-
-      - name: Analyze PR Diff with Gemini
-        id: review
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
-          GEMINI_MODEL: "gemini-3.5-flash-lite"
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          BASE_REF: ${{ github.base_ref }}
-          HEAD_REF: ${{ github.head_ref }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_BODY: ${{ github.event.pull_request.body }}
-        run: python3 scripts/gemini_review.py --output review_comment.md
-
-      - name: Post or Update PR Comment
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          REPO: ${{ github.repository }}
-        run: |
-          if [ ! -f review_comment.md ]; then
-            echo "No review comment found to publish."
-            exit 0
-          fi
-
-          HEADER_MARKER="<!-- gemini-pr-review -->"
-          COMMENT_ID=$(gh api --paginate "repos/${REPO}/issues/${PR_NUMBER}/comments" --jq ".[] | select(.body | contains(\"${HEADER_MARKER}\")) | .id" | head -n 1)
-
-          if [ -n "$COMMENT_ID" ]; then
-            echo "Updating existing review comment in-place (ID: ${COMMENT_ID})..."
-            gh api "repos/${REPO}/issues/comments/${COMMENT_ID}" -X PATCH -F body=@review_comment.md
-          else
-            echo "Creating new review comment on PR #${PR_NUMBER}..."
-            gh pr comment "$PR_NUMBER" --body-file review_comment.md
-          fi
+      - name: Run Unit Tests
+        run: python3 -m pytest tests -rs -W error::ResourceWarning
